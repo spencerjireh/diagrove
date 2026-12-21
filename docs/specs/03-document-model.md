@@ -181,7 +181,10 @@ changed fields. The rules, with the draw.io function each comes from:
   change or a group, every edge touched sits under the nearest common ancestor of its
   two ends and goes on top of that parent's children. An edge between two members of a
   group moves into the group; an edge whose end is inside the other end moves into that
-  end. Edges with a free end are left where they are.
+  end. Edges with a free end are left where they are. One departure from draw.io: an
+  edge never goes directly under a page's root (only layers may, "Invariants"); when
+  both ends are one element whose parent is the root (an edge label moved into a
+  layer), the edge stays where it is (2026-12-22, found by the replica's property test).
 - Parents grow (`extendParent`, `extendParentsOnAdd`). Adding, reparenting or resizing
   a child of a shape that is not a layer grows the parent to cover the child's right
   and bottom edge. Nothing is ever constrained into its parent: draw.io's editor turns
