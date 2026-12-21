@@ -613,6 +613,8 @@ impl WebApp {
         serde_json::json!({
             "phase": format!("{:?}", live.phase()),
             "status": live.status(now).map(|s| format!("{s:?}")),
+            // What the status bar says about the connection, word for word.
+            "status_notice": live.status_text(now).map(|(text, _)| text),
             "unsaved": live.unsaved(),
             "peer": live.peer().map(|p| p.to_string()),
             "role": live.role.as_str(),

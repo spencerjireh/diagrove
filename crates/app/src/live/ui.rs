@@ -5,7 +5,7 @@
 use egui::{Color32, Stroke};
 
 use super::protocol::Participant;
-use super::{changes, Live, Status};
+use super::{Live, Status};
 use crate::account::api::short_time;
 use crate::editor::Editor;
 use crate::theme::Palette;
@@ -18,25 +18,8 @@ fn colour(p: &Participant) -> Color32 {
 impl Live {
     /// The status words and the participants, for the status bar.
     pub fn status_ui(&mut self, ui: &mut egui::Ui, palette: &Palette, now: f64) {
-        let Some(status) = self.status(now) else {
+        let (Some(status), Some((text, warn))) = (self.status(now), self.status_text(now)) else {
             return;
-        };
-        let (text, warn) = match status {
-            Status::Connecting => ("Connecting".to_owned(), false),
-            Status::Saved => ("Saved".to_owned(), false),
-            Status::Saving(_) => ("Saving".to_owned(), false),
-            Status::Reconnecting { unsaved, read_only } => {
-                let mut text = "Reconnecting".to_owned();
-                if unsaved > 0 {
-                    text.push_str(&format!(". {}", changes(unsaved)));
-                }
-                if read_only {
-                    text.push_str(" (read-only until reconnected)");
-                }
-                (text, true)
-            }
-            Status::Reloading => ("Reloading from the server".to_owned(), true),
-            Status::Stopped => ("Not connected".to_owned(), true),
         };
         let colour = if warn { palette.warn } else { palette.text_dim };
         ui.label(egui::RichText::new(text).color(colour).small());

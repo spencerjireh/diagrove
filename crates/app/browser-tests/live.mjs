@@ -167,10 +167,13 @@ await check("lost connection: editable for 10 s, then read-only, then reconnects
   await ann.page.waitForTimeout(10500);
   s = await ann.until((s, a) => a.read_only, "read-only after the grace", 5000);
   assert(String(s.account.live.status).includes("read_only: true"), s.account.live.status);
+  const words = "Reconnecting. 1 change not saved (read-only until reconnected)";
+  assert(s.account.live.status_notice === words, s.account.live.status_notice);
   await ann.shot("03-reconnecting-read-only");
   await control("test/down/0");
   await ann.until((s, a, l) => l.phase === "Open" && l.status === "Saved" && !a.read_only, "back", 40000);
   assert((await control("test/state")).a === 60, "the unsent edit reached the server");
+  assert((await ann.state()).account.live.status_notice === "Saved", "status notice back to Saved");
   const hello = (await control("test/state")).hellos.at(-1);
   assert(hello.vv && hello.peer, "reconnected with vv and peer");
 });

@@ -364,11 +364,16 @@ fn lost_connection_grace_then_read_only_then_unsent_edits_are_sent() {
     // Editable during the grace; the edit is kept in memory.
     assert!(!w.shell(a).editor.is_read_only());
     w.nudge(a, "a", 10.0);
+    w.nudge(a, "b", 10.0);
     w.pump();
+    assert_eq!(
+        w.clients[a].shell.live.status_text(w.now).unwrap().0,
+        "Reconnecting. 2 changes not saved"
+    );
     assert_eq!(
         w.status(a),
         Some(Status::Reconnecting {
-            unsaved: 1,
+            unsaved: 2,
             read_only: false
         })
     );
@@ -378,17 +383,30 @@ fn lost_connection_grace_then_read_only_then_unsent_edits_are_sent() {
     assert_eq!(
         w.status(a),
         Some(Status::Reconnecting {
-            unsaved: 1,
+            unsaved: 2,
             read_only: true
         })
     );
     assert_eq!(w.x(a, "a"), 50.0);
+    let words = w.clients[a].shell.live.status_text(w.now).unwrap();
+    assert_eq!(
+        words,
+        (
+            "Reconnecting. 2 changes not saved (read-only until reconnected)".to_owned(),
+            true
+        )
+    );
     w.server.down = false;
     w.advance(40_000.0);
     assert_eq!(live(&mut w, a).phase(), Phase::Open);
     assert!(!w.shell(a).editor.is_read_only());
     assert_eq!(w.status(a), Some(Status::Saved));
     assert_eq!(w.server_x("a"), 50.0);
+    assert_eq!(w.server_x("b"), 310.0);
+    assert_eq!(
+        w.clients[a].shell.live.status_text(w.now).unwrap().0,
+        "Saved"
+    );
     // The reconnect presented the replica's vv and peer.
     let hello = w.server.hellos.last().unwrap();
     assert_eq!(hello["peer"], "1000");

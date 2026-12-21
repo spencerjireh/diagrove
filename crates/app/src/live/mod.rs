@@ -368,6 +368,28 @@ impl Live {
         })
     }
 
+    /// The words the status bar shows for the connection, and whether they are a
+    /// warning; `None` when there is no live document.
+    pub fn status_text(&self, now: f64) -> Option<(String, bool)> {
+        Some(match self.status(now)? {
+            Status::Connecting => ("Connecting".to_owned(), false),
+            Status::Saved => ("Saved".to_owned(), false),
+            Status::Saving(_) => ("Saving".to_owned(), false),
+            Status::Reconnecting { unsaved, read_only } => {
+                let mut text = "Reconnecting".to_owned();
+                if unsaved > 0 {
+                    text.push_str(&format!(". {}", changes(unsaved)));
+                }
+                if read_only {
+                    text.push_str(" (read-only until reconnected)");
+                }
+                (text, true)
+            }
+            Status::Reloading => ("Reloading from the server".to_owned(), true),
+            Status::Stopped => ("Not connected".to_owned(), true),
+        })
+    }
+
     /// Starts live editing of a document the editor has just opened from its
     /// `.drawio` text: first asks whether the server has the sync route.
     /// `can_edit` is the role from opening, used if it has not.
