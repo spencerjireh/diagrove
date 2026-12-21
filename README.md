@@ -8,6 +8,16 @@ server you host yourself.
 Diagrove is an independent project. It is not affiliated with, endorsed by, or
 sponsored by draw.io Ltd or draw.io AG. "draw.io" is a trademark of its owners.
 
+![The Diagrove editor showing a swimlane purchase-approval flowchart](docs/images/editor-swimlane.png)
+
+<table><tr>
+<td><img src="docs/images/editor-uml.png" alt="A UML class diagram open in Diagrove"></td>
+<td><img src="docs/images/editor-erd.png" alt="An entity-relationship diagram open in Diagrove"></td>
+</tr></table>
+
+The screenshots show sample diagrams bundled with Diagrove; open them on any instance
+with `/?file=samples/<name>.drawio`.
+
 ## Status
 
 Diagrove is early and under active development. What works today:
