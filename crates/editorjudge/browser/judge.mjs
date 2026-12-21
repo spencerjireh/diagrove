@@ -440,9 +440,13 @@ async function run(browser, bin, fault, { failFast = false, quiet = false } = {}
       const from = await mark();
       const t0 = await serverNow();
       await ctl("close", { code: 1006 });
-      await sleep(16500);
-      const ups = (await entries(from, "upgrade")).filter((e) => e.websocket).map((e) => e.t);
       const expect = [1, 2, 4, 8];
+      // Wait for the fifth attempt, up to the latest time the checks below accept:
+      // 1 s for the first, then each delay at 120 percent plus 500 ms.
+      const latest = 1000 + expect.reduce((sum, d) => sum + d * 1200 + 500, 0);
+      let ups = [];
+      while ((ups = (await entries(from, "upgrade")).filter((e) => e.websocket).map((e) => e.t)).length < expect.length + 1
+        && (await serverNow()) - t0 < latest + 500) await sleep(200);
       check("first reconnect at once (within 1 s)", ups.length > 0 && ups[0] - t0 <= 1000, ups.length ? `${ups[0] - t0} ms` : "none");
       for (let i = 0; i < expect.length; i++) {
         const gap = ups[i + 1] - ups[i];
