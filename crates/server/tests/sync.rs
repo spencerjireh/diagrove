@@ -1509,3 +1509,121 @@ async fn retention_thins_history() {
         .unwrap();
     assert_eq!(r.status(), 404);
 }
+
+/// 08 "Persistence": the compact test route runs the history trim when its size
+/// conditions hold, open sockets included; a client with an older `vv` is then reset,
+/// and the trimmed state loads again.
+#[tokio::test]
+async fn the_history_trim() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&owner)).await;
+    let old_vv = a.replica.version();
+    let old_peer = a.peer;
+    // Ten labels of 900 KB, each replacing the last: a long history, a small state.
+    let mut len = 1;
+    let mut seed: u64 = 0x9e37_79b9_7f4a_7c15;
+    for _ in 0..10 {
+        // Pseudo-random letters, so the snapshot does not compress them away.
+        let insert: String = (0..900_000)
+            .map(|_| {
+                seed ^= seed << 13;
+                seed ^= seed >> 7;
+                seed ^= seed << 17;
+                char::from(b'a' + (seed % 26) as u8)
+            })
+            .collect();
+        a.replica
+            .apply(diagrove_replica::Op::SpliceLabel {
+                page: rc::PAGE.into(),
+                id: "a".into(),
+                at: 0,
+                delete: len,
+                insert,
+            })
+            .unwrap();
+        len = 900_000;
+        a.flush().await;
+        a.until(|c| c.pending == 0).await;
+    }
+    let r = s
+        .anon(Method::POST, &format!("/api/test/documents/{doc}/compact"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    let st: Value = r.json().await.unwrap();
+    assert_eq!(st["trimmed"], true, "{st}");
+    assert_eq!(st["sockets"], 1);
+    assert!(st["snapshot_bytes"].as_i64().unwrap() < 4 << 20, "{st}");
+    // The open socket keeps working.
+    move_a(&mut a.replica, 5.0);
+    a.flush().await;
+    a.until(|c| c.pending == 0).await;
+    // An older vv is reset.
+    let mut ws = open(&s, &path, Who::Browser(&owner)).await.unwrap();
+    hello(&mut ws, Some(&old_vv), Some(old_peer)).await;
+    assert_eq!(closed(&mut ws).await, Some(4409));
+    // The state loads again after the task stops, and equals the client's.
+    drop(a);
+    for _ in 0..50 {
+        if storage(&s, &doc).await["sockets"] == 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    let b = Client::join(&s, &path, Who::Browser(&owner)).await;
+    let (_, text) = get_doc(&s, &owner, &doc).await;
+    assert_eq!(text, diagrove_compat_drawio::export(b.replica.document()));
+    assert_eq!(storage(&s, &doc).await["trimmed"], true);
+}
+
+/// 08 "Presence": a sender at 100 presence messages a second reaches others at most
+/// 10 times a second (one of margin for delivery, as EV-19 C9 allows).
+#[tokio::test]
+async fn presence_is_coalesced_to_ten_a_second() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let ed = s.user("editor").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    s.grant(&owner, &doc, &ed.email, "editor").await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&owner)).await;
+    let mut b = Client::join(&s, &path, Who::Browser(&ed)).await;
+    a.event("join").await;
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let reader = tokio::spawn(async move {
+        while let Some(m) = b.event_within("presence", Duration::from_secs(1)).await {
+            let _ = tx.send((std::time::Instant::now(), m));
+        }
+    });
+    let mut tick = tokio::time::interval(Duration::from_millis(10));
+    for i in 0..200 {
+        tick.tick().await;
+        a.send_json(json!({"type": "presence", "cursor": {"page": "p", "x": i, "y": 0}}))
+            .await;
+        a.drain().await;
+    }
+    // Over 20 a second the excess is dropped; a later change still arrives.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    a.send_json(json!({"type": "presence", "cursor": {"page": "p", "x": 999, "y": 0}}))
+        .await;
+    reader.await.unwrap();
+    let mut got = Vec::new();
+    while let Ok(m) = rx.try_recv() {
+        got.push(m);
+    }
+    assert!(got.len() >= 10, "{}", got.len());
+    for (i, (t, _)) in got.iter().enumerate() {
+        let within = got[i..]
+            .iter()
+            .take_while(|(u, _)| u.duration_since(*t) < Duration::from_secs(1))
+            .count();
+        assert!(within <= 11, "{within} presence messages within one second");
+    }
+    assert_eq!(got.last().unwrap().1["presence"]["cursor"]["x"], 999);
+}

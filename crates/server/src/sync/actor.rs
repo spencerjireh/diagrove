@@ -28,8 +28,9 @@ const CHECKPOINT: time::Duration = time::Duration::minutes(10);
 const IDLE_TRIM: time::Duration = time::Duration::minutes(10);
 const TRIM_MIN_BYTES: usize = 8 << 20;
 const TICK: Duration = Duration::from_millis(50);
-/// Presence goes to others at most 10 times a second per sender (08 "Presence").
-const PRESENCE_EVERY: Duration = Duration::from_millis(100);
+/// Presence goes to others at most 10 times a second per sender (08 "Presence"). 110 ms
+/// apart keeps any one-second window to 10 even at its ends.
+const PRESENCE_EVERY: Duration = Duration::from_millis(110);
 
 const COLOURS: [&str; 12] = [
     "#d1495b", "#edae49", "#00798c", "#30638e", "#6a4c93", "#2a9d8f", "#e76f51", "#8ab17d",
@@ -1088,12 +1089,12 @@ impl Actor {
 
     /// The history trim (08 "Persistence"): with no socket open, a full snapshot over
     /// 8 MiB and more than four times a shallow one is replaced by the shallow one.
-    /// `now` skips the wait for 10 minutes without sockets (the test route).
+    /// `now` (the test compact route) waives the 10 minutes without sockets, open
+    /// sockets included (fifth amendment).
     async fn trim(&mut self, now: bool) -> Result<(), Fail> {
-        if !self.conns.is_empty() {
+        if !now && !self.conns.is_empty() {
             return Ok(());
         }
-        let _ = now;
         self.compact().await?;
         let full = self.snapshot_bytes as usize;
         if full <= TRIM_MIN_BYTES {
