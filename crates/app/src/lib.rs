@@ -15,6 +15,7 @@ pub mod guides;
 pub mod hit;
 pub mod icons;
 pub mod interact;
+pub mod live;
 pub mod shell;
 pub mod text;
 pub mod theme;

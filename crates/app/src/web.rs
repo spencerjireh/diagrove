@@ -27,10 +27,24 @@ enum Incoming {
         id: u64,
         response: api::Response,
     },
+    /// The answer to a request of live editing.
+    LiveHttp {
+        id: u64,
+        response: api::Response,
+    },
+    /// The sync socket with this serial opened.
+    SocketOpen(u64),
+    SocketText(u64, String),
+    SocketBinary(u64, Vec<u8>),
+    SocketClosed(u64, u16),
 }
 
 thread_local! {
     static INBOX: RefCell<Vec<Incoming>> = const { RefCell::new(Vec::new()) };
+    /// The sync socket and the handlers that must live as long as it does.
+    static SOCKET: RefCell<Option<Socket>> = const { RefCell::new(None) };
+    /// Updates not yet acknowledged: leaving the page asks first (08, "Reconnect").
+    static UNSAVED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static CONTEXT: RefCell<Option<egui::Context>> = const { RefCell::new(None) };
 }
 
@@ -135,6 +149,135 @@ fn send(id: u64, request: api::Request) {
             .unwrap_or_else(|_| api::Response::unreachable());
         deliver(Incoming::Http { id, response });
     });
+}
+
+/// Sends a request of live editing and delivers the answer.
+fn send_live(id: u64, request: api::Request) {
+    wasm_bindgen_futures::spawn_local(async move {
+        let response = fetch(&request)
+            .await
+            .unwrap_or_else(|_| api::Response::unreachable());
+        deliver(Incoming::LiveHttp { id, response });
+    });
+}
+
+struct Socket {
+    serial: u64,
+    ws: web_sys::WebSocket,
+    _handlers: [Closure<dyn FnMut(JsValue)>; 3],
+}
+
+/// The sync socket's URL for a same-origin path: `ws:` or `wss:` as the page.
+fn socket_url(path: &str) -> Option<String> {
+    let location = web_sys::window()?.location();
+    let scheme = if location.protocol().ok()? == "https:" {
+        "wss:"
+    } else {
+        "ws:"
+    };
+    Some(format!("{scheme}//{}{path}", location.host().ok()?))
+}
+
+fn close_socket() {
+    if let Some(socket) = SOCKET.with(|s| s.borrow_mut().take()) {
+        socket.ws.set_onopen(None);
+        socket.ws.set_onmessage(None);
+        socket.ws.set_onclose(None);
+        let _ = socket.ws.close_with_code(1000);
+    }
+}
+
+fn open_socket(serial: u64, path: &str) {
+    close_socket();
+    let opened = socket_url(path).and_then(|url| {
+        web_sys::WebSocket::new_with_str(&url, crate::live::protocol::SUBPROTOCOL).ok()
+    });
+    let Some(ws) = opened else {
+        deliver(Incoming::SocketClosed(serial, 1006));
+        return;
+    };
+    ws.set_binary_type(web_sys::BinaryType::Arraybuffer);
+    let on_open =
+        Closure::<dyn FnMut(JsValue)>::new(move |_| deliver(Incoming::SocketOpen(serial)));
+    let on_message = Closure::<dyn FnMut(JsValue)>::new(move |event: JsValue| {
+        let Ok(event) = event.dyn_into::<web_sys::MessageEvent>() else {
+            return;
+        };
+        let data = event.data();
+        if let Some(text) = data.as_string() {
+            deliver(Incoming::SocketText(serial, text));
+        } else if let Ok(buffer) = data.dyn_into::<js_sys::ArrayBuffer>() {
+            deliver(Incoming::SocketBinary(
+                serial,
+                js_sys::Uint8Array::new(&buffer).to_vec(),
+            ));
+        }
+    });
+    let on_close = Closure::<dyn FnMut(JsValue)>::new(move |event: JsValue| {
+        let code = event
+            .dyn_into::<web_sys::CloseEvent>()
+            .map_or(1006, |e| e.code());
+        deliver(Incoming::SocketClosed(serial, code));
+    });
+    ws.set_onopen(Some(on_open.as_ref().unchecked_ref()));
+    ws.set_onmessage(Some(on_message.as_ref().unchecked_ref()));
+    ws.set_onclose(Some(on_close.as_ref().unchecked_ref()));
+    SOCKET.with(|s| {
+        *s.borrow_mut() = Some(Socket {
+            serial,
+            ws,
+            _handlers: [on_open, on_message, on_close],
+        });
+    });
+}
+
+fn with_socket(serial: u64, f: impl FnOnce(&web_sys::WebSocket)) {
+    SOCKET.with(|s| {
+        if let Some(socket) = s.borrow().as_ref().filter(|s| s.serial == serial) {
+            f(&socket.ws);
+        }
+    });
+}
+
+fn run_socket_op(op: crate::live::SocketOp) {
+    use crate::live::SocketOp;
+    match op {
+        SocketOp::Open { serial, path } => open_socket(serial, &path),
+        SocketOp::Text { serial, text } => with_socket(serial, |ws| {
+            let _ = ws.send_with_str(&text);
+        }),
+        SocketOp::Binary { serial, bytes } => with_socket(serial, |ws| {
+            let _ = ws.send_with_u8_array(&bytes);
+        }),
+        SocketOp::Close { serial, code } => {
+            let ours = SOCKET.with(|s| s.borrow().as_ref().is_some_and(|s| s.serial == serial));
+            if ours {
+                if let Some(socket) = SOCKET.with(|s| s.borrow_mut().take()) {
+                    socket.ws.set_onopen(None);
+                    socket.ws.set_onmessage(None);
+                    socket.ws.set_onclose(None);
+                    let _ = socket.ws.close_with_code(code);
+                }
+            }
+        }
+    }
+}
+
+/// Asks before leaving the page while updates are unacknowledged.
+fn install_unload_guard() {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let guard = Closure::<dyn FnMut(web_sys::BeforeUnloadEvent)>::new(
+        |event: web_sys::BeforeUnloadEvent| {
+            if UNSAVED.with(std::cell::Cell::get) {
+                event.prevent_default();
+                event.set_return_value("Changes are not saved yet.");
+            }
+        },
+    );
+    let _ = window.add_event_listener_with_callback("beforeunload", guard.as_ref().unchecked_ref());
+    guard.forget();
 }
 
 async fn fetch(request: &api::Request) -> Result<api::Response, JsValue> {
@@ -261,6 +404,27 @@ impl WebApp {
             }
             ("notes", _) => editor.apply(Command::TogglePanel(Panel::Notes)),
             ("bench", Some(kind)) => self.shell.start_bench(kind),
+            // Live editing, for the browser checks.
+            ("live", Some(what)) => {
+                let live = &mut self.shell.live;
+                let rest = line
+                    .split_whitespace()
+                    .skip(2)
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                match what {
+                    "history" => live.open_history(),
+                    "name" => live.name_version(&rest),
+                    "restore" => {
+                        if let Ok(v) = rest.parse() {
+                            live.restore_version(v);
+                        }
+                    }
+                    "follow" => live.follow(Some(rest)),
+                    "unfollow" => live.follow(None),
+                    _ => {}
+                }
+            }
             // Account windows, for the browser checks and their screenshots.
             ("account", Some(what)) => {
                 let account = &mut self.shell.account;
@@ -436,9 +600,35 @@ impl WebApp {
             "new_token_value": account.new_token.clone(),
             "read_only": self.shell.editor.is_read_only(),
             "sign_in_window": account.windows.sign_in,
-            "busy": account.busy(),
+            "busy": account.busy() || self.shell.live.busy(),
+            "live": self.live_state(),
         })
         .to_string()
+    }
+
+    /// Live editing's state as JSON, for the browser checks.
+    fn live_state(&self) -> serde_json::Value {
+        let live = &self.shell.live;
+        let now = crate::now_ms();
+        serde_json::json!({
+            "phase": format!("{:?}", live.phase()),
+            "status": live.status(now).map(|s| format!("{s:?}")),
+            // What the status bar says about the connection, word for word.
+            "status_notice": live.status_text(now).map(|(text, _)| text),
+            "unsaved": live.unsaved(),
+            "peer": live.peer().map(|p| p.to_string()),
+            "role": live.role.as_str(),
+            "participants": live.participants.iter().map(|p| serde_json::json!({
+                "session": p.session, "name": p.user.name, "kind": p.kind,
+                "presence": p.presence.as_ref().map(|_| true),
+            })).collect::<Vec<_>>(),
+            "following": live.following,
+            "stopped": live.stopped,
+            "history": live.history.versions.iter().map(|v| serde_json::json!({
+                "version": v.version, "kind": v.kind, "name": v.name,
+            })).collect::<Vec<_>>(),
+            "history_open": live.history.open,
+        })
     }
 
     fn state(&mut self) -> String {
@@ -548,6 +738,36 @@ impl eframe::App for WebApp {
             match item {
                 Incoming::File { name, bytes } => self.shell.open_local(name, bytes),
                 Incoming::Http { id, response } => self.shell.account.receive(id, response),
+                Incoming::LiveHttp { id, response } => {
+                    let shell = &mut self.shell;
+                    shell
+                        .live
+                        .receive(&mut shell.editor, id, response, crate::now_ms());
+                }
+                Incoming::SocketOpen(serial) => {
+                    let shell = &mut self.shell;
+                    shell
+                        .live
+                        .socket_opened(&shell.editor, serial, crate::now_ms());
+                }
+                Incoming::SocketText(serial, text) => {
+                    let shell = &mut self.shell;
+                    shell
+                        .live
+                        .socket_text(&mut shell.editor, serial, &text, crate::now_ms());
+                }
+                Incoming::SocketBinary(serial, bytes) => {
+                    let shell = &mut self.shell;
+                    shell
+                        .live
+                        .socket_binary(&mut shell.editor, serial, &bytes, crate::now_ms());
+                }
+                Incoming::SocketClosed(serial, code) => {
+                    let shell = &mut self.shell;
+                    shell
+                        .live
+                        .socket_closed(&mut shell.editor, serial, code, crate::now_ms());
+                }
                 Incoming::Error(message) => {
                     // An unreadable file is reported the same way as a malformed one.
                     self.shell.editor.apply(Command::Open {
@@ -589,6 +809,15 @@ impl eframe::App for WebApp {
         for (id, request) in self.shell.account.take_requests() {
             send(id, request);
         }
+        // Answers that arrived this frame may have queued socket writes.
+        self.shell.live_frame(&ctx, crate::now_ms());
+        for (id, request) in self.shell.live.take_requests() {
+            send_live(id, request);
+        }
+        for op in self.shell.live.take_socket_ops() {
+            run_socket_op(op);
+        }
+        UNSAVED.with(|u| u.set(self.shell.live.is_live() && self.shell.live.unsaved() > 0));
     }
 
     fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
@@ -644,6 +873,7 @@ impl WebHandle {
                 Box::new(|cc| {
                     crate::theme::install(&cc.egui_ctx);
                     CONTEXT.with(|ctx| *ctx.borrow_mut() = Some(cc.egui_ctx.clone()));
+                    install_unload_guard();
                     let mut shell = Shell::new();
                     if let Some(location) = web_sys::window().map(|w| w.location()) {
                         let path = location.pathname().unwrap_or_else(|_| "/".into());

@@ -936,6 +936,7 @@ dependencies = [
 name = "diagrove-app"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "diagrove-compat-drawio",
  "diagrove-geom",
  "diagrove-model",
@@ -952,6 +953,7 @@ dependencies = [
  "egui",
  "image",
  "js-sys",
+ "loro",
  "serde",
  "serde_json",
  "wasm-bindgen",

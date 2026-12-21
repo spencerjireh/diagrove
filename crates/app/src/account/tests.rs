@@ -891,8 +891,20 @@ mod shell {
     fn pump_shell(shell: &mut Shell, stub: &mut Stub) {
         pump(&mut shell.account, stub);
         // Effects are applied at the start of a frame; do what that does.
-        shell.account_effects(&egui::Context::default());
+        let ctx = egui::Context::default();
+        shell.account_effects(&ctx);
         pump(&mut shell.account, stub);
+        // Live editing asks whether the server has the sync route; this stub
+        // has not, so saves stay `PUT`s.
+        for _ in 0..5 {
+            for (id, request) in shell.live.take_requests() {
+                let response = stub.handle(&request);
+                shell
+                    .live
+                    .receive(&mut shell.editor, id, response, crate::now_ms());
+            }
+            shell.live_frame(&ctx, crate::now_ms());
+        }
     }
 
     #[test]
