@@ -285,4 +285,6 @@ setInterval(() => {
 }, 1000);
 
 render();
-connect();
+// A plain GET to the sync route first, as a client checking for sync may do; the
+// judge must tell it apart from the upgrade (08 answers it 400 `invalid`).
+fetch(`/api/documents/${docId}/sync`).catch(() => null).finally(connect);

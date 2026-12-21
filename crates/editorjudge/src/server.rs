@@ -700,6 +700,18 @@ impl Server {
         let expected_origin = format!("http://{host}");
         let signed_in = request.cookie("diagrove_session").as_deref() == Some(SESSION);
         let path = request.path().to_owned();
+        if !is_upgrade {
+            // A plain request to the sync route (a client checking whether the server
+            // has sync): not an upgrade attempt, answered 400 `invalid` as 08 says.
+            let mut state = lock(&self.state);
+            self.log(
+                &mut state,
+                "probe",
+                json!({"method": request.method, "path": path}),
+            );
+            drop(state);
+            return Response::error(400, "invalid").write(&mut out);
+        }
         let refusal = {
             let mut state = lock(&self.state);
             self.log(

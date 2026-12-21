@@ -70,7 +70,7 @@ the runner reads the element's position from the server to see what the editor s
 
 | Case | Checks | Source |
 |---|---|---|
-| upgrade-and-hello | offers `diagrove-sync.1`, sends the page's `Origin`, the right path; first frame `hello` with protocol 1, `vv` and `peer` null, `client` at most 100 characters | 08 Route and authentication; Handshake 1 |
+| upgrade-and-hello | the first WebSocket upgrade offers `diagrove-sync.1`, sends the page's `Origin`, the right path; first frame `hello` with protocol 1, `vv` and `peer` null, `client` at most 100 characters. A plain request to the sync route before it (a client checking for sync) is answered 400, logged as a probe and not judged | 08 Route and authentication; Handshake 1 |
 | updates-under-peer | `seq` 1 then +1; Loro updates, never a snapshot; every change under the peer from `welcome` | 08 Frames, Peers, Updates |
 | remote-edit | an edit after a remote move, and after a restore made elsewhere, starts from it | 08 Updates (broadcast); Version history, Restore |
 | saved-after-acks | unsaved while an ack is held, saved within 2 s of it | 08 Reconnect ("Saved"); 10-ui status bar |

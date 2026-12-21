@@ -425,3 +425,17 @@ fn reference_page_and_replica_routes() {
     let (_, created) = http(addr, "POST", "/ref/new", &json!({"peer": "77"}));
     assert_eq!(created["id"], 1);
 }
+
+#[test]
+fn a_plain_get_on_the_sync_route_is_a_probe_not_an_upgrade() {
+    let addr = server();
+    let (status, body) = http(addr, "GET", "/api/documents/d1/sync", &Value::Null);
+    assert_eq!((status, body["error"].as_str()), (400, Some("invalid")));
+    let v = log(addr);
+    assert!(v
+        .iter()
+        .any(|e| e["kind"] == "probe" && e["method"] == "GET"));
+    assert!(!v
+        .iter()
+        .any(|e| e["kind"] == "upgrade" || e["kind"] == "refused"));
+}

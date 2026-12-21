@@ -190,9 +190,12 @@ async function run(browser, bin, fault, { failFast = false, quiet = false } = {}
   const updatesOf = (list, sock) => list.filter((e) => e.kind === "update" && (sock === undefined || e.sock === sock));
 
   try {
-    await judge("upgrade-and-hello", "08 Route and authentication; Handshake 1", async (t, check) => {
+    await judge("upgrade-and-hello", "08 Route and authentication; Handshake 1", async (t, check, skip) => {
       const all = await entries(t.from);
-      const up = all.find((e) => e.kind === "upgrade");
+      const probes = all.filter((e) => e.kind === "probe");
+      if (probes.length)
+        skip("plain requests to the sync route before the upgrade", `${probes.length} seen (${probes.map((p) => p.method).join(", ")}); 08 neither asks for nor forbids them`);
+      const up = all.find((e) => e.kind === "upgrade" && e.websocket);
       check("the upgrade offers diagrove-sync.1", up?.protocols?.includes("diagrove-sync.1"), JSON.stringify(up?.protocols));
       check("the upgrade carries the page's Origin", up?.origin && up.origin === up.expected_origin, `${up?.origin} vs ${up?.expected_origin}`);
       check("the upgrade is to /api/documents/d1/sync", up?.path === "/api/documents/d1/sync", up?.path);
@@ -340,7 +343,7 @@ async function run(browser, bin, fault, { failFast = false, quiet = false } = {}
       const closed = await waitFor(from, (e) => e.kind === "server_close" && e.code === 4409, 5000);
       check("the server rejected and closed 4409", closed, "no 4409");
       if (!closed) return;
-      const up = await waitFor(from, (e) => e.kind === "upgrade" && e.t > closed.t, 3000);
+      const up = await waitFor(from, (e) => e.kind === "upgrade" && e.websocket && e.t > closed.t, 3000);
       check("reconnects at once (within 1.5 s)", up && up.t - closed.t <= 1500, up ? `${up.t - closed.t} ms` : "no reconnect");
       const hello = await waitFor(from, (e) => e.kind === "hello" && e.t > closed.t, 3000);
       check("with a fresh replica: hello vv and peer null", hello && hello.message.vv === null && hello.message.peer === null, JSON.stringify(hello?.message));
@@ -367,7 +370,7 @@ async function run(browser, bin, fault, { failFast = false, quiet = false } = {}
         const before = Date.now();
         await ctl("close", { code });
         await sleep(6000);
-        const again = await entries(from, "upgrade");
+        const again = (await entries(from, "upgrade")).filter((e) => e.websocket);
         check(`no reconnect within 6 s of ${code}`, again.length === 0, `${again.length} upgrade(s)`);
         const notices = t.noticeSince(before);
         check("a notice says why", notices.length > 0, "no notice");
@@ -438,7 +441,7 @@ async function run(browser, bin, fault, { failFast = false, quiet = false } = {}
       const t0 = await serverNow();
       await ctl("close", { code: 1006 });
       await sleep(16500);
-      const ups = (await entries(from, "upgrade")).map((e) => e.t);
+      const ups = (await entries(from, "upgrade")).filter((e) => e.websocket).map((e) => e.t);
       const expect = [1, 2, 4, 8];
       check("first reconnect at once (within 1 s)", ups.length > 0 && ups[0] - t0 <= 1000, ups.length ? `${ups[0] - t0} ms` : "none");
       for (let i = 0; i < expect.length; i++) {
@@ -454,14 +457,14 @@ async function run(browser, bin, fault, { failFast = false, quiet = false } = {}
       const f2 = await mark();
       const t1 = await serverNow();
       await ctl("close", { code: 1006 });
-      const again = await waitFor(f2, (e) => e.kind === "upgrade", 3000);
+      const again = await waitFor(f2, (e) => e.kind === "upgrade" && e.websocket, 3000);
       check("the schedule restarts after a welcome (reconnects at once)", again && again.t - t1 <= 1000, again ? `${again.t - t1} ms` : "none");
       await waitFor(f2, (e) => e.kind === "welcome", 5000);
       await sleep(500);
       const f3 = await mark();
       const t2 = await serverNow();
       await ctl("close", { code: 4503 });
-      const busy = await waitFor(f3, (e) => e.kind === "upgrade", 9000);
+      const busy = await waitFor(f3, (e) => e.kind === "upgrade" && e.websocket, 9000);
       check("after 4503 the next attempt waits at least 5 s", busy && busy.t - t2 >= 4750, busy ? `${busy.t - t2} ms` : "none in 9 s");
     });
 
