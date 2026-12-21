@@ -47,7 +47,7 @@ invariants.
 | Viewer | M1 | Evals implemented, except where noted |
 | Single-user editor | M2 | Round trip of unedited files (E1, E2) and of edited files against draw.io (E6, and E3 at model level) implemented; pointer interactions against draw.io (the document half of E4, E3 at gesture level for pointer and key input) implemented; E4's interface state and picture, and E5, specified only |
 | Accounts and permissions | M3 | Judge built (EV-30), proven on a reference stub with seeded faults; not yet run against the server |
-| Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge not built |
+| Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Specified only |
 | Mermaid | M5 | Specified only |
 | Excalidraw import | M6 | Specified only |
@@ -1439,7 +1439,7 @@ named in `stub::fault::caught_by`.
 
 Judged against the sync contract in 08 ("Sync protocol contract", "Presence", "Version
 history", the fifth amendment), written 2026-12-21 before the server or the editor's
-sync client exist. Two independent harnesses (D18); EV-31 is built, EV-19 is not:
+sync client exist. Two independent harnesses (D18), both built:
 
 - **EV-19, the protocol judge**: `crates/syncjudge`, binary `diagrove-syncjudge`. It
   drives a real server over HTTP and the WebSocket only, with its own clients. It may
@@ -1459,17 +1459,17 @@ sync client exist. Two independent harnesses (D18); EV-31 is built, EV-19 is not
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
-| C1 | Replicas converge | Randomised runs (below): N clients of mixed roles edit concurrently through a fault proxy that delays, cuts and stalls connections, while clients duplicate, reorder and replay their own frames and the server is killed and restarted; then the faults stop and every client reconnects | O1 to O6 below | Runs failing any of O1 to O6 | Zero |
-| C2 | Merges keep what people meant | Scripted concurrent pairs through the server (move against restyle, move against resize, delete against edit, delete against connect, reparent against reparent into a cycle, group against move, label typing in one label, page removal against edits on it, undo of a delete against an edit) | The merged document written with each scenario from 03's merge rules | Scenarios matching | Zero mismatches (03 decides every scenario) |
-| C3 | Nothing acknowledged is lost; the server holds up | Durability: SIGKILL at random moments, during compaction and during a history trim, then restart; load: documents, sockets and update rates stepped up to the A14 limits | O4; after restart the state equals the acknowledged state; latency and memory measured | Acknowledged updates lost; ack latency p50, p95, p99; broadcast latency; server memory per document | Zero lost; latency and memory thresholds after baseline (D20) |
-| C4 | Shared content cannot attack a reader | Hostile documents opened live by a second user: script and event-handler payloads in labels, links and metadata; external references in images and stylesheets; entity expansion and oversized input arriving as CRDT updates rather than files | None. Invariants: no script from a document executes; the client fetches nothing a document names without consent | Payloads succeeding | Zero |
-| C5 | History is trustworthy | Property runs over sealing, naming, thinning (test clock), restore and save, with live editing in between | O7 below | Counterexamples | Zero |
-| C6 | The handshake and frames are as written | Every rule of "Route and authentication", "Frames", "Handshake", "Updates, acks and nacks" and "Close codes", one case each: refusals before the upgrade and their order, subprotocol, `hello` timing and shape, `welcome` fields, the sync frame, acks in order, `log_seq` null for a duplicate, `nack` `gap` for an update sent before its predecessor, close codes for each cause, keepalive | 08 | Cases matching | Zero mismatches |
-| C7 | Refused updates never land | Each validation rule V1 to V7 broken alone by a raw Loro update from an editor; updates from a viewer, a commenter, a read token, an anonymous view link, after a role was lowered, under another socket's peer, under a retired peer | `reject` with the code of the first failing check, close 4409, the peer retired; O5 | Cases matching; leaked operations | Zero of either |
-| C8 | Access changes reach open sockets | Grant lowered, raised and removed; link revoked and expired (test clock); token revoked and expired; sign-out; idle expiry; account disabled and deleted; document deleted; owner disabled | The table in "Roles during a session": the `role` message or close code within 1 s | Cases matching | Zero mismatches |
-| C9 | Presence is ephemeral and honest | Presence from each role; spoofed fields (`user`, `colour`, `kind` in a client message are ignored); anonymous sockets; rate (a client sending 100 per second); join and leave; a document reopened after everyone left | 08 "Presence": delivery within 1 s, at most 10 per second per sender, identity from the server, colour rule, nothing in any version, export or snapshot | Cases matching | Zero mismatches |
-| C10 | Limits hold | Each row of "Limits (M3-11, A14)" reached and passed by one | 08 | Cases matching | Zero mismatches |
-| C11 | Saves and live sessions agree | HTTP reads, `PUT` with current and stale `If-Match`, account export and document list during live editing; a document saved before it was ever opened live; a body that does not round-trip byte for byte | "Whole-document saves alongside live sessions": seal before content reads, 409 on any live edit since the client's version, a save reaching live clients as an update, the list not sealing | Cases matching | Zero mismatches |
+| C1 | Replicas converge | Randomised runs (below): N clients of mixed roles edit concurrently through a fault proxy that delays, cuts and stalls connections, while clients duplicate, reorder and replay their own frames and the server is killed and restarted; then the faults stop and every client reconnects. Implemented: 2 and 5 socket mixes (20 and 50 with `--heavy`), `--runs` per mix, a proxy per client, kills with `--server-cmd`, grants lowered and raised, saves and restores; O1 to O6 (O7 in C5). | O1 to O6 below | Runs failing any of O1 to O6 | Zero |
+| C2 | Merges keep what people meant | Scripted concurrent pairs through the server (move against restyle, move against resize, delete against edit, delete against connect, reparent against reparent into a cycle, group against move, label typing in one label, page removal against edits on it, undo of a delete against an edit). Implemented: the nine pairs, each against 03's rule and an offline merge of the same updates. | The merged document written with each scenario from 03's merge rules | Scenarios matching | Zero mismatches (03 decides every scenario) |
+| C3 | Nothing acknowledged is lost; the server holds up | Durability: SIGKILL at random moments, during compaction and during a history trim, then restart; load: documents, sockets and update rates stepped up to the A14 limits. Implemented: kills after acks, at random moments and after compaction (with `--server-cmd`), a trim with a stale client reset, a load step with latency; memory not measured. | O4; after restart the state equals the acknowledged state; latency and memory measured | Acknowledged updates lost; ack latency p50, p95, p99; broadcast latency; server memory per document | Zero lost; latency and memory thresholds after baseline (D20) |
+| C4 | Shared content cannot attack a reader | Hostile documents opened live by a second user: script and event-handler payloads in labels, links and metadata; external references in images and stylesheets; entity expansion and oversized input arriving as CRDT updates rather than files. Implemented: the server's side (payloads verbatim, `nosniff`, no fetch of named URLs, no entity expansion, oversized updates refused); the editor's side is EV-31. | None. Invariants: no script from a document executes; the client fetches nothing a document names without consent | Payloads succeeding | Zero |
+| C5 | History is trustworthy | Property runs over sealing, naming, thinning (test clock), restore and save, with live editing in between. Implemented: numbering, checkpoint and last-socket seal, naming, restore, authors, thinning, the 100 cap, access; one case not judged (the latest of an hour). | O7 below | Counterexamples | Zero |
+| C6 | The handshake and frames are as written | Every rule of "Route and authentication", "Frames", "Handshake", "Updates, acks and nacks" and "Close codes", one case each: refusals before the upgrade and their order, subprotocol, `hello` timing and shape, `welcome` fields, the sync frame, acks in order, `log_seq` null for a duplicate, `nack` `gap` for an update sent before its predecessor, close codes for each cause, keepalive. Implemented: one case per rule, 48 cases; two not judged (`seq` skipping, a long `client`). | 08 | Cases matching | Zero mismatches |
+| C7 | Refused updates never land | Each validation rule V1 to V7 broken alone by a raw Loro update from an editor; updates from a viewer, a commenter, a read token, an anonymous view link, after a role was lowered, under another socket's peer, under a retired peer. Implemented: V1 to V7 alone, read-only senders of each kind, foreign and retired peers, snapshots, order of checks, a losing operation; the V6 code not judged. | `reject` with the code of the first failing check, close 4409, the peer retired; O5 | Cases matching; leaked operations | Zero of either |
+| C8 | Access changes reach open sockets | Grant lowered, raised and removed; link revoked and expired (test clock); token revoked and expired; sign-out; idle expiry; account disabled and deleted; document deleted; owner disabled. Implemented: the table of "Roles during a session", 15 cases. | The table in "Roles during a session": the `role` message or close code within 1 s | Cases matching | Zero mismatches |
+| C9 | Presence is ephemeral and honest | Presence from each role; spoofed fields (`user`, `colour`, `kind` in a client message are ignored); anonymous sockets; rate (a client sending 100 per second); join and leave; a document reopened after everyone left. Implemented: 19 cases, including 100 a second and a reopened document. | 08 "Presence": delivery within 1 s, at most 10 per second per sender, identity from the server, colour rule, nothing in any version, export or snapshot | Cases matching | Zero mismatches |
+| C10 | Limits hold | Each row of "Limits (M3-11, A14)" reached and passed by one. Implemented: every row, 14 cases. | 08 | Cases matching | Zero mismatches |
+| C11 | Saves and live sessions agree | HTTP reads, `PUT` with current and stale `If-Match`, account export and document list during live editing; a document saved before it was ever opened live; a body that does not round-trip byte for byte. Implemented: 13 cases, including the account export. | "Whole-document saves alongside live sessions": seal before content reads, 409 on any live edit since the client's version, a save reaching live clients as an update, the list not sealing | Cases matching | Zero mismatches |
 | C12 | The editor follows the protocol | EV-31: the editor against the scripted server (`crates/editorjudge`); 19 cases, 20 with `--long` | Below | Cases matching | Zero mismatches; the reference client passes all and each of its 22 seeded faults fails at least one |
 
 ### Randomised runs (C1)
@@ -1548,6 +1548,29 @@ fail at least one. At least: `ack-before-commit`, `broadcast-before-validate`,
 `no-seal-on-read`, `put-ignores-live-edits`, `restore-rewrites`, `thinning-drops-named`,
 `presence-spoofable`, `presence-persisted`, `revoked-grant-keeps-socket`,
 `origin-not-checked`, `no-frame-cap`, `no-update-rate`, `no-socket-cap`.
+
+The stub has these 28 and 18 more (listed in `crates/syncjudge/README.md`).
+
+### Running the protocol judge
+
+Against a server (the owner runs this at merge; the judge's author never has):
+
+```bash
+cargo build --release -p diagrove-syncjudge -p diagrove-server
+target/release/diagrove-syncjudge env --public-url http://127.0.0.1:8080 --out judge.env
+# add DIAGROVE_DATABASE_URL (an empty database), DIAGROVE_DATA_DIR, DIAGROVE_STATIC_DIR
+# and DIAGROVE_SESSION_SECRET to judge.env, then:
+target/release/diagrove-syncjudge run --env judge.env --server-log server.log \
+  --server-cmd target/release/diagrove-server
+```
+
+`env` writes the auth judge's settings and `DIAGROVE_RATE_SYNC=120/60`. With
+`--server-cmd` the judge starts the server, kills and restarts it where a case needs
+that; without it, the server is started by hand and the kill cases are skipped. The
+summary ends `N of M cases pass; F fail; U not judged`. Against the stub:
+`run --stub [--fault <name>]...`, `run --seeded-faults`; `cargo test -p
+diagrove-syncjudge` runs the control and every fault. Options, the not-judged cases and
+what was found while writing it are in `crates/syncjudge/README.md`.
 
 ### EV-31: the editor against a scripted server
 
