@@ -25,7 +25,10 @@ diagrove-scene.workspace = true
 diagrove-shapes.workspace = true
 diagrove-style.workspace = true
 diagrove-text.workspace = true
+# The sync client compares version vectors and encodes them (08, "Frames").
+base64.workspace = true
 egui.workspace = true
+loro.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
@@ -38,6 +41,8 @@ wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
 js-sys.workspace = true
 web-sys = { workspace = true, features = [
+    "BeforeUnloadEvent",
+    "BinaryType",
     "Blob",
     "BlobPropertyBag",
     "Document",
@@ -53,6 +58,8 @@ web-sys = { workspace = true, features = [
     "HtmlElement",
     "HtmlInputElement",
     "Location",
+    "MessageEvent",
+    "CloseEvent",
     "Performance",
     "Request",
     "RequestCredentials",
@@ -60,6 +67,7 @@ web-sys = { workspace = true, features = [
     "RequestRedirect",
     "Response",
     "Url",
+    "WebSocket",
     "Window",
     "console",
 ] }

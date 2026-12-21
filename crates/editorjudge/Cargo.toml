@@ -1,0 +1,26 @@
+[package]
+name = "diagrove-editorjudge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Scripted sync server for the editor judge (docs/specs/12-evals.md, EV-31, C12)"
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-replica.workspace = true
+diagrove-geom.workspace = true
+diagrove-compat-drawio.workspace = true
+loro.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+sha1 = "0.11"
+getrandom = "0.4"
+
+[[bin]]
+name = "diagrove-editorjudge"
+path = "src/main.rs"
