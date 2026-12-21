@@ -235,6 +235,12 @@ headers on routes that return `.drawio` text ("Security"); `form-action 'self'` 
 CSP; creation, saves and uploads made with a token also count in the user's buckets
 ("Limits"); SVG images carry a policy that also blocks external fetches.
 
+Seventh amendment, 2026-12-21, from building and judging M3-10 (owner's decisions;
+one route added, no route changes its shape): `GET /api/links/{link}/images/{hash}`
+for view-link holders; who may bring an image into a document ("Images (M3-10)");
+how images count against quota; the read-back rule for files with repeated ids
+("Whole-document saves alongside live sessions").
+
 Fifth amendment, 2026-12-21, for real-time sync (M3-21; additions only, no existing route changes its
 shape): the sync WebSocket routes, the version history routes, two test routes, the
 error code `busy`, the rate bucket `SYNC` and the audit action `version_restored`, in
@@ -343,6 +349,7 @@ the document). Naming and restoring are state-changing: CSRF rules apply to sess
 | `DELETE /api/documents/{id}/links/{link}` | owner | 204 (revokes) |
 | `GET /s/{link}` | anyone | view link: the editor's page (its `index.html`), which loads `GET /api/links/{link}/document` and opens it read-only; edit link: sign-in if needed (302 to `/auth/{provider}/start` is not possible without a choice, so 302 to `/?signin=1&return_to=/s/{link}`), then an editor grant and 302 to `/?doc=<id>`; a revoked, expired or unknown link: 404 |
 | `GET /api/links/{link}/document` | anyone, for a live view link | the `.drawio` text read-only, with header `X-Diagrove-Title` and the raw-content headers (sixth amendment) |
+| `GET /api/links/{link}/images/{hash}` | anyone, for a live view link (seventh amendment) | an image in the image set of the link's document, with the same headers as `GET /api/images/{hash}`; an edit link, a revoked, expired or unknown link, or a hash not in the set: 404 |
 
 ### Tokens
 
@@ -701,7 +708,9 @@ The HTTP routes stay as they are; the CRDT is behind them.
   `create` and `save`, the exporter's output (`diagrove_compat_drawio::export`, default
   options) of the live document at the moment of sealing for `auto`, `restore` and
   named versions. The latest version's text is what every HTTP reader and the account
-  export get. Its import equals the live document at that moment; byte equality with
+  export get. Its import equals the live document at that moment, apart from elements
+  whose id repeats an earlier element's id in the same text (kept as written, 03, and
+  outside this rule; seventh amendment); byte equality with
   the export holds for `auto` and `restore` versions, and for a `save` whose body
   round-trips exactly (DC5).
 
@@ -754,11 +763,28 @@ replacement process (a redeploy) takes over within the clients' backoff.
 
 Images stay content-addressed and outside the CRDT; a document refers to one as
 `/api/images/<hash>` in a style value, as today. The set of images a document refers to,
-which decides who may read an image, is every image uploaded to it through
-`POST /api/documents/{id}/images` (added at upload, so live peers can load it at once)
-and every image a retained version's text refers to. It is recomputed when versions are
-thinned and when the document is deleted; images are counted against the owner's quota
-as today.
+which decides who may read an image, is:
+
+- every image uploaded to it through `POST /api/documents/{id}/images`, added at
+  upload so live peers can load it at once, and kept until the document is deleted,
+  whether or not any version refers to it;
+- every image a retained version's text refers to, under the rule below.
+
+An image a version's text refers to joins the set when that version is stored (a
+`save`, `create`, `restore` or a seal of live edits; not before, so an image named only
+in unsealed live edits is not yet in the set), and only if one of the people who made
+the change could read that image at that moment: through the set of another document
+they can view, or because they uploaded it. A change made with a token counts as its
+user's, within the token's documents. A reference that passes neither test adds
+nothing, as does a hash the server does not hold; the reference stays in the text
+(seventh amendment: knowing a hash does not grant the image).
+
+The set is recomputed when versions are thinned or removed by the cap, and when the
+document is deleted; an image no document's set holds any more is removed from storage.
+For the owner's byte quota, each distinct image in the sets of a user's owned documents
+counts once, whoever uploaded it. A save or a seal is never refused because of an image
+it refers to; the quota is checked on uploads and on stored versions as before. Versions
+stored before this rule existed are not scanned.
 
 ### Limits (M3-11, A14)
 
