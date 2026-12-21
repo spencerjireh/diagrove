@@ -195,7 +195,11 @@ the randomised runs leave out corpus files containing `<!--`. They also leave ou
 `<mxGraphModel>` files (no `<mxfile>` and `<diagram>`): the exporter keeps that form,
 which has no page name, so a page rename never reaches a sealed text. A sealed text then
 imports with the old name while the live document has the new one, against 08's "Its
-import equals the live document at that moment"; any server that follows 08 shows it. `examples/honest.rs` runs
+import equals the live document at that moment"; any server that follows 08 shows it.
+And they leave out files with an element whose id repeats an earlier one's on the same
+page (the importer reports each): 08's seventh amendment keeps those as written and
+outside that rule, so no save of one can be judged by reading it back. No corpus file
+has one today. `examples/honest.rs` runs
 the validator over the generator on the corpus to show these
 (`cargo run --release -p diagrove-syncjudge --example honest -- corpus/judge/roundtrip 40`).
 

@@ -96,12 +96,17 @@ fn corpus() -> Vec<PathBuf> {
     // rewrites its passthrough, which V4 refuses. So are bare
     // `<mxGraphModel>` files: the exporter keeps that form, which has no
     // page name, so a rename never reaches a sealed text (see the README).
+    // So are files with an element whose id repeats an earlier one's: 08
+    // (seventh amendment) keeps those as written and outside the rule that a
+    // version's import equals the live document, so a save of one cannot be
+    // judged by reading it back.
     out.retain(|p| {
         p.extension().is_some_and(|e| e == "drawio")
             && std::fs::read(p).is_ok_and(|b| {
                 !b.windows(4).any(|w| w == b"<!--")
                     && b.windows(7).any(|w| w == b"<mxfile")
                     && b.len() < 400_000
+                    && !repeats_an_id(&b)
             })
     });
     out.sort();
@@ -806,6 +811,17 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
     Ok(())
 }
 
+/// Whether the importer met an element whose id repeats an earlier
+/// element's on the same page (it reports each as a warning and keeps the
+/// element out of the model).
+fn repeats_an_id(text: &[u8]) -> bool {
+    diagrove_compat_drawio::import(text).is_ok_and(|i| {
+        i.warnings
+            .iter()
+            .any(|w| w.message.starts_with("duplicate cell id"))
+    })
+}
+
 /// `s` escaped for an XML attribute value.
 fn xml_attr(s: &str) -> String {
     s.replace('&', "&amp;")
@@ -924,4 +940,20 @@ pub fn cases() -> Vec<Case> {
             },
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_repeated_id_is_seen() {
+        let page = |cells: &str| {
+            format!("<mxfile><diagram id=\"p\" name=\"P\"><mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>{cells}</root></mxGraphModel></diagram></mxfile>")
+        };
+        let cell =
+            "<mxCell id=\"a\" vertex=\"1\" parent=\"1\"><mxGeometry as=\"geometry\"/></mxCell>";
+        assert!(!super::repeats_an_id(page(cell).as_bytes()));
+        assert!(super::repeats_an_id(
+            page(&format!("{cell}{cell}")).as_bytes()
+        ));
+    }
 }
