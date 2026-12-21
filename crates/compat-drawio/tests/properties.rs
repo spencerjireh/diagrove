@@ -820,3 +820,27 @@ fn new_document_is_plain_draw_io_xml() {
         )
     );
 }
+
+/// A damaged file the property test found (CI, 2026-12-21): a colon inserted before
+/// an element name, `<:mxGraphModel>` closed by `</mxGraphModel>`. The validating
+/// parse accepts it, so the tokenizer must too; the import then either succeeds and
+/// round-trips or fails for another reason.
+#[test]
+fn empty_prefix_start_tag_is_tokenized() {
+    let text: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mxfile\tpages = '2'  host='Electron'  compressed= 'true'  agent='>&quot;'\tversion = '24.7.17'><!-- <mxCell id=\"x\"/> --><diagram\tname = 'Page-1'\tid='x y'><mxGraphModel xmlns:x=\"urn:x\"\tpageHeight= 'Infinity'  dx = ''> <root\tx:r= '1'><?mx a=\"1\"?><object id=\"w\" label=\"no cell\"/>\n    <?pi d?><mxCell\tvisible='0'\tvalue='é&lt;&#10;'  target='c3'  connectable= 'false'  Value='a&quot;&amp;'  x:bar= '&amp;lt;a'/><stranger id=\"s\"><mxCell id=\"inside\"/></stranger><?mx a=\"1\"?><mxCell  edge= '0' value = \"> 😀&#xA; \"\tx:bar = \"\" visible= '1'  Value = \"\" />\r\n  </root> </mxGraphModel ></diagram>\t<diagram id = 'p'  name= \"\"><mxGraphModel xmlns:x=\"urn:x\" grid='1' gridSize='10' pageWidth='0' pageHeight='0' page='1' math='1' dx='0' background='#ffffff' x:m='' shadow='1'><root x:r='1'></root></mxGraphModel></diagram></mxfile>";
+    let mut bytes = text.as_bytes().to_vec();
+    let at = 2755 % bytes.len();
+    bytes.insert(at, b':');
+    let at = 18022 % bytes.len();
+    let other = 70 % bytes.len();
+    bytes.swap(at, other);
+    let text = String::from_utf8(bytes).unwrap();
+    assert!(text.contains("<:mxGraphModel"));
+    match import_str(&text) {
+        Ok(_) => check_round_trip(&text).unwrap(),
+        Err(e) => assert!(
+            !matches!(e, diagrove_compat_drawio::ImportError::Tokens),
+            "valid XML was not tokenized"
+        ),
+    }
+}
