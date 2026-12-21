@@ -229,7 +229,10 @@ impl Stub {
         d.sealed_log_seq = d.log_seq;
         d.first_unsealed = None;
         d.updated = now;
+        let before = d.versions.len();
         cap_versions(d);
+        let thinned = d.versions.len() < before;
+        self.images_after_version(d, thinned);
         self.limit_check(st, id);
         true
     }
@@ -240,7 +243,7 @@ impl Stub {
         let Some(d) = st.docs.get(id) else { return };
         let owner = d.owner.clone();
         let big = d.latest().text.len() > proto::MAX_SEALED;
-        let (_, bytes) = super::usage(st, &owner);
+        let (_, bytes) = super::usage(self, st, &owner);
         let over = bytes > self.setup.quota_bytes;
         let ro = if big {
             Some("too_large")
@@ -372,7 +375,10 @@ impl Stub {
         d.sealed_log_seq = d.log_seq;
         d.first_unsealed = None;
         d.updated = now;
+        let before = d.versions.len();
         cap_versions(d);
+        let thinned = d.versions.len() < before;
+        self.images_after_version(d, thinned);
         self.limit_check(st, id);
         Ok(n)
     }
@@ -447,6 +453,7 @@ impl Stub {
             }
         }
         d.versions = out;
+        self.images_after_thinning(d);
     }
 
     #[allow(clippy::too_many_arguments)]

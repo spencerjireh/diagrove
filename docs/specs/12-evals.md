@@ -1471,6 +1471,7 @@ sync client exist. Two independent harnesses (D18), both built:
 | C10 | Limits hold | Each row of "Limits (M3-11, A14)" reached and passed by one. Implemented: every row, 14 cases. | 08 | Cases matching | Zero mismatches |
 | C11 | Saves and live sessions agree | HTTP reads, `PUT` with current and stale `If-Match`, account export and document list during live editing; a document saved before it was ever opened live; a body that does not round-trip byte for byte. Implemented: 13 cases, including the account export. | "Whole-document saves alongside live sessions": seal before content reads, 409 on any live edit since the client's version, a save reaching live clients as an update, the list not sealing | Cases matching | Zero mismatches |
 | C12 | The editor follows the protocol | EV-31: the editor against the scripted server (`crates/editorjudge`); 19 cases, 20 with `--long` | Below | Cases matching | Zero mismatches; the reference client passes all and each of its 22 seeded faults fails at least one |
+| C13 | A document's images follow it | 08 "Images (M3-10)": which images are in a document's set (uploads, at once; images retained versions' text refers to, through live updates and saves), recomputation when versions are thinned and when the document is deleted, reading for each role, token and outsider, uploading for each role, quota (a repeated upload, an upload past the quota, images counted at the seal). Implemented (EV-19): 15 cases, four not judged. | 08 | Cases matching | Zero mismatches |
 
 ### Randomised runs (C1)
 
@@ -1549,7 +1550,7 @@ fail at least one. At least: `ack-before-commit`, `broadcast-before-validate`,
 `presence-spoofable`, `presence-persisted`, `revoked-grant-keeps-socket`,
 `origin-not-checked`, `no-frame-cap`, `no-update-rate`, `no-socket-cap`.
 
-The stub has these 28 and 18 more (listed in `crates/syncjudge/README.md`).
+The stub has these 28 and 28 more, ten of them for C13 (listed in `crates/syncjudge/README.md`).
 
 ### Running the protocol judge
 

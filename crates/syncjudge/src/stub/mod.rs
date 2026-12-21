@@ -8,12 +8,13 @@
 
 pub mod diff;
 pub mod fault;
+mod images;
 mod live;
 mod net;
 mod sock;
 pub mod validate;
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::net::TcpListener;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Sender;
@@ -177,6 +178,11 @@ pub(crate) struct Doc {
     /// Log rows acknowledged but not committed (`ack-before-commit`).
     pub uncommitted: Vec<(Instant, LogRow)>,
     pub sealed_log_seq: u64,
+    // Images (08 "Images (M3-10)").
+    pub uploads: BTreeSet<String>,
+    pub image_set: BTreeSet<String>,
+    /// Bytes counted again for re-uploads (`duplicate-upload-counted`).
+    pub extra_counted: u64,
 }
 
 impl Doc {
@@ -230,6 +236,8 @@ pub(crate) struct State {
     pub rng: Rng,
     pub next_socket: u64,
     pub last_thin: i64,
+    pub images: HashMap<String, images::Image>,
+    pub ghosts: Vec<images::Ghost>,
 }
 
 impl State {
@@ -271,15 +279,16 @@ fn title_header(s: &str) -> String {
     http::encode(s)
 }
 
-/// The quota of 08 "Limits": every stored version of every owned document.
-pub(crate) fn usage(st: &State, user: &str) -> (u64, u64) {
+/// The quota of 08 "Limits": every stored version of every owned document,
+/// plus images.
+pub(crate) fn usage(stub: &Stub, st: &State, user: &str) -> (u64, u64) {
     let mut docs = 0;
     let mut bytes = 0;
     for d in st.docs.values().filter(|d| d.owner == user) {
         docs += 1;
         bytes += d.versions.iter().map(|v| v.text.len() as u64).sum::<u64>();
     }
-    (docs, bytes)
+    (docs, bytes + stub.image_bytes(st, user))
 }
 
 enum Caller {
@@ -313,6 +322,8 @@ impl Stub {
                 rng: Rng::new(Rng::fresh_seed()),
                 next_socket: 1,
                 last_thin: system_now(),
+                images: HashMap::new(),
+                ghosts: Vec::new(),
             }),
             down: AtomicBool::new(false),
             public,
@@ -568,7 +579,7 @@ impl Stub {
                     .as_ref()
                     .and_then(|s| st.sessions.get(s))
                     .map(|s| s.csrf.clone());
-                let (docs, bytes) = usage(st, &user);
+                let (docs, bytes) = usage(self, st, &user);
                 Response::json(
                     200,
                     &json!({"id": u.id, "email": u.email, "name": u.name, "avatar_url": null,
@@ -670,7 +681,7 @@ impl Stub {
                         return err(403, "forbidden", "token cannot create");
                     }
                 }
-                let (docs, bytes) = usage(st, &user);
+                let (docs, bytes) = usage(self, st, &user);
                 if docs >= self.setup.quota_documents
                     || bytes + r.body.len() as u64 > self.setup.quota_bytes
                 {
@@ -717,9 +728,28 @@ impl Stub {
                         readonly: None,
                         uncommitted: Vec::new(),
                         sealed_log_seq: 0,
+                        uploads: BTreeSet::new(),
+                        image_set: BTreeSet::new(),
+                        extra_counted: 0,
                     },
                 );
+                if let Some(d) = st.docs.get_mut(&id) {
+                    self.images_after_version(d, false);
+                }
                 Response::json(201, &json!({"id": id, "version": 1}))
+            }
+            ("GET", ["api", "images", h]) => {
+                let h = h.to_ascii_lowercase();
+                let readable = |doc: &str| match token {
+                    Some(i) => self.token_role(st, i, doc).is_some(),
+                    None => self.role_of(st, doc, &user).is_some(),
+                };
+                let person = if token.is_none() {
+                    Some(user.as_str())
+                } else {
+                    None
+                };
+                self.read_image(st, &h, readable, person)
             }
             ("GET", ["api", "documents"]) => {
                 let ids: Vec<String> = st.docs.keys().cloned().collect();
@@ -859,6 +889,7 @@ impl Stub {
                     Err(resp) => resp,
                 }
             }
+            ("POST", ["images"]) => self.upload(st, r, id, role, edit_token),
             ("PATCH", []) => {
                 if !editor || !edit_token {
                     return err(403, "forbidden", "editors only");
@@ -878,6 +909,7 @@ impl Stub {
                 if role != Role::Owner || is_token {
                     return err(403, "forbidden", "owner only");
                 }
+                self.images_on_delete(st, id);
                 st.docs.remove(id);
                 st.grants.retain(|g| g.doc != id);
                 Response::new(204)

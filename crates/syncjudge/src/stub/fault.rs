@@ -51,6 +51,17 @@ pub enum Fault {
     NoAckOrder,
     TokenIsPerson,
     ExpiredLinkKeepsSocket,
+    // Images (08 "Images (M3-10)").
+    UploadJoinsAtSeal,
+    SetFromUploadsOnly,
+    SetFromLatestOnly,
+    NoRecomputeOnThinning,
+    NoRecomputeOnDelete,
+    ImageReadableByAnyone,
+    ViewerMayUpload,
+    RefusedUploadStored,
+    ImagesNotCounted,
+    DuplicateUploadCounted,
 }
 
 pub const FAULTS: &[(Fault, &str, &str)] = &[
@@ -280,6 +291,56 @@ pub const FAULTS: &[(Fault, &str, &str)] = &[
         "expired-link-keeps-socket",
         "a link passing its expiry leaves its sockets open",
     ),
+    (
+        Fault::UploadJoinsAtSeal,
+        "upload-joins-at-seal",
+        "an uploaded image joins the document's image set only at the next seal",
+    ),
+    (
+        Fault::SetFromUploadsOnly,
+        "set-from-uploads-only",
+        "the image set holds uploads only, not images a version's text refers to",
+    ),
+    (
+        Fault::SetFromLatestOnly,
+        "set-from-latest-only",
+        "the image set follows the latest version's text, not every retained version",
+    ),
+    (
+        Fault::NoRecomputeOnThinning,
+        "no-recompute-on-thinning",
+        "thinning versions leaves the image set as it was",
+    ),
+    (
+        Fault::NoRecomputeOnDelete,
+        "no-recompute-on-delete",
+        "a deleted document's images stay readable by those who could read it",
+    ),
+    (
+        Fault::ImageReadableByAnyone,
+        "image-readable-by-anyone",
+        "any signed-in caller may read any stored image",
+    ),
+    (
+        Fault::ViewerMayUpload,
+        "viewer-may-upload",
+        "viewers, commenters and read tokens may upload images",
+    ),
+    (
+        Fault::RefusedUploadStored,
+        "refused-upload-stored",
+        "an upload refused for the quota still joins the image set",
+    ),
+    (
+        Fault::ImagesNotCounted,
+        "images-not-counted",
+        "images are left out of the owner's byte quota",
+    ),
+    (
+        Fault::DuplicateUploadCounted,
+        "duplicate-upload-counted",
+        "uploading the same image again to a document counts it again",
+    ),
 ];
 
 pub fn by_name(name: &str) -> Option<Fault> {
@@ -347,6 +408,16 @@ pub fn caught_by(f: Fault) -> &'static str {
         "no-ack-order" => "nack gap",
         "token-is-person" => "a token socket is an agent",
         "expired-link-keeps-socket" => "a link passing its expiry",
+        "upload-joins-at-seal" => "readable at once by an open viewer",
+        "set-from-uploads-only" => "an image a live update refers to",
+        "set-from-latest-only" => "while a retained version refers to it",
+        "no-recompute-on-thinning" => "after thinning removes the last version",
+        "no-recompute-on-delete" => "deleting the document",
+        "image-readable-by-anyone" => "not readable by a user without access",
+        "viewer-may-upload" => "may not upload",
+        "refused-upload-stored" => "upload over the byte quota",
+        "images-not-counted" => "images count at the seal",
+        "duplicate-upload-counted" => "the same image twice",
         _ => "",
     }
 }

@@ -32,7 +32,7 @@ fn the_control_passes_every_case() {
         .collect();
     assert!(fails.is_empty(), "the control fails:\n{}", fails.join("\n"));
     for row in [
-        "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11",
+        "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C13",
     ] {
         assert!(
             run.results
