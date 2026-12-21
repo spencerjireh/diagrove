@@ -67,6 +67,11 @@ pub struct Seal<'a> {
     pub authors: Value,
     pub author_id: Option<&'a str>,
     pub token_id: Option<&'a str>,
+    /// The images the content refers to (08 "Images"); only those one of `readers`
+    /// could read join the document's set.
+    pub images: &'a [String],
+    /// The people who made the change: (user, token) pairs.
+    pub readers: &'a [(Option<String>, Option<String>)],
     pub now: Time,
     /// Most versions kept (`DIAGROVE_HISTORY_VERSIONS`).
     pub keep: i64,
@@ -286,10 +291,11 @@ impl Store {
             insert_update(&mut *tx, a).await?;
         }
         let next = current + 1;
+        let images = history::admit_images(&mut tx, s.images, s.readers).await?;
         sqlx::query(
             "INSERT INTO document_versions (document_id, version, content, size, created_at, \
-             author_id, token_id, kind, restored_from, log_seq, vv, authors) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+             author_id, token_id, kind, restored_from, log_seq, vv, authors, images) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         )
         .bind(s.document_id)
         .bind(next)
@@ -303,6 +309,7 @@ impl Store {
         .bind(s.log_seq)
         .bind(s.vv)
         .bind(&s.authors)
+        .bind(&images)
         .execute(&mut *tx)
         .await?;
         sqlx::query(
@@ -315,6 +322,7 @@ impl Store {
         .execute(&mut *tx)
         .await?;
         history::cap(&mut tx, s.document_id, s.keep).await?;
+        history::recompute_images(&mut tx, s.document_id).await?;
         tx.commit().await?;
         Ok(Some(next))
     }

@@ -28,9 +28,10 @@ const CHECKPOINT: time::Duration = time::Duration::minutes(10);
 const IDLE_TRIM: time::Duration = time::Duration::minutes(10);
 const TRIM_MIN_BYTES: usize = 8 << 20;
 const TICK: Duration = Duration::from_millis(50);
-/// Presence goes to others at most 10 times a second per sender (08 "Presence"). 110 ms
-/// apart keeps any one-second window to 10 even at its ends.
-const PRESENCE_EVERY: Duration = Duration::from_millis(110);
+/// Presence goes to others at most 10 times a second per sender (08 "Presence"). 150 ms
+/// apart leaves room for delivery to bunch a few messages without a reader seeing
+/// more than 10 in a second.
+const PRESENCE_EVERY: Duration = Duration::from_millis(150);
 
 const COLOURS: [&str; 12] = [
     "#d1495b", "#edae49", "#00798c", "#30638e", "#6a4c93", "#2a9d8f", "#e76f51", "#8ab17d",
@@ -891,6 +892,7 @@ impl Actor {
             return Ok(());
         }
         let text = diagrove_compat_drawio::export(&self.live.document());
+        let readers: Vec<_> = self.authors.iter().cloned().collect();
         let v = self
             .state
             .store
@@ -898,6 +900,8 @@ impl Actor {
                 Seal {
                     document_id: &self.id,
                     content: &text,
+                    images: &crate::images::refs(&text),
+                    readers: &readers,
                     kind: "auto",
                     restored_from: None,
                     log_seq: self.log_seq,
@@ -1187,6 +1191,7 @@ impl Actor {
         let now = self.state.clock.now();
         let mut authors = self.authors.clone();
         authors.insert((Some(p.user.id.clone()), p.token_id().map(str::to_owned)));
+        let readers: Vec<_> = authors.iter().cloned().collect();
         let authors_json = Value::Array(
             authors
                 .iter()
@@ -1218,6 +1223,8 @@ impl Actor {
                 Seal {
                     document_id: &self.id,
                     content: &req.text,
+                    images: &crate::images::refs(&req.text),
+                    readers: &readers,
                     kind: "save",
                     restored_from: None,
                     log_seq,
@@ -1286,6 +1293,7 @@ impl Actor {
         let now = self.state.clock.now();
         let mut authors = self.authors.clone();
         authors.insert((Some(p.user.id.clone()), p.token_id().map(str::to_owned)));
+        let readers: Vec<_> = authors.iter().cloned().collect();
         let authors_json = Value::Array(
             authors
                 .iter()
@@ -1308,6 +1316,8 @@ impl Actor {
                 Seal {
                     document_id: &self.id,
                     content: &content,
+                    images: &crate::images::refs(&content),
+                    readers: &readers,
                     kind: "restore",
                     restored_from: Some(from),
                     log_seq,

@@ -317,7 +317,16 @@ pub async fn create(
     let now = state.clock.now();
     let version = state
         .store
-        .create_document(&id, &p.user.id, &title, text, &p.user.id, p.token_id(), now)
+        .create_document(
+            &id,
+            &p.user.id,
+            &title,
+            text,
+            &p.user.id,
+            p.token_id(),
+            &crate::images::refs(text),
+            now,
+        )
         .await?;
     audit::by(
         &state,
@@ -529,7 +538,7 @@ pub async fn upload_image(
     }
     state
         .store
-        .attach_image(&id, &hash, &bytes, mime, state.clock.now())
+        .attach_image(&id, &p.user.id, &hash, &bytes, mime, state.clock.now())
         .await?;
     audit::by(
         &state,
@@ -584,7 +593,27 @@ pub async fn image(
     if !allowed {
         return Err(ApiError::not_found());
     }
-    let bytes = state.store.read_image(&hash).await?;
+    image_response(&state, &img).await
+}
+
+/// `GET /api/links/{link}/images/{hash}` (seventh amendment): an image in the image set
+/// of a live view link's document.
+pub async fn link_image(
+    State(state): State<AppState>,
+    Path((link_id, hash)): Path<(String, String)>,
+    PublicAuth(p, _): PublicAuth,
+) -> ApiResult<Response> {
+    let (link, _) = live_view_link(&state, &link_id, p.is_some()).await?;
+    let img = state
+        .store
+        .document_image(&link.document_id, &hash)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    image_response(&state, &img).await
+}
+
+async fn image_response(state: &AppState, img: &diagrove_store::Image) -> ApiResult<Response> {
+    let bytes = state.store.read_image(&img.hash).await?;
     let mut r = (StatusCode::OK, bytes).into_response();
     let h = r.headers_mut();
     h.insert(

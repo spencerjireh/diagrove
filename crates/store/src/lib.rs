@@ -568,10 +568,13 @@ impl Store {
         content: &str,
         author_id: &str,
         token_id: Option<&str>,
+        images: &[String],
         now: Time,
     ) -> Result<i64> {
         let size = content.len() as i64;
         let mut tx = self.pool.begin().await?;
+        let readers = [(Some(author_id.to_owned()), token_id.map(str::to_owned))];
+        let images = history::admit_images(&mut tx, images, &readers).await?;
         sqlx::query(
             "INSERT INTO documents (id, owner_id, title, current_version, size, created_at, updated_at) \
              VALUES ($1, $2, $3, 1, $4, $5, $5)",
@@ -584,8 +587,8 @@ impl Store {
         .execute(&mut *tx)
         .await?;
         sqlx::query(
-            "INSERT INTO document_versions (document_id, version, content, size, created_at, author_id, token_id, kind) \
-             VALUES ($1, 1, $2, $3, $4, $5, $6, 'create')",
+            "INSERT INTO document_versions (document_id, version, content, size, created_at, author_id, token_id, kind, images) \
+             VALUES ($1, 1, $2, $3, $4, $5, $6, 'create', $7)",
         )
         .bind(id)
         .bind(content)
@@ -593,8 +596,10 @@ impl Store {
         .bind(now)
         .bind(author_id)
         .bind(token_id)
+        .bind(&images)
         .execute(&mut *tx)
         .await?;
+        history::recompute_images(&mut tx, id).await?;
         tx.commit().await?;
         Ok(1)
     }
@@ -1063,6 +1068,7 @@ impl Store {
     pub async fn attach_image(
         &self,
         document_id: &str,
+        uploaded_by: &str,
         hash: &str,
         bytes: &[u8],
         mime: &str,
@@ -1080,11 +1086,15 @@ impl Store {
         .bind(now)
         .execute(&mut *tx)
         .await?;
+        // An upload stays in the document's image set for its life (08 "Images").
         sqlx::query(
-            "INSERT INTO document_images (document_id, hash) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+            "INSERT INTO document_images (document_id, hash, uploaded, uploaded_by) VALUES ($1, $2, TRUE, $3) \
+             ON CONFLICT (document_id, hash) DO UPDATE SET uploaded = TRUE, \
+             uploaded_by = coalesce(document_images.uploaded_by, $3)",
         )
         .bind(document_id)
         .bind(hash)
+        .bind(uploaded_by)
         .execute(&mut *tx)
         .await?;
         tx.commit().await?;
@@ -1124,6 +1134,19 @@ impl Store {
         .await?)
     }
 
+    /// An image in a document's image set.
+    pub async fn document_image(&self, document_id: &str, hash: &str) -> Result<Option<Image>> {
+        Ok(sqlx::query_as(
+            "SELECT i.hash, i.size, i.mime FROM document_images di JOIN images i ON i.hash = di.hash \
+             JOIN documents d ON d.id = di.document_id \
+             WHERE di.document_id = $1 AND di.hash = $2 AND d.deleted_at IS NULL",
+        )
+        .bind(document_id)
+        .bind(hash)
+        .fetch_optional(&self.pool)
+        .await?)
+    }
+
     /// Live documents that reference an image.
     pub async fn documents_using_image(&self, hash: &str) -> Result<Vec<String>> {
         let rows: Vec<(String,)> = sqlx::query_as(
@@ -1140,7 +1163,7 @@ impl Store {
         Ok(self.images.read(hash).await?)
     }
 
-    async fn remove_orphan_images(&self) -> Result<u64> {
+    pub(crate) async fn remove_orphan_images(&self) -> Result<u64> {
         let orphans: Vec<(String,)> = sqlx::query_as(
             "DELETE FROM images i WHERE NOT EXISTS \
              (SELECT 1 FROM document_images di WHERE di.hash = i.hash) RETURNING hash",
