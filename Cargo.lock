@@ -1019,6 +1019,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagrove-editorjudge"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "clap",
+ "diagrove-compat-drawio",
+ "diagrove-geom",
+ "diagrove-replica",
+ "getrandom 0.4.4",
+ "loro",
+ "serde_json",
+ "sha1",
+]
+
+[[package]]
 name = "diagrove-export"
 version = "0.1.0"
 dependencies = [
