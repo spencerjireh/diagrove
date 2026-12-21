@@ -186,7 +186,11 @@ follows 08 rejects them and the editor would be reset:
    (V4, and V1 for the entry).
 
 And `DeleteElements` in a file whose cells carry XML comments rewrites a node's `pt`, so
-the randomised runs leave out corpus files containing `<!--`. `examples/honest.rs` runs
+the randomised runs leave out corpus files containing `<!--`. They also leave out bare
+`<mxGraphModel>` files (no `<mxfile>` and `<diagram>`): the exporter keeps that form,
+which has no page name, so a page rename never reaches a sealed text. A sealed text then
+imports with the old name while the live document has the new one, against 08's "Its
+import equals the live document at that moment"; any server that follows 08 shows it. `examples/honest.rs` runs
 the validator over the generator on the corpus to show these
 (`cargo run --release -p diagrove-syncjudge --example honest -- corpus/judge/roundtrip 40`).
 

@@ -93,11 +93,16 @@ fn corpus() -> Vec<PathBuf> {
         .map(|r| r.filter_map(|e| e.ok().map(|e| e.path())).collect())
         .unwrap_or_default();
     // Files with XML comments are left out: deleting an element in one
-    // rewrites its passthrough, which V4 refuses (see the README).
+    // rewrites its passthrough, which V4 refuses. So are bare
+    // `<mxGraphModel>` files: the exporter keeps that form, which has no
+    // page name, so a rename never reaches a sealed text (see the README).
     out.retain(|p| {
         p.extension().is_some_and(|e| e == "drawio")
-            && std::fs::read(p)
-                .is_ok_and(|b| !b.windows(4).any(|w| w == b"<!--") && b.len() < 400_000)
+            && std::fs::read(p).is_ok_and(|b| {
+                !b.windows(4).any(|w| w == b"<!--")
+                    && b.windows(7).any(|w| w == b"<mxfile")
+                    && b.len() < 400_000
+            })
     });
     out.sort();
     out
@@ -622,9 +627,13 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         let r = super::need(m.client.replica.as_ref(), "a replica")?;
         super::ensure!(
             r.same_state(fr),
-            "O1: {} ({:?}) did not converge with the fresh client",
+            "O1: {} ({:?}) did not converge with the fresh client (open {}, vv {:?}, fresh vv {:?}; {})",
             m.client.name,
-            m.kind
+            m.kind,
+            m.client.is_open(),
+            m.client.vv(),
+            fresh.vv(),
+            docs::difference(r.document(), &fdoc)
         );
         super::ensure!(
             docs::same(r.document(), &fdoc),
@@ -637,12 +646,19 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
     let d = run.doc.clone();
     let (etag, text) = ctx.read(&mut run.owner, &d)?;
     let got = super::need(docs::import(&text), "O2: the read imports")?;
-    super::ensure!(
-        docs::same(&got, &fdoc),
-        "O2: the read differs from the converged document: {}",
-        docs::difference(&got, &fdoc)
-    );
     let versions = ctx.versions(&mut run.owner, &d)?;
+    if !docs::same(&got, &fdoc) {
+        let kinds: Vec<String> = versions
+            .iter()
+            .map(|v| format!("{}:{}", v["version"], v["kind"].as_str().unwrap_or("?")))
+            .collect();
+        return super::fail(format!(
+            "O2: the read (version {etag}; versions {}) differs from the converged document: {}; storage {}",
+            kinds.join(" "),
+            docs::difference(&got, &fdoc),
+            ctx.storage(&d).map(|v| v.to_string()).unwrap_or_default()
+        ));
+    }
     let latest = versions
         .iter()
         .find(|v| v["version"].as_u64() == Some(etag))
