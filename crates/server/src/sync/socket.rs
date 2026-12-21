@@ -283,10 +283,21 @@ pub(crate) async fn serve(state: AppState, info: ConnInfo, ws: WebSocket, slot: 
     let mut frames = Rate::new(30.0, 120.0);
     let mut bytes = Rate::new(2.0 * 1024.0 * 1024.0, 8.0 * 1024.0 * 1024.0);
     let mut presence = Rate::new(20.0, 40.0);
+    // While the server holds back reading for the rate, frames queue on the socket. A
+    // queued frame has been waiting since the hold began, not since it is read, so
+    // the 10 s of 08 "Limits" count from there. The hold ends when the next frame is
+    // not already waiting to be read.
+    let mut held_since: Option<Instant> = None;
     loop {
-        let next = tokio::select! {
-            _ = done.changed() => break,
-            r = tokio::time::timeout(SILENCE, stream.next()) => r,
+        let next = match futures_util::FutureExt::now_or_never(stream.next()) {
+            Some(r) => Ok(r),
+            None => {
+                held_since = None;
+                tokio::select! {
+                    _ = done.changed() => break,
+                    r = tokio::time::timeout(SILENCE, stream.next()) => r,
+                }
+            }
         };
         let msg = match next {
             Err(_) => {
@@ -348,11 +359,12 @@ pub(crate) async fn serve(state: AppState, info: ConnInfo, ws: WebSocket, slot: 
                 // Backpressure: stop reading until the frame fits the rate.
                 let n = b.len() as f64;
                 let wait = frames.wait(1.0).max(bytes.wait(n));
-                if wait > RATE_WAIT {
-                    out.close(4429, "rate_limited");
-                    break;
-                }
                 if !wait.is_zero() {
+                    let since = *held_since.get_or_insert_with(Instant::now);
+                    if since.elapsed() + wait > RATE_WAIT {
+                        out.close(4429, "rate_limited");
+                        break;
+                    }
                     tokio::time::sleep(wait).await;
                 }
                 frames.take(1.0);

@@ -941,3 +941,57 @@ async fn new_sockets_are_rate_limited() {
     s.grant(&owner, &doc, &other.email, "viewer").await;
     assert!(open(&s, &path, Who::Browser(&other)).await.is_ok());
 }
+
+/// 08 "Limits": the server stops reading a socket over the update rate; a frame that
+/// has waited more than 10 s (counted from when the backlog began, not from when the
+/// server reads it) closes 4429.
+#[tokio::test]
+async fn a_backlog_over_the_rate_closes() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&owner)).await;
+    move_a(&mut a.replica, 1.0);
+    let u = a.replica.take_updates().remove(0);
+    // 480 frames at once: the last of them waits (480 - 120) / 30 = 12 s.
+    for _ in 0..480 {
+        a.send_raw(&u).await;
+    }
+    let t = std::time::Instant::now();
+    let code = loop {
+        match next_within(&mut a.ws, Duration::from_secs(20)).await {
+            Some(Frame::Closed(c)) => break c,
+            Some(_) => {}
+            None => panic!("no close within 20 s"),
+        }
+    };
+    assert_eq!(code, Some(4429));
+    assert!(t.elapsed() < Duration::from_secs(12), "{:?}", t.elapsed());
+}
+
+/// 08 "Limits": a client that spends its burst and then keeps under the rate is held
+/// back but never closed.
+#[tokio::test]
+async fn keeping_under_the_rate_is_not_closed() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&owner)).await;
+    move_a(&mut a.replica, 1.0);
+    let u = a.replica.take_updates().remove(0);
+    for _ in 0..120 {
+        a.send_raw(&u).await;
+    }
+    // 12 s at 28 frames per second.
+    let mut tick = tokio::time::interval(Duration::from_millis(1000 / 28));
+    for _ in 0..(12 * 28) {
+        tick.tick().await;
+        a.send_raw(&u).await;
+        a.drain().await;
+    }
+    a.until(|c| c.pending == 0).await;
+}
