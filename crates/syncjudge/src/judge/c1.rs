@@ -294,11 +294,24 @@ impl Run<'_> {
                 let Ok((v, text)) = self.ctx.read(&mut self.owner, &d) else {
                     return;
                 };
-                let Some(mut doc) = docs::import(&text) else {
+                let Some(doc) = docs::import(&text) else {
                     return;
                 };
-                let _ = &mut doc;
-                let body = diagrove_compat_drawio::export(&doc).replace("</root>", "<mxCell id=\"saved-by-put\" value=\"put\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></root>");
+                // A valid body: one new shape on the first page's first layer
+                // (the layer is not always `1` in corpus files).
+                let Some(layer) = doc
+                    .pages
+                    .first()
+                    .and_then(|p| p.layers().first().map(|l| l.id.clone()))
+                else {
+                    return;
+                };
+                let n = self.faults.get("puts").copied().unwrap_or(0);
+                let cell = format!(
+                    "<mxCell id=\"saved-by-put-{n}\" value=\"put\" vertex=\"1\" parent=\"{}\"><mxGeometry width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></root>",
+                    xml_attr(&layer)
+                );
+                let body = diagrove_compat_drawio::export(&doc).replacen("</root>", &cell, 1);
                 let r = self.ctx.put(&mut self.owner, &d, v, body.as_bytes());
                 self.fault("puts");
                 self.note(format!("PUT at version {v}: {}", r.status));
@@ -769,6 +782,14 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         );
     }
     Ok(())
+}
+
+/// `s` escaped for an XML attribute value.
+fn xml_attr(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
 }
 
 /// What a forged update of `hostile_update` writes, if a state holds any of
