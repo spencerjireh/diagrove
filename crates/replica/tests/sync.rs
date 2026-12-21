@@ -633,6 +633,28 @@ fn serve(start: &Replica, clients: usize, steps: &[(usize, u8, Seed)]) {
     }
 }
 
+/// Found by `honest_clients_pass` in CI: two edges, a new layer, then an element
+/// reparented into that layer, all offline and flushed at the end.
+#[test]
+fn honest_reparent_into_a_new_layer_passes() {
+    let s = |kind: u8, a: usize, b: usize, flag: bool| Seed {
+        kind,
+        a,
+        b,
+        n: 0,
+        m: 0,
+        flag,
+        text: String::new(),
+    };
+    let steps = [
+        (0, 16, s(3, 97, 216, false)),
+        (0, 16, s(3, 0, 0, false)),
+        (0, 72, s(28, 0, 0, true)),
+        (0, 56, s(18, 51, 64, true)),
+    ];
+    serve(&base(), 3, &steps);
+}
+
 fn steps() -> impl Strategy<Value = Vec<(usize, u8, Seed)>> {
     prop::collection::vec((0usize..3, any::<u8>(), seed()), 1..60)
 }

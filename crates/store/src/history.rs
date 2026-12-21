@@ -140,6 +140,70 @@ async fn remove(conn: &mut PgConnection, id: &str, rows: &[Row], remove: &[usize
         .bind(&versions)
         .execute(&mut *conn)
         .await?;
+    recompute_images(conn, id).await
+}
+
+/// The images of `refs` that one of `readers` could read at this moment (08 "Images
+/// (M3-10)", seventh amendment): the server holds it, and it is in the set of a live
+/// document the reader can view (owner or grant) or the reader uploaded it. A reader
+/// with a token counts as its user within the token's documents. Order is kept.
+pub(crate) async fn admit_images(
+    conn: &mut PgConnection,
+    refs: &[String],
+    readers: &[(Option<String>, Option<String>)],
+) -> Result<Vec<String>> {
+    if refs.is_empty() || readers.is_empty() {
+        return Ok(Vec::new());
+    }
+    let users: Vec<Option<String>> = readers.iter().map(|(u, _)| u.clone()).collect();
+    let tokens: Vec<Option<String>> = readers.iter().map(|(_, t)| t.clone()).collect();
+    let rows: Vec<(String,)> = sqlx::query_as(
+        "SELECT r.h FROM unnest($1::TEXT[]) WITH ORDINALITY AS r(h, n) \
+         WHERE EXISTS (SELECT 1 FROM images i WHERE i.hash = r.h) \
+           AND EXISTS ( \
+             SELECT 1 FROM unnest($2::TEXT[], $3::TEXT[]) AS a(user_id, token_id) \
+             LEFT JOIN tokens t ON t.id = a.token_id \
+             JOIN document_images di ON di.hash = r.h \
+             JOIN documents d ON d.id = di.document_id \
+             WHERE a.user_id IS NOT NULL \
+               AND (a.token_id IS NULL \
+                    OR (t.user_id = a.user_id AND (t.documents IS NULL OR d.id = ANY(t.documents)))) \
+               AND (di.uploaded_by = a.user_id \
+                    OR (d.deleted_at IS NULL \
+                        AND (d.owner_id = a.user_id \
+                             OR EXISTS (SELECT 1 FROM grants g \
+                                        WHERE g.document_id = d.id AND g.user_id = a.user_id))))) \
+         ORDER BY r.n",
+    )
+    .bind(refs)
+    .bind(&users)
+    .bind(&tokens)
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows.into_iter().map(|(h,)| h).collect())
+}
+
+/// Recomputes a document's image set (08 "Images (M3-10)"): its uploads, and every
+/// image a retained version's text refers to that the server holds.
+pub(crate) async fn recompute_images(conn: &mut PgConnection, id: &str) -> Result<()> {
+    sqlx::query(
+        "DELETE FROM document_images di WHERE di.document_id = $1::TEXT AND NOT di.uploaded \
+         AND NOT EXISTS (SELECT 1 FROM document_versions v \
+                         WHERE v.document_id = $1::TEXT AND di.hash = ANY(v.images))",
+    )
+    .bind(id)
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query(
+        "INSERT INTO document_images (document_id, hash, uploaded) \
+         SELECT DISTINCT $1::TEXT, r.h, FALSE FROM document_versions v \
+         CROSS JOIN LATERAL unnest(v.images) AS r(h) \
+         WHERE v.document_id = $1::TEXT AND EXISTS (SELECT 1 FROM images i WHERE i.hash = r.h) \
+         ON CONFLICT (document_id, hash) DO NOTHING",
+    )
+    .bind(id)
+    .execute(&mut *conn)
+    .await?;
     Ok(())
 }
 
@@ -299,6 +363,10 @@ impl Store {
             remove(&mut tx, &id, &rows, &gone).await?;
             tx.commit().await?;
             removed += gone.len() as u64;
+        }
+        // Images no document refers to any more go from storage (disk or S3).
+        if removed > 0 {
+            self.remove_orphan_images().await?;
         }
         Ok(removed)
     }

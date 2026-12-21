@@ -12,6 +12,7 @@ pub mod crypto;
 pub mod documents;
 pub mod error;
 pub mod history;
+pub mod images;
 pub mod providers;
 pub mod ratelimit;
 pub mod signin;
@@ -407,6 +408,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/documents/{id}/links/{link}", delete(d::revoke_link))
         .route("/api/images/{hash}", get(d::image))
         .route("/api/links/{link}/document", get(d::link_document))
+        .route("/api/links/{link}/images/{hash}", get(d::link_image))
         .route("/api/tokens", get(a::tokens).post(a::create_token))
         .route("/api/tokens/{id}", delete(a::delete_token))
         .route("/api/admin/users", get(ad::users))

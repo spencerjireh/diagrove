@@ -1627,3 +1627,83 @@ async fn presence_is_coalesced_to_ten_a_second() {
     }
     assert_eq!(got.last().unwrap().1["presence"]["cursor"]["x"], 999);
 }
+
+/// 08 "Images (M3-10)", seventh amendment: an image named in live edits joins the set
+/// when the edits are sealed, and only if one of the editors since the last version
+/// could read it.
+#[tokio::test]
+async fn live_edits_bring_in_only_images_their_editors_could_read() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let ed = s.user("editor").await;
+    let alice = s.user("alice").await;
+    let a = s.create_doc(&alice, "A", &base_text()).await;
+    let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+    png.extend_from_slice(&rand_bytes(16));
+    let r = s
+        .as_browser(&alice, Method::POST, &format!("/api/documents/{a}/images"))
+        .body(png)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 201);
+    let hash = r.json::<Value>().await.unwrap()["hash"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    s.grant(&owner, &doc, &ed.email, "editor").await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut c = Client::join(&s, &path, Who::Browser(&ed)).await;
+    let style = |c: &mut Client, extra: &str| {
+        c.replica
+            .apply(diagrove_replica::Op::ReplaceStyle {
+                page: rc::PAGE.into(),
+                id: "a".into(),
+                style: format!("shape=image;image=/api/images/{hash};{extra}"),
+            })
+            .unwrap();
+    };
+    style(&mut c, "");
+    c.flush().await;
+    c.until(|c| c.pending == 0).await;
+    // Not in the set before sealing, nor after: the editor could not read it.
+    assert!(s
+        .state
+        .store
+        .document_image(&doc, &hash)
+        .await
+        .unwrap()
+        .is_none());
+    let (etag, text) = get_doc(&s, &owner, &doc).await;
+    assert_eq!(etag, "\"2\"");
+    assert!(text.contains(&hash), "the reference stays in the text");
+    assert!(s
+        .state
+        .store
+        .document_image(&doc, &hash)
+        .await
+        .unwrap()
+        .is_none());
+    // Once the editor may view A, the next sealed edit brings it in.
+    s.grant(&alice, &a, &ed.email, "viewer").await;
+    style(&mut c, "opacity=50;");
+    c.flush().await;
+    c.until(|c| c.pending == 0).await;
+    assert!(s
+        .state
+        .store
+        .document_image(&doc, &hash)
+        .await
+        .unwrap()
+        .is_none());
+    assert_eq!(get_doc(&s, &owner, &doc).await.0, "\"3\"");
+    assert!(s
+        .state
+        .store
+        .document_image(&doc, &hash)
+        .await
+        .unwrap()
+        .is_some());
+}

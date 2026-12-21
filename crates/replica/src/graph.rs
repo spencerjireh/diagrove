@@ -497,8 +497,11 @@ impl<'a> Graph<'a> {
         if !self.is_ancestor(root, &source) || !self.is_ancestor(root, &target) {
             return;
         }
+        // Never the root (not draw.io's): an edge whose ends climb to one layer (an
+        // edge label moved into a layer) would otherwise go directly under the page's
+        // root, which only layers may (03 "Invariants", 08 V5).
         let cell = if source == target {
-            self.parent(&source)
+            self.parent(&source).filter(|c| self.parent(c).is_some())
         } else {
             self.nearest_common_ancestor(&source, &target)
         };

@@ -208,7 +208,8 @@ minutes), rate-limit windows, the deletion grace period (30 days) and audit rete
   user may edit; deleting a document and reading its grants or links are session-only
   routes, so any token gets 403 `forbidden` there before the document is looked up.
 - Routes open to anyone (`/healthz`, `/version.json`, `/auth/providers`,
-  `/auth/{provider}/start`, `/s/{link}`, `/api/links/{link}/document`) ignore
+  `/auth/{provider}/start`, `/s/{link}`, `/api/links/{link}/document`,
+  `/api/links/{link}/images/{hash}`) ignore
   `Authorization` entirely (fourth amendment): a live, dead or malformed token there is
   answered as signed out, and only the session cookie counts. So a token on an edit
   link is sent to sign in, like any signed-out caller.
@@ -223,7 +224,19 @@ minutes), rate-limit windows, the deletion grace period (30 days) and audit rete
   `POST /auth/{p}/link/start` takes an optional `?return_to=`.
 - A view link is served the editor's page whether or not public links are on; with
   public links off and signed out, `GET /api/links/{link}/document` answers 401.
-- `GET /api/images/{hash}?link=<view link>` lets signed-out view-link readers load images.
+- `GET /api/images/{hash}?link=<view link>` lets signed-out view-link readers load images,
+  as does `GET /api/links/{link}/images/{hash}` (seventh amendment), which answers like
+  `GET /api/links/{link}/document` (401 with public links off and signed out) and does
+  not seal first.
+- Who may bring an image into a document (seventh amendment): each version records the
+  images it admitted when it was stored. The people who made a change are the HTTP
+  caller for `create`, `save` and `restore` (with the editors since the last version),
+  and for an `auto` seal every (user, token) whose update was accepted since the last
+  version. Such a person could read an image if it is in the set of a live document
+  they own or hold a grant on (this document included; links and admin rights do not
+  count), or if a document's set holds it from their own upload (uploads record their
+  uploader; those before migration 0006 record no one). With a token both tests are
+  limited to the token's documents.
 - Linking an identity that already belongs to another account is refused with reason
   `identity_in_use`.
 - Audit rows may also carry `document_created`, `document_saved`, `document_renamed`,

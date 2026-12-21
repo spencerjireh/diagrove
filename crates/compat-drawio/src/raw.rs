@@ -330,7 +330,12 @@ pub fn parse(text: &str) -> Result<Vec<Node>, Malformed> {
                 return Err(Malformed);
             }
             let mut el = stack.pop().ok_or(Malformed)?;
-            if rest[2..len - 1].trim_end() != el.name {
+            // An empty prefix (`<:a>`) names the same element as no prefix, as the
+            // validating parse reads it, so the two readers agree.
+            let close = rest[2..len - 1].trim_end();
+            if close.strip_prefix(':').unwrap_or(close)
+                != el.name.strip_prefix(':').unwrap_or(&el.name)
+            {
                 return Err(Malformed);
             }
             el.close = Some(rest[..len].to_owned());
