@@ -9,6 +9,7 @@
 //! Every time stored here is passed in by the caller from the server's clock; no query
 //! uses `now()`, so a test clock moves expiry and purges consistently.
 
+mod history;
 mod images;
 mod s3;
 mod sync;
@@ -19,6 +20,7 @@ use sqlx::FromRow;
 use std::path::{Path, PathBuf};
 use time::{Duration, OffsetDateTime};
 
+pub use history::{AuthorNames, VersionInfo};
 pub use images::{ImageDir, ImageStore};
 pub use s3::{S3Config, S3Images};
 pub use sync::{Append, DocLocks, DocState, LoggedUpdate, PeerRow, Seal, SyncStorage, VersionMark};
@@ -633,23 +635,9 @@ impl Store {
         .await?)
     }
 
-    /// Bytes of the versions a save on top of `current` would remove to keep at most
-    /// `keep` versions (see `save_document`).
-    pub async fn history_trim_bytes(&self, id: &str, current: i64, keep: i64) -> Result<i64> {
-        let (n,): (i64,) = sqlx::query_as(
-            "SELECT coalesce(sum(size), 0)::BIGINT FROM document_versions \
-             WHERE document_id = $1 AND version > 1 AND version < $2",
-        )
-        .bind(id)
-        .bind(trim_below(current + 1, keep))
-        .fetch_one(&self.pool)
-        .await?;
-        Ok(n)
-    }
-
     /// Saves a new version if `base_version` is still current, then keeps at most
-    /// `keep` versions of the document: version 1 (`create`, kept for life by A12) and
-    /// the newest `keep - 1` (DP-12 F1).
+    /// `keep` versions of the document (08 "Retention": the oldest versions not kept for
+    /// life go first).
     #[allow(clippy::too_many_arguments)]
     pub async fn save_document(
         &self,
@@ -698,13 +686,7 @@ impl Store {
         .bind(now)
         .execute(&mut *tx)
         .await?;
-        sqlx::query(
-            "DELETE FROM document_versions WHERE document_id = $1 AND version > 1 AND version < $2",
-        )
-        .bind(id)
-        .bind(trim_below(next, keep))
-        .execute(&mut *tx)
-        .await?;
+        history::cap(&mut tx, id, keep).await?;
         tx.commit().await?;
         Ok(SaveOutcome::Saved(next))
     }
@@ -1376,12 +1358,6 @@ impl Store {
 }
 
 /// Hex SHA-256 of bytes.
-/// Versions below this number (other than 1) go when `latest` is the newest version and
-/// at most `keep` versions are kept: 1 and `latest - keep + 2 ..= latest`.
-fn trim_below(latest: i64, keep: i64) -> i64 {
-    latest - keep.max(2) + 2
-}
-
 pub fn sha256_hex(bytes: &[u8]) -> String {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(bytes);

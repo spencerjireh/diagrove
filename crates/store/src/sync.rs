@@ -3,7 +3,7 @@
 //! sealed versions with their kind and log position. Also the advisory locks that make
 //! one process the writer of a document.
 
-use crate::{trim_below, Result, Store, Time};
+use crate::{history, Result, Store, Time};
 use serde_json::Value;
 use sqlx::postgres::PgConnection;
 use sqlx::{Connection, FromRow};
@@ -314,13 +314,7 @@ impl Store {
         .bind(s.now)
         .execute(&mut *tx)
         .await?;
-        sqlx::query(
-            "DELETE FROM document_versions WHERE document_id = $1 AND version > 1 AND version < $2",
-        )
-        .bind(s.document_id)
-        .bind(trim_below(next, s.keep))
-        .execute(&mut *tx)
-        .await?;
+        history::cap(&mut tx, s.document_id, s.keep).await?;
         tx.commit().await?;
         Ok(Some(next))
     }

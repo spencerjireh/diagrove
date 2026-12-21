@@ -79,7 +79,20 @@ pub async fn access(state: &AppState, p: &Principal, id: &str) -> ApiResult<Acce
     Ok(Access { doc, role })
 }
 
-fn need(a: &Access, min: u8, what: &str) -> ApiResult<()> {
+/// The caller's role before a read token lowers it: what the user may read with any
+/// token covering the document (08 "Version history", "Who").
+pub(crate) async fn reading_access(state: &AppState, p: &Principal, id: &str) -> ApiResult<Access> {
+    if !p.read_only() {
+        return access(state, p, id).await;
+    }
+    let mut full = p.clone();
+    if let crate::auth::Via::Token(t) = &mut full.via {
+        t.scope = "edit".into();
+    }
+    access(state, &full, id).await
+}
+
+pub(crate) fn need(a: &Access, min: u8, what: &str) -> ApiResult<()> {
     if a.level() < min {
         return Err(ApiError::forbidden(format!(
             "your role does not allow {what}"
@@ -100,7 +113,7 @@ fn no_token(p: &Principal) -> ApiResult<()> {
 /// The per-user bucket of a state-changing request. Token requests count here too, under
 /// the token's user, besides the per-token limit checked when the token is resolved
 /// (DP-12 F1): many tokens of one user share the user's buckets.
-async fn limit(state: &AppState, p: &Principal, bucket: Bucket) -> ApiResult<()> {
+pub(crate) async fn limit(state: &AppState, p: &Principal, bucket: Bucket) -> ApiResult<()> {
     let rate = match bucket {
         Bucket::Create => state.config.rates.create,
         Bucket::Save => state.config.rates.save,
@@ -262,7 +275,11 @@ pub async fn list(
     ))
 }
 
-async fn check_bytes_quota(state: &AppState, owner_id: &str, added: i64) -> ApiResult<()> {
+pub(crate) async fn check_bytes_quota(
+    state: &AppState,
+    owner_id: &str,
+    added: i64,
+) -> ApiResult<()> {
     if added <= 0 {
         return Ok(());
     }
@@ -386,10 +403,7 @@ pub async fn save(
     let text = validate_drawio(&bytes)?;
     // Every stored version counts; the versions this save trims are given back.
     let keep = state.config.history_versions;
-    let trimmed = state
-        .store
-        .history_trim_bytes(&id, a.doc.current_version, keep)
-        .await?;
+    let trimmed = state.store.history_trim_bytes(&id, keep).await?;
     check_bytes_quota(&state, &a.doc.owner_id, text.len() as i64 - trimmed).await?;
     // The save is a change to the live state (08 "Whole-document saves alongside live
     // sessions").

@@ -111,6 +111,60 @@ fn parse_hello(v: &Value) -> Result<Hello, Close> {
     Ok(Hello { vv, peer })
 }
 
+/// Longest string in a presence field (08 "Presence").
+const PRESENCE_STRING: usize = 1024;
+/// Most ids in a presence selection.
+const SELECTION_IDS: usize = 1000;
+
+fn short_string(v: &Value) -> Option<Value> {
+    let s = v.as_str()?;
+    (s.len() <= PRESENCE_STRING).then(|| Value::String(s.to_owned()))
+}
+
+fn finite(v: &Value) -> Option<Value> {
+    let n = v.as_f64()?;
+    n.is_finite().then(|| v.clone())
+}
+
+/// An object with `page` and the given finite numbers; other members are dropped.
+fn placed(v: &Value, numbers: &[&str]) -> Option<Value> {
+    let o = v.as_object()?;
+    let mut out = serde_json::Map::new();
+    out.insert("page".into(), short_string(o.get("page")?)?);
+    for k in numbers {
+        out.insert((*k).into(), finite(o.get(*k)?)?);
+    }
+    Some(Value::Object(out))
+}
+
+/// The presence fields of a `presence` frame, checked (08 "Presence"): absent fields
+/// are left out, null clears, unknown members are ignored. `None` closes 4400.
+fn presence_fields(o: &serde_json::Map<String, Value>) -> Option<serde_json::Map<String, Value>> {
+    let mut fields = serde_json::Map::new();
+    for (k, v) in o {
+        let checked = match (k.as_str(), v) {
+            ("type", _) => continue,
+            ("cursor" | "selection" | "viewport" | "following", Value::Null) => Value::Null,
+            ("cursor", v) => placed(v, &["x", "y"])?,
+            ("viewport", v) => placed(v, &["x", "y", "width", "height"])?,
+            ("selection", v) => {
+                let mut sel = placed(v, &[])?;
+                let ids = v.get("ids")?.as_array()?;
+                if ids.len() > SELECTION_IDS {
+                    return None;
+                }
+                let ids: Option<Vec<Value>> = ids.iter().map(short_string).collect();
+                sel["ids"] = Value::Array(ids?);
+                sel
+            }
+            ("following", v) => short_string(v)?,
+            _ => continue,
+        };
+        fields.insert(k.clone(), checked);
+    }
+    Some(fields)
+}
+
 /// A token bucket.
 struct Rate {
     tokens: f64,
@@ -328,11 +382,19 @@ pub(crate) async fn serve(state: AppState, info: ConnInfo, ws: WebSocket, slot: 
                             break;
                         }
                     },
-                    // Presence (M3-5) is not relayed yet; the frame is accepted and its
-                    // rate kept, the excess dropped silently (08 "Limits").
+                    // Presence: checked, then over 20 a second dropped silently (08
+                    // "Presence", "Limits").
                     Some("presence") => {
+                        let Some(fields) = presence_fields(&o) else {
+                            out.close(INVALID.0, INVALID.1);
+                            break;
+                        };
                         if presence.wait(1.0).is_zero() {
                             presence.take(1.0);
+                            if task.send(Msg::Presence { sid, fields }).is_err() {
+                                out.close(4503, "busy");
+                                break;
+                            }
                         }
                     }
                     _ => {

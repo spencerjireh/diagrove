@@ -136,6 +136,8 @@ struct Client {
     pending: usize,
     /// Log positions this client has: its own acked updates and the broadcasts.
     seen: BTreeSet<i64>,
+    /// `join`, `leave` and `presence` messages received, oldest first.
+    events: Vec<Value>,
 }
 
 impl Client {
@@ -162,6 +164,7 @@ impl Client {
             seq: 0,
             pending: 0,
             seen: BTreeSet::new(),
+            events: Vec::new(),
         }
     }
 
@@ -199,6 +202,10 @@ impl Client {
                 }
                 None
             }
+            Frame::Json(v) if matches!(v["type"].as_str(), Some("join" | "leave" | "presence")) => {
+                self.events.push(v);
+                None
+            }
             Frame::Json(v) => Some(v),
             Frame::Closed(c) => panic!("socket closed: {c:?}"),
         }
@@ -225,6 +232,34 @@ impl Client {
                 panic!("unexpected frame {v}");
             }
         }
+    }
+
+    /// The first recorded event of type `ty`, waiting up to `wait` for it.
+    async fn event_within(&mut self, ty: &str, wait: Duration) -> Option<Value> {
+        let end = tokio::time::Instant::now() + wait;
+        loop {
+            if let Some(i) = self.events.iter().position(|e| e["type"] == ty) {
+                return Some(self.events.remove(i));
+            }
+            let left = end.saturating_duration_since(tokio::time::Instant::now());
+            let f = next_within(&mut self.ws, left).await?;
+            if let Some(v) = self.handle(f).await {
+                panic!("unexpected frame {v}");
+            }
+        }
+    }
+
+    async fn event(&mut self, ty: &str) -> Value {
+        self.event_within(ty, WAIT)
+            .await
+            .unwrap_or_else(|| panic!("no {ty} within 5 s"))
+    }
+
+    async fn send_json(&mut self, v: Value) {
+        self.ws
+            .send(Message::Text(v.to_string().into()))
+            .await
+            .unwrap();
     }
 
     /// The next ack, importing broadcasts on the way.
@@ -994,4 +1029,483 @@ async fn keeping_under_the_rate_is_not_closed() {
         a.drain().await;
     }
     a.until(|c| c.pending == 0).await;
+}
+
+/// 08 "Presence": join, presence with coalescing, the field checks, anonymous
+/// readers, leave.
+#[tokio::test]
+async fn presence() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let ed = s.user("editor").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    s.grant(&owner, &doc, &ed.email, "editor").await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&owner)).await;
+    let mut b = Client::join(&s, &path, Who::Browser(&ed)).await;
+    // `a` hears of `b`; `b`'s welcome lists `a`.
+    let j = a.event("join").await;
+    let p = &j["participant"];
+    assert_eq!(p["session"], b.welcome["session"]);
+    assert_eq!(p["kind"], "person");
+    assert_eq!(p["role"], "editor");
+    assert_eq!(p["user"]["id"], ed.id);
+    assert_eq!(p["token"], Value::Null);
+    assert_eq!(p["presence"], Value::Null);
+    let colours = [
+        "#d1495b", "#edae49", "#00798c", "#30638e", "#6a4c93", "#2a9d8f", "#e76f51", "#8ab17d",
+        "#b5838d", "#3d5a80", "#9b5de5", "#f15bb5",
+    ];
+    assert!(colours.contains(&p["colour"].as_str().unwrap()));
+    assert_eq!(
+        b.welcome["participants"][0]["session"],
+        a.welcome["session"]
+    );
+    assert_eq!(
+        b.welcome["me"]["colour"], p["colour"],
+        "the colour is stable"
+    );
+
+    // A presence message reaches the other within 1 s, with the whole presence.
+    let t = std::time::Instant::now();
+    a.send_json(json!({"type": "presence", "cursor": {"page": "p", "x": 1.5, "y": 2}}))
+        .await;
+    let m = b.event("presence").await;
+    assert!(t.elapsed() < Duration::from_secs(1));
+    assert_eq!(m["session"], a.welcome["session"]);
+    assert_eq!(
+        m["presence"],
+        json!({"cursor": {"page": "p", "x": 1.5, "y": 2}})
+    );
+    a.send_json(json!({"type": "presence", "selection": {"page": "p", "ids": ["a", "b"]}}))
+        .await;
+    let m = b.event("presence").await;
+    assert_eq!(
+        m["presence"]["cursor"]["x"], 1.5,
+        "absent fields are unchanged"
+    );
+    assert_eq!(m["presence"]["selection"]["ids"], json!(["a", "b"]));
+    a.send_json(json!({"type": "presence", "cursor": null}))
+        .await;
+    let m = b.event("presence").await;
+    assert_eq!(m["presence"]["cursor"], Value::Null);
+
+    // Twenty quick changes arrive coalesced, the latest last.
+    for i in 0..20 {
+        a.send_json(json!({"type": "presence", "viewport": {"page": "p", "x": i, "y": 0, "width": 10, "height": 10}}))
+            .await;
+    }
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    let mut got = Vec::new();
+    while let Some(m) = b.event_within("presence", Duration::from_millis(300)).await {
+        got.push(m["presence"]["viewport"]["x"].as_i64().unwrap());
+    }
+    assert!(got.len() < 20, "{got:?}");
+    assert_eq!(got.last(), Some(&19));
+
+    // An anonymous view-link reader sees presence but is not a participant.
+    let r = s
+        .as_browser(&owner, Method::POST, &format!("/api/documents/{doc}/links"))
+        .json(&json!({"role": "viewer"}))
+        .send()
+        .await
+        .unwrap();
+    let lid = r.json::<Value>().await.unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let mut anon = Client::join(&s, &format!("/api/links/{lid}/sync"), Who::Anon).await;
+    assert_eq!(anon.welcome["participants"].as_array().unwrap().len(), 2);
+    anon.send_json(json!({"type": "presence", "cursor": {"page": "p", "x": 0, "y": 0}}))
+        .await;
+    a.send_json(json!({"type": "presence", "following": b.welcome["session"]}))
+        .await;
+    let m = anon.event("presence").await;
+    assert_eq!(m["presence"]["following"], b.welcome["session"]);
+    let m = b.event("presence").await;
+    assert_eq!(
+        m["session"], a.welcome["session"],
+        "nothing from the anonymous reader"
+    );
+    assert!(a
+        .event_within("join", Duration::from_millis(300))
+        .await
+        .is_none());
+
+    // Leaving is announced within 1 s.
+    let session = b.welcome["session"].clone();
+    let t = std::time::Instant::now();
+    drop(b);
+    let m = a.event("leave").await;
+    assert!(t.elapsed() < Duration::from_secs(1));
+    assert_eq!(m["session"], session);
+
+    // Fields that break the rules close 4400.
+    for bad in [
+        json!({"type": "presence", "cursor": {"page": "p", "x": "1", "y": 0}}),
+        json!({"type": "presence", "cursor": {"page": "p", "x": 1}}),
+        json!({"type": "presence", "selection": {"page": "p", "ids": vec!["x"; 1001]}}),
+        json!({"type": "presence", "following": "x".repeat(1025)}),
+        json!({"type": "presence", "viewport": 3}),
+    ] {
+        let mut c = Client::join(&s, &path, Who::Browser(&ed)).await;
+        c.send_json(bad).await;
+        assert_eq!(closed(&mut c.ws).await, Some(4400));
+    }
+}
+
+async fn versions(s: &TestServer, b: &Browser, doc: &str, query: &str) -> Value {
+    let r = s
+        .as_browser(
+            b,
+            Method::GET,
+            &format!("/api/documents/{doc}/versions{query}"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    r.json().await.unwrap()
+}
+
+fn numbers(list: &Value) -> Vec<i64> {
+    list.as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v["version"].as_i64().unwrap())
+        .collect()
+}
+
+/// 08 "Version history": listing, reading, naming, who may.
+#[tokio::test]
+async fn history_routes() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let ed = s.user("editor").await;
+    let viewer = s.user("viewer").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    s.grant(&owner, &doc, &ed.email, "editor").await;
+    s.grant(&owner, &doc, &viewer.email, "viewer").await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&ed)).await;
+    move_a(&mut a.replica, 50.0);
+    a.flush().await;
+    a.until(|c| c.pending == 0).await;
+    // Listing seals live edits first.
+    let list = versions(&s, &owner, &doc, "").await;
+    assert_eq!(numbers(&list), vec![2, 1]);
+    let v2 = &list[0];
+    assert_eq!(v2["kind"], "auto");
+    assert_eq!(v2["name"], Value::Null);
+    assert_eq!(v2["restored_from"], Value::Null);
+    assert!(v2["created_at"].is_string());
+    assert!(v2["size"].as_i64().unwrap() > 0);
+    let me: Value = s
+        .as_browser(&ed, Method::GET, "/api/me")
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(
+        v2["authors"],
+        json!([{"user": {"id": ed.id, "name": me["name"]}, "token": null, "agent": false}])
+    );
+    assert_eq!(list[1]["kind"], "create");
+    assert_eq!(list[1]["authors"][0]["user"]["id"], owner.id);
+    assert_eq!(
+        numbers(&versions(&s, &owner, &doc, "?before=2").await),
+        vec![1]
+    );
+    assert_eq!(
+        numbers(&versions(&s, &owner, &doc, "?limit=1").await),
+        vec![2]
+    );
+    let r = s
+        .as_browser(
+            &owner,
+            Method::GET,
+            &format!("/api/documents/{doc}/versions?limit=0"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 400);
+    // Reading a version.
+    let r = s
+        .as_browser(
+            &ed,
+            Method::GET,
+            &format!("/api/documents/{doc}/versions/1"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    assert_eq!(r.headers()["etag"], "\"1\"");
+    assert_eq!(
+        r.headers()["content-disposition"],
+        "attachment; filename=\"document.drawio\""
+    );
+    assert_eq!(r.text().await.unwrap(), base_text());
+    let r = s
+        .as_browser(
+            &ed,
+            Method::GET,
+            &format!("/api/documents/{doc}/versions/9"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 404);
+    // Viewers are refused.
+    let r = s
+        .as_browser(
+            &viewer,
+            Method::GET,
+            &format!("/api/documents/{doc}/versions"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 403);
+    // Naming with nothing unsealed names the latest: 200.
+    let name = |b: &Browser, body: Value| {
+        s.as_browser(b, Method::POST, &format!("/api/documents/{doc}/versions"))
+            .json(&body)
+    };
+    let r = name(&ed, json!({"name": "  first  "}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    let v: Value = r.json().await.unwrap();
+    assert_eq!(
+        (v["version"].as_i64(), v["name"].as_str()),
+        (Some(2), Some("first"))
+    );
+    // With live edits it seals first: 201.
+    move_a(&mut a.replica, 60.0);
+    a.flush().await;
+    a.until(|c| c.pending == 0).await;
+    let r = name(&ed, json!({"name": "second"})).send().await.unwrap();
+    assert_eq!(r.status(), 201);
+    assert_eq!(r.json::<Value>().await.unwrap()["version"], 3);
+    for bad in [
+        json!({"name": "   "}),
+        json!({"name": "x".repeat(201)}),
+        json!({}),
+    ] {
+        assert_eq!(name(&ed, bad).send().await.unwrap().status(), 422);
+    }
+    assert_eq!(
+        name(&viewer, json!({"name": "x"}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        403
+    );
+    // Renaming and removing a name.
+    let patch = |v: i64, body: Value| {
+        s.as_browser(
+            &ed,
+            Method::PATCH,
+            &format!("/api/documents/{doc}/versions/{v}"),
+        )
+        .json(&body)
+    };
+    let r = patch(3, json!({"name": null})).send().await.unwrap();
+    assert_eq!(r.status(), 200);
+    assert_eq!(r.json::<Value>().await.unwrap()["name"], Value::Null);
+    assert_eq!(patch(3, json!({})).send().await.unwrap().status(), 422);
+    assert_eq!(
+        patch(99, json!({"name": "x"}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        404
+    );
+
+    // Tokens: any token of an editor reads history, only an edit token changes it.
+    let token = |scope: &str| {
+        s.as_browser(&ed, Method::POST, "/api/tokens")
+            .json(&json!({"name": scope, "scope": scope}))
+    };
+    let read: Value = token("read").send().await.unwrap().json().await.unwrap();
+    let read = read["token"].as_str().unwrap().to_owned();
+    let edit: Value = token("edit").send().await.unwrap().json().await.unwrap();
+    let edit = edit["token"].as_str().unwrap().to_owned();
+    let list_path = format!("/api/documents/{doc}/versions");
+    let r = s
+        .as_token(&read, Method::GET, &list_path)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    let r = s
+        .as_token(&read, Method::POST, &list_path)
+        .json(&json!({"name": "x"}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 403);
+    let r = s
+        .as_token(&edit, Method::POST, &list_path)
+        .json(&json!({"name": "by agent"}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    // Changes made with a token are marked as an agent's.
+    let mut r = rc::base();
+    move_a(&mut r, 70.0);
+    let resp = s
+        .as_token(&edit, Method::PUT, &format!("/api/documents/{doc}"))
+        .header("if-match", "\"3\"")
+        .body(diagrove_compat_drawio::export(r.document()))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), 200);
+    let list = versions(&s, &owner, &doc, "?limit=1").await;
+    let author = &list[0]["authors"][0];
+    assert_eq!(author["agent"], true);
+    assert_eq!(author["token"]["name"], "edit");
+    assert_eq!(author["user"]["id"], ed.id);
+}
+
+/// 08 "Restore": a change to the live state, sealed as `restore`, audited.
+#[tokio::test]
+async fn restore_is_a_live_change() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    let path = format!("/api/documents/{doc}/sync");
+    let mut a = Client::join(&s, &path, Who::Browser(&owner)).await;
+    move_a(&mut a.replica, 300.0);
+    a.flush().await;
+    a.until(|c| c.pending == 0).await;
+    let r = s
+        .as_browser(
+            &owner,
+            Method::POST,
+            &format!("/api/documents/{doc}/versions/1/restore"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 201);
+    let v = r.json::<Value>().await.unwrap()["version"]
+        .as_i64()
+        .unwrap();
+    assert_eq!(v, 3, "version 2 seals the live edit, 3 is the restore");
+    // The live client receives it as an update.
+    let last = storage(&s, &doc).await["log_seq"].as_i64().unwrap();
+    a.until(|c| c.seen.contains(&last)).await;
+    let (etag, text) = get_doc(&s, &owner, &doc).await;
+    assert_eq!(etag, "\"3\"");
+    assert_eq!(text, diagrove_compat_drawio::export(a.replica.document()));
+    rc::same(
+        a.replica.document(),
+        &imported(&base_text()),
+        "restored content",
+    );
+    let list = versions(&s, &owner, &doc, "").await;
+    assert_eq!(numbers(&list), vec![3, 2, 1]);
+    assert_eq!(list[0]["kind"], "restore");
+    assert_eq!(list[0]["restored_from"], 1);
+    assert_eq!(list[0]["authors"][0]["user"]["id"], owner.id);
+    // Version 1 and 2 stay as they were.
+    let r = s
+        .as_browser(
+            &owner,
+            Method::GET,
+            &format!("/api/documents/{doc}/versions/1"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.text().await.unwrap(), base_text());
+    let audit = s.audit_actions().await;
+    let row = audit
+        .iter()
+        .find(|r| r["action"] == "version_restored")
+        .expect("audited");
+    assert_eq!(row["target"], doc);
+    assert_eq!(row["detail"], json!({"from": 1, "version": 3}));
+    let r = s
+        .as_browser(
+            &owner,
+            Method::POST,
+            &format!("/api/documents/{doc}/versions/42/restore"),
+        )
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 404);
+}
+
+/// 08 "Retention" (A12): the hourly thinning on the server's clock.
+#[tokio::test]
+async fn retention_thins_history() {
+    let db = require_db!();
+    let s = TestServer::start(&db).await;
+    let owner = s.user("owner").await;
+    let ed = s.user("editor").await;
+    let doc = s.create_doc(&owner, "D", &base_text()).await;
+    s.grant(&owner, &doc, &ed.email, "editor").await;
+    let d = format!("/api/documents/{doc}");
+    let save = |b: &Browser, v: i64, x: f64| {
+        let mut r = rc::base();
+        move_a(&mut r, x);
+        s.as_browser(b, Method::PUT, &d)
+            .header("if-match", format!("\"{v}\""))
+            .body(diagrove_compat_drawio::export(r.document()))
+    };
+    // Versions 2 (by the editor) and 3 in one hour, 4 and 5 two hours later.
+    assert_eq!(save(&ed, 1, 1.0).send().await.unwrap().status(), 200);
+    assert_eq!(save(&owner, 2, 2.0).send().await.unwrap().status(), 200);
+    s.advance(2 * 3600).await;
+    assert_eq!(save(&owner, 3, 3.0).send().await.unwrap().status(), 200);
+    assert_eq!(save(&owner, 4, 4.0).send().await.unwrap().status(), 200);
+    let r = s
+        .as_browser(&owner, Method::PATCH, &format!("{d}/versions/4"))
+        .json(&json!({"name": "kept"}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    // Within 24 hours everything is kept.
+    s.advance(3600).await;
+    assert_eq!(
+        numbers(&versions(&s, &owner, &doc, "").await),
+        vec![5, 4, 3, 2, 1]
+    );
+    // Three days on: one per hour, named, create and latest kept.
+    s.advance(3 * 86_400).await;
+    let list = versions(&s, &owner, &doc, "").await;
+    assert_eq!(numbers(&list), vec![5, 4, 3, 1]);
+    // Version 2's author moved into version 3.
+    let ids: Vec<&str> = list[2]["authors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|a| a["user"]["id"].as_str().unwrap())
+        .collect();
+    assert!(
+        ids.contains(&ed.id.as_str()) && ids.contains(&owner.id.as_str()),
+        "{ids:?}"
+    );
+    let r = s
+        .as_browser(&owner, Method::GET, &format!("{d}/versions/2"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 404);
 }
