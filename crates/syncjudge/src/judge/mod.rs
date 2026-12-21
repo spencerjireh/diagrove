@@ -6,6 +6,7 @@
 mod c1;
 mod c10;
 mod c11;
+mod c13;
 mod c2;
 mod c3;
 mod c4;
@@ -43,6 +44,7 @@ pub const ROWS: &[(&str, &str)] = &[
     ("C9", "Presence is ephemeral and honest"),
     ("C10", "Limits hold"),
     ("C11", "Saves and live sessions agree"),
+    ("C13", "A document's images follow it"),
 ];
 
 /// "Within 1 s", with the 250 ms margin of 12-evals.
@@ -175,6 +177,7 @@ pub fn cases() -> Vec<Case> {
     out.extend(c10::cases());
     out.extend(c11::cases());
     out.extend(c5::cases());
+    out.extend(c13::cases());
     out.extend(c4::cases());
     out.extend(c2::cases());
     out.extend(c3::cases());

@@ -93,11 +93,21 @@ fn corpus() -> Vec<PathBuf> {
         .map(|r| r.filter_map(|e| e.ok().map(|e| e.path())).collect())
         .unwrap_or_default();
     // Files with XML comments are left out: deleting an element in one
-    // rewrites its passthrough, which V4 refuses (see the README).
+    // rewrites its passthrough, which V4 refuses. So are bare
+    // `<mxGraphModel>` files: the exporter keeps that form, which has no
+    // page name, so a rename never reaches a sealed text (see the README).
+    // So are files with an element whose id repeats an earlier one's: 08
+    // (seventh amendment) keeps those as written and outside the rule that a
+    // version's import equals the live document, so a save of one cannot be
+    // judged by reading it back.
     out.retain(|p| {
         p.extension().is_some_and(|e| e == "drawio")
-            && std::fs::read(p)
-                .is_ok_and(|b| !b.windows(4).any(|w| w == b"<!--") && b.len() < 400_000)
+            && std::fs::read(p).is_ok_and(|b| {
+                !b.windows(4).any(|w| w == b"<!--")
+                    && b.windows(7).any(|w| w == b"<mxfile")
+                    && b.len() < 400_000
+                    && !repeats_an_id(&b)
+            })
     });
     out.sort();
     out
@@ -294,11 +304,24 @@ impl Run<'_> {
                 let Ok((v, text)) = self.ctx.read(&mut self.owner, &d) else {
                     return;
                 };
-                let Some(mut doc) = docs::import(&text) else {
+                let Some(doc) = docs::import(&text) else {
                     return;
                 };
-                let _ = &mut doc;
-                let body = diagrove_compat_drawio::export(&doc).replace("</root>", "<mxCell id=\"saved-by-put\" value=\"put\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></root>");
+                // A valid body: one new shape on the first page's first layer
+                // (the layer is not always `1` in corpus files).
+                let Some(layer) = doc
+                    .pages
+                    .first()
+                    .and_then(|p| p.layers().first().map(|l| l.id.clone()))
+                else {
+                    return;
+                };
+                let n = self.faults.get("puts").copied().unwrap_or(0);
+                let cell = format!(
+                    "<mxCell id=\"saved-by-put-{n}\" value=\"put\" vertex=\"1\" parent=\"{}\"><mxGeometry width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></root>",
+                    xml_attr(&layer)
+                );
+                let body = diagrove_compat_drawio::export(&doc).replacen("</root>", &cell, 1);
                 let r = self.ctx.put(&mut self.owner, &d, v, body.as_bytes());
                 self.fault("puts");
                 self.note(format!("PUT at version {v}: {}", r.status));
@@ -516,11 +539,17 @@ fn one_run(ctx: &Ctx, n: usize, seed: u64, steps: usize) -> Result<(), Fail> {
             }
         }
     }
-    // Quiescence.
+    // Quiescence: the faults stop and every client reconnects (12-evals
+    // "Randomised runs"). A socket that looks open may be a dead half of a
+    // cut or partitioned connection, so each is closed and opened again;
+    // its unacknowledged changes are resent after the new handshake.
     for m in run.members.iter_mut() {
         m.proxy.set_plan(Plan::default());
         m.proxy.partition(false);
         m.cut_until = None;
+        m.client.pump(Duration::from_millis(20));
+        m.client.close();
+        m.client.abort();
     }
     let q = Instant::now();
     let deadline = q + Duration::from_secs(90);
@@ -603,9 +632,13 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         let r = super::need(m.client.replica.as_ref(), "a replica")?;
         super::ensure!(
             r.same_state(fr),
-            "O1: {} ({:?}) did not converge with the fresh client",
+            "O1: {} ({:?}) did not converge with the fresh client (open {}, vv {:?}, fresh vv {:?}; {})",
             m.client.name,
-            m.kind
+            m.kind,
+            m.client.is_open(),
+            m.client.vv(),
+            fresh.vv(),
+            docs::difference(r.document(), &fdoc)
         );
         super::ensure!(
             docs::same(r.document(), &fdoc),
@@ -618,12 +651,19 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
     let d = run.doc.clone();
     let (etag, text) = ctx.read(&mut run.owner, &d)?;
     let got = super::need(docs::import(&text), "O2: the read imports")?;
-    super::ensure!(
-        docs::same(&got, &fdoc),
-        "O2: the read differs from the converged document: {}",
-        docs::difference(&got, &fdoc)
-    );
     let versions = ctx.versions(&mut run.owner, &d)?;
+    if !docs::same(&got, &fdoc) {
+        let kinds: Vec<String> = versions
+            .iter()
+            .map(|v| format!("{}:{}", v["version"], v["kind"].as_str().unwrap_or("?")))
+            .collect();
+        return super::fail(format!(
+            "O2: the read (version {etag}; versions {}) differs from the converged document: {}; storage {}",
+            kinds.join(" "),
+            docs::difference(&got, &fdoc),
+            ctx.storage(&d).map(|v| v.to_string()).unwrap_or_default()
+        ));
+    }
     let latest = versions
         .iter()
         .find(|v| v["version"].as_u64() == Some(etag))
@@ -672,6 +712,28 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         docs::same(&fr.rebuilt_document(), &fdoc),
         "O3: rebuilt_document() differs from document()"
     );
+    // O5 by content: nothing any forged update wrote is in the fresh
+    // client's state or any replica, whatever the server answered.
+    if run.members.iter().any(|m| !m.rejected.is_empty()) {
+        if let Some(what) = forged_content(&fr.snapshot()) {
+            return super::fail(format!(
+                "O5: the fresh client's state holds {what}, written only by a refused update"
+            ));
+        }
+        for m in &run.members {
+            if let Some(what) = m
+                .client
+                .replica
+                .as_ref()
+                .and_then(|r| forged_content(&r.snapshot()))
+            {
+                return super::fail(format!(
+                    "O5: {}'s state holds {what}, written only by a refused update",
+                    m.client.name
+                ));
+            }
+        }
+    }
     // O4, O5, O6.
     for m in &run.members {
         let c = &m.client;
@@ -694,6 +756,15 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
                     c.name
                 ));
             }
+            // Spans are judged only for an update the server answered with
+            // `reject`: the forged update used the client's peer and next
+            // counters, so when it never reached the server, or its answer
+            // was lost to a cut or a kill, the client legitimately sends
+            // honest changes under the same (peer, counter) span. What the
+            // forged update wrote is judged by content below either way.
+            if !matches!(s.answer, Some((Answer::Reject(..), _))) {
+                continue;
+            }
             super::ensure!(
                 !holds_any(&fv, sp),
                 "O5: a refused update of {} landed in the fresh client's state",
@@ -707,17 +778,19 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
                     o.client.name
                 );
             }
-            if matches!(s.answer, Some((Answer::Reject(..), _))) {
-                let closed = c
-                    .closes
-                    .iter()
-                    .any(|(sock, cl, _)| *sock == s.socket && cl.code == 4409);
-                super::ensure!(
-                    closed,
-                    "O5: {}'s socket was not closed 4409 after a reject",
-                    c.name
-                );
-            }
+            // The 4409 must follow; a socket the proxy or a kill cut first
+            // (1006) cannot show it (C7 judges the close without faults).
+            let code = c
+                .closes
+                .iter()
+                .find(|(sock, _, _)| *sock == s.socket)
+                .map(|(_, cl, _)| cl.code);
+            super::ensure!(
+                matches!(code, Some(4409) | Some(1006)),
+                "O5: {}'s socket closed {:?} after a reject (expected 4409)",
+                c.name,
+                code
+            );
         }
         if !m.reset_ever && m.kind.writes() {
             for sp in &c.made {
@@ -736,6 +809,59 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         );
     }
     Ok(())
+}
+
+/// Whether the importer met an element whose id repeats an earlier
+/// element's on the same page (it reports each as a warning and keeps the
+/// element out of the model).
+fn repeats_an_id(text: &[u8]) -> bool {
+    diagrove_compat_drawio::import(text).is_ok_and(|i| {
+        i.warnings
+            .iter()
+            .any(|w| w.message.starts_with("duplicate cell id"))
+    })
+}
+
+/// `s` escaped for an XML attribute value.
+fn xml_attr(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// What a forged update of `hostile_update` writes, if a state holds any of
+/// it: a root map `evil`, `meta.schema` 9, a node `judge-k9`, or a `pos` of
+/// three numbers. No honest client writes any of these.
+fn forged_content(snapshot: &[u8]) -> Option<String> {
+    use loro::{LoroDoc, LoroValue};
+    fn walk(v: &LoroValue, key: Option<&str>) -> Option<String> {
+        match v {
+            LoroValue::Map(m) => m.iter().find_map(|(k, x)| walk(x, Some(k.as_str()))),
+            LoroValue::List(l) => {
+                if key == Some("pos") && l.len() == 3 {
+                    return Some("a pos of three numbers".into());
+                }
+                l.iter().find_map(|x| walk(x, None))
+            }
+            LoroValue::String(t) if t.as_str() == "judge-k9" => Some("the node judge-k9".into()),
+            _ => None,
+        }
+    }
+    let doc = LoroDoc::from_snapshot(snapshot).ok()?;
+    let root = doc.get_deep_value();
+    let LoroValue::Map(m) = &root else {
+        return None;
+    };
+    if m.contains_key("evil") {
+        return Some("the root map evil".into());
+    }
+    if let Some(LoroValue::Map(meta)) = m.get("meta") {
+        if matches!(meta.get("schema"), Some(LoroValue::I64(9))) {
+            return Some("meta.schema 9".into());
+        }
+    }
+    walk(&root, None)
 }
 
 fn runs_case(n: usize, slow: bool) -> Case {
@@ -814,4 +940,20 @@ pub fn cases() -> Vec<Case> {
             },
         ),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_repeated_id_is_seen() {
+        let page = |cells: &str| {
+            format!("<mxfile><diagram id=\"p\" name=\"P\"><mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>{cells}</root></mxGraphModel></diagram></mxfile>")
+        };
+        let cell =
+            "<mxCell id=\"a\" vertex=\"1\" parent=\"1\"><mxGeometry as=\"geometry\"/></mxCell>";
+        assert!(!super::repeats_an_id(page(cell).as_bytes()));
+        assert!(super::repeats_an_id(
+            page(&format!("{cell}{cell}")).as_bytes()
+        ));
+    }
 }

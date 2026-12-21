@@ -1,6 +1,6 @@
 # diagrove-syncjudge
 
-The protocol judge for real-time sync: EV-19, rows C1 to C11 of
+The protocol judge for real-time sync: EV-19, rows C1 to C11 and C13 of
 `docs/specs/12-evals.md` ("Collaborative editor with server"). It drives a server over
 HTTP and the sync WebSocket only, with its own clients, and judges what comes back
 against `docs/specs/08-collaboration-and-server.md` ("Sync protocol contract",
@@ -84,7 +84,14 @@ The faults are the 28 that 12-evals lists and 18 more: `foreign-peer-accepted`,
 `no-role-message`, `anonymous-listed`, `wrong-colour`, `no-leave`, `no-sync-rate`,
 `origin-before-auth`, `reject-keeps-socket`, `put-not-broadcast`,
 `no-subprotocol-check`, `welcome-without-sync`, `no-ack-order`, `token-is-person`,
-`expired-link-keeps-socket`.
+`expired-link-keeps-socket`. For images (C13), ten more: `upload-joins-at-seal`,
+`set-from-uploads-only`, `set-from-latest-only`, `no-recompute-on-thinning`,
+`no-recompute-on-delete`, `image-readable-by-anyone`, `viewer-may-upload`,
+`refused-upload-stored`, `images-not-counted`, `duplicate-upload-counted`; and for 08's
+seventh amendment ten more: `unsealed-ref-joins`, `upload-dropped-on-thinning`,
+`link-image-any-hash`, `edit-link-reads-images`, `dead-link-reads-images`,
+`image-counted-per-document`, `image-counted-for-uploader`, `hash-grants-image`,
+`uploader-not-admitted`, `token-reads-beyond-scope`.
 
 ## What the rows cover
 
@@ -133,6 +140,27 @@ The faults are the 28 that 12-evals lists and 18 more: `foreign-peer-accepted`,
   auto version's text, 409 on live edits since the client's version, a save reaching
   live clients as one update under a fresh peer, the body as sent, V6 and V7 on saves, a
   document created over HTTP opened live, reads equal to the live document.
+- **C13** images (08 "Images (M3-10)", with the seventh amendment): an upload readable
+  at once by an open viewer; an image (uploaded to another owner's document, which the
+  writer can view) that a sealed live update or a save refers to becomes readable by
+  this document's viewers, but not while the reference is only in unsealed live edits;
+  a hash written by someone who could not read the image grants nothing (live or saved,
+  the reference staying in the text; a hash the server does not hold refuses no save),
+  while an image the writer uploaded elsewhere joins even after they lost that
+  document; a token's change counts within the token's documents only; still readable
+  while an older retained version refers to it, and not once thinning removes the last
+  such version, except an upload, kept until the document is deleted;
+  not readable through a deleted document (by its viewers or owner) while another
+  document's viewers keep it; every role and token of the document may read, no one
+  else (no access, a removed grant, a token for another document, an unknown hash);
+  viewers, commenters and read tokens may not upload, editors and edit tokens may;
+  a signed-out view link reads the document's images through
+  `GET /api/links/{link}/images/{hash}` with the same `Content-Type`, and edit, revoked,
+  expired and unknown links and hashes outside the set get 404; quota: the same image
+  twice to one document counted once, one image in two documents of an owner counted
+  once, an editor's upload counted against the owner and not the editor, an upload past
+  the quota refused with nothing counted or readable, images counted at the seal that
+  makes the owner's documents read-only.
 
 Documents are compared by content: every field of every page and element, without
 passthrough. Passthrough (the source text of cells as read, unknown attributes, the
@@ -163,7 +191,15 @@ follows 08 rejects them and the editor would be reset:
    (V4, and V1 for the entry).
 
 And `DeleteElements` in a file whose cells carry XML comments rewrites a node's `pt`, so
-the randomised runs leave out corpus files containing `<!--`. `examples/honest.rs` runs
+the randomised runs leave out corpus files containing `<!--`. They also leave out bare
+`<mxGraphModel>` files (no `<mxfile>` and `<diagram>`): the exporter keeps that form,
+which has no page name, so a page rename never reaches a sealed text. A sealed text then
+imports with the old name while the live document has the new one, against 08's "Its
+import equals the live document at that moment"; any server that follows 08 shows it.
+And they leave out files with an element whose id repeats an earlier one's on the same
+page (the importer reports each): 08's seventh amendment keeps those as written and
+outside that rule, so no save of one can be judged by reading it back. No corpus file
+has one today. `examples/honest.rs` runs
 the validator over the generator on the corpus to show these
 (`cargo run --release -p diagrove-syncjudge --example honest -- corpus/judge/roundtrip 40`).
 

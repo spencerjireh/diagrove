@@ -51,6 +51,28 @@ pub enum Fault {
     NoAckOrder,
     TokenIsPerson,
     ExpiredLinkKeepsSocket,
+    // Images (08 "Images (M3-10)").
+    UploadJoinsAtSeal,
+    SetFromUploadsOnly,
+    SetFromLatestOnly,
+    NoRecomputeOnThinning,
+    NoRecomputeOnDelete,
+    ImageReadableByAnyone,
+    ViewerMayUpload,
+    RefusedUploadStored,
+    ImagesNotCounted,
+    DuplicateUploadCounted,
+    // Images, seventh amendment.
+    UnsealedRefJoins,
+    UploadDroppedOnThinning,
+    LinkImageAnyHash,
+    EditLinkReadsImages,
+    DeadLinkReadsImages,
+    ImageCountedPerDocument,
+    ImageCountedForUploader,
+    HashGrantsImage,
+    UploaderNotAdmitted,
+    TokenReadsBeyondScope,
 }
 
 pub const FAULTS: &[(Fault, &str, &str)] = &[
@@ -280,6 +302,106 @@ pub const FAULTS: &[(Fault, &str, &str)] = &[
         "expired-link-keeps-socket",
         "a link passing its expiry leaves its sockets open",
     ),
+    (
+        Fault::UploadJoinsAtSeal,
+        "upload-joins-at-seal",
+        "an uploaded image joins the document's image set only at the next seal",
+    ),
+    (
+        Fault::SetFromUploadsOnly,
+        "set-from-uploads-only",
+        "the image set holds uploads only, not images a version's text refers to",
+    ),
+    (
+        Fault::SetFromLatestOnly,
+        "set-from-latest-only",
+        "the image set follows the latest version's text, not every retained version",
+    ),
+    (
+        Fault::NoRecomputeOnThinning,
+        "no-recompute-on-thinning",
+        "thinning versions leaves the image set as it was",
+    ),
+    (
+        Fault::NoRecomputeOnDelete,
+        "no-recompute-on-delete",
+        "a deleted document's images stay readable by those who could read it",
+    ),
+    (
+        Fault::ImageReadableByAnyone,
+        "image-readable-by-anyone",
+        "any signed-in caller may read any stored image",
+    ),
+    (
+        Fault::ViewerMayUpload,
+        "viewer-may-upload",
+        "viewers, commenters and read tokens may upload images",
+    ),
+    (
+        Fault::RefusedUploadStored,
+        "refused-upload-stored",
+        "an upload refused for the quota still joins the image set",
+    ),
+    (
+        Fault::ImagesNotCounted,
+        "images-not-counted",
+        "images are left out of the owner's byte quota",
+    ),
+    (
+        Fault::DuplicateUploadCounted,
+        "duplicate-upload-counted",
+        "uploading the same image again to a document counts it again",
+    ),
+    (
+        Fault::UnsealedRefJoins,
+        "unsealed-ref-joins",
+        "an image named in a live update joins the set before the seal",
+    ),
+    (
+        Fault::UploadDroppedOnThinning,
+        "upload-dropped-on-thinning",
+        "the recomputation on thinning drops uploads no retained version refers to",
+    ),
+    (
+        Fault::LinkImageAnyHash,
+        "link-image-any-hash",
+        "a view link reads any stored image, not only its document's set",
+    ),
+    (
+        Fault::EditLinkReadsImages,
+        "edit-link-reads-images",
+        "an edit link reads its document's images through the link route",
+    ),
+    (
+        Fault::DeadLinkReadsImages,
+        "dead-link-reads-images",
+        "a revoked or expired link still reads images",
+    ),
+    (
+        Fault::ImageCountedPerDocument,
+        "image-counted-per-document",
+        "an image in two documents of one owner counts twice",
+    ),
+    (
+        Fault::ImageCountedForUploader,
+        "image-counted-for-uploader",
+        "an image counts against whoever uploaded it, not the document's owner",
+    ),
+    (
+        Fault::HashGrantsImage,
+        "hash-grants-image",
+        "any held image a version refers to joins the set, readable or not by its authors",
+    ),
+    (
+        Fault::UploaderNotAdmitted,
+        "uploader-not-admitted",
+        "having uploaded an image does not let its uploader bring it into a document",
+    ),
+    (
+        Fault::TokenReadsBeyondScope,
+        "token-reads-beyond-scope",
+        "a token's change brings in images its user reads outside the token's documents",
+    ),
 ];
 
 pub fn by_name(name: &str) -> Option<Fault> {
@@ -347,6 +469,26 @@ pub fn caught_by(f: Fault) -> &'static str {
         "no-ack-order" => "nack gap",
         "token-is-person" => "a token socket is an agent",
         "expired-link-keeps-socket" => "a link passing its expiry",
+        "upload-joins-at-seal" => "readable at once by an open viewer",
+        "set-from-uploads-only" => "an image a live update refers to",
+        "set-from-latest-only" => "while a retained version refers to it",
+        "no-recompute-on-thinning" => "after thinning removes the last version",
+        "no-recompute-on-delete" => "deleting the document",
+        "image-readable-by-anyone" => "not readable by a user without access",
+        "viewer-may-upload" => "may not upload",
+        "refused-upload-stored" => "upload over the byte quota",
+        "images-not-counted" => "images count at the seal",
+        "duplicate-upload-counted" => "the same image twice",
+        "unsealed-ref-joins" => "named only in unsealed live edits",
+        "upload-dropped-on-thinning" => "an upload stays in the set after thinning",
+        "link-image-any-hash" => "a view link reads",
+        "edit-link-reads-images" => "a view link reads",
+        "dead-link-reads-images" => "a view link reads",
+        "image-counted-per-document" => "one image in two documents",
+        "image-counted-for-uploader" => "whoever uploaded it",
+        "hash-grants-image" => "could not read that image grants nothing",
+        "uploader-not-admitted" => "because they uploaded it",
+        "token-reads-beyond-scope" => "within the token's documents",
         _ => "",
     }
 }
