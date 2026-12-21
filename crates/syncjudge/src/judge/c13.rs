@@ -1,36 +1,41 @@
-//! C13: a document's images follow it (08 "Images (M3-10)"). Images stay
-//! content-addressed and outside the CRDT; the set of images a document
-//! refers to, which decides who may read an image, is every image uploaded to
-//! it and every image a retained version's text refers to, recomputed when
-//! versions are thinned and when the document is deleted; images count
-//! against the owner's byte quota.
+//! C13: a document's images follow it (08 "Images (M3-10)", with the seventh
+//! amendment). Images stay content-addressed and outside the CRDT; the set of
+//! images a document refers to, which decides who may read an image, is every
+//! image uploaded to it (kept until the document is deleted) and every image
+//! a retained version's text refers to, joining when that version is stored
+//! and only if one of the people who made the change could read it then. It
+//! is recomputed when versions are thinned and when the document is deleted;
+//! view-link holders read it through `GET /api/links/{link}/images/{hash}`;
+//! each distinct image counts once against its owner's quota.
 
 use std::time::{Duration, Instant};
 
-use diagrove_authjudge::judge::browser::Body;
+use diagrove_authjudge::http::Response;
+use diagrove_authjudge::judge::browser::{Body, Browser};
 use diagrove_authjudge::judge::{png, User};
 use diagrove_replica::{Op, StyleValue};
 use serde_json::{json, Value};
 
 use super::c6::owner_doc;
-use super::{
-    case, docs, ensure, need, page_and_layer, undecided, Case, Check, Ctx, Fail, PATIENCE,
-};
+use super::{case, docs, ensure, need, page_and_layer, Case, Check, Ctx, Fail, PATIENCE};
 use crate::client::Client;
 
 const SET: &str = "08 Images (M3-10): the image set (uploads, retained versions)";
+const JOIN: &str = "08 Images (M3-10): a reference joins when the version is stored, not before (seventh amendment)";
+const WHO: &str = "08 Images (M3-10): only if one of the people who made the change could read the image (seventh amendment)";
+const LINK: &str = "08 Links: GET /api/links/{link}/images/{hash} (seventh amendment)";
 const THIN: &str =
     "08 Images (M3-10): recomputed when versions are thinned; 08 Version history, Retention";
+const KEPT: &str =
+    "08 Images (M3-10): an upload is kept until the document is deleted (seventh amendment)";
 const DELETE: &str = "08 Images (M3-10): recomputed when the document is deleted";
 const ACCESS: &str = "08 Documents: GET /api/images/{hash} (viewer of a document that references it), POST /api/documents/{id}/images (editor and up)";
 const QUOTA: &str = "08 Images (M3-10): counted against the owner's quota; 08 Limits";
+const ONCE: &str =
+    "08 Images (M3-10): each distinct image counts once, whoever uploaded it (seventh amendment)";
 
 /// Uploads `img` to `doc`; the hash, after checking the answer's shape.
-fn upload(
-    b: &mut diagrove_authjudge::judge::browser::Browser,
-    doc: &str,
-    img: &[u8],
-) -> Result<String, Fail> {
+fn upload(b: &mut Browser, doc: &str, img: &[u8]) -> Result<String, Fail> {
     let r = b.send(
         "POST",
         &format!("/api/documents/{doc}/images"),
@@ -67,17 +72,12 @@ fn sha(b: &[u8]) -> String {
         .collect()
 }
 
-fn status(b: &mut diagrove_authjudge::judge::browser::Browser, h: &str) -> u16 {
+fn status(b: &mut Browser, h: &str) -> u16 {
     b.get(&format!("/api/images/{h}")).status
 }
 
 /// `b` reads image `h`, with the right bytes.
-fn readable(
-    b: &mut diagrove_authjudge::judge::browser::Browser,
-    h: &str,
-    img: &[u8],
-    who: &str,
-) -> Check {
+fn readable(b: &mut Browser, h: &str, img: &[u8], who: &str) -> Check {
     let r = b.get(&format!("/api/images/{h}"));
     ensure!(
         r.status == 200,
@@ -89,7 +89,7 @@ fn readable(
 }
 
 /// `b` cannot read image `h`: 404, the same as an image that does not exist.
-fn hidden(b: &mut diagrove_authjudge::judge::browser::Browser, h: &str, who: &str) -> Check {
+fn hidden(b: &mut Browser, h: &str, who: &str) -> Check {
     let s = status(b, h);
     ensure!(s == 404, "{who} reading the image got {s} (expected 404)");
     Ok(())
@@ -119,12 +119,106 @@ fn refer(c: &mut Client, url: Option<&str>) -> Check {
 }
 
 /// A document of another owner holding an uploaded image: (that owner, the
-/// document, the image, its hash).
-fn elsewhere(ctx: &Ctx, what: &str) -> Result<(User, String, Vec<u8>, String), Fail> {
+/// document, the image, its hash). `reader`, when given, is made a viewer of
+/// it, so they can read the image and bring it into their own documents.
+fn elsewhere(
+    ctx: &Ctx,
+    what: &str,
+    reader: Option<&User>,
+) -> Result<(User, String, Vec<u8>, String), Fail> {
     let (mut o, d) = owner_doc(ctx, &format!("{what} source"))?;
     let img = png(&format!("{what} {}", ctx.opts.seed), 3000);
     let h = upload(&mut o.b, &d, &img)?;
+    if let Some(r) = reader {
+        ctx.grant(&mut o, &d, r, "viewer")?;
+    }
     Ok((o, d, img, h))
+}
+
+/// `PUT /api/documents/{id}` by any caller (a token's agent).
+fn put_as(b: &mut Browser, doc: &str, version: u64, text: &[u8]) -> Response {
+    b.send(
+        "PUT",
+        &format!("/api/documents/{doc}"),
+        &[("If-Match", &format!("\"{version}\""))],
+        Body::Xml(text),
+    )
+}
+
+/// The document's text with `image=<url>;` added to shape `a`'s style.
+fn with_image(text: &[u8], h: &str) -> Result<String, Fail> {
+    let t = String::from_utf8_lossy(text);
+    ensure!(
+        t.contains("rounded=1;"),
+        "setup: shape a's style is not in the text"
+    );
+    Ok(t.replacen(
+        "rounded=1;",
+        &format!("rounded=1;image=/api/images/{h};"),
+        1,
+    ))
+}
+
+/// Saves `text` with image `h` on shape `a`, as `u`; the save must succeed
+/// and the reference stay in the text (08: the reference stays even when it
+/// adds nothing).
+fn save_with_image(ctx: &Ctx, u: &mut User, d: &str, h: &str) -> Check {
+    let (ver, text) = ctx.read(u, d)?;
+    let body = with_image(&text, h)?;
+    let r = ctx.put(u, d, ver, body.as_bytes());
+    ensure!(
+        r.status == 200,
+        "the save answered {} {} (08: a save is never refused for an image it refers to)",
+        r.status,
+        r.text_body()
+    );
+    let (_, back) = ctx.read(u, d)?;
+    ensure!(
+        String::from_utf8_lossy(&back).contains(&format!("/api/images/{h}")),
+        "the saved text lost the reference to {h}"
+    );
+    Ok(())
+}
+
+/// Makes a version referring to `url`, then one that does not, then has
+/// thinning remove the first; `mid` runs between the second version and
+/// the thinning.
+fn thin_away(ctx: &Ctx, o: &mut User, d: &str, url: &str, mut mid: impl FnMut() -> Check) -> Check {
+    clear_of_hour(ctx)?;
+    let mut c = ctx.connect("owner", ctx.ep_session(o, d))?;
+    // A version that refers to the image, then one that no longer does,
+    // in the same hour.
+    refer(&mut c, Some(url))?;
+    let (v_ref, text) = ctx.read(o, d)?;
+    ensure!(
+        String::from_utf8_lossy(&text).contains(url),
+        "setup: version {v_ref} does not hold {url}"
+    );
+    refer(&mut c, None)?;
+    let (v_clean, text) = ctx.read(o, d)?;
+    ensure!(
+        v_clean > v_ref && !String::from_utf8_lossy(&text).contains(url),
+        "setup: no later version without the reference"
+    );
+    mid()?;
+    // The latest version two hours later, so the other two are thinned by
+    // their hour once a day old.
+    ctx.advance(2 * 3600)?;
+    ensure!(
+        super::set_label(&mut c, "b", "later"),
+        "a later edit failed"
+    );
+    ensure!(c.settle(PATIENCE), "the later edit was not acknowledged");
+    let (v_last, _) = ctx.read(o, d)?;
+    c.close();
+    ctx.advance(26 * 3600 + 3700)?;
+    let list = ctx.versions(o, d)?;
+    let kept: Vec<u64> = list.iter().filter_map(|x| x["version"].as_u64()).collect();
+    ensure!(
+        !kept.contains(&v_ref) && kept.contains(&v_clean) && kept.contains(&v_last),
+        "setup: thinning kept {kept:?} (expected {v_ref} gone, {v_clean} and {v_last} kept)"
+    );
+    Ok(())
 }
 
 fn usage(u: &mut User) -> Result<u64, Fail> {
@@ -174,8 +268,8 @@ pub fn cases() -> Vec<Case> {
             Ok(())
         }),
         case("C13", "images", "an image a live update refers to, once sealed, is readable by the document's viewers", SET, |ctx| {
-            let (_src, _sd, img, h) = elsewhere(ctx, "live ref")?;
             let (mut o, d) = owner_doc(ctx, "live ref")?;
+            let (_src, _sd, img, h) = elsewhere(ctx, "live ref", Some(&o))?;
             let mut v = ctx.user("live ref viewer")?;
             ctx.grant(&mut o, &d, &v, "viewer")?;
             let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
@@ -191,59 +285,61 @@ pub fn cases() -> Vec<Case> {
             Ok(())
         }),
         case("C13", "images", "an image a saved version refers to is readable by the document's viewers", SET, |ctx| {
-            let (_src, _sd, img, h) = elsewhere(ctx, "saved ref")?;
             let (mut o, d) = owner_doc(ctx, "saved ref")?;
+            let (_src, _sd, img, h) = elsewhere(ctx, "saved ref", Some(&o))?;
             let mut v = ctx.user("saved ref viewer")?;
             ctx.grant(&mut o, &d, &v, "viewer")?;
-            let (ver, text) = ctx.read(&mut o, &d)?;
-            let body = String::from_utf8_lossy(&text).replace("rounded=1;", &format!("rounded=1;image=/api/images/{h};"));
-            let r = ctx.put(&mut o, &d, ver, body.as_bytes());
-            ensure!(r.status == 200, "the save answered {} {}", r.status, r.text_body());
+            save_with_image(ctx, &mut o, &d, &h)?;
             readable(&mut v.b, &h, &img, "a viewer of the document")?;
             Ok(())
         }),
-        case("C13", "images", "an image referred to only by unsealed live edits", SET, |_| {
-            undecided("08 puts in the set images a retained version's text refers to; whether a live edit not yet sealed makes an image readable (or the image read seals) is not said")
+        case("C13", "images", "an image named only in unsealed live edits is not in the set until the seal", JOIN, |ctx| {
+            let (mut o, d) = owner_doc(ctx, "unsealed ref")?;
+            let (_src, _sd, img, h) = elsewhere(ctx, "unsealed ref", Some(&o))?;
+            let mut v = ctx.user("unsealed ref viewer")?;
+            ctx.grant(&mut o, &d, &v, "viewer")?;
+            // Both sockets stay open, so the last one closing does not seal.
+            let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
+            let mut vs = ctx.connect("viewer", ctx.ep_session(&v, &d))?;
+            refer(&mut c, Some(&format!("/api/images/{h}")))?;
+            vs.pump(Duration::from_millis(100));
+            let st = ctx.storage(&d)?;
+            ensure!(st["unsealed"] == json!(true), "setup: the storage route shows no unsealed update after the live edit ({st})");
+            hidden(&mut v.b, &h, "a viewer while the reference is only in unsealed live edits")?;
+            ctx.read(&mut o, &d)?;
+            readable(&mut v.b, &h, &img, "a viewer once the reference is sealed")?;
+            c.close();
+            Ok(())
         }),
         case("C13", "images", "an image is readable while a retained version refers to it, and not after thinning removes the last version that does", THIN, |ctx| {
-            let (_src, _sd, img, h) = elsewhere(ctx, "thinned ref")?;
             let (mut o, d) = owner_doc(ctx, "thinned ref")?;
+            let (_src, _sd, img, h) = elsewhere(ctx, "thinned ref", Some(&o))?;
             let mut v = ctx.user("thinned ref viewer")?;
             ctx.grant(&mut o, &d, &v, "viewer")?;
             let url = format!("/api/images/{h}");
-            clear_of_hour(ctx)?;
-            let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
-            // A version that refers to the image, then one that no longer does,
-            // in the same hour.
-            refer(&mut c, Some(&url))?;
-            let (v_ref, text) = ctx.read(&mut o, &d)?;
-            ensure!(String::from_utf8_lossy(&text).contains(&url), "setup: version {v_ref} does not hold {url}");
-            refer(&mut c, None)?;
-            let (v_clean, text) = ctx.read(&mut o, &d)?;
-            ensure!(v_clean > v_ref && !String::from_utf8_lossy(&text).contains(&url), "setup: no later version without the reference");
-            readable(&mut v.b, &h, &img, "a viewer while an older retained version refers to it")?;
-            // The latest version two hours later, so the other two are thinned
-            // by their hour once a day old.
-            ctx.advance(2 * 3600)?;
-            ensure!(super::set_label(&mut c, "b", "later"), "a later edit failed");
-            ensure!(c.settle(PATIENCE), "the later edit was not acknowledged");
-            let (v_last, _) = ctx.read(&mut o, &d)?;
-            c.close();
-            ctx.advance(26 * 3600 + 3700)?;
-            let list = ctx.versions(&mut o, &d)?;
-            let kept: Vec<u64> = list.iter().filter_map(|x| x["version"].as_u64()).collect();
-            ensure!(!kept.contains(&v_ref) && kept.contains(&v_clean) && kept.contains(&v_last), "setup: thinning kept {kept:?} (expected {v_ref} gone, {v_clean} and {v_last} kept)");
+            let mut vb = v.b.clone();
+            thin_away(ctx, &mut o, &d, &url, || readable(&mut vb, &h, &img, "a viewer while an older retained version refers to it"))?;
             hidden(&mut v.b, &h, "a viewer after thinning removed every version referring to it")?;
             Ok(())
         }),
-        case("C13", "images", "an upload no retained version refers to, after thinning", THIN, |_| {
-            undecided("08 puts every upload in the set and recomputes the set on thinning; whether an upload that no retained version refers to stays after the recomputation is not said")
+        case("C13", "images", "an upload stays in the set after thinning removes every version referring to it", KEPT, |ctx| {
+            let (mut o, d) = owner_doc(ctx, "kept upload")?;
+            let mut v = ctx.user("kept upload viewer")?;
+            ctx.grant(&mut o, &d, &v, "viewer")?;
+            let img = png(&format!("kept upload {}", ctx.opts.seed), 2500);
+            let h = upload(&mut o.b, &d, &img)?;
+            thin_away(ctx, &mut o, &d, &format!("/api/images/{h}"), || Ok(()))?;
+            readable(&mut v.b, &h, &img, "a viewer after thinning removed every version referring to the upload")?;
+            let r = o.b.delete(&format!("/api/documents/{d}"));
+            ensure!(r.status == 204, "deleting the document answered {}", r.status);
+            hidden(&mut v.b, &h, "the deleted document's viewer (its upload)")?;
+            Ok(())
         }),
         case("C13", "images", "deleting the document takes its images from its readers; another document's readers keep them", DELETE, |ctx| {
-            let (mut src, sd, img, h) = elsewhere(ctx, "deleted ref")?;
+            let (mut o, d) = owner_doc(ctx, "deleted ref")?;
+            let (mut src, sd, img, h) = elsewhere(ctx, "deleted ref", Some(&o))?;
             let mut keeper = ctx.user("deleted ref keeper")?;
             ctx.grant(&mut src, &sd, &keeper, "viewer")?;
-            let (mut o, d) = owner_doc(ctx, "deleted ref")?;
             let mut v = ctx.user("deleted ref viewer")?;
             ctx.grant(&mut o, &d, &v, "viewer")?;
             let own = png(&format!("deleted own {}", ctx.opts.seed), 2500);
@@ -297,8 +393,44 @@ pub fn cases() -> Vec<Case> {
             hidden(&mut stranger.b, &docs::noise(64, 7).to_ascii_lowercase(), "a user asking for a hash that is no image")?;
             Ok(())
         }),
-        case("C13", "images", "a view-link holder reading the document's images", ACCESS, |_| {
-            undecided("08 lets a view link read the document (GET /api/links/{link}/document, signed out) but gives GET /api/images/{hash} to \"a viewer of a document that references it\" and names no link route for images, so a signed-out link viewer may have no way to load them")
+        case("C13", "images", "a view link reads its document's images; edit, revoked, expired and unknown links and hashes outside the set get 404", LINK, |ctx| {
+            let (mut o, d) = owner_doc(ctx, "link images")?;
+            let img = png(&format!("link images {}", ctx.opts.seed), 2000);
+            let h = upload(&mut o.b, &d, &img)?;
+            let (_src, _sd, ref_img, rh) = elsewhere(ctx, "link images", Some(&o))?;
+            save_with_image(ctx, &mut o, &d, &rh)?;
+            let other = ctx.create(&mut o, &docs::base("link images other"))?;
+            let out_img = png(&format!("link images out {}", ctx.opts.seed), 2000);
+            let out = upload(&mut o.b, &other, &out_img)?;
+            let mut anon = ctx.auth.browser();
+            let at = |l: &str, h: &str| format!("/api/links/{l}/images/{h}");
+            let view = ctx.link(&mut o, &d, "viewer", None)?;
+            for (hash, bytes, what) in [(&h, &img, "an upload"), (&rh, &ref_img, "an image a saved version refers to")] {
+                let r = anon.get(&at(&view, hash));
+                ensure!(r.status == 200 && r.body == *bytes, "a signed-out view-link holder reading {what} got {} (expected 200 with its bytes)", r.status);
+                let direct = o.b.get(&format!("/api/images/{hash}"));
+                ensure!(r.header("content-type") == direct.header("content-type"), "the link route's Content-Type {:?} is not GET /api/images's {:?}", r.header("content-type"), direct.header("content-type"));
+            }
+            let s = anon.get(&at(&view, &out)).status;
+            ensure!(s == 404, "a view link reading an image of another document got {s} (expected 404)");
+            let edit = ctx.link(&mut o, &d, "editor", None)?;
+            let s = anon.get(&at(&edit, &h)).status;
+            ensure!(s == 404, "an edit link reading the document's image got {s} (expected 404)");
+            let revoked = ctx.link(&mut o, &d, "viewer", None)?;
+            ensure!(anon.get(&at(&revoked, &h)).status == 200, "setup: a second view link cannot read the image");
+            let r = o.b.delete(&format!("/api/documents/{d}/links/{revoked}"));
+            ensure!(r.status == 204, "setup: revoking the link answered {}", r.status);
+            let s = anon.get(&at(&revoked, &h)).status;
+            ensure!(s == 404, "a revoked view link reading the image got {s} (expected 404)");
+            let expiring = ctx.link(&mut o, &d, "viewer", Some(120))?;
+            ensure!(anon.get(&at(&expiring, &h)).status == 200, "setup: an unexpired view link cannot read the image");
+            ctx.advance(240)?;
+            let s = anon.get(&at(&expiring, &h)).status;
+            ensure!(s == 404, "an expired view link reading the image got {s} (expected 404)");
+            let unknown = docs::noise(43, ctx.opts.seed).chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>();
+            let s = anon.get(&at(&unknown, &h)).status;
+            ensure!(s == 404, "an unknown link reading the image got {s} (expected 404)");
+            Ok(())
         }),
         case("C13", "images", "viewers, commenters and read tokens may not upload; editors and edit tokens may", ACCESS, |ctx| {
             let (mut o, d) = owner_doc(ctx, "image upload roles")?;
@@ -366,8 +498,90 @@ pub fn cases() -> Vec<Case> {
             ensure!(w["readonly"] == json!(true) && w["readonly_reason"] == json!("quota_exceeded"), "a new socket's welcome has readonly {} reason {} (expected true, quota_exceeded)", w["readonly"], w["readonly_reason"]);
             Ok(())
         }),
-        case("C13", "images", "one image in two documents of one owner", QUOTA, |_| {
-            undecided("08 counts images against the owner's quota \"as today\" without saying whether an image in the sets of two owned documents (or uploaded by someone else and referred to) counts once, twice or at all")
+        case("C13", "images", "one image in two documents of one owner counts once", ONCE, |ctx| {
+            let (mut o, d1) = owner_doc(ctx, "image two docs")?;
+            let d2 = ctx.create(&mut o, &docs::base("image two docs second"))?;
+            let img = png(&format!("two docs {}", ctx.opts.seed), 60_000);
+            upload(&mut o.b, &d1, &img)?;
+            let before = usage(&mut o)?;
+            save_with_image(ctx, &mut o, &d2, &sha(&img))?;
+            let after = usage(&mut o)?;
+            ensure!(after < before + 60_000, "usage.bytes went from {before} to {after} when a second owned document referred to a 60000-byte image already counted");
+            Ok(())
+        }),
+        case("C13", "images", "an image counts against the document's owner, whoever uploaded it", ONCE, |ctx| {
+            let (mut o, d) = owner_doc(ctx, "image uploader")?;
+            let mut e = ctx.user("image uploader editor")?;
+            ctx.grant(&mut o, &d, &e, "editor")?;
+            let (o0, e0) = (usage(&mut o)?, usage(&mut e)?);
+            let img = png(&format!("uploader {}", ctx.opts.seed), 60_000);
+            upload(&mut e.b, &d, &img)?;
+            let (o1, e1) = (usage(&mut o)?, usage(&mut e)?);
+            ensure!(o1 >= o0 + 60_000, "the owner's usage.bytes went from {o0} to {o1} after an editor uploaded a 60000-byte image to their document");
+            ensure!(e1 == e0, "the uploading editor's usage.bytes went from {e0} to {e1} (they own no document holding it)");
+            Ok(())
+        }),
+        case("C13", "images", "a hash written by someone who could not read that image grants nothing", WHO, |ctx| {
+            let (mut o, d) = owner_doc(ctx, "unread hash")?;
+            let mut v = ctx.user("unread hash viewer")?;
+            ctx.grant(&mut o, &d, &v, "viewer")?;
+            // Live, then sealed: the reference stays in the text, adding nothing.
+            let (_s1, _d1, _i1, h1) = elsewhere(ctx, "unread hash live", None)?;
+            let url = format!("/api/images/{h1}");
+            let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
+            refer(&mut c, Some(&url))?;
+            let (_, text) = ctx.read(&mut o, &d)?;
+            ensure!(String::from_utf8_lossy(&text).contains(&url), "the sealed text lost the reference {url}");
+            c.close();
+            hidden(&mut v.b, &h1, "a viewer, for a hash sealed from a writer who could not read it")?;
+            hidden(&mut o.b, &h1, "the writer, for a hash they could not read")?;
+            // In a save, with a hash the server does not hold as well.
+            let (_s2, _d2, _i2, h2) = elsewhere(ctx, "unread hash saved", None)?;
+            save_with_image(ctx, &mut o, &d, &h2)?;
+            hidden(&mut v.b, &h2, "a viewer, for a hash saved by a writer who could not read it")?;
+            let absent = sha(format!("absent {}", ctx.opts.seed).as_bytes());
+            save_with_image(ctx, &mut o, &d, &absent)?;
+            hidden(&mut v.b, &absent, "a viewer, for a hash the server does not hold")?;
+            Ok(())
+        }),
+        case("C13", "images", "an image its writer could read only because they uploaded it joins at the seal", WHO, |ctx| {
+            let (mut s, sd) = owner_doc(ctx, "uploaded source")?;
+            let (mut e, d) = owner_doc(ctx, "uploaded ref")?;
+            let g = ctx.grant(&mut s, &sd, &e, "editor")?;
+            let img = png(&format!("uploaded ref {}", ctx.opts.seed), 2500);
+            let h = upload(&mut e.b, &sd, &img)?;
+            let r = s.b.delete(&format!("/api/documents/{sd}/grants/{g}"));
+            ensure!(r.status == 204, "setup: removing the grant answered {}", r.status);
+            hidden(&mut e.b, &h, "the uploader after losing the grant (setup)")?;
+            let mut v = ctx.user("uploaded ref viewer")?;
+            ctx.grant(&mut e, &d, &v, "viewer")?;
+            let mut c = ctx.connect("owner", ctx.ep_session(&e, &d))?;
+            refer(&mut c, Some(&format!("/api/images/{h}")))?;
+            ctx.read(&mut e, &d)?;
+            c.close();
+            readable(&mut v.b, &h, &img, "a viewer, for an image its writer uploaded elsewhere")?;
+            Ok(())
+        }),
+        case("C13", "images", "a token's change counts as its user's within the token's documents only", WHO, |ctx| {
+            let (mut o, d) = owner_doc(ctx, "token ref")?;
+            let (_src, sd, img, h) = elsewhere(ctx, "token ref", Some(&o))?;
+            let mut v = ctx.user("token ref viewer")?;
+            ctx.grant(&mut o, &d, &v, "viewer")?;
+            let (_, narrow) = ctx.token(&mut o, "edit", Some(vec![d.clone()]), None)?;
+            let mut a = ctx.auth.agent(&narrow);
+            let (ver, text) = ctx.read(&mut o, &d)?;
+            let body = with_image(&text, &h)?;
+            let r = put_as(&mut a, &d, ver, body.as_bytes());
+            ensure!(r.status == 200, "the save with a token for the document answered {} {}", r.status, r.text_body());
+            hidden(&mut v.b, &h, "a viewer, for an image saved by a token whose documents do not let it read the image")?;
+            let (_, wide) = ctx.token(&mut o, "edit", Some(vec![d.clone(), sd]), None)?;
+            let mut a = ctx.auth.agent(&wide);
+            let (ver, text) = ctx.read(&mut o, &d)?;
+            let body = String::from_utf8_lossy(&text).replacen("rounded=1;", "rounded=1;shadow=1;", 1);
+            let r = put_as(&mut a, &d, ver, body.as_bytes());
+            ensure!(r.status == 200, "the save with a token for both documents answered {} {}", r.status, r.text_body());
+            readable(&mut v.b, &h, &img, "a viewer, for an image saved by a token whose documents include the image's")?;
+            Ok(())
         }),
     ]
 }

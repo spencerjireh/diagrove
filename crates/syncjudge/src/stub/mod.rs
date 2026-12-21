@@ -86,6 +86,7 @@ pub(crate) struct Grant {
 
 pub(crate) struct Link {
     pub doc: String,
+    pub role: Role,
     pub expires: Option<i64>,
     pub revoked: bool,
 }
@@ -146,6 +147,9 @@ pub(crate) struct Version {
     pub created_at: i64,
     pub text: Vec<u8>,
     pub authors: Vec<Author>,
+    /// The images this version's text brought into the image set: the
+    /// references that passed 08's access test when it was stored.
+    pub images: BTreeSet<String>,
 }
 
 pub(crate) struct LogRow {
@@ -238,6 +242,8 @@ pub(crate) struct State {
     pub last_thin: i64,
     pub images: HashMap<String, images::Image>,
     pub ghosts: Vec<images::Ghost>,
+    /// Who uploaded each image (any document).
+    pub uploaders: HashMap<String, BTreeSet<String>>,
 }
 
 impl State {
@@ -323,6 +329,7 @@ impl Stub {
                 next_socket: 1,
                 last_thin: system_now(),
                 images: HashMap::new(),
+                uploaders: HashMap::new(),
                 ghosts: Vec::new(),
             }),
             down: AtomicBool::new(false),
@@ -542,6 +549,9 @@ impl Stub {
                 self.compact(st, id, true);
                 return Response::json(200, &self.storage(st, id));
             }
+            ("GET", ["api", "links", link, "images", h]) => {
+                return self.link_image(st, link, &h.to_ascii_lowercase(), now);
+            }
             ("GET", ["api", "links", link, "document"]) => {
                 let Some(l) = self.live_link(st, link, now) else {
                     return not_found();
@@ -712,6 +722,7 @@ impl Stub {
                                 user: Some(user.clone()),
                                 token: token.map(|i| st.tokens[i].id.clone()),
                             }],
+                            images: BTreeSet::new(),
                         }],
                         next_version: 2,
                         updated: now,
@@ -733,9 +744,7 @@ impl Stub {
                         extra_counted: 0,
                     },
                 );
-                if let Some(d) = st.docs.get_mut(&id) {
-                    self.images_after_version(d, false);
-                }
+                self.images_after_version(st, &id, false);
                 Response::json(201, &json!({"id": id, "version": 1}))
             }
             ("GET", ["api", "images", h]) => {
@@ -889,7 +898,9 @@ impl Stub {
                     Err(resp) => resp,
                 }
             }
-            ("POST", ["images"]) => self.upload(st, r, id, role, edit_token),
+            ("POST", ["images"]) => {
+                self.upload(st, r, id, role, edit_token, caller.user.as_deref())
+            }
             ("PATCH", []) => {
                 if !editor || !edit_token {
                     return err(403, "forbidden", "editors only");
@@ -995,6 +1006,7 @@ impl Stub {
                     lid.clone(),
                     Link {
                         doc: id.to_owned(),
+                        role: lrole,
                         expires,
                         revoked: false,
                     },

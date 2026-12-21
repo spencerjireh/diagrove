@@ -1,8 +1,12 @@
 //! Images in the stub (08 "Images (M3-10)"): stored content-addressed, outside
-//! the CRDT. A document's image set is every image uploaded to it and every
-//! image a retained version's text refers to; it decides who may read an
-//! image, and is recomputed when versions are thinned and when the document
-//! is deleted. Images count against the owner's byte quota.
+//! the CRDT. A document's image set is every image uploaded to it (kept until
+//! the document is deleted) and every image a retained version's text brought
+//! in: a reference joins when the version is stored, if the server holds the
+//! image and one of the version's authors could read it then (seventh
+//! amendment). The set decides who may read an image, also through a view
+//! link, and is recomputed when versions are thinned and when the document is
+//! deleted. Each distinct image in the sets of a user's owned documents counts
+//! once against their byte quota.
 
 use std::collections::BTreeSet;
 
@@ -10,7 +14,7 @@ use diagrove_authjudge::http::{Request, Response};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
-use super::{err, not_found, Doc, Fault, Role, State, Stub};
+use super::{err, not_found, Author, Doc, Fault, Role, State, Stub};
 
 /// Image upload cap (08 "Limits": image upload 10 MB).
 pub(crate) const MAX_IMAGE: usize = 10 * 1024 * 1024;
@@ -75,23 +79,70 @@ pub(crate) fn refs(text: &[u8]) -> BTreeSet<String> {
 }
 
 impl Stub {
-    /// The set from scratch: uploads and every retained version's references.
+    /// The set from scratch: uploads (kept until the document is deleted)
+    /// and the images every retained version brought in.
     pub(crate) fn recompute_images(&self, d: &mut Doc) {
-        let mut set = d.uploads.clone();
+        let mut set = if self.has(Fault::UploadDroppedOnThinning) {
+            let referred: BTreeSet<String> =
+                d.versions.iter().flat_map(|v| refs(&v.text)).collect();
+            d.uploads.intersection(&referred).cloned().collect()
+        } else {
+            d.uploads.clone()
+        };
         if self.has(Fault::SetFromUploadsOnly) {
         } else if self.has(Fault::SetFromLatestOnly) {
-            set.extend(refs(&d.latest().text));
+            set.extend(d.latest().images.iter().cloned());
         } else {
             for v in &d.versions {
-                set.extend(refs(&v.text));
+                set.extend(v.images.iter().cloned());
             }
         }
         d.image_set = set;
     }
 
-    /// After a version is added (a seal, a save, a restore, a creation);
-    /// `thinned` when the cap removed versions in the same step.
-    pub(crate) fn images_after_version(&self, d: &mut Doc, thinned: bool) {
+    /// Whether `a` could read image `h` while document `doc` gets a version
+    /// (08 "Images (M3-10)"): through the set of a document they can view
+    /// (a token: within its documents), or because they uploaded it.
+    fn could_read(&self, st: &State, a: &Author, h: &str) -> bool {
+        let Some(user) = &a.user else { return false };
+        let token = a
+            .token
+            .as_ref()
+            .and_then(|t| st.tokens.iter().position(|k| &k.id == t));
+        let uploaded = st.uploaders.get(h).is_some_and(|u| u.contains(user));
+        if uploaded && !self.has(Fault::UploaderNotAdmitted) {
+            return true;
+        }
+        st.docs.values().any(|d| {
+            d.image_set.contains(h)
+                && match token {
+                    Some(i) if !self.has(Fault::TokenReadsBeyondScope) => {
+                        self.token_role(st, i, &d.id).is_some()
+                    }
+                    _ => self.role_of(st, &d.id, user).is_some(),
+                }
+        })
+    }
+
+    /// After a version is added to `id` (a seal, a save, a restore, a
+    /// creation); `thinned` when the cap removed versions in the same step.
+    /// The references of the new version join only when held and readable
+    /// by one of its authors.
+    pub(crate) fn images_after_version(&self, st: &mut State, id: &str, thinned: bool) {
+        let Some(d) = st.docs.get(id) else { return };
+        let v = d.latest();
+        let admitted: BTreeSet<String> = refs(&v.text)
+            .into_iter()
+            .filter(|h| st.images.contains_key(h))
+            .filter(|h| {
+                self.has(Fault::HashGrantsImage)
+                    || v.authors.iter().any(|a| self.could_read(st, a, h))
+            })
+            .collect();
+        let d = st.docs.get_mut(id).unwrap_or_else(|| unreachable!());
+        if let Some(v) = d.versions.last_mut() {
+            v.images = admitted.clone();
+        }
         let uploads = d.uploads.clone();
         d.image_set.extend(uploads);
         if self.has(Fault::SetFromLatestOnly) {
@@ -99,8 +150,7 @@ impl Stub {
             return;
         }
         if !self.has(Fault::SetFromUploadsOnly) {
-            let r = refs(&d.latest().text);
-            d.image_set.extend(r);
+            d.image_set.extend(admitted);
         }
         if thinned && !self.has(Fault::NoRecomputeOnThinning) {
             self.recompute_images(d);
@@ -129,18 +179,32 @@ impl Stub {
         st.ghosts.push(super::images::Ghost { set, readers });
     }
 
-    /// Bytes of images counted for `owner`: each image once per owner.
+    /// Bytes of images counted for `owner`: each distinct image in the sets
+    /// of the documents they own, once, whoever uploaded it.
     pub(crate) fn image_bytes(&self, st: &State, owner: &str) -> u64 {
         if self.has(Fault::ImagesNotCounted) {
             return 0;
+        }
+        let size = |h: &String| st.images.get(h).map_or(0, |i| i.bytes.len() as u64);
+        if self.has(Fault::ImageCountedForUploader) {
+            let held: BTreeSet<&String> =
+                st.docs.values().flat_map(|d| d.image_set.iter()).collect();
+            return held
+                .into_iter()
+                .filter(|h| st.uploaders.get(*h).is_some_and(|u| u.contains(owner)))
+                .map(size)
+                .sum();
         }
         let mut seen = BTreeSet::new();
         let mut bytes = 0;
         for d in st.docs.values().filter(|d| d.owner == owner) {
             bytes += d.extra_counted;
+            if self.has(Fault::ImageCountedPerDocument) {
+                seen.clear();
+            }
             for h in &d.image_set {
                 if seen.insert(h.clone()) {
-                    bytes += st.images.get(h).map_or(0, |i| i.bytes.len() as u64);
+                    bytes += size(h);
                 }
             }
         }
@@ -155,6 +219,7 @@ impl Stub {
         id: &str,
         role: Role,
         edit_token: bool,
+        uploader: Option<&str>,
     ) -> Response {
         if !(role >= Role::Editor && edit_token) && !self.has(Fault::ViewerMayUpload) {
             return err(403, "forbidden", "editors only");
@@ -183,6 +248,12 @@ impl Stub {
             d.extra_counted += r.body.len() as u64;
         }
         d.uploads.insert(h.clone());
+        if let Some(u) = uploader {
+            st.uploaders
+                .entry(h.clone())
+                .or_default()
+                .insert(u.to_owned());
+        }
         if !self.has(Fault::UploadJoinsAtSeal) {
             d.image_set.insert(h.clone());
         }
@@ -190,6 +261,28 @@ impl Stub {
             return err(413, "quota_exceeded", "quota exceeded");
         }
         Response::json(201, &json!({"hash": h, "url": format!("/api/images/{h}")}))
+    }
+
+    /// `GET /api/links/{link}/images/{hash}`: a live view link reads an image
+    /// in its document's set (seventh amendment).
+    pub(crate) fn link_image(&self, st: &State, link: &str, h: &str, now: i64) -> Response {
+        let l = if self.has(Fault::DeadLinkReadsImages) {
+            st.links.get(link)
+        } else {
+            self.live_link(st, link, now)
+        };
+        let Some(l) = l else { return not_found() };
+        if l.role != Role::Viewer && !self.has(Fault::EditLinkReadsImages) {
+            return not_found();
+        }
+        let in_set = st.docs.get(&l.doc).is_some_and(|d| d.image_set.contains(h));
+        if !in_set && !self.has(Fault::LinkImageAnyHash) {
+            return not_found();
+        }
+        match st.images.get(h) {
+            Some(img) => image_response(img),
+            None => not_found(),
+        }
     }
 
     /// `GET /api/images/{hash}` for a caller with `roles` (document id to
@@ -217,15 +310,19 @@ impl Stub {
         if !ok {
             return not_found();
         }
-        let mut resp = Response::new(200)
-            .with("Content-Type", img.kind)
-            .body(img.bytes.clone());
-        if img.kind == "image/svg+xml" {
-            resp = resp.with(
-                "Content-Security-Policy",
-                "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
-            );
-        }
-        resp
+        image_response(img)
     }
+}
+
+fn image_response(img: &Image) -> Response {
+    let mut resp = Response::new(200)
+        .with("Content-Type", img.kind)
+        .body(img.bytes.clone());
+    if img.kind == "image/svg+xml" {
+        resp = resp.with(
+            "Content-Security-Policy",
+            "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox",
+        );
+    }
+    resp
 }

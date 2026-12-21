@@ -87,7 +87,11 @@ The faults are the 28 that 12-evals lists and 18 more: `foreign-peer-accepted`,
 `expired-link-keeps-socket`. For images (C13), ten more: `upload-joins-at-seal`,
 `set-from-uploads-only`, `set-from-latest-only`, `no-recompute-on-thinning`,
 `no-recompute-on-delete`, `image-readable-by-anyone`, `viewer-may-upload`,
-`refused-upload-stored`, `images-not-counted`, `duplicate-upload-counted`.
+`refused-upload-stored`, `images-not-counted`, `duplicate-upload-counted`; and for 08's
+seventh amendment ten more: `unsealed-ref-joins`, `upload-dropped-on-thinning`,
+`link-image-any-hash`, `edit-link-reads-images`, `dead-link-reads-images`,
+`image-counted-per-document`, `image-counted-for-uploader`, `hash-grants-image`,
+`uploader-not-admitted`, `token-reads-beyond-scope`.
 
 ## What the rows cover
 
@@ -136,17 +140,27 @@ The faults are the 28 that 12-evals lists and 18 more: `foreign-peer-accepted`,
   auto version's text, 409 on live edits since the client's version, a save reaching
   live clients as one update under a fresh peer, the body as sent, V6 and V7 on saves, a
   document created over HTTP opened live, reads equal to the live document.
-- **C13** images (08 "Images (M3-10)"): an upload readable at once by an open viewer; an
-  image (uploaded to another owner's document) that a sealed live update or a save
-  refers to becomes readable by this document's viewers; still readable while an older
-  retained version refers to it, and not once thinning removes the last such version;
+- **C13** images (08 "Images (M3-10)", with the seventh amendment): an upload readable
+  at once by an open viewer; an image (uploaded to another owner's document, which the
+  writer can view) that a sealed live update or a save refers to becomes readable by
+  this document's viewers, but not while the reference is only in unsealed live edits;
+  a hash written by someone who could not read the image grants nothing (live or saved,
+  the reference staying in the text; a hash the server does not hold refuses no save),
+  while an image the writer uploaded elsewhere joins even after they lost that
+  document; a token's change counts within the token's documents only; still readable
+  while an older retained version refers to it, and not once thinning removes the last
+  such version, except an upload, kept until the document is deleted;
   not readable through a deleted document (by its viewers or owner) while another
   document's viewers keep it; every role and token of the document may read, no one
   else (no access, a removed grant, a token for another document, an unknown hash);
   viewers, commenters and read tokens may not upload, editors and edit tokens may;
-  quota: the same image twice to one document counted once, an upload past the quota
-  refused with nothing counted or readable, images counted at the seal that makes the
-  owner's documents read-only.
+  a signed-out view link reads the document's images through
+  `GET /api/links/{link}/images/{hash}` with the same `Content-Type`, and edit, revoked,
+  expired and unknown links and hashes outside the set get 404; quota: the same image
+  twice to one document counted once, one image in two documents of an owner counted
+  once, an editor's upload counted against the owner and not the editor, an upload past
+  the quota refused with nothing counted or readable, images counted at the seal that
+  makes the owner's documents read-only.
 
 Documents are compared by content: every field of every page and element, without
 passthrough. Passthrough (the source text of cells as read, unknown attributes, the
@@ -164,15 +178,6 @@ These cases report "not judged" with the reason:
   the Limits table `too_large`; the V6 cases accept either.
 - C5: whether "the latest of each hour" counts among all versions or among those not
   kept for life, when the hour holds the latest version.
-- C13: an image referred to only by live edits not yet sealed (08 names retained
-  versions' text).
-- C13: an upload that no retained version refers to, after thinning recomputes the set.
-- C13: a view-link holder reading the document's images. 08 lets a signed-out view link
-  read the document but gives `GET /api/images/{hash}` to "a viewer of a document that
-  references it", with no link route for images, so a link viewer may have no way to
-  load them.
-- C13: one image in two of an owner's documents, or someone else's image referred to:
-  counted once, twice or not at all.
 
 ## Found while writing it
 

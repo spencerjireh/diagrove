@@ -109,6 +109,22 @@ impl Stub {
         if let Some(l) = &d.live {
             let _ = l.import(bytes);
         }
+        if self.has(Fault::UnsealedRefJoins) {
+            let text = d
+                .live
+                .as_ref()
+                .and_then(document_of)
+                .map(|doc| diagrove_compat_drawio::export(&doc));
+            if let Some(t) = text {
+                let held: Vec<String> = super::images::refs(t.as_bytes())
+                    .into_iter()
+                    .filter(|h| st.images.contains_key(h))
+                    .collect();
+                let d = st.docs.get_mut(id).unwrap_or_else(|| unreachable!());
+                d.image_set.extend(held);
+            }
+        }
+        let d = st.docs.get_mut(id).unwrap_or_else(|| unreachable!());
         if d.first_unsealed.is_none() {
             d.first_unsealed = Some(now);
         }
@@ -225,6 +241,7 @@ impl Stub {
             created_at: now,
             text,
             authors: authors.into_iter().collect(),
+            images: BTreeSet::new(),
         });
         d.sealed_log_seq = d.log_seq;
         d.first_unsealed = None;
@@ -232,7 +249,7 @@ impl Stub {
         let before = d.versions.len();
         cap_versions(d);
         let thinned = d.versions.len() < before;
-        self.images_after_version(d, thinned);
+        self.images_after_version(st, id, thinned);
         self.limit_check(st, id);
         true
     }
@@ -371,6 +388,7 @@ impl Stub {
             created_at: now,
             text,
             authors: authors.into_iter().collect(),
+            images: BTreeSet::new(),
         });
         d.sealed_log_seq = d.log_seq;
         d.first_unsealed = None;
@@ -378,7 +396,7 @@ impl Stub {
         let before = d.versions.len();
         cap_versions(d);
         let thinned = d.versions.len() < before;
-        self.images_after_version(d, thinned);
+        self.images_after_version(st, id, thinned);
         self.limit_check(st, id);
         Ok(n)
     }
