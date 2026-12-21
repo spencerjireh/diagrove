@@ -568,6 +568,7 @@ impl Store {
         content: &str,
         author_id: &str,
         token_id: Option<&str>,
+        images: &[String],
         now: Time,
     ) -> Result<i64> {
         let size = content.len() as i64;
@@ -584,8 +585,8 @@ impl Store {
         .execute(&mut *tx)
         .await?;
         sqlx::query(
-            "INSERT INTO document_versions (document_id, version, content, size, created_at, author_id, token_id, kind) \
-             VALUES ($1, 1, $2, $3, $4, $5, $6, 'create')",
+            "INSERT INTO document_versions (document_id, version, content, size, created_at, author_id, token_id, kind, images) \
+             VALUES ($1, 1, $2, $3, $4, $5, $6, 'create', $7)",
         )
         .bind(id)
         .bind(content)
@@ -593,8 +594,10 @@ impl Store {
         .bind(now)
         .bind(author_id)
         .bind(token_id)
+        .bind(images)
         .execute(&mut *tx)
         .await?;
+        history::recompute_images(&mut tx, id).await?;
         tx.commit().await?;
         Ok(1)
     }
@@ -1080,8 +1083,10 @@ impl Store {
         .bind(now)
         .execute(&mut *tx)
         .await?;
+        // An upload stays in the document's image set for its life (08 "Images").
         sqlx::query(
-            "INSERT INTO document_images (document_id, hash) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+            "INSERT INTO document_images (document_id, hash, uploaded) VALUES ($1, $2, TRUE) \
+             ON CONFLICT (document_id, hash) DO UPDATE SET uploaded = TRUE",
         )
         .bind(document_id)
         .bind(hash)
@@ -1140,7 +1145,7 @@ impl Store {
         Ok(self.images.read(hash).await?)
     }
 
-    async fn remove_orphan_images(&self) -> Result<u64> {
+    pub(crate) async fn remove_orphan_images(&self) -> Result<u64> {
         let orphans: Vec<(String,)> = sqlx::query_as(
             "DELETE FROM images i WHERE NOT EXISTS \
              (SELECT 1 FROM document_images di WHERE di.hash = i.hash) RETURNING hash",

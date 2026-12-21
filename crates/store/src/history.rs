@@ -140,6 +140,30 @@ async fn remove(conn: &mut PgConnection, id: &str, rows: &[Row], remove: &[usize
         .bind(&versions)
         .execute(&mut *conn)
         .await?;
+    recompute_images(conn, id).await
+}
+
+/// Recomputes a document's image set (08 "Images (M3-10)"): its uploads, and every
+/// image a retained version's text refers to that the server holds.
+pub(crate) async fn recompute_images(conn: &mut PgConnection, id: &str) -> Result<()> {
+    sqlx::query(
+        "DELETE FROM document_images di WHERE di.document_id = $1::TEXT AND NOT di.uploaded \
+         AND NOT EXISTS (SELECT 1 FROM document_versions v \
+                         WHERE v.document_id = $1::TEXT AND di.hash = ANY(v.images))",
+    )
+    .bind(id)
+    .execute(&mut *conn)
+    .await?;
+    sqlx::query(
+        "INSERT INTO document_images (document_id, hash, uploaded) \
+         SELECT DISTINCT $1::TEXT, r.h, FALSE FROM document_versions v \
+         CROSS JOIN LATERAL unnest(v.images) AS r(h) \
+         WHERE v.document_id = $1::TEXT AND EXISTS (SELECT 1 FROM images i WHERE i.hash = r.h) \
+         ON CONFLICT (document_id, hash) DO NOTHING",
+    )
+    .bind(id)
+    .execute(&mut *conn)
+    .await?;
     Ok(())
 }
 
@@ -299,6 +323,10 @@ impl Store {
             remove(&mut tx, &id, &rows, &gone).await?;
             tx.commit().await?;
             removed += gone.len() as u64;
+        }
+        // Images no document refers to any more go from storage (disk or S3).
+        if removed > 0 {
+            self.remove_orphan_images().await?;
         }
         Ok(removed)
     }

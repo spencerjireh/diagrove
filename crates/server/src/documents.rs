@@ -317,7 +317,16 @@ pub async fn create(
     let now = state.clock.now();
     let version = state
         .store
-        .create_document(&id, &p.user.id, &title, text, &p.user.id, p.token_id(), now)
+        .create_document(
+            &id,
+            &p.user.id,
+            &title,
+            text,
+            &p.user.id,
+            p.token_id(),
+            &crate::images::refs(text),
+            now,
+        )
         .await?;
     audit::by(
         &state,

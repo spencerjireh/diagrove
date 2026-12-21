@@ -12,6 +12,7 @@ pub mod crypto;
 pub mod documents;
 pub mod error;
 pub mod history;
+pub mod images;
 pub mod providers;
 pub mod ratelimit;
 pub mod signin;

@@ -67,6 +67,8 @@ pub struct Seal<'a> {
     pub authors: Value,
     pub author_id: Option<&'a str>,
     pub token_id: Option<&'a str>,
+    /// The images the content refers to (08 "Images").
+    pub images: &'a [String],
     pub now: Time,
     /// Most versions kept (`DIAGROVE_HISTORY_VERSIONS`).
     pub keep: i64,
@@ -288,8 +290,8 @@ impl Store {
         let next = current + 1;
         sqlx::query(
             "INSERT INTO document_versions (document_id, version, content, size, created_at, \
-             author_id, token_id, kind, restored_from, log_seq, vv, authors) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+             author_id, token_id, kind, restored_from, log_seq, vv, authors, images) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         )
         .bind(s.document_id)
         .bind(next)
@@ -303,6 +305,7 @@ impl Store {
         .bind(s.log_seq)
         .bind(s.vv)
         .bind(&s.authors)
+        .bind(s.images)
         .execute(&mut *tx)
         .await?;
         sqlx::query(
@@ -315,6 +318,7 @@ impl Store {
         .execute(&mut *tx)
         .await?;
         history::cap(&mut tx, s.document_id, s.keep).await?;
+        history::recompute_images(&mut tx, s.document_id).await?;
         tx.commit().await?;
         Ok(Some(next))
     }
