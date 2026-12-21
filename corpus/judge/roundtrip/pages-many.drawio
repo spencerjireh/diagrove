@@ -1,0 +1,110 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="many-1" name="01">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n1" value="Page number 1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m1" value="1" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n1" target="m1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="many-2" name="02">xZRNU8MgEEB/Te750I5XW6sedMaZHjxjWAMOyWbopkn89RK7NKGxTkcPvWTgsVngsRBlq7J7sKJWzyjBRGksuyi7i9L0Jo7ddwD9Hiw8KKyWe5SMYKM/gaEPa7SEbRBIiIZ0HcIcqwpyCpiwFtsw7B1NOGstCpiBTS7MnL5qSYq3dR2P/BF0ofzMid9fKXwwg60SEtsJytZRfBsN7TjKVhaRAuQHym4FZnDqfe3z3Z8XfFi/hYr+8H+V7hPshGlYycugLI2rpnwD6xocsaXeS7PYVBKGDC7nslWaYFOLfBhtXZU4pqg0rpe4JucHS9CdXHNyLOx42Q+AJZDtXZ+zXLH3Puy24ykmC2ZqcoKeCS6c4pD4pDTH2dtZSsu50rlC94srcbicvoOI0/4uow/m+ub2pLvE3EVLCgushFmPdBmW6BjzhFiz2Q8g6vlFEg3hT96HiX637taFjc0hvE4kbAE0rYczT8eCEaR34aT/lv3NJy8Qx02e9Gz9BQ==</diagram>
+  <diagram id="many-3" name="03">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n3" value="Page number 3" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3" value="3" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n3" target="m3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="many-4" name="04">xZTBUoMwEEC/hnuA2vFqa60HnXGmB8+RrCROYJl0KeDXGyQppFino4demORl2SQvm0Tpumi3hlfyGQXoKGGijdL7KEluGbPfHnQDWHqQGyUGFI9gpz7BQR9WKwH7IJAQNakqhBmWJWQUMG4MNmHYO+pw1ornMAO7jOs5fVWCpNvWDRv5I6hc+pljv7+C+2AH9pILbCYo3UTsLurbLErXBpEC5AeKdg26d+p9DfkeLgs+rt9ASX/4v1wMCQ5c107JS68sYWVdvIGxDRexp85LM1iXAvoMNueqkYpgV/GsH21slVgmqdC2F9umyw+GoD275vhU2Omyt4AFkOls32VZOO9d2G3GU4yXjsnJCXrGXeHkx8RnpVnuvF2ktJgrnSu0v9gSh+vpO4o47+86+mCub25P2EvsumhIYo4l15uRrsISHWOeECtn9gOIOvci8ZrwJ+/9RL9bt+vC2mQQXifiJgea1sOFp2NAc1KHcNJ/y/7mkxfIxU2e9HTzBQ==</diagram>
+  <diagram id="many-5" name="05">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n5" value="Page number 5" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m5" value="5" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n5" target="m5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="many-6" name="06">xZRNU8MgEEB/Te750I5XW6sedMaZHjxjWAMOyWbopkn89RK7NKGxTkcPvWTgsVngsRBlq7J7sKJWzyjBRGksuyi7i9L0Jo7ddwD9Hiw8KKyWe5SMYKM/gaEPa7SEbRBIiIZ0HcIcqwpyCpiwFtsw7B1NOGstCpiBTS7MnL5qSYq3dR2P/BF0ofzMid9fKXwwg60SEtsJytZRfBsN7TjKVhaRAuQHym4FZnDqfe3z3Z8XfFi/hYr+8H+12CfYCdOwkpdBWRpXTfkG1jU4Yku9l2axqSQMGVzOZas0waYW+TDauipxTFFpXC9xTc4PlqA7uebkWNjxsh8ASyDbuz5nuWLvfdhtx1NMFszU5AQ9E1w4xSHxSWmOs7ezlJZzpXOF7hdX4nA5fQcRp/1dRh/M9c3tSXeJuYuWFBZYCbMe6TIs0THmCbFmsx9A1POLJBrCn7wPE/1u3a0LG5tDeJ1I2AJoWg9nno4FI0jvwkn/LfubT14gjps86dn6Cw==</diagram>
+  <diagram id="many-7" name="07">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n7" value="Page number 7" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m7" value="7" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n7" target="m7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="many-8" name="08">xZTBUoMwEEC/hnsA7fRqa60HnXGmB8+RrCROYJl0KeDXGyQppFino4demORl2SQvm0Tpumi3hlfyGQXoKGGijdL7KEmWjNlvD7oBLDzIjRIDikewU5/goA+rlYB9EEiImlQVwgzLEjIKGDcGmzDsHXU4a8VzmIFdxvWcvipB0m3rlo38EVQu/cyx31/BfbADe8kFNhOUbiJ2F/VtFqVrg0gB8gNFuwbdO/W+hnwPlwUf12+gpD/8Xy6HBAeua6fkpVeWsLIu3sDYhovYU+elGaxLAX0Gm3PVSEWwq3jWjza2SiyTVGjbi23T5QdD0J5dc3wq7HTZW8ACyHS277LcOO9d2G3GU4wXjsnJCXrGXeHkx8RnpVnuvF2ktJgrnSu0v9gSh+vpO4o47+86+mCub25P2EvsumhIYo4l15uRrsISHWOeECtn9gOIOvci8ZrwJ+/9RL9bt+vC2mQQXifiJgea1sOFp2NAc1KHcNJ/y/7mkxfIxU2e9HTzBQ==</diagram>
+  <diagram id="many-9" name="09">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n9" value="Page number 9" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m9" value="9" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n9" target="m9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="many-10" name="10">xZTBUoMwEEC/hnsA7Xi1tdaDzjjTg+dIVhInsExYCvj1BpsU0lKno4demOSx7CYvS6J0VXQbwyv5ggJ0lDDRRelDlCR3jNnnAPo9WHiQGyX2KB7BVn2Bgz6sUQLqIJAQNakqhBmWJWQUMG4MtmHYB+qwasVzOAHbjOtT+qYESbetWzbyJ1C59JVjv7+C+2AHaskFthOUriN2Hw1jFqUrg0gB8i+KbgV6cOp97fM9XhZ8WL+Bkv7wfekPYsd145y8Ds4SVjbFOxg78CE19V6bwaYUMOSwWZetVATbimfD29b2iWWSCm1nsR26AmAIurOrjo+VHS98A1gAmd7OXZYbt64+nLbjOcYLx+TkDD3jrnXyQ+Kz2ix35i6SWsxInZFoP7JtDtcTeFBx3uB1BMKMwFN9wv7JboqGJOZYcr0e6TLs0jHmGbFyaj+BqHfXEm8I58QPhX7XbteFjcng6J8ibnKgoCcuPCADmpPahWX/7fuHTy4iFze52dP1Nw==</diagram>
+  <diagram id="many-11" name="11">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n11" value="Page number 11" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m11" value="11" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n11" target="m11">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="many-12" name="12">xZRNU4MwEEB/DXc+tOPV1loPOuNMD54jWUmchGXSpYC/3iBJIS11OnrohUkey27ysiTKVrrdGFaJF+SgojTmbZQ9RGl6F8f22YNuAAsPCiP5gJIRbOUXOOjDaslhFwQSoiJZhTDHsoScAsaMwSYM+0AVVq1YASdgmzN1St8kJ+G2dRuP/AlkIXzlxO9PMx/swE4wjs0EZesovo/6cRxlK4NIAfIvdLsC1Tv1voZ8j5cFH9ZvoKQ/fF8m6ZBhz1TtnLz2ztK4rPU7GDvwITvqvDaDdcmhz2GzLhshCbYVy/u3je0TywRpZWeJHboCYAjas6tOjpUdL3wDqIFMZ+cuy40z34XTZjzHZOGYmJyhZ8y1TnFIfFab5c7cRVL1jNQZifYj2+ZwPYEHFecNXkcgzAg81cftn+ymaEhggSVT65Euwy4dY54RK6f2E4g6dy2xmnBOfF/od+12XVibHI7+KWKmAAp64sIDMqAYyX1Y9t++f/jkInJxk5s9W38D</diagram>
+</mxfile>

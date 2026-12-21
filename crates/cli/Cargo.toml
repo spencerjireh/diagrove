@@ -1,0 +1,36 @@
+[package]
+name = "diagrove-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-app.workspace = true
+diagrove-geom.workspace = true
+diagrove-style.workspace = true
+diagrove-compat-drawio.workspace = true
+diagrove-model.workspace = true
+diagrove-scene.workspace = true
+diagrove-render.workspace = true
+diagrove-parity.workspace = true
+diagrove-text.workspace = true
+clap.workspace = true
+diagrove-replica = { workspace = true, features = ["schema"] }
+serde_json.workspace = true
+schemars.workspace = true
+diagrove-library.workspace = true
+diagrove-export.workspace = true
+
+[dev-dependencies]
+image.workspace = true
+proptest.workspace = true
+diagrove-geom.workspace = true
+
+[[bin]]
+name = "diagrove"
+path = "src/main.rs"

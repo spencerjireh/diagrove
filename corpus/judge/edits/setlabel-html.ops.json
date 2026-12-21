@@ -1,0 +1,9 @@
+[
+  {
+    "SetLabel": {
+      "page": "p1",
+      "id": "a",
+      "text": "<b>Bold</b> and <i>italic</i><br><span style=\"color: rgb(255, 0, 0);\">red</span>"
+    }
+  }
+]

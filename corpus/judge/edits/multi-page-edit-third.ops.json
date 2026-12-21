@@ -1,0 +1,21 @@
+[
+  {
+    "Move": {
+      "page": "p3",
+      "id": "a",
+      "to": {
+        "x": 300,
+        "y": 300
+      }
+    }
+  },
+  {
+    "DeleteElements": {
+      "page": "p3",
+      "ids": [
+        "ab"
+      ],
+      "include_edges": true
+    }
+  }
+]

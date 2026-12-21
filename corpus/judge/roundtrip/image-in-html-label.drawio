@@ -1,0 +1,19 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="h1" value="&lt;img src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKElEQVR42mO4Y2PzHxn/+nACBROSZxgGBpCqAV1+OBgwmg5G0wEQAwBbtAIuIEwLxwAAAABJRU5ErkJggg==&quot; width=&quot;32&quot; height=&quot;32&quot;&gt;&lt;br&gt;image above text" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="h2" value="before &lt;img style=&quot;vertical-align: middle; border: 1px solid #999;&quot; src=&quot;data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAABeklEQVR42hXNIY6DQAAAwHtO31R1okGRClQVokGRE6hVKxoUqVi1CnFBkRMoFArFP3qDGD1fl+vf9+WbgpLq73N5UNPQ0hGI9AwkMiMTMwsrGzvH3+frcv0VUFBS/QqoaWjpCER6BhKZkYmZhZWNneP3DLKAgpIqC6hpaOkIRHoGEpmRiZmFlY2dI5/BW0BBSfUWUNPQ0hGI9AwkMiMTMwsrGzvH+wxeAgpKqpeAmoaWjkCkZyCRGZmYWVjZ2DleZxAEFJRUQUBNQ0tHINIzkMiMTMwsrGzsHOEMfgQUlFQ/AmoaWjoCkZ6BRGZkYmZhZWPn+DmDp4CCkuopoKahpSMQ6RlIZEYmZhZWNnaO5xk8BBSUVA8BNQ0tHYFIz0AiMzIxs7CysXM8zuAuoKCkuguoaWjpCER6BhKZkYmZhZWNneN+BjcBBSXVTUBNQ0tHINIzkMiMTMwsrGzsHLczuAooKKmuAmoaWjoCkZ6BRGZkYmZhZWPnuH7+AXikhC9QRhCjAAAAAElFTkSuQmCC&quot; alt=&quot;a &amp;quot;quoted&amp;quot; alt&quot;&gt; after" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="h3" value="&lt;img src=&quot;data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIGZpbGw9IiMyYTlkOGYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxMiIgZmlsbD0iI2U5YzQ2YSIvPjxwYXRoIGQ9Ik04IDMyIEwzMiA4IiBzdHJva2U9IiMyNjQ2NTMiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==&quot; width=&quot;40&quot; height=&quot;40&quot;&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="80" height="80" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

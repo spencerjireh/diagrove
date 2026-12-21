@@ -1,0 +1,24 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <object label="Physical" owner="facilities" reviewed="no" id="1">
+          <mxCell parent="0"/>
+        </object>
+        <mxCell id="rack" value="rack" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="100" height="120" as="geometry"/>
+        </mxCell>
+        <UserObject label="Logical" owner="platform" tags="logical" id="lay-logical">
+          <mxCell style="layerHint=overlay;locked=0;" parent="0"/>
+        </UserObject>
+        <mxCell id="svc" value="service" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DAE8FC;" vertex="1" parent="lay-logical">
+          <mxGeometry x="240" y="70" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="runs" value="runs on" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="lay-logical" source="svc" target="rack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

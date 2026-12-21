@@ -1,0 +1,11 @@
+[
+  {
+    "SpliceLabel": {
+      "page": "p1",
+      "id": "a",
+      "at": 0,
+      "delete": 2,
+      "insert": "xyz"
+    }
+  }
+]

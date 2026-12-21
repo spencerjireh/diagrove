@@ -1,0 +1,17 @@
+# Reference environment for parity testing (docs/specs/11-testing-and-parity.md).
+# Both images are draw.io's own, pinned by digest. Nothing here is redistributed.
+name: diagrove-reference
+services:
+  drawio:
+    image: jgraph/drawio@sha256:5a022a7a46622e2affee26a7c3128b91dd380cd8b1b5934a94e3195f590a18ba
+  export:
+    build:
+      context: ../..
+      dockerfile: scripts/reference/Dockerfile
+    platform: linux/amd64
+    environment:
+      DRAWIO_BASE_URL: http://drawio:8080
+      WORKER_POOL_SIZE: "2"
+    depends_on: [drawio]
+    ports:
+      - "127.0.0.1:18000:8000"

@@ -1,0 +1,34 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="c1" value="percent-escaped separator" style="whiteSpace=wrap;html=1;note=a%3Bb%3Dc;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="ampersand entity" style="whiteSpace=wrap;html=1;note=R&amp;D;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="angle brackets" style="whiteSpace=wrap;html=1;note=&lt;tag&gt;;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="quotes" style="whiteSpace=wrap;html=1;note=&quot;quoted&quot; &apos;single&apos;;" vertex="1" parent="1">
+          <mxGeometry x="270" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c5" value="non-ASCII value" style="whiteSpace=wrap;html=1;fontFamily=游ゴシック;note=größe;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c6" value="non-ASCII key" style="whiteSpace=wrap;html=1;größe=12;キー=値;" vertex="1" parent="1">
+          <mxGeometry x="270" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c7" value="plus and percent" style="whiteSpace=wrap;html=1;note=100%+1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c8" value="emoji" style="whiteSpace=wrap;html=1;icon=🚀;" vertex="1" parent="1">
+          <mxGeometry x="270" y="280" width="200" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

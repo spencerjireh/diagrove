@@ -1,0 +1,40 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <UserObject label="External link" link="https://example.org/docs?topic=round%20trip&amp;lang=en#section-2" tooltip="Opens the docs" id="l1">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="40" y="40" width="150" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Page link" link="data:page/id,page-1" id="l2">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="220" y="40" width="150" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Mail link" link="mailto:nobody@example.org?subject=Hello%20there" linkTarget="_blank" id="l3">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="400" y="40" width="150" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Multi-line tooltip" tooltip="Line one&#xa;Line two&#xa;&#xa;Line four after a blank" id="l4">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="40" y="130" width="150" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="HTML tooltip" tooltip="&lt;b&gt;Bold&lt;/b&gt; tip with &amp;amp; and &lt;br&gt;" id="l5">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="220" y="130" width="150" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Action link" link="data:action/json,{&quot;actions&quot;:[{&quot;toggle&quot;:{&quot;cells&quot;:[&quot;l1&quot;,&quot;l2&quot;]}}]}" id="l6">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="400" y="130" width="150" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

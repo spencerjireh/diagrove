@@ -1,0 +1,10 @@
+[
+  {
+    "SetProperty": {
+      "page": "p1",
+      "id": "a",
+      "key": "role",
+      "value": "lead"
+    }
+  }
+]

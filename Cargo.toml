@@ -1,0 +1,81 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+# fuzz/ needs a nightly toolchain and is its own workspace (scripts/fuzz.sh).
+exclude = ["fuzz", "spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+diagrove-geom = { path = "crates/geom" }
+diagrove-style = { path = "crates/style" }
+diagrove-model = { path = "crates/model" }
+diagrove-compat-drawio = { path = "crates/compat-drawio" }
+diagrove-shapes = { path = "crates/shapes" }
+diagrove-routing = { path = "crates/routing" }
+diagrove-text = { path = "crates/text" }
+diagrove-scene = { path = "crates/scene" }
+diagrove-app = { path = "crates/app" }
+diagrove-render = { path = "crates/render" }
+diagrove-parity = { path = "crates/parity" }
+diagrove-robust = { path = "crates/robust" }
+diagrove-replica = { path = "crates/replica" }
+diagrove-library = { path = "crates/library" }
+diagrove-export = { path = "crates/export" }
+diagrove-store = { path = "crates/store" }
+
+roxmltree = "0.21"
+# The CRDT under the editable document (docs/specs/03-document-model.md, DM1).
+loro = { version = "1.21", default-features = false }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+base64 = "0.23"
+percent-encoding = "2.3"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "png-format"] }
+harfrust = "0.16"
+skrifa = "0.50"
+unicode-linebreak = "0.1.5"
+image = { version = "0.25", default-features = false, features = ["png"] }
+clap = { version = "4.6", features = ["derive"] }
+proptest = "1.12"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1"
+sha2 = "0.11"
+criterion = { version = "0.8", default-features = false }
+# scripts/build-web.sh reads the resolved version from Cargo.lock and uses the
+# wasm-bindgen CLI of exactly that version.
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = "0.3"
+# Editor shell (crates/app). The toolkit's bundled fonts are left out: they carry
+# licences outside deny.toml and the shell uses the Liberation fonts already here.
+egui = { version = "0.38.1", default-features = false }
+eframe = { version = "0.38.1", default-features = false, features = ["wgpu"] }
+# Must be the version eframe uses; both browser backends, so WebGL2 is the fallback.
+wgpu = { version = "30", default-features = false, features = ["webgpu", "webgl", "wgsl"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = 3
+
+# Browser build (scripts/build-web.sh): optimised for size.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+# Not `true`: wasm-bindgen reads the target_features section that full stripping drops.
+strip = "debuginfo"

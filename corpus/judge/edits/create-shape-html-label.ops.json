@@ -1,0 +1,33 @@
+[
+  {
+    "CreateElement": {
+      "page": "p1",
+      "id": "n1",
+      "parent": "1",
+      "place": "Top",
+      "init": {
+        "kind": "Shape",
+        "label": "<b>x</b> &amp; \"y\" < z",
+        "style": "ellipse;whiteSpace=wrap;html=1;",
+        "geometry": {
+          "x": 100,
+          "y": 300,
+          "width": 120,
+          "height": 60,
+          "relative": false,
+          "offset": null,
+          "source_point": null,
+          "target_point": null,
+          "points": []
+        },
+        "source": null,
+        "target": null,
+        "visible": true,
+        "connectable": true,
+        "collapsed": false,
+        "properties": [],
+        "passthrough": []
+      }
+    }
+  }
+]

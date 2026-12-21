@@ -1,0 +1,19 @@
+sequenceDiagram
+    box Clients
+        participant W as Web
+        participant M as Mobile
+    end
+    participant G as Gateway
+    par web request
+        W->>G: GET /feed
+    and mobile request
+        M->>G: GET /feed
+    end
+    Note right of G: Both hit the same cache key
+    G--xW: timeout
+    G-->>M: 200
+    critical refresh token
+        M->>G: POST /token
+    option token revoked
+        G-->>M: 401
+    end

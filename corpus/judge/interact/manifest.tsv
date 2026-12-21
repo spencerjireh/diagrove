@@ -1,0 +1,190 @@
+case	area	page	ids	what
+move-grid	move	-	-	Drag a shape by (33, 17) with the grid on: the move snaps to (30, 20).
+move-nogrid	move	-	-	The same drag with the grid off: the shape moves by exactly (33, 17).
+move-alt	move	-	-	The same drag with the grid on and Alt held: Alt suspends snapping.
+move-shift-x	move	-	-	Drag by (57, 12) with Shift: the move keeps to the horizontal axis.
+move-shift-y	move	-	-	Drag by (8, 47) with Shift: the move keeps to the vertical axis.
+move-shift-tie	move	-	-	Drag by (30, 30) with Shift: both axes equal, the constraint decides.
+move-shift-alt	move	-	-	Drag by (43, 9) with Shift and Alt: one axis, no snapping.
+move-grid-14	move	-	-	Drag by 14 with the grid on: snaps to 10.
+move-grid-15	move	-	-	Drag by 15 with the grid on: the half-way point of the grid.
+move-grid-16	move	-	-	Drag by 16 with the grid on: snaps to 20.
+move-grid-neg-15	move	-	-	Drag by -15 with the grid on: half-way, the other direction.
+move-off-grid-shape	move	-	-	A shape at (43, 57), off the grid, dragged by (20, 10) with the grid on.
+move-off-grid-nogrid	move	-	-	The off-grid shape dragged by (21, 8) with the grid off keeps its offset.
+move-tolerance-2	move	-	-	A press and a 2 pixel drag: within the click tolerance, nothing moves.
+move-tolerance-6	move	-	-	A 6 pixel drag with the grid off: past the click tolerance, the shape moves.
+move-steps-1	move	-	-	Drag by (47, 23) in one move.
+move-steps-10	move	-	-	Drag by (47, 23) in ten moves: the same result as one move.
+move-negative	move	-	-	Drag a shape up and left past the page origin.
+move-selected-two	move	-	-	Select two shapes with Shift-click and drag one: both move.
+move-select-event-two	move	-	-	Two shapes selected, dragged by the first.
+move-overlap-top	move	-	-	Press where two shapes overlap: the one in front moves.
+move-small	move	-	generated	Press the middle of a 6 by 6 shape and drag: the press is on a connection point, so draw.io draws an edge instead of moving the shape.
+move-small-24	move	-	-	Drag a 24 by 24 shape from its middle.
+move-locked	move	-	-	Drag a shape whose style says movable=0: nothing moves.
+move-connected	move	-	-	Drag a shape with a connected edge: the edge stays connected.
+move-connected-waypoint	move	-	-	Drag a shape whose edge has a waypoint: the waypoint stays.
+move-with-edge-selected	move	-	-	Both shapes and their edge selected and dragged: the waypoint moves too.
+move-ctrl-clone	move	-	generated	Drag with Ctrl: a copy is dropped, the original stays.
+move-escape	move	-	-	Press Escape during a drag, then release: the drag is cancelled.
+move-onto-edge	move	-	generated	Drop a shape onto an edge between two other shapes: draw.io splits the edge.
+move-scale-2	move	-	-	At zoom 2, drag by (13, 8) page units: snapping is in page units.
+move-scale-half	move	-	-	At zoom 0.5, drag by (42, 26) page units.
+move-scale-half-small	move	-	-	At zoom 0.5, a drag of 6 page units is 3 screen pixels: within the tolerance.
+move-guides-top	move	-	-	Guides on, grid off: dragging A to 1 unit below B's top aligns it with B.
+move-guides-far	move	-	-	Guides on, grid off: 2 units off B's top is at the guide's reach, not within it.
+move-guides-alt	move	-	-	Guides on, grid off: Alt switches the guides off for the drag.
+move-guides-center	move	-	-	Guides and grid on, B off the grid: A's centre aligns with B's, not with the grid.
+move-guides-center-far	move	-	-	The same, 6 units off B's centre: past the guide, the grid snaps.
+move-arrow-key	move	-	-	Select a shape and press the right arrow key.
+move-shift-arrow-key	move	-	-	Select a shape and press Shift and the down arrow key.
+move-arrow-key-nogrid	move	-	-	Grid off: the left arrow key.
+move-rubberband	move	-	-	Rubber-band select both shapes from empty canvas, then drag them.
+move-rubberband-partial	move	-	-	A rubber band that covers A wholly and B partly selects only A.
+move-rubberband-alt	move	-	-	Rubber band with Alt selects what it touches: both shapes, then dragged.
+resize-nw	resize	-	-	Select A and drag its nw handle by (-13, -16) with the grid on.
+resize-n	resize	-	-	Select A and drag its n handle by (0, -22) with the grid on.
+resize-ne	resize	-	-	Select A and drag its ne handle by (23, -14) with the grid on.
+resize-w	resize	-	-	Select A and drag its w handle by (-17, 0) with the grid on.
+resize-e	resize	-	-	Select A and drag its e handle by (26, 0) with the grid on.
+resize-sw	resize	-	-	Select A and drag its sw handle by (-12, 27) with the grid on.
+resize-s	resize	-	-	Select A and drag its s handle by (0, 18) with the grid on.
+resize-se	resize	-	-	Select A and drag its se handle by (33, 24) with the grid on.
+resize-se-nogrid	resize	-	-	The se handle by (33, 24) with the grid off.
+resize-se-alt	resize	-	-	The se handle by (33, 24) with Alt: no snapping.
+resize-nw-nogrid	resize	-	-	The nw handle by (-7, 11) with the grid off.
+resize-se-shift	resize	-	-	The se handle by (60, 10) with Shift: the proportions are kept.
+resize-e-shift	resize	-	-	The e handle by 40 with Shift: a side handle keeping proportions.
+resize-nw-shift	resize	-	-	The nw handle by (-20, -30) with Shift.
+resize-aspect-se	resize	-	-	A shape with aspect=fixed, se handle by (40, 5).
+resize-aspect-e	resize	-	-	A shape with aspect=fixed, e handle by 40.
+resize-aspect-n	resize	-	-	A shape with aspect=fixed, n handle by -20.
+resize-aspect-sw	resize	-	-	A shape with aspect=fixed, sw handle by (-30, 30).
+resize-ctrl-centre	resize	-	-	The se handle by (20, 20) with Ctrl: resized about the centre.
+resize-flip-e	resize	-	-	The e handle dragged past the west side, to x = 10.
+resize-flip-s	resize	-	-	The s handle dragged above the top, to y = 20.
+resize-to-zero	resize	-	-	The e handle dragged onto the west side: the width collapses.
+resize-rotated-se	resize	-	-	A shape rotated 30 degrees, se handle dragged outwards.
+resize-rotated-90-e	resize	-	-	A shape rotated 90 degrees: its e handle is at the bottom; dragged down.
+resize-group	resize	-	-	A group resized from se: its children scale with it.
+resize-container-children	resize	-	-	A container resized from se: draw.io scales its children with it.
+resize-child-past-parent	resize	-	-	A child resized past its container: the container grows.
+resize-small	resize	-	-	A selected 10 by 10 shape shows only its side handles, outside it; the e handle dragged.
+resize-small-hidden-corner	resize	-	-	The same shape: where its se handle would be there is none, and the drag changes nothing.
+resize-small-corner	resize	-	generated	A 10 by 10 shape clicked, then pressed at its corner: the click lands among its connection points and selects nothing, and the press draws an edge from the corner point.
+resize-scale-2	resize	-	-	At zoom 2, the se handle by (13, 7) page units.
+resize-ellipse-sw-shift	resize	-	-	An ellipse, sw handle by (-30, 10) with Shift.
+resize-escape	resize	-	-	A resize cancelled with Escape before the release.
+resize-locked	resize	-	-	A shape with resizable=0: dragging where its se handle would be moves it instead.
+resize-connected	resize	-	-	Resizing a shape with a fixed-point edge: the edge stays on the point.
+rotate-snap	rotate	-	-	Drag the rotation handle about a fifth of a turn: draw.io rounds the angle to a whole degree.
+rotate-small-angle	rotate	-	-	A small turn of the rotation handle.
+rotate-alt	rotate	-	-	The same turn with Alt: the angle is kept to a tenth of a degree.
+rotate-nogrid	rotate	-	-	The same turn with the grid off.
+rotate-shift	rotate	-	-	The same turn with Shift.
+rotate-back	rotate	-	-	Turn the handle backwards, past the top, to the left side.
+rotate-half	rotate	-	-	Turn the handle half way round.
+rotate-already	rotate	-	-	A shape already at 45 degrees turned further.
+rotate-ellipse	rotate	-	-	An ellipse turned the same way.
+rotate-scale-2	rotate	-	-	At zoom 2, a turn of the rotation handle.
+rotate-connected	rotate	-	-	A shape with an edge turned: the edge stays connected.
+rotate-escape	rotate	-	-	A turn cancelled with Escape.
+container-drop-in	container	-	-	Drag a shape into a container: it becomes the container's child.
+container-drop-in-swimlane	container	-	-	Drag a shape into a swimlane's body.
+container-drop-on-swimlane-title	container	-	-	Drop a shape with the pointer on a swimlane's title bar.
+container-drop-in-alt	container	-	-	Drag into a container with Alt held: whether Alt keeps it out.
+container-drop-in-nogrid	container	-	-	Drag into a container with the grid off: exact relative position.
+container-drop-pointer-outside	container	-	-	The shape overlaps the container but the pointer is outside it: no reparent.
+container-drop-overhang	container	-	-	The pointer is inside, the shape hangs over the container's edge: reparented, and the container grows to hold it.
+container-drop-on-plain-shape	container	-	-	Drop a shape onto a plain shape: no parent change.
+container-drag-out	container	-	-	Drag a child out of its container onto the canvas.
+container-drag-within	container	-	-	Drag a child within its container.
+container-move-container	container	-	-	Drag a container: its children keep their relative geometry.
+container-nested	container	-	-	Drop into an inner container nested in an outer one.
+container-nested-outer	container	-	-	Drop into the outer container beside the inner one.
+container-overlapping	container	-	-	Two containers overlap; the drop point is in both: the front one wins.
+container-to-container	container	-	-	Drag a child from one container into another.
+container-into-group	container	-	-	Drop a shape inside a group's bounds: draw.io puts it in the group.
+container-last-out-of-group	container	-	-	Drag the only child out of a group: the empty group is removed.
+container-edge-follows	container	-	-	Drag a shape with an edge into the container that holds the other end: the edge moves under the container.
+container-collapsed	container	-	-	Drop a shape on a collapsed container.
+container-ctrl-clone-in	container	-	generated	Ctrl-drag a shape into a container: the copy goes in.
+connect-arrow-to-shape	edge-create	-	generated	Drag A's right hover arrow onto B: a new edge from A to B.
+connect-arrow-to-shape-edge	edge-create	-	generated	Drag the arrow and release just inside B's border.
+connect-arrow-down-to-shape	edge-create	-	generated	Drag A's down arrow onto C.
+connect-arrow-to-empty	edge-create	-	generated	Drag A's right arrow onto empty canvas: the edge ends at a free point.
+connect-arrow-to-empty-nogrid	edge-create	-	generated	The same with the grid off.
+connect-point-to-shape	edge-create	-	generated	Press on A's top-right connection point and drag onto B.
+connect-point-to-point	edge-create	-	generated	From A's right-middle point to B's left-middle point.
+connect-to-point-near	edge-create	-	generated	Release 3 units from B's top-left quarter point: it snaps to it.
+connect-to-point-bottom	edge-create	-	generated	Release on C's bottom-centre point.
+connect-to-outline	edge-create	-	generated	Release on B's outline between two connection points.
+connect-to-overlap	edge-create	-	generated	Release where two shapes overlap: the front one is the target.
+connect-to-small	edge-create	-	generated	Release on an 8 by 8 shape.
+connect-to-unconnectable	edge-create	-	generated	Release on a shape that is not connectable.
+connect-to-self	edge-create	-	generated	Drag A's right arrow back onto A.
+connect-to-edge	edge-create	-	generated	Release on an existing edge.
+connect-into-container	edge-create	-	generated	Connect a top-level shape to a container's child.
+connect-inside-container	edge-create	-	generated	Connect two children of one container.
+connect-escape	edge-create	-	-	Escape while dragging a new edge: nothing is added.
+connect-scale-2	edge-create	-	generated	At zoom 2, drag A's right arrow onto B.
+connect-arrow-up-to-empty	edge-create	-	generated	Drag A's up arrow onto empty canvas above.
+end-reconnect-target	edge-ends	-	-	Drag the target end of A-B onto C.
+end-reconnect-source	edge-ends	-	-	Drag the source end of A-B onto C.
+end-disconnect-target	edge-ends	-	-	Drag the target end onto empty canvas: the end is freed at a point.
+end-disconnect-nogrid	edge-ends	-	-	The same with the grid off.
+end-disconnect-source	edge-ends	-	-	Drag the source end onto empty canvas.
+end-to-fixed-point	edge-ends	-	-	Drag the target end onto C's top-left quarter point.
+end-fixed-to-floating	edge-ends	-	-	An end on a fixed point dragged to the middle of the same shape.
+end-fixed-to-other-point	edge-ends	-	-	An end on a fixed point dragged to another point of the same shape.
+end-free-to-shape	edge-ends	-	-	An edge with a free target point: drag it onto B.
+end-free-move	edge-ends	-	-	A free target point dragged elsewhere on the canvas.
+end-overlap	edge-ends	-	-	Drag the target end onto where two shapes overlap.
+end-onto-edge	edge-ends	-	-	Drag the target end onto another edge.
+end-escape	edge-ends	-	-	An end drag cancelled with Escape.
+end-ortho-reconnect	edge-ends	-	-	An orthogonal edge's target end dragged onto C.
+end-small-target	edge-ends	-	-	Drag the target end onto an 8 by 8 shape.
+edge-move-body-connected	edge-ends	-	-	Drag a connected edge by its body.
+edge-move-body-free	edge-ends	-	-	Drag an edge with two free ends by its body.
+edge-move-body-free-nogrid	edge-ends	-	-	The free edge dragged with the grid off.
+waypoint-add-virtual	waypoints	-	-	Drag the middle of a selected straight edge: a waypoint is added.
+waypoint-add-nogrid	waypoints	-	-	The same with the grid off.
+waypoint-move	waypoints	-	-	Drag an existing waypoint.
+waypoint-move-alt	waypoints	-	-	Drag an existing waypoint with Alt.
+waypoint-move-second	waypoints	-	-	An edge with two waypoints: drag the second.
+waypoint-add-second-segment	waypoints	-	-	An edge with one waypoint: add one on its second segment.
+waypoint-remove-dblclick	waypoints	-	-	Double-click a waypoint: it is removed.
+waypoint-remove-straighten	waypoints	-	-	Drag a waypoint onto the straight line between its neighbours.
+waypoint-remove-near-line	waypoints	-	-	Drag a waypoint to 3 units off the line through both centres: near enough to the line, it is removed.
+waypoint-snap-terminal	waypoints	-	-	An edge from A to C: a waypoint dragged 1 unit below A's centre line snaps to it and stays.
+waypoint-snap-terminal-reach	waypoints	-	-	The same, 2 units below: at the reach of the snap, not within it.
+waypoint-scale-2	waypoints	-	-	At zoom 2, drag a waypoint by (13, 9) page units.
+waypoint-move-shift	waypoints	-	-	Press a waypoint, then drag it with Shift held.
+ortho-segment-vertical	waypoints	-	-	An orthogonal edge between offset shapes: drag its vertical segment.
+ortho-segment-vertical-nogrid	waypoints	-	-	The same with the grid off.
+ortho-segment-horizontal	waypoints	-	-	An orthogonal edge going down then across: drag its horizontal segment.
+ortho-segment-with-points	waypoints	-	-	An orthogonal edge with a waypoint: drag a segment.
+ortho-segment-straighten	waypoints	-	-	Drag the last segment of an orthogonal edge level with the first.
+ortho-add-from-straight	waypoints	-	-	A straight orthogonal edge: drag its only segment down.
+elbow-drag	waypoints	-	-	An elbow edge: drag its elbow handle sideways.
+elbow-vertical-drag	waypoints	-	-	A vertical elbow edge: drag its elbow handle down.
+elbow-drag-nogrid	waypoints	-	-	The elbow handle dragged with the grid off.
+elbow-dblclick	waypoints	-	-	Double-click the handle of an elbow edge that has a waypoint: draw.io turns the elbow vertical.
+label-drag-perpendicular	edge-label	-	-	Drag a straight edge's label away from the edge.
+label-drag-along	edge-label	-	-	Drag a straight edge's label along the edge.
+label-drag-nogrid	edge-label	-	-	Drag the label with the grid off.
+label-drag-ortho	edge-label	-	-	Drag the label of an orthogonal edge.
+label-drag-moved	edge-label	-	-	A label already moved off the edge, dragged again.
+label-child-drag	edge-label	-	-	An edge label that is a child cell: drag it.
+key-delete	keys	-	-	Select a shape and press Delete: the shape goes, its edge stays with that end freed.
+key-backspace	keys	-	-	Select a shape and press Backspace.
+key-delete-edge	keys	-	-	Select an edge and press Delete.
+key-ctrl-delete	keys	-	-	Select a shape and press Ctrl+Delete: the shape and its edge go.
+key-undo-move	keys	-	-	Drag a shape, then undo with Ctrl+Z: the file is as it was.
+key-undo-redo	keys	-	-	Drag, undo, redo: the move is back.
+key-duplicate	keys	-	generated	Select a shape and press Ctrl+D.
+key-group	keys	-	generated	Rubber-band two shapes and press Ctrl+G.
+key-escape-deselect-delete	keys	-	-	Select, Escape, then Delete: nothing is selected, nothing goes.
+key-click-empty-delete	keys	-	-	Select, click empty canvas, then Delete: nothing goes.
+page-second	move	p2	-	A file with two pages; the second is shown and a shape on it dragged.

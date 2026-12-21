@@ -1,0 +1,37 @@
+# The stack of docker-compose.yml behind Coolify's proxy with HTTP basic
+# auth, to keep an environment private before it opens to sign-in (setup.sh --switch).
+# Coolify applies its own basic-auth setting only to single-container apps, so
+# for a compose app the Traefik middleware has to be a label on the service; any
+# middleware defined in a service's labels is attached to that service's routes.
+#
+# Needs DIAGROVE_BASIC_AUTH_NAME (unique per environment, since Traefik middleware
+# names are global on the server) and DIAGROVE_BASIC_AUTH_USERS (htpasswd lines,
+# user:hash), and the application's "escape $ in labels" setting off so the
+# variables are filled in. deploy/coolify/setup.sh sets all three. Paths are
+# relative to the repository root, which Coolify passes as --project-directory:
+#   docker compose --project-directory . -f deploy/coolify/docker-compose.basic-auth.yml config
+services:
+  diagrove:
+    extends:
+      file: docker-compose.yml
+      service: diagrove
+    labels:
+      - "traefik.http.middlewares.${DIAGROVE_BASIC_AUTH_NAME:-}.basicauth.users=${DIAGROVE_BASIC_AUTH_USERS:-}"
+  postgres:
+    extends:
+      file: docker-compose.yml
+      service: postgres
+  seaweedfs:
+    extends:
+      file: docker-compose.yml
+      service: seaweedfs
+  valkey:
+    extends:
+      file: docker-compose.yml
+      service: valkey
+
+volumes:
+  diagrove-data:
+  postgres-data:
+  seaweedfs-data:
+  valkey-data:

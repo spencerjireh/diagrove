@@ -1,0 +1,71 @@
+<mxfile host="app.diagrams.net" modified="2026-10-04T08:15:30.000Z" agent="Mozilla/5.0 (Macintosh) Gecko/20100101 Firefox/140.0" etag="Qw7-zR2_tYpLmN0aBcDe" version="24.7.17" type="device">
+  <diagram id="org-1" name="Org">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <UserObject label="&lt;b&gt;Mara Okafor&lt;/b&gt;&lt;br&gt;Chief executive" employeeId="E-1000" email="ceo@example.org" placeholders="0" tooltip="Chief executive &amp; reports" id="ceo">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;" vertex="1" parent="1">
+            <mxGeometry x="300" y="20" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Iven Castellanos&lt;/b&gt;&lt;br&gt;Technology" employeeId="E-1037" email="cto@example.org" placeholders="0" tooltip="Technology &amp; reports" id="cto">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="120" y="130" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Bryn Halvorsen&lt;/b&gt;&lt;br&gt;Finance" employeeId="E-1074" email="cfo@example.org" placeholders="0" tooltip="Finance &amp; reports" id="cfo">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="300" y="130" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Tamsin Reyes-Park&lt;/b&gt;&lt;br&gt;Operations" employeeId="E-1111" email="coo@example.org" placeholders="0" tooltip="Operations &amp; reports" id="coo">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="480" y="130" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Odalys Brandt&lt;/b&gt;&lt;br&gt;Platform" employeeId="E-1148" email="e1@example.org" placeholders="0" tooltip="Platform &amp; reports" id="e1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="40" y="240" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Kofi Lindqvist&lt;/b&gt;&lt;br&gt;Product eng." employeeId="E-1185" email="e2@example.org" placeholders="0" tooltip="Product eng. &amp; reports" id="e2">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="200" y="240" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Ines Varga&lt;/b&gt;&lt;br&gt;Controller" employeeId="E-1222" email="f1@example.org" placeholders="0" tooltip="Controller &amp; reports" id="f1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="360" y="240" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Dmitri Achebe&lt;/b&gt;&lt;br&gt;Logistics" employeeId="E-1259" email="o1@example.org" placeholders="0" tooltip="Logistics &amp; reports" id="o1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+            <mxGeometry x="520" y="240" width="140" height="60" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="r-cto" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="ceo" target="cto">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-cfo" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="ceo" target="cfo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-coo" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="ceo" target="coo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-e1" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="cto" target="e1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-e2" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="cto" target="e2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-f1" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="cfo" target="f1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r-o1" value="" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=0;html=1;endArrow=none;" edge="1" parent="1" source="coo" target="o1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

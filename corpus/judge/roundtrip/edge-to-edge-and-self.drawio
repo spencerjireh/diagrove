@@ -1,0 +1,40 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="a" value="A" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="100" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b" value="B" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="40" width="100" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="c" value="C" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="190" y="180" width="100" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="main" value="main" style="endArrow=classic;html=1;" edge="1" parent="1" source="a" target="b">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="tap" value="tap" style="endArrow=oval;html=1;dashed=1;" edge="1" parent="1" source="c" target="main">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="self" value="self" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="c" target="c">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="205"/>
+              <mxPoint x="330" y="260"/>
+              <mxPoint x="240" y="260"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="par1" value="first" style="endArrow=classic;html=1;exitX=0.25;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="a" target="c">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="par2" value="second" style="endArrow=classic;html=1;exitX=0.75;exitY=1;entryX=0;entryY=0.25;" edge="1" parent="1" source="a" target="c">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

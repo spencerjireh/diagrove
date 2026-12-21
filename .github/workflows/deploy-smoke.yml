@@ -1,0 +1,74 @@
+name: Deploy smoke (dev)
+
+# Coolify builds and deploys every push to main to the development environment
+# (docs/deploy.md). This waits until diagrove-dev reports the pushed commit, then
+# smoke-tests it. A newer push cancels the wait for an older one.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-smoke-dev
+  cancel-in-progress: true
+
+jobs:
+  dev:
+    # Only where a deployment is configured (repository variables, docs/deploy.md).
+    if: vars.DIAGROVE_DEV_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test diagrove-dev
+        env:
+          SMOKE_AUTH: ${{ secrets.DIAGROVE_DEV_BASIC_AUTH }}
+          # Past Cloudflare's bot check, straight to the server (deploy/smoke.sh).
+          SMOKE_ORIGIN_IP: ${{ secrets.DIAGROVE_ORIGIN_IP }}
+          SMOKE_ORIGIN_PIN: ${{ vars.DIAGROVE_ORIGIN_PIN }}
+          # web, compose or public: the mode deploy/coolify/setup.sh last put the environment in.
+          SMOKE_MODE: ${{ vars.DIAGROVE_DEV_MODE }}
+        run: deploy/smoke.sh "${{ vars.DIAGROVE_DEV_URL }}" "$GITHUB_SHA" --wait 3000
+
+  # DP-7: the editor in a headless browser against the deployed site, signed out
+  # only (crates/app/browser-tests/deployed.mjs): it loads, opens a sample, edits,
+  # saves a .drawio download, the sign-in menu has GitHub and Google, and a view
+  # link opens read-only if the DIAGROVE_DEV_VIEW_LINK repository variable names
+  # one. Never signs in. Requests go straight to the server with its certificate
+  # pinned, as the smoke test does. Needs the server, so only in public mode.
+  browser:
+    needs: dev
+    if: vars.DIAGROVE_DEV_MODE == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Playwright (Apache-2.0) is a tool of this job only, not a dependency of Diagrove.
+      - name: Install Playwright and headless Chromium
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright-core@1.66.1
+          node "$RUNNER_TEMP/pw/node_modules/playwright-core/cli.js" install --with-deps --only-shell chromium
+      - name: Browser checks against diagrove-dev, signed out
+        env:
+          PLAYWRIGHT_CORE: ${{ runner.temp }}/pw/node_modules/playwright-core
+          SMOKE_ORIGIN_IP: ${{ secrets.DIAGROVE_ORIGIN_IP }}
+          SMOKE_ORIGIN_PIN: ${{ vars.DIAGROVE_ORIGIN_PIN }}
+          DIAGROVE_VIEW_LINK: ${{ vars.DIAGROVE_DEV_VIEW_LINK }}
+        run: >-
+          node crates/app/browser-tests/deployed.mjs
+          --url "${{ vars.DIAGROVE_DEV_URL }}" --commit "$GITHUB_SHA"
+          --out "$RUNNER_TEMP/browser-screenshots"
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployed-editor-screenshots
+          path: ${{ runner.temp }}/browser-screenshots
+          retention-days: 14

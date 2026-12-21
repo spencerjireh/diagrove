@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagrove viewer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand" aria-label="Diagrove viewer">
+      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1" y="1" width="8" height="8" rx="1.5"/>
+        <rect x="11" y="1" width="8" height="8" rx="1.5" opacity=".55"/>
+        <rect x="1" y="11" width="8" height="8" rx="1.5" opacity=".55"/>
+        <rect x="11" y="11" width="8" height="8" rx="1.5" opacity=".25"/>
+      </svg>
+      <span class="name">Diagrove</span>
+      <span class="tag">viewer</span>
+    </div>
+
+    <button id="open" type="button" class="primary">Open file</button>
+    <input id="file" type="file" accept=".drawio,.xml,application/xml,text/xml" hidden>
+    <span id="filename" class="filename" title=""></span>
+
+    <div class="spacer"></div>
+
+    <div class="group" role="group" aria-label="Zoom">
+      <button id="zoom-out" type="button" title="Zoom out (-)" aria-label="Zoom out" disabled>&minus;</button>
+      <output id="zoom-level" class="zoom-level" aria-live="polite">100%</output>
+      <button id="zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in" disabled>+</button>
+      <button id="zoom-fit" type="button" title="Fit to window (F)" disabled>Fit</button>
+      <button id="zoom-reset" type="button" title="Actual size (0)" disabled>100%</button>
+    </div>
+
+    <div class="group segmented" role="group" aria-label="Display as">
+      <button id="view-png" type="button" aria-pressed="true" title="Show the raster render" disabled>PNG</button>
+      <button id="view-svg" type="button" aria-pressed="false" title="Show the vector render" disabled>SVG</button>
+    </div>
+
+    <div class="group" role="group" aria-label="Download">
+      <button id="download-png" type="button" title="Download this page as PNG at the current zoom" disabled>Save PNG</button>
+      <button id="download-svg" type="button" title="Download this page as SVG" disabled>Save SVG</button>
+    </div>
+
+    <button id="notes-toggle" type="button" aria-expanded="false" aria-controls="notes" disabled>
+      Notes <span id="notes-count" class="count">0</span>
+    </button>
+  </header>
+
+  <nav id="pages" class="pages" aria-label="Pages" hidden></nav>
+
+  <main class="workspace">
+    <section id="stage" class="stage" aria-label="Diagram" tabindex="0">
+      <div id="empty" class="empty">
+        <p class="empty-title">Drop a <code>.drawio</code> file here</p>
+        <p>or use <b>Open file</b>. The file is read in this tab and never uploaded.</p>
+        <p><button id="sample" type="button">Open the two-page sample</button></p>
+      </div>
+      <div id="error" class="message" role="alert" hidden>
+        <p class="message-title">This file could not be shown</p>
+        <p id="error-text"></p>
+      </div>
+      <div id="sheet" class="sheet" hidden>
+        <img id="render" alt="">
+      </div>
+    </section>
+
+    <aside id="notes" class="notes" aria-label="Rendering notes" hidden>
+      <header>
+        <h2>Not rendered faithfully</h2>
+        <button id="notes-close" type="button" aria-label="Close notes">&times;</button>
+      </header>
+      <p id="notes-summary" class="notes-summary"></p>
+      <ul id="notes-list"></ul>
+    </aside>
+  </main>
+
+  <div id="drop" class="drop" hidden><span>Drop to open</span></div>
+
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

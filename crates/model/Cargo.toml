@@ -1,0 +1,26 @@
+[package]
+name = "diagrove-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-geom.workspace = true
+diagrove-style.workspace = true
+serde = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+
+[features]
+# Serialisation of the public data types, used by `diagrove apply` (the JSON form of
+# operations, docs/specs/03-document-model.md). Off by default.
+serde = ["dep:serde", "diagrove-geom/serde"]
+# JSON Schema for the same types (`diagrove ops-schema`).
+schema = ["serde", "dep:schemars", "diagrove-geom/schema"]
+
+[dev-dependencies]
+proptest.workspace = true

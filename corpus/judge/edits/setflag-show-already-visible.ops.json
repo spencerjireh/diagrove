@@ -1,0 +1,10 @@
+[
+  {
+    "SetFlag": {
+      "page": "p1",
+      "id": "a",
+      "flag": "Visible",
+      "value": true
+    }
+  }
+]

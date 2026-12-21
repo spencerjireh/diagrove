@@ -1,0 +1,19 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Idle
+    Idle --> Running : start
+    state Running {
+        [*] --> Fetching
+        Fetching --> Parsing : bytes
+        Parsing --> Fetching : more
+        Parsing --> [*] : complete
+        --
+        [*] --> Logging
+    }
+    Running --> Failed : error
+    state check <<choice>>
+    Running --> check : complete
+    check --> Idle : more work
+    check --> [*] : queue empty
+    Failed --> Idle : retry
+    note right of Failed : Retries are capped

@@ -1,0 +1,18 @@
+<mxfile host="diagrove-judge" version="24.7.17" xmlns:tx="https://example.invalid/diagrove-test/1" tx:schema="1">
+  <tx:info tx:kind="note">namespaced element with text</tx:info>
+  <diagram id="page-1" name="Page-1" tx:reviewed="yes">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" page="1" pageWidth="850" pageHeight="1100" tx:engine="none">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="a" value="namespaced attribute" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1" tx:weight="3" xmlns:other="urn:example:other" other:flag="on">
+          <mxGeometry x="40" y="40" width="180" height="60" as="geometry" tx:snapped="true"/>
+          <other:extra other:n="1"><other:leaf/></other:extra>
+        </mxCell>
+        <mxCell id="b" value="plain neighbour" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

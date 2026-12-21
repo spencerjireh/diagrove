@@ -1,0 +1,67 @@
+[
+  {
+    "CreateElement": {
+      "page": "p1",
+      "id": null,
+      "parent": "1",
+      "place": "Top",
+      "init": {
+        "kind": "Shape",
+        "label": "New",
+        "style": "rounded=0;whiteSpace=wrap;html=1;",
+        "geometry": {
+          "x": 100,
+          "y": 300,
+          "width": 120,
+          "height": 60,
+          "relative": false,
+          "offset": null,
+          "source_point": null,
+          "target_point": null,
+          "points": []
+        },
+        "source": null,
+        "target": null,
+        "visible": true,
+        "connectable": true,
+        "collapsed": false,
+        "properties": [],
+        "passthrough": []
+      }
+    }
+  },
+  {
+    "CreateElement": {
+      "page": "p1",
+      "id": null,
+      "parent": "1",
+      "place": "Top",
+      "init": {
+        "kind": "Edge",
+        "label": "",
+        "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;",
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "relative": true,
+          "offset": null,
+          "source_point": null,
+          "target_point": {
+            "x": 400,
+            "y": 400
+          },
+          "points": []
+        },
+        "source": "a",
+        "target": null,
+        "visible": true,
+        "connectable": true,
+        "collapsed": false,
+        "properties": [],
+        "passthrough": []
+      }
+    }
+  }
+]

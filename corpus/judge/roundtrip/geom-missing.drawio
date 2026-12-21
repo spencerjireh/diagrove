@@ -1,0 +1,30 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="m1" value="vertex without geometry" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1"/>
+        <mxCell id="m2" value="empty geometry" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry"/>
+        </mxCell>
+        <mxCell id="m3" value="size only" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m4" value="position only" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="m5" value="x and width only" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" width="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="m6" value="reference shape" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="180" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m7" value="edge without geometry" style="endArrow=classic;html=1;" edge="1" parent="1" source="m3" target="m6"/>
+        <mxCell id="m8" style="endArrow=classic;html=1;dashed=1;" edge="1" parent="1" source="m6" target="m3">
+          <mxGeometry as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

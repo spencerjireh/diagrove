@@ -1,0 +1,19 @@
+[
+  {
+    "Group": {
+      "page": "p1",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "group_id": "g1",
+      "style": "group"
+    }
+  },
+  {
+    "Ungroup": {
+      "page": "p1",
+      "id": "g1"
+    }
+  }
+]

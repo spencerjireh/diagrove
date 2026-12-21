@@ -1,0 +1,22 @@
+[
+  {
+    "Move": {
+      "page": "p2",
+      "id": "s",
+      "to": {
+        "x": 100,
+        "y": 200
+      }
+    }
+  },
+  {
+    "SetStyle": {
+      "page": "p2",
+      "id": "t",
+      "key": "fillColor",
+      "value": {
+        "Value": "#fff2cc"
+      }
+    }
+  }
+]

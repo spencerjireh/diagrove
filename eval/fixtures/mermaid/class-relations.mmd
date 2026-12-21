@@ -1,0 +1,20 @@
+classDiagram
+    direction LR
+    class Shape {
+        <<abstract>>
+        +area() float*
+        +draw()$
+    }
+    class Drawable {
+        <<interface>>
+        +draw()
+    }
+    class Circle
+    class Square
+    class Canvas~T~
+    Shape <|-- Circle
+    Shape <|-- Square
+    Drawable <|.. Shape
+    Canvas ..> Drawable : renders
+    Canvas -- Square
+    note for Canvas "Generic over the pixel type"

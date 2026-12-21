@@ -1,0 +1,38 @@
+[
+  {
+    "Move": {
+      "page": "p1",
+      "id": "a",
+      "to": {
+        "x": 40,
+        "y": 300
+      }
+    }
+  },
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "b",
+      "key": "fillColor",
+      "value": {
+        "Value": "#d5e8d4"
+      }
+    }
+  },
+  {
+    "SetLabel": {
+      "page": "p1",
+      "id": "ab",
+      "text": "linked"
+    }
+  },
+  {
+    "SetTerminal": {
+      "page": "p1",
+      "edge": "ab",
+      "end": "Target",
+      "terminal": "c",
+      "point": null
+    }
+  }
+]

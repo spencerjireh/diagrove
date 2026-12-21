@@ -1,0 +1,28 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="k1" value="unknown at the end" style="rounded=1;whiteSpace=wrap;html=1;futureKey=42;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="k2" value="unknown at the start" style="futureKey=42;rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="k3" value="unknown in the middle" style="rounded=1;vendorHint=left-to-right;whiteSpace=wrap;x-custom=a b c;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="k4" value="only unknown keys" style="alpha=1;beta=two;gamma=#ff0000;" vertex="1" parent="1">
+          <mxGeometry x="270" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="k5" value="near-miss spellings" style="fillcolor=#ff0000;FillColor=#00ff00;fill_color=#0000ff;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="k6" value="unknown with known value forms" style="diagroveOnly=1;sketchSeed=12345;whiteSpace=wrap;html=1;fillColor=#DAE8FC;" vertex="1" parent="1">
+          <mxGeometry x="270" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

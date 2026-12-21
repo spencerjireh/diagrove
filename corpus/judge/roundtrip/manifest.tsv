@@ -1,0 +1,151 @@
+file	category	must survive
+cells-flag-attributes.drawio	cells	visible, connectable and collapsed written as 0 and as 1 on vertices and edges, and both vertex and edge set on one cell
+cells-neither-vertex-nor-edge.drawio	cells	Cells under a layer that are neither vertex nor edge: bare, with a value, with a style, with a geometry, and as the parent of a vertex
+cells-root-variants.drawio	cells	A root cell and default layer with ids other than 0 and 1, and cells that name them
+cells-root-with-attributes.drawio	cells	Value and style on the root cell and on the default layer, and unknown attributes on both
+containers-collapsed.drawio	containers	Collapsed and expanded containers with children, a collapsed container inside an expanded one, and a collapsed group
+diagram-attributes.drawio	diagram	diagram elements with an unknown attribute, without an id and without a name; nothing is added
+edge-dangling-terminals.drawio	edge	Edges whose source or target names a cell that does not exist; the attribute is kept as written
+edge-in-groups.drawio	edge	Edges whose parent is a group, edges crossing between groups, and an edge parented to a different group than its terminals
+edge-label-children.drawio	edge	Edge labels as child cells: several on one edge, with relative positions and offsets, connectable=0, and one that is itself a shape
+edge-terminal-order.drawio	edge	Edges written before the cells they connect, and source and target attributes in both orders
+edge-to-edge-and-self.drawio	edge	An edge that ends on another edge, an edge from a cell to itself with a waypoint, and two parallel edges between the same cells
+format-attribute-order.drawio	format	Attributes in an order the draw.io editor never writes: style first, id last, geometry attributes reversed
+format-bom.drawio	format	The file starts with a UTF-8 byte-order mark
+format-character-references.drawio	format	Non-ASCII and ASCII characters written as numeric character references, decimal and hexadecimal
+format-crlf-tabs.drawio	format	Windows line endings and tab indentation between elements
+format-explicit-end-tags.drawio	format	Empty elements written with explicit end tags instead of the self-closing form, some with whitespace between the tags
+format-single-line.drawio	format	The whole file on one line with no whitespace between elements
+format-single-quotes.drawio	format	Every attribute delimited by apostrophes instead of double quotes
+format-spacing-inside-tags.drawio	format	Extra spaces and line breaks between attributes and around the equals sign inside tags
+format-trailing-whitespace.drawio	format	Blank lines before and after the root element and between pages
+geom-alternate-bounds.drawio	geom	alternateBounds rectangles on expanded and collapsed containers, with fractions
+geom-edge-label-offsets.drawio	geom	Edge label geometry on the edge itself: relative position along the edge, distance from it, and an offset point
+geom-extra-attributes.drawio	geom	Unknown attributes on mxGeometry, mxPoint, mxRectangle and Array, and an unknown child element inside a geometry
+geom-missing.drawio	geom	Cells without a geometry element, a geometry without attributes, with only a size, with only a position, and without the as attribute
+geom-negative-fractional.drawio	geom	Negative, fractional and long-decimal coordinates and sizes
+geom-number-spellings.drawio	geom	Numbers written with trailing zeros, leading zeros, a plus sign and exponents; the numbers they denote are kept
+geom-on-edges-extras.drawio	geom	Edge geometry carrying width and height, x and y without relative, and relative=0
+geom-point-child-order.drawio	geom	Geometry children in unusual orders: offset before points, target before source, points first
+geom-points-partial.drawio	geom	Points with only x, only y, or neither, as waypoints, offsets and terminal points
+geom-relative-vertices.drawio	geom	Vertices with relative=1 geometry inside a parent shape, with offsets, and one on an edge
+geom-source-target-points.drawio	geom	Edges that end at free points: both ends free, one end free, points with fractions and negatives, a point given beside a terminal cell
+geom-very-large.drawio	geom	Coordinates in the hundreds of millions with fractions, which a 32-bit float cannot hold, and a very large size
+geom-waypoints.drawio	geom	Waypoint arrays: one point, many points in order, repeated points, negative and fractional points, and an empty array
+geom-zero-and-degenerate.drawio	geom	Zero width, zero height, both zero, and negative sizes
+groups-nested.drawio	groups	Groups nested four deep, with child geometry relative to each parent, and a rotated group
+ids-as-parents.drawio	ids	Groups and layers whose ids are numeric out of order, long, and contain punctuation; children reach them by parent
+ids-case-and-generated.drawio	ids	Ids that differ only in case, and ids in the form the draw.io editor generates
+ids-leading-zeros.drawio	ids	Ids that differ only by leading zeros or sign (7, 07, 007, +7, 7.0); they stay distinct text
+ids-long.drawio	ids	Ids of 300 and 1,200 characters, referenced by an edge
+ids-missing.drawio	ids	Cells without an id attribute among cells with ids; no id is invented for them
+ids-numeric.drawio	ids	Numeric ids that are not consecutive: 2, 3, 10, 1000, a 20-digit number, a negative and a decimal; none is renumbered
+ids-punctuation.drawio	ids	Ids with spaces, dots, colons, slashes, hashes, brackets, quotes, ampersands and angle brackets, referenced as parent, source and target
+ids-unicode.drawio	ids	Ids in CJK, Cyrillic, with emoji and combining marks
+image-background-and-compressed.drawio	image	An image shape with a data URI inside a compressed page, next to an image key on a non-image shape
+image-data-uri-png.drawio	image	Image shapes whose style holds a PNG data URI made for this file, in the comma form draw.io writes, with other keys after it
+image-data-uri-svg.drawio	image	Image shapes with SVG data URIs: base64 in the comma form, and percent-encoded markup
+image-in-html-label.drawio	image	img tags inside HTML labels with data URIs in the ;base64, form, with width, height and style attributes
+layers-empty-and-many.drawio	layers	Eight layers, three of them empty, with numeric and text ids
+layers-locked-hidden.drawio	layers	Four layers: default, a locked one, a hidden one, and one both locked and hidden, each with a name
+layers-wrapped-and-styled.drawio	layers	Layers wrapped in object elements with properties, a layer with an unknown style key, and edges that cross layers
+model-all-attributes.drawio	model	Every mxGraphModel attribute draw.io writes: dx dy grid gridSize guides tooltips connect arrows fold page pageScale pageWidth pageHeight background math shadow adaptiveColors
+model-background-dark.drawio	model	Page background colour #1E1E2E on the model and light text and strokes on it
+model-no-attributes.drawio	model	An mxGraphModel with no attributes; defaults must not be written out
+model-non-default-values.drawio	model	Every model switch at its non-default value: grid=0 gridSize=7 guides=0 tooltips=0 connect=0 arrows=0 fold=0 page=0 pageScale=1.5 pageWidth=1169 pageHeight=827 math=1 shadow=1
+model-unknown-attributes.drawio	model	Unknown attributes on mxGraphModel (futureFlag, x-vendor, layoutHint) in between the known ones
+mxfile-all-attributes.drawio	mxfile	Every mxfile attribute: host, modified, agent, etag, version, type, compressed, pages, scale, border, and the unknown attribute revisionNote
+mxfile-bare-model-root.drawio	mxfile	The root element is mxGraphModel with no mxfile or diagram around it; the exporter must not wrap it
+mxfile-compressed-attribute-contradicts.drawio	mxfile	mxfile says compressed=true but the page is plain XML; attribute and plain form both kept as they are
+mxfile-compressed-attribute-true.drawio	mxfile	mxfile compressed=true with a compressed page; attribute and encoding both kept
+mxfile-no-attributes.drawio	mxfile	An mxfile element with no attributes at all; none may be invented on export
+mxfile-xml-declaration.drawio	mxfile	The file starts with an XML declaration; content after it is unchanged (the declaration itself may be dropped)
+order-edges-between-vertices.drawio	order	Edges and vertices interleaved in document order, so some edges are drawn under later shapes
+order-layers-late.drawio	order	Layer cells written after the cells they hold, and the default layer written last
+order-parent-after-child.drawio	order	Children written before their parent group, and a grandchild before both
+order-z-order.drawio	order	Six overlapping shapes whose document order is not their id order or their position order
+pages-compressed-single.drawio	pages	One compressed page: it stays compressed and decodes to the same model
+pages-compressed-three.drawio	pages	Three compressed pages in order
+pages-compressed-unicode.drawio	pages	A compressed page whose labels hold CJK, emoji and accented text; the percent-encoding step inside the compression must round trip
+pages-compressed-whitespace-around.drawio	pages	A compressed payload with newlines and indentation around it, and one broken over several lines
+pages-duplicate-names.drawio	pages	Three pages that share one name and differ only by id; order is kept
+pages-empty-among-others.drawio	pages	An empty page between two pages with content, and an empty compressed page at the end
+pages-empty-page.drawio	pages	A page holding only the root cell and the default layer
+pages-ids-odd.drawio	pages	Page ids that are numeric, long, and contain punctuation; links between pages use them
+pages-many.drawio	pages	Twelve pages, alternating plain and compressed, numbered names
+pages-mixed-encoding.drawio	pages	Page 1 compressed, page 2 plain, page 3 compressed, page 4 plain; each keeps its own form
+pages-names-entities.drawio	pages	Page names holding & < > quotes and apostrophes, written as entities and as numeric references
+pages-names-unicode.drawio	pages	Page names in CJK, Arabic, with emoji, combining marks, and one that is only spaces and one that is empty
+pages-own-model-settings.drawio	pages	Three pages whose models differ in grid, page size, background and shadow
+pages-plain-three.drawio	pages	Three plain pages in order, each with its own id and name
+real-architecture-placeholders.drawio	real	An architecture diagram with a wrapped root cell holding file-wide variables, placeholder labels, page links, vertical swimlanes; page 1 plain and page 2 compressed
+real-class-diagram.drawio	real	A class diagram: stack-layout swimlanes with text rows, angle brackets and ampersands in member labels, inheritance and composition edges
+real-er-tables.drawio	real	An entity-relationship diagram built from table, tableRow and partialRectangle cells with alternateBounds on every cell and row-to-row edges
+real-floor-plan.drawio	real	A floor plan: translucent rooms, furniture with fractional positions and rotations, a dimension line between free points, non-ASCII label text
+real-flowchart-orders.drawio	real	A whole flowchart: decisions, HTML labels with a doubly escaped ampersand, labelled orthogonal edges, a note
+real-kanban-board.drawio	real	A kanban board: swimlane columns, cards as object wrappers with assignee, points and tags, a collapsed archive column with a child
+real-mind-map.drawio	real	A mind map whose coordinates are fractional throughout, with curved edges and text cells
+real-network-layers-compressed.drawio	real	A network diagram over three layers (one locked and hidden), swimlane sites with children, a second page with an HTML table; both pages compressed
+real-notebook-mixed.drawio	real	A five-page notebook: flow, schema and board pages reused in one file with mixed encodings and names holding entities and non-ASCII text
+real-org-chart.drawio	real	An organisation chart where every person is a UserObject with id, email and tooltip properties
+real-sequence-diagram.drawio	real	A sequence diagram: lifelines whose style holds a JSON value with quotes, messages as edges between free points, an activation bar with a points array
+real-state-machine.drawio	real	A state machine: curved edges without a value attribute, edge labels as child cells holding entities, a self-loop with waypoints
+real-timeline.drawio	real	A timeline with wrapped task bars holding dates and progress, dependency edges, written on a single line as the desktop app does
+style-bare-tokens.drawio	style	Bare tokens: a shape name first, several, one in the middle, one at the end, and names that are not shapes
+style-duplicate-keys.drawio	style	The same key more than once in one style; every occurrence and its position is kept (the last one is what draw.io draws)
+style-edge-keys.drawio	style	Edge styles: connection-point keys with fractions, unknown keys, bare edge tokens, duplicate and empty segments
+style-empty-segments.drawio	style	Empty segments from doubled, tripled and leading separators
+style-empty-vs-absent.drawio	style	style present and empty against no style attribute, on vertices and an edge
+style-encoded-characters.drawio	style	Percent-escapes, entities and non-ASCII characters inside style values
+style-in-compressed-page.drawio	style	Unknown keys, duplicate keys, empty segments, percent signs and a missing final separator, inside a compressed page
+style-key-order.drawio	style	The same keys in different orders on neighbouring cells, and keys in reverse alphabetical order; order is not canonicalised
+style-key-without-value.drawio	style	Keys with an empty value, a value with no key, and a lone equals sign
+style-trailing-semicolon.drawio	style	Styles that end with a separator next to styles that do not; neither gains nor loses one
+style-unknown-keys.drawio	style	Style keys draw.io does not define, among known ones, with their position in the string
+style-unknown-shapes.drawio	style	shape= values that name no built-in shape, with keys only those shapes would read
+style-value-spellings.drawio	style	Colour and number spellings: three-digit and upper/lower-case hex, no hash, named colours, none and default, numbers with leading zeros, exponents and trailing zeros
+style-values-with-equals.drawio	style	Values that contain equals signs, spaces, commas, brackets and URLs
+style-very-long.drawio	style	A style of 160 unknown keys (about 6 kB) with known keys before and after
+style-whitespace.drawio	style	Spaces around separators and equals signs, a newline and a tab inside a style
+unknown-attributes-everywhere.drawio	unknown	One unknown attribute on every element kind: mxfile, diagram, mxGraphModel, root, mxCell, mxGeometry, mxPoint, Array, mxRectangle, UserObject, object
+unknown-attributes-on-cells.drawio	unknown	Unknown attributes on mxCell elements, before, between and after the known ones
+unknown-comments.drawio	unknown	Comments before the root element, between pages, between cells, inside a cell, inside a geometry and after the root element
+unknown-elements.drawio	unknown	Unknown elements at every level: in mxfile beside the pages (with text), in mxGraphModel beside root, and in a cell beside its geometry (nested, without text: draw.io reads any text in a plain page as a compressed payload)
+unknown-in-compressed-page.drawio	unknown	Unknown attributes, an unknown element, a comment and a wrapper property inside a compressed page
+unknown-namespaces.drawio	unknown	Attributes and elements in a foreign namespace, declared on mxfile and again deeper
+unknown-processing-instructions.drawio	unknown	Processing instructions before the root element, between cells and inside a cell
+unknown-text-and-cdata.drawio	unknown	Text and CDATA sections inside unknown elements of a compressed page, with entities, leading and trailing whitespace and markup-like characters
+value-cdata-looking.drawio	value	Values that contain text looking like CDATA sections, comments, processing instructions and an XML declaration
+value-emoji-cjk.drawio	value	Emoji (single, with skin tone, joined sequences, flags), CJK, Arabic, Hebrew, Devanagari, Thai and combining marks in labels
+value-empty-vs-absent.drawio	value	value present and empty against no value attribute, on vertices and on edges
+value-entities.drawio	value	Labels with entities at both levels: an ampersand, a doubly escaped ampersand, numeric references, named HTML entities kept as text
+value-html-markup.drawio	value	HTML label markup character for character: nested inline tags, font and span styles, lists, a table, attribute quoting
+value-html-unnormalised.drawio	value	HTML written loosely: unclosed tags, upper-case tags, br in three spellings, unquoted attributes, a stray closing tag; nothing is tidied
+value-html-zero.drawio	value	html=0 and no html key: markup stays literal text, including a br tag and entities
+value-huge-label.drawio	value	One label of about 60 kB in a clipped box; every character survives
+value-leading-trailing-spaces.drawio	value	Leading, trailing and repeated spaces in plain and HTML labels, and no-break spaces as characters and as entities
+value-long-single-line.drawio	value	A 6,000-character label without any space, and a 400-line label
+value-math-and-code.drawio	value	Formula delimiters, backslashes, braces, backticks and code-like text
+value-newlines-tabs.drawio	value	Newlines, tabs and carriage returns in values, written as character references in three spellings, plus literal line breaks inside the attribute
+value-on-edges.drawio	value	Edge values with HTML, entities, newlines and surrounding spaces
+value-percent-plus.drawio	value	Percent signs, percent-escapes and plus signs in plain-page values; none is decoded
+value-percent-plus-compressed.drawio	value	The same percent signs, percent-escapes and plus signs inside a compressed page, where the payload is itself percent-encoded
+value-quotes.drawio	value	Double quotes and apostrophes in values, in attributes delimited by either quote character
+value-script-like.drawio	value	Labels holding script, event-handler and javascript: text; export must write them back unchanged, not sanitised
+value-special-characters.drawio	value	Unusual characters: zero-width joiner and non-joiner, byte-order mark, line and paragraph separators, soft hyphen, DEL, replacement character, private use
+value-whitespace-only.drawio	value	Values that are only whitespace: one space, three spaces, a newline, a tab, a no-break space
+wrapper-as-group.drawio	wrapper	A wrapped cell used as a container: children name the wrapper id as parent, and a wrapped child sits inside a wrapped group
+wrapper-compressed.drawio	wrapper	Wrappers with properties, placeholders and links inside a compressed page
+wrapper-custom-tag-name.drawio	wrapper	A wrapper element with a name draw.io does not define (ServiceNode); it wraps a cell the same way and keeps its name
+wrapper-edges.drawio	wrapper	Wrappers around edges: custom properties, a label on the wrapper, waypoints inside, and an edge label child of a wrapped edge
+wrapper-extra-children.drawio	wrapper	A wrapper that holds a second child element beside its mxCell, before and after it (without text: draw.io reads any text in a plain page as a compressed payload)
+wrapper-label-html.drawio	wrapper	A wrapper label with HTML markup; a wrapper without a label attribute; a wrapper whose inner cell also has a value attribute
+wrapper-link-tooltip.drawio	wrapper	link and tooltip properties: a URL with a query string, a page link, a mailto link, a multi-line tooltip, an HTML tooltip
+wrapper-mixed-tags.drawio	wrapper	UserObject and object wrappers and plain cells interleaved; each keeps its own tag and position
+wrapper-object-properties.drawio	wrapper	object wrappers (the lower-case form) with custom properties; the tag name object is not changed to UserObject
+wrapper-placeholder-inheritance.drawio	wrapper	Placeholders resolved from a container, a layer wrapper and the root wrapper; the wrappers around cells 0 and 1 are kept
+wrapper-placeholders.drawio	wrapper	placeholders=1 with labels built from custom properties, and one with placeholders=0 that shows the percent signs
+wrapper-property-names.drawio	wrapper	Custom property names with dashes, dots, underscores, capitals, digits and non-ASCII letters; empty values; values with spaces at both ends
+wrapper-property-values.drawio	wrapper	Custom property values with entities, newlines, tabs, quotes, JSON, a long value and markup
+wrapper-tags.drawio	wrapper	The tags property on wrappers, with several tags and repeated spaces between them
+wrapper-userobject-properties.drawio	wrapper	UserObject wrappers with custom properties (owner, tier, cost, reviewed); the id is on the wrapper, not on the inner cell

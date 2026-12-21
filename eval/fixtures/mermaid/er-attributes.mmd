@@ -1,0 +1,19 @@
+erDiagram
+    AUTHOR {
+        int id PK
+        string name
+        date born
+    }
+    BOOK {
+        string isbn PK
+        string title
+        int author_id FK
+        int publisher_id FK "nullable"
+    }
+    PUBLISHER {
+        int id PK
+        string name UK
+    }
+    AUTHOR ||--|{ BOOK : writes
+    PUBLISHER |o--o{ BOOK : publishes
+    BOOK }|..|{ BOOK : cites

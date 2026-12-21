@@ -1,0 +1,17 @@
+flowchart LR
+    user((User)) --> lb[Load balancer]
+    subgraph web [Web tier]
+        direction TB
+        app1[App 1]
+        app2[App 2]
+    end
+    subgraph data [Data tier]
+        db[(Primary)]
+        replica[(Replica)]
+        db -.-> replica
+    end
+    lb --> app1
+    lb --> app2
+    app1 --> db
+    app2 --> db
+    app2 ==> cache{{Cache}}

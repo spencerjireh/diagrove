@@ -1,0 +1,9 @@
+[
+  {
+    "ReplaceStyle": {
+      "page": "p1",
+      "id": "a",
+      "style": "shape=hexagon;Custom=1;x=;perimeter=hexagonPerimeter2;html=1;FILL=#fff"
+    }
+  }
+]

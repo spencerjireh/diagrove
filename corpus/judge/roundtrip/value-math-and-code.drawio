@@ -1,0 +1,34 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="m1" value="$$e^{i\pi}+1=0$$" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2" value="\(\frac{a}{b}\) and `x^2`" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3" value="fn main() { println!(&quot;{}&quot;, 1 &lt;&lt; 2); }" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m4" value="SELECT * FROM t WHERE a &lt;&gt; 'b' -- comment" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m5" value="C:\path\to\file and /unix/path" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m6" value="{&quot;json&quot;: [1, 2], &quot;k&quot;: null}" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m7" value="a=b;c=d; looks like a style" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m8" value="regex: ^\s*(\d+)[;,]$" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="280" width="200" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

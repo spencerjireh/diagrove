@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant B as Browser
+    participant A as API
+    participant D as Database
+    B->>A: POST /login
+    A->>D: find user
+    D-->>A: row
+    A-->>B: 200 session
+    B-)A: heartbeat

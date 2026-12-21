@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant S as Shop
+    participant P as Payments
+    C->>+S: checkout
+    alt card accepted
+        S->>+P: charge
+        P-->>-S: ok
+        S-->>C: receipt
+    else card declined
+        S-->>C: try another card
+    end
+    loop every 30 s, up to 3 times
+        S->>P: poll settlement
+    end
+    opt gift
+        S->>S: add wrapping
+    end
+    Note over S,P: Settlement is asynchronous
+    deactivate S

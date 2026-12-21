@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Diagrove</title>
+    <link rel="icon" href="data:," />
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1f2226; }
+  @media (prefers-color-scheme: light) { html, body { background: #f6f5f1; } }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #boot { position: fixed; inset: 0; display: grid; place-items: center;
+          font: 14px/1.4 sans-serif; color: #8a8f96; text-align: center; padding: 24px; }
+</style>
+</head>
+<body>
+<canvas id="diagrove"></canvas>
+<div id="boot">Loading the editor…</div>
+<script type="module" src="/boot.js"></script>
+</body>
+</html>

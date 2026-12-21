@@ -1,0 +1,42 @@
+library	yrs 0.28.2
+elements	5002
+build_ms	10.476
+snapshot_bytes	1953992 (encode_state_as_update_v1)
+snapshot_v2_bytes	1425652 (encode_state_as_update_v2)
+snapshot_encode_v1_ms	1.692
+snapshot_encode_v2_ms	1.873
+load_ms	23.562 (decode v1 + apply + read all elements)
+load_only_ms	12.842 (decode v1 + apply, no read)
+load_v2_ms	23.006 (decode v2 + apply + read all elements)
+readback_equal	true (5002 elements, sorted by ord, styles compared as sorted key/value sets)
+style_order_preserved	false
+apply_10k_ms	29.997 (10000 transactions, 0 ops skipped)
+update_10k_bytes	198233 (encode_diff_v1 against the pre-op state vector)
+update_10k_v2_bytes	156205
+snapshot_after_10k_bytes	2097946
+snapshot_after_10k_v2_bytes	1538315
+update_10k_per_txn_sum_bytes	464552 (sum of the 10000 per-transaction v1 updates)
+merge_ms	28.800 (A imports B: 14.636, B imports A: 14.148)
+converged	true
+merged_elements	5051
+merge_update_bytes	A: 117251, B: 117279 (encode_diff_v1)
+probe_cycle	cycle=true; after merge s300.parent=Some("s301"), s301.parent=Some("s300"); both writes survive (independent LWW registers), nothing in the library detects it
+probe_move_dup	no native move in yrs 0.28.2: the crate source has no move_to/move_range/ContentMove (grep finds nothing), Array exposes insert/insert_range/push/remove only; a move is delete+insert, which duplicates under concurrent moves of the same item. Not run.
+probe_undo_scope	UndoManager in crate: yes (yrs::undo::UndoManager, scope = root `elements` map, remote updates applied with origin "remote"). original (s10.x,s10.y,s11.x)=(47.94, 2185.2, 3218.64); undo stack before undo=1; undo returned true -> (47.94, 222.0, 333.0); redo returned true -> (111.0, 222.0, 333.0)
+probe_undo_delete_record	deleted=true; undo returned true; record present=true; all fields equal to before (incl. label text and nested style map)=Some(true); label=Some("Shape 12 text"); style=Some("rounded=1;fillColor=#ac651c;html=1;whiteSpace=wrap;strokeColor=#6c8ebf;")
+probe_undo_overwritten	original s13.x=130; A set 1, B (having seen it) set 2, A undoes: undo returned true, s13.x=2 (remote overwrite is kept; A's undo of the overwritten value is a no-op)
+probe_undo_concurrent_overwrite	original s14.x=1838.43; A (client 1) set 1 and B (client 2) set 2 concurrently; merged value on A=2; undo returned false, s14.x=2
+probe_undo_origin_filter	remote update applied through a plain transact_mut() (no origin): undo stack size=1; after undo s20.x=3539.85 (original 3539.85, remote 999). The manager tracks origin-less transactions by default, so remote imports must carry an origin to be excluded.
+probe_undo_grouping	20 move transactions inside the default 500 ms capture window -> 1 stack item(s), one undo gives s10.x=47.94 (original 47.94); with UndoManager::reset() after each transaction -> 20 item(s), one undo gives s10.x=2018; with capture_timeout_millis=0 -> 20 item(s). Grouping is by time window (Options::capture_timeout_millis, clock injectable via Options::timestamp) and reset() only SPLITS; there is no explicit begin/end group call, so a drag longer than the window is grouped only by using a large timeout plus reset() at gesture boundaries.
+probe_richtext	text="helXXlo world"; runs on A=["helXXlo" bold=true][" world" -]; runs on B=["helXXlo" bold=true][" world" -]; replicas equal=true; read with Text::diff(&txn, YChange::identity) -> Vec<Diff> (insert + optional attributes); written with Text::format(index, len, Attrs)
+wasm_baseline_bytes	58 (wasm-size, no features; cargo build -p wasm-size --target wasm32-unknown-unknown --profile web; raw, no wasm-opt)
+wasm_bytes	380653 (--features yrs; raw, no wasm-opt; built without any extra flags)
+wasm_delta_bytes	380595
+wasm_imports	the module imports wasm-bindgen glue (__wbindgen_placeholder__.__wbg_getRandomValues_*, __wbindgen_describe, __wbindgen_object_drop_ref, __wbindgen_externref_xform__.*): yrs depends on fastrand with the "js" feature, which pulls getrandom+wasm-bindgen on wasm32-unknown-unknown even when the client id is given explicitly (Options still draws a random guid). The .wasm cannot be instantiated without wasm-bindgen post-processing or stubs for those imports. Not instantiated or executed here.
+wasm_note	UndoManager::new() and undo::Options::default() are #[cfg(not(target_family = "wasm"))] in 0.28.2 (default clock is SystemTime); on wasm the probe builds Options by hand with its own clock closure (Arc<dyn Clock>).
+version	yrs 0.28.2 (Cargo.toml requirement "0.28.2"; latest published per crates.io)
+licence	MIT (license field of yrs-0.28.2/Cargo.toml; the registry package ships no LICENSE file)
+latest_release	0.28.2 published 2026-11-19 (crates.io created_at 2026-11-19T17:08:31Z); 0.28.1 2026-11-04, 0.28.0 2026-09-17
+dependency_tree_lines	40 (cargo tree -p spike-yrs -e normal --prefix none | sort -u | wc -l; this count includes spike-yrs, scenario and 4 repeated "(*)" lines)
+dependency_crates_distinct	34 (distinct external crates incl. yrs itself, proc-macro crates and their build deps included)
+toolchain	rustc 1.100.0, Apple M6, macOS; native numbers from cargo build --release (opt-level 3), times are medians of 5 runs

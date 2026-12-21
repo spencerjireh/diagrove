@@ -1,0 +1,33 @@
+[
+  {
+    "CreateElement": {
+      "page": "p1",
+      "id": "n1",
+      "parent": "g",
+      "place": "Top",
+      "init": {
+        "kind": "Edge",
+        "label": "",
+        "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;",
+        "geometry": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "relative": true,
+          "offset": null,
+          "source_point": null,
+          "target_point": null,
+          "points": []
+        },
+        "source": "k1",
+        "target": "m1",
+        "visible": true,
+        "connectable": true,
+        "collapsed": false,
+        "properties": [],
+        "passthrough": []
+      }
+    }
+  }
+]

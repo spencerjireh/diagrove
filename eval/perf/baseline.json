@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "commit": "6b2f8cd9a3d22e4761fa1cb142ebc7e86fb2f97d",
+  "worktree_dirty": true,
+  "machine": {
+    "os": "macOS 27.2.1",
+    "arch": "arm64",
+    "cpu": "Apple M6",
+    "logical_cores": 12,
+    "memory_bytes": 17179869184,
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "profile": "release (opt-level 3); wasm: profile web (opt-level s, lto)",
+  "timings": [
+    {
+      "stage": "import",
+      "cells": 100,
+      "median_ns": 62449,
+      "mean_ns": 65544,
+      "mean_low_ns": 63246,
+      "mean_high_ns": 68139
+    },
+    {
+      "stage": "import",
+      "cells": 1000,
+      "median_ns": 603788,
+      "mean_ns": 604418,
+      "mean_low_ns": 602949,
+      "mean_high_ns": 606117
+    },
+    {
+      "stage": "import",
+      "cells": 5000,
+      "median_ns": 3165195,
+      "mean_ns": 3179927,
+      "mean_low_ns": 3157028,
+      "mean_high_ns": 3212477
+    },
+    {
+      "stage": "scene",
+      "cells": 100,
+      "median_ns": 438479,
+      "mean_ns": 438032,
+      "mean_low_ns": 437091,
+      "mean_high_ns": 438958
+    },
+    {
+      "stage": "scene",
+      "cells": 1000,
+      "median_ns": 4322769,
+      "mean_ns": 4325981,
+      "mean_low_ns": 4320219,
+      "mean_high_ns": 4333158
+    },
+    {
+      "stage": "scene",
+      "cells": 5000,
+      "median_ns": 22895260,
+      "mean_ns": 23260238,
+      "mean_low_ns": 22728527,
+      "mean_high_ns": 23971768
+    },
+    {
+      "stage": "png",
+      "cells": 100,
+      "median_ns": 16455704,
+      "mean_ns": 16467328,
+      "mean_low_ns": 16437078,
+      "mean_high_ns": 16502628
+    },
+    {
+      "stage": "png",
+      "cells": 1000,
+      "median_ns": 162906748,
+      "mean_ns": 162887701,
+      "mean_low_ns": 162708505,
+      "mean_high_ns": 163032263
+    },
+    {
+      "stage": "png",
+      "cells": 5000,
+      "median_ns": 767940562,
+      "mean_ns": 773661977,
+      "mean_low_ns": 766965373,
+      "mean_high_ns": 783175599
+    },
+    {
+      "stage": "svg",
+      "cells": 100,
+      "median_ns": 4224610,
+      "mean_ns": 4241461,
+      "mean_low_ns": 4222256,
+      "mean_high_ns": 4272849
+    },
+    {
+      "stage": "svg",
+      "cells": 1000,
+      "median_ns": 42734699,
+      "mean_ns": 42732413,
+      "mean_low_ns": 42518554,
+      "mean_high_ns": 42887226
+    },
+    {
+      "stage": "svg",
+      "cells": 5000,
+      "median_ns": 223958990,
+      "mean_ns": 224229421,
+      "mean_low_ns": 223624288,
+      "mean_high_ns": 224930853
+    }
+  ],
+  "memory": [
+    {
+      "cells": 5000,
+      "through_stage": "generate",
+      "peak_rss_bytes": 3244032,
+      "single_run": {
+        "cells": 5000,
+        "stage": "generate",
+        "input_bytes": 1121562,
+        "generate_ms": 1.819
+      }
+    },
+    {
+      "cells": 5000,
+      "through_stage": "import",
+      "peak_rss_bytes": 13516800,
+      "single_run": {
+        "cells": 5000,
+        "stage": "import",
+        "input_bytes": 1121562,
+        "generate_ms": 1.038,
+        "import_ms": 7.998
+      }
+    },
+    {
+      "cells": 5000,
+      "through_stage": "scene",
+      "peak_rss_bytes": 106561536,
+      "single_run": {
+        "cells": 5000,
+        "stage": "scene",
+        "input_bytes": 1121562,
+        "generate_ms": 0.572,
+        "import_ms": 5.032,
+        "scene_ms": 32.142,
+        "scene_items": 10418
+      }
+    },
+    {
+      "cells": 5000,
+      "through_stage": "png",
+      "peak_rss_bytes": 429146112,
+      "single_run": {
+        "cells": 5000,
+        "stage": "png",
+        "input_bytes": 1121562,
+        "generate_ms": 0.329,
+        "import_ms": 3.085,
+        "scene_ms": 25.69,
+        "scene_items": 10418,
+        "png_ms": 775.345,
+        "png_bytes": 6542800,
+        "width": 7718,
+        "height": 4956
+      }
+    },
+    {
+      "cells": 5000,
+      "through_stage": "svg",
+      "peak_rss_bytes": 135446528,
+      "single_run": {
+        "cells": 5000,
+        "stage": "svg",
+        "input_bytes": 1121562,
+        "generate_ms": 0.354,
+        "import_ms": 3.132,
+        "scene_ms": 25.731,
+        "scene_items": 10418,
+        "svg_ms": 221.115,
+        "svg_bytes": 33185562
+      }
+    }
+  ],
+  "wasm": [
+    {
+      "file": "diagrove_web_bg.wasm",
+      "bytes": 3762127,
+      "gzip_bytes": 1537059
+    },
+    {
+      "file": "diagrove_web.js",
+      "bytes": 15048,
+      "gzip_bytes": 3659
+    }
+  ]
+}

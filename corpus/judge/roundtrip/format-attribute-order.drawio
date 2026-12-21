@@ -1,0 +1,19 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1" value="style first, id last" id="o1">
+          <mxGeometry as="geometry" height="50" width="180" y="40" x="40"/>
+        </mxCell>
+        <mxCell vertex="1" value="vertex first" parent="1" id="o2" style="ellipse;whiteSpace=wrap;html=1;">
+          <mxGeometry height="50" as="geometry" x="260" width="140" y="40"/>
+        </mxCell>
+        <mxCell target="o2" edge="1" source="o1" parent="1" style="endArrow=classic;html=1;" id="o3">
+          <mxGeometry as="geometry" relative="1"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

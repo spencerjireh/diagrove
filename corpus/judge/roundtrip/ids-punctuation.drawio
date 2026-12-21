@@ -1,0 +1,79 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="a b c" value="cell 1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="a.b:c/d" value="cell 2" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="40" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="#hash?query=1" value="cell 3" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="[bracket]{brace}(paren)" value="cell 4" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="quote&quot;double" value="cell 5" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="130" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="apos'single" value="cell 6" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="130" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="amp&amp;ersand" value="cell 7" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="&lt;angle&gt;" value="cell 8" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="220" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="semi;colon=equals" value="cell 9" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="220" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="percent%20escaped" value="cell 10" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="310" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id=" leading-space" value="cell 11" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="210" y="310" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="trailing-space " value="cell 12" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="310" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:a b c" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="a b c" target="a.b:c/d">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:a.b:c/d" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="a.b:c/d" target="#hash?query=1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:#hash?query=1" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="#hash?query=1" target="[bracket]{brace}(paren)">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:[bracket]{brace}(paren)" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="[bracket]{brace}(paren)" target="quote&quot;double">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:quote&quot;double" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="quote&quot;double" target="apos'single">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:apos'single" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="apos'single" target="amp&amp;ersand">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:amp&amp;ersand" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="amp&amp;ersand" target="&lt;angle&gt;">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:&lt;angle&gt;" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="&lt;angle&gt;" target="semi;colon=equals">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:semi;colon=equals" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="semi;colon=equals" target="percent%20escaped">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge:percent%20escaped" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="percent%20escaped" target=" leading-space">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge: leading-space" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source=" leading-space" target="trailing-space ">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,35 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="w1" value="line one&#xa;line two&#xA;line three" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w2" value="line one&#10;line two&#010;line three" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w3" value="col a&#9;col b&#x9;col c" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w4" value="carriage&#xd;return and&#13;&#10;both" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w5" value="literal
+        line break and	tab in the file" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w6" value="html with&#xa;a newline &lt;br&gt; and a break" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="240" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w7" value="&#xa;&#xa;starts with two newlines" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="w8" value="ends with two newlines&#xa;&#xa;" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="340" width="200" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

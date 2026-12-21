@@ -1,0 +1,60 @@
+{
+ "viewport": {
+  "scale": 1.0,
+  "dx": 0,
+  "dy": 0
+ },
+ "grid": true,
+ "events": [
+  {
+   "type": "move",
+   "x": 80,
+   "y": 60,
+   "mods": []
+  },
+  {
+   "type": "move",
+   "x": 140,
+   "y": 60,
+   "mods": []
+  },
+  {
+   "type": "down",
+   "x": 140,
+   "y": 60,
+   "button": "left",
+   "mods": []
+  },
+  {
+   "type": "move",
+   "x": 176,
+   "y": 58,
+   "mods": []
+  },
+  {
+   "type": "move",
+   "x": 212,
+   "y": 55,
+   "mods": []
+  },
+  {
+   "type": "move",
+   "x": 248,
+   "y": 52,
+   "mods": []
+  },
+  {
+   "type": "move",
+   "x": 284,
+   "y": 50,
+   "mods": []
+  },
+  {
+   "type": "up",
+   "x": 284,
+   "y": 50,
+   "button": "left",
+   "mods": []
+  }
+ ]
+}

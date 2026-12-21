@@ -1,0 +1,43 @@
+[package]
+name = "diagrove-server"
+description = "The Diagrove server: serves the editor and viewer, sign-in, documents, sharing and agent tokens"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "diagrove-server"
+path = "src/main.rs"
+
+[dependencies]
+diagrove-store = { workspace = true }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "form", "tokio", "matched-path", "original-uri"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "time", "fs", "sync"] }
+tower = { version = "0.5.3", default-features = false, features = ["util"] }
+tower-http = { version = "0.7.1", default-features = false, features = ["fs"] }
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "json", "http2"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+ring = "0.17.14"
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { version = "0.3.55", features = ["std", "serde", "serde-well-known", "formatting", "parsing", "macros"] }
+base64 = { workspace = true }
+sha2 = { workspace = true }
+url = "2.5.9"
+ipnet = "2.12.3"
+zip = { version = "9.10.0", default-features = false }
+futures-util = { version = "0.3.34", default-features = false }
+roxmltree = { workspace = true }
+percent-encoding = { workspace = true }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+thiserror = { workspace = true }
+redis = { version = "1.2.2", default-features = false, features = ["tokio-comp", "script"] }
+
+[dev-dependencies]
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
+
+[lints]
+workspace = true

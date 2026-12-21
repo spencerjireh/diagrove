@@ -1,0 +1,18 @@
+[
+  {
+    "SetProperty": {
+      "page": "p1",
+      "id": "a",
+      "key": "link",
+      "value": "https://example.com/a?x=1&y=2"
+    }
+  },
+  {
+    "SetProperty": {
+      "page": "p1",
+      "id": "a",
+      "key": "tooltip",
+      "value": "More <b>here</b>"
+    }
+  }
+]

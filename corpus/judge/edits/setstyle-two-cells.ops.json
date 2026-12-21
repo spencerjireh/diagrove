@@ -1,0 +1,22 @@
+[
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "a",
+      "key": "opacity",
+      "value": {
+        "Value": "50"
+      }
+    }
+  },
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "b",
+      "key": "opacity",
+      "value": {
+        "Value": "50"
+      }
+    }
+  }
+]

@@ -1,0 +1,9 @@
+flowchart LR
+    classDef warn fill:#fff2cc,stroke:#d6b656,color:#333
+    classDef bad fill:#f8cecc,stroke:#b85450
+    ok[Healthy]:::warn --> degraded[Degraded]
+    degraded --> down[Down]:::bad
+    down --> ok
+    style ok stroke-width:2px
+    linkStyle 2 stroke:#b85450,stroke-width:2px
+    click ok "https://example.com/status" "Status page"

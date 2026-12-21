@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Postgres for the server's integration tests (crates/server/tests), which skip
+    # without DIAGROVE_TEST_DATABASE_URL. A throwaway container that trusts local
+    # connections, so no password appears in the repository.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: diagrove
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U diagrove"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      # The workspace's debug test binaries no longer fit the runner's free disk; drop
+      # preinstalled SDKs this job never uses.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: No upstream assets
+        run: scripts/check-no-upstream-assets.sh
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+        env:
+          DIAGROVE_TEST_DATABASE_URL: postgres://diagrove@localhost:5432/postgres
+      - name: Core crates build for WebAssembly
+        run: >
+          cargo check --target wasm32-unknown-unknown
+          -p diagrove-geom -p diagrove-style -p diagrove-model -p diagrove-replica -p diagrove-compat-drawio
+          -p diagrove-shapes -p diagrove-routing -p diagrove-text -p diagrove-scene
+          -p diagrove-render -p diagrove-library
+      - name: Browser viewer builds
+        run: scripts/build-web.sh
+      - name: Editor shell builds
+        run: scripts/build-app.sh
+      # Determinism (11-testing): the unit corpus must render to the bytes recorded
+      # in eval/determinism/unit.tsv, natively on this Linux runner and in the
+      # WebAssembly build. The manifest is shared by all platforms; regenerate it
+      # only for an intended rendering change (see eval/README.md).
+      - name: Determinism, native
+        run: cargo run --release -p diagrove-robust --bin diagrove-hashes -- check
+      - name: Determinism, WebAssembly
+        run: node scripts/check-wasm-determinism.mjs
+      # The strict diff (docs/specs/12-evals.md) fails pages the renderer does not
+      # match yet. eval/known-failures.tsv lists them: each step is green when exactly
+      # the listed pages fail, and red on a new failure or on a listed page that now
+      # passes and was not taken off the list. corpus/private and corpus/external are
+      # local only and never run here.
+      - name: Unit tier parity
+        run: cargo run --release -p diagrove-cli -- parity corpus/unit --out parity-out/unit --known-failures eval/known-failures.tsv
+      - name: Feature tier parity
+        run: cargo run --release -p diagrove-cli -- parity corpus/feature --out parity-out/feature --known-failures eval/known-failures.tsv
+      - name: Real tier parity
+        run: |
+          cargo run --release -p diagrove-cli -- parity corpus/real --out parity-out/real --known-failures eval/known-failures.tsv > parity-real.txt || status=$?
+          cat parity-real.txt
+          {
+            echo '### Real tier parity'
+            echo '```'
+            tail -n 20 parity-real.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "${status:-0}"
+      # No image comparison: every page renders in its own process with a time limit.
+      # A panic, crash, timeout or error on a committed file fails the job.
+      - name: Crash and hang gate on the committed tiers
+        run: |
+          for tier in unit feature real; do
+            cargo run --release -p diagrove-cli -- gate "corpus/$tier"
+          done
+      - name: Upload parity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-report
+          path: parity-out
+
+  licences:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2

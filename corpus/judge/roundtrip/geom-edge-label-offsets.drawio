@@ -1,0 +1,43 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="a" value="A" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="b" value="B" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="c" value="C" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="d" value="D" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="160" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e" value="E" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="f" value="F" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="280" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="x=-0.6 y=10" style="endArrow=classic;html=1;" edge="1" parent="1" source="a" target="b">
+          <mxGeometry x="-0.6" y="10" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l2" value="offset 15,-20" style="endArrow=classic;html=1;" edge="1" parent="1" source="c" target="d">
+          <mxGeometry x="0.25" relative="1" as="geometry">
+            <mxPoint x="15" y="-20" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l3" value="x=1 y=-0.5" style="endArrow=classic;html=1;" edge="1" parent="1" source="e" target="f">
+          <mxGeometry x="1" y="-0.5" relative="1" as="geometry">
+            <mxPoint x="-40.5" y="12.25" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

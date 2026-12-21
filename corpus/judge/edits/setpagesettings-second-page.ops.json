@@ -1,0 +1,15 @@
+[
+  {
+    "SetPageSettings": {
+      "page": "p2",
+      "settings": {
+        "page_width": 600,
+        "page_height": 400,
+        "background": null,
+        "grid": false,
+        "shadow": false,
+        "math": false
+      }
+    }
+  }
+]

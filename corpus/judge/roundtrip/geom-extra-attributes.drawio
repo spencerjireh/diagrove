@@ -1,0 +1,29 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="x1" value="geometry with extras" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry" snapped="1" unit="px" TRANSLATE_CONTROL_POINTS="1">
+            <mxRectangle x="40" y="40" width="80" height="30" as="alternateBounds" origin="manual"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x2" value="other" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="160" width="120" height="60" as="geometry">
+            <constraints locked="x"><constraint axis="y" min="0"/></constraints>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="x3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="x1" target="x2">
+          <mxGeometry relative="1" as="geometry" routed="auto">
+            <Array as="points" generator="hand">
+              <mxPoint x="260" y="70" kind="corner"/>
+              <mxPoint x="260" y="190" kind="corner" pinned="1"/>
+            </Array>
+            <mxPoint x="5" y="5" as="offset" note="label nudge"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

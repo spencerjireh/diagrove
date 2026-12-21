@@ -1,0 +1,14 @@
+[
+  {
+    "SetWaypoints": {
+      "page": "p1",
+      "edge": "f",
+      "points": [
+        {
+          "x": 60,
+          "y": 360
+        }
+      ]
+    }
+  }
+]

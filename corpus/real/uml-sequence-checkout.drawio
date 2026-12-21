@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" version="26.0.9">
+  <diagram name="Page-1" id="a6gR5SoLhhSFcCVq6G1h">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-1" value="" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};participant=umlActor;" vertex="1" parent="1">
+          <mxGeometry x="80" y="40" width="20" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-2" value="Web app" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="1">
+          <mxGeometry x="200" y="40" width="100" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-3" value="Cart service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="1">
+          <mxGeometry x="360" y="40" width="100" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-4" value="Payment gateway" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="100" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-5" value="Order service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="1">
+          <mxGeometry x="680" y="40" width="100" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-6" value="Email worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="1">
+          <mxGeometry x="840" y="40" width="100" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-7" value="Shopper" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="14" width="60" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-8" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="uRe61YoAZ4N0ZCDGAJ6E-2">
+          <mxGeometry x="45" y="70" width="10" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-9" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="uRe61YoAZ4N0ZCDGAJ6E-3">
+          <mxGeometry x="45" y="110" width="10" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-10" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="uRe61YoAZ4N0ZCDGAJ6E-4">
+          <mxGeometry x="45" y="185" width="10" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-11" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="uRe61YoAZ4N0ZCDGAJ6E-5">
+          <mxGeometry x="45" y="275" width="10" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-12" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="uRe61YoAZ4N0ZCDGAJ6E-6">
+          <mxGeometry x="45" y="305" width="10" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-13" value="" style="html=1;points=[[0,0,0,0,5],[0,1,0,0,-5],[1,0,0,0,5],[1,1,0,0,-5]];perimeter=orthogonalPerimeter;outlineConnect=0;targetShapes=umlLifeline;portConstraint=eastwest;newEdgeStyle={&quot;curved&quot;:0,&quot;rounded&quot;:0};" vertex="1" parent="uRe61YoAZ4N0ZCDGAJ6E-4">
+          <mxGeometry x="45" y="415" width="10" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-14" value="place order" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.1388888888888889;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=5;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-1" target="uRe61YoAZ4N0ZCDGAJ6E-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-15" value="getCart(sessionId)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0;exitDx=0;exitDy=45;entryX=0;entryY=0;entryDx=0;entryDy=5;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-8" target="uRe61YoAZ4N0ZCDGAJ6E-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-16" value="items, total" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=0;exitDx=0;exitDy=30;entryX=1;entryY=0;entryDx=0;entryDy=70;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-9" target="uRe61YoAZ4N0ZCDGAJ6E-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-17" value="authorise(total, token)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0;exitDx=0;exitDy=120;entryX=0;entryY=0;entryDx=0;entryDy=5;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-8" target="uRe61YoAZ4N0ZCDGAJ6E-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-18" value="authorisation id" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=0;exitDx=0;exitDy=60;entryX=1;entryY=0;entryDx=0;entryDy=175;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-10" target="uRe61YoAZ4N0ZCDGAJ6E-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-19" value="createOrder(items, authId)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0;exitDx=0;exitDy=210;entryX=0;entryY=0;entryDx=0;entryDy=5;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-8" target="uRe61YoAZ4N0ZCDGAJ6E-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-20" value="queue confirmation" style="html=1;verticalAlign=bottom;endArrow=open;endSize=8;curved=0;rounded=0;exitX=1;exitY=0;exitDx=0;exitDy=35;entryX=0;entryY=0;entryDx=0;entryDy=5;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-11" target="uRe61YoAZ4N0ZCDGAJ6E-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-21" value="order number" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=0;exitDx=0;exitDy=60;entryX=1;entryY=0;entryDx=0;entryDy=265;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-11" target="uRe61YoAZ4N0ZCDGAJ6E-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-22" value="show confirmation" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=0;exitDx=0;exitDy=295;entryX=0.5;entryY=0.6759259259259259;entryDx=0;entryDy=0;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-8" target="uRe61YoAZ4N0ZCDGAJ6E-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-23" value="declined(reason)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=0;exitDx=0;exitDy=15;entryX=1;entryY=0;entryDx=0;entryDy=360;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-13" target="uRe61YoAZ4N0ZCDGAJ6E-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-24" value="show payment error" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;curved=0;rounded=0;exitX=0;exitY=0;exitDx=0;exitDy=390;entryX=0.5;entryY=0.8518518518518519;entryDx=0;entryDy=0;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-8" target="uRe61YoAZ4N0ZCDGAJ6E-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-25" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;width=50;height=24;" vertex="1" parent="1">
+          <mxGeometry x="20" y="255" width="900" height="265" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-26" value="[payment authorised]" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="257" width="130" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-27" value="[declined]" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="432" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-28" value="" style="endArrow=none;dashed=1;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="20" y="428" as="sourcePoint" />
+            <mxPoint x="920" y="428" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-29" value="Card details never reach the web app: the browser sends them to the gateway and gets a single-use token back." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="720" y="150" width="200" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="uRe61YoAZ4N0ZCDGAJ6E-30" value="" style="endArrow=none;dashed=1;html=1;rounded=0;entryX=0.5;entryY=0.28;entryDx=0;entryDy=0;" edge="1" parent="1" source="uRe61YoAZ4N0ZCDGAJ6E-29" target="uRe61YoAZ4N0ZCDGAJ6E-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

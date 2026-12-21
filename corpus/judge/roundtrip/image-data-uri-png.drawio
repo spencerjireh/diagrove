@@ -1,0 +1,19 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="i1" value="" style="shape=image;verticalLabelPosition=bottom;verticalAlign=top;aspect=fixed;imageAspect=0;image=data:image/png,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKElEQVR42mO4Y2PzHxn/+nACBROSZxgGBpCqAV1+OBgwmg5G0wEQAwBbtAIuIEwLxwAAAABJRU5ErkJggg==;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="64" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="i2" value="caption below" style="shape=image;html=1;verticalLabelPosition=bottom;verticalAlign=top;imageAspect=1;image=data:image/png,iVBORw0KGgoAAAANSUhEUgAAABgAAAAMCAYAAAB4MH11AAABeklEQVR42hXNIY6DQAAAwHtO31R1okGRClQVokGRE6hVKxoUqVi1CnFBkRMoFArFP3qDGD1fl+vf9+WbgpLq73N5UNPQ0hGI9AwkMiMTMwsrGzvH3+frcv0VUFBS/QqoaWjpCER6BhKZkYmZhZWNneP3DLKAgpIqC6hpaOkIRHoGEpmRiZmFlY2dI5/BW0BBSfUWUNPQ0hGI9AwkMiMTMwsrGzvH+wxeAgpKqpeAmoaWjkCkZyCRGZmYWVjZ2DleZxAEFJRUQUBNQ0tHINIzkMiMTMwsrGzsHOEMfgQUlFQ/AmoaWjoCkZ6BRGZkYmZhZWPn+DmDp4CCkuopoKahpSMQ6RlIZEYmZhZWNnaO5xk8BBSUVA8BNQ0tHYFIz0AiMzIxs7CysXM8zuAuoKCkuguoaWjpCER6BhKZkYmZhZWNneN+BjcBBSXVTUBNQ0tHINIzkMiMTMwsrGzsHLczuAooKKmuAmoaWjoCkZ6BRGZkYmZhZWPnuH7+AXikhC9QRhCjAAAAAElFTkSuQmCC;imageBorder=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="160" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="i3" value="label + image" style="label;whiteSpace=wrap;html=1;image=data:image/png,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKElEQVR42mO4Y2PzHxn/+nACBROSZxgGBpCqAV1+OBgwmg5G0wEQAwBbtAIuIEwLxwAAAABJRU5ErkJggg==;" vertex="1" parent="1">
+          <mxGeometry x="320" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

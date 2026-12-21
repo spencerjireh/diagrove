@@ -1,0 +1,20 @@
+# Build context for the Dockerfile: sources only.
+.git
+.github
+.claude
+target
+dist
+dist-editor
+pkg
+node_modules
+parity-out
+perf-out
+vendor
+corpus/external
+corpus/private
+corpus/judge
+eval
+spikes/*/target
+**/.DS_Store
+.env
+.env.*

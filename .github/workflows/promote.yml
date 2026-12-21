@@ -1,0 +1,80 @@
+name: Promote to prod
+
+# Pushing a version tag (v0.2.0) promotes that commit to production
+# (docs/deploy.md): the commit must be on main and CI must have passed on it.
+# The prod branch is then moved to it; Coolify's production app follows that
+# branch and deploys, and this workflow smoke-tests the result.
+#
+# Rollback: run this workflow by hand with an earlier tag.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag or commit to put on prod (for rollback)
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: promote-prod
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    # Only where a production deployment is configured (docs/deploy.md).
+    if: vars.DIAGROVE_PROD_URL != ''
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: resolve
+        name: Resolve the commit
+        env:
+          REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
+        run: |
+          sha="$(git rev-parse --verify "${REF}^{commit}")"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "promoting $REF ($sha)"
+      - name: Require the commit to be on main
+        env:
+          SHA: ${{ steps.resolve.outputs.sha }}
+        run: |
+          git merge-base --is-ancestor "$SHA" origin/main ||
+            { echo "$SHA is not on main" >&2; exit 1; }
+      - name: Require CI to have passed on the commit
+        env:
+          SHA: ${{ steps.resolve.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success" \
+            --jq '.total_count')"
+          [ "$passed" -gt 0 ] || { echo "CI has not passed on $SHA" >&2; exit 1; }
+          echo "CI passed on $SHA"
+      - name: Move the prod branch
+        env:
+          SHA: ${{ steps.resolve.outputs.sha }}
+        run: git push --force origin "$SHA:refs/heads/prod"
+
+  smoke:
+    needs: promote
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test diagrove (prod)
+        env:
+          SMOKE_AUTH: ${{ secrets.DIAGROVE_PROD_BASIC_AUTH }}
+          # Past Cloudflare's bot check, straight to the server (deploy/smoke.sh).
+          SMOKE_ORIGIN_IP: ${{ secrets.DIAGROVE_ORIGIN_IP }}
+          SMOKE_ORIGIN_PIN: ${{ vars.DIAGROVE_ORIGIN_PIN }}
+          # web, compose or public: the mode deploy/coolify/setup.sh last put the environment in.
+          SMOKE_MODE: ${{ vars.DIAGROVE_PROD_MODE }}
+        run: deploy/smoke.sh "${{ vars.DIAGROVE_PROD_URL }}" "${{ needs.promote.outputs.sha }}" --wait 3000

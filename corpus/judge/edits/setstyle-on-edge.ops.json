@@ -1,0 +1,32 @@
+[
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "ab",
+      "key": "endArrow",
+      "value": {
+        "Value": "block"
+      }
+    }
+  },
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "ab",
+      "key": "endFill",
+      "value": {
+        "Value": "0"
+      }
+    }
+  },
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "ab",
+      "key": "dashed",
+      "value": {
+        "Value": "1"
+      }
+    }
+  }
+]

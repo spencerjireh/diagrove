@@ -1,0 +1,20 @@
+<mxfile agent="judge" host="app.diagrams.net" modified="2026-12-01T10:00:00.000Z" version="24.0.0">
+  <diagram id="p1" name="Packed">xZXBboMwDIafhmMlWrq217XrNmnaicPOKfEIW8AomEL39AslKURpJyZN2gEp+WM79mcDQbTL2yfFSvGKHGSwCJlS2FRB9BAsFnP9aCnBooCEHI23/XYThkY49cLKCu8oueOSqswX4uwLjGj80jrj4CaQMxK9YGxKloJj0QnPkKXCZjkPR6ZxwqRv/5ZxG3ZzZ6wrwTg2zl2EKCkrxxlF+yDaKUTqV3m7A9mxs/X1no83Ti8pKChoisMnQNn7HJmsTSEFEpic6WSrI2h1xK2gXGphrpdJXRHmL9B1Z633/t0mnSMo7e32mBGbudJHzVOYne8+y3VBWCcC+AWLHifAHEidtLlxXttmmBmxaJuhAysjiVETrRkz7NNL4CEVrVlIJY0p6oUBeR0q84jeezgV1gWHziHU6BqREcQlS7rTRr8zLunpZG9yWrqYlj6m+TVOm584TcRx8HBs/x3HBB6bKziWf4CDHbzqQY9bbLaoSGCKBZP7Qd26fKaw6GI6QoW1SsCZUGIqBRp1yeelQDLKjm6oX5Svt8PX7Hw2+iVE+28=</diagram>
+  <diagram id="p2" name="Second">
+    <mxGraphModel arrows="1" connect="1" dx="800" dy="600" fold="1" grid="1" gridSize="10" guides="1" math="0" page="1" pageHeight="1100" pageScale="1" pageWidth="850" shadow="0" tooltips="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s" value="S" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="60" y="60" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="t" value="T" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="260" y="60" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="st" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" parent="1" edge="1" source="s" target="t">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

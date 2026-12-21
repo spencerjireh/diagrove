@@ -1,0 +1,28 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="d1" value="fill twice" style="whiteSpace=wrap;html=1;fillColor=#F8CECC;fillColor=#D5E8D4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="fill three times, spread" style="fillColor=#F8CECC;whiteSpace=wrap;fillColor=#FFF2CC;html=1;fillColor=#DAE8FC;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="rounded on then off" style="rounded=1;whiteSpace=wrap;html=1;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4" value="same value twice" style="html=1;whiteSpace=wrap;html=1;strokeWidth=3;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="270" y="130" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="d5" value="bare token twice" style="ellipse;whiteSpace=wrap;html=1;ellipse;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="d6" value="shape named twice" style="shape=hexagon;whiteSpace=wrap;html=1;shape=cylinder3;" vertex="1" parent="1">
+          <mxGeometry x="270" y="220" width="200" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

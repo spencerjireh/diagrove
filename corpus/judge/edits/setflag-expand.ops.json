@@ -1,0 +1,10 @@
+[
+  {
+    "SetFlag": {
+      "page": "p1",
+      "id": "g",
+      "flag": "Collapsed",
+      "value": false
+    }
+  }
+]

@@ -1,0 +1,20 @@
+<mxfile agent="judge" host="app.diagrams.net" modified="2026-12-01T10:00:00.000Z" version="24.0.0">
+  <diagram id="p1" name="Packed">xZTBcsIgEIafJkdnorHqtVrbznR68tAzDdtAS0IGFxP79N0Y0DBoJ6f2kBn42R92v4Uk2aZsnwyrxavmoJJZyozRzT7JHpLZbEofSbmuKsgx0HjbT1dp6oRjLyy88KEVDyyFkbGwk9/gROcrrOQQJlAyFL3gYmpWQBDRCc8gC+GznKaD0F3OVBz/JrnfdnXnoveCcd0EZ6HWCmU9zCjbJtnGaI39qGw3oDp2vr7e+Xhj9ZyCgQrHGL4A6t5zYMq6QiqN4HLGo68OoaUd1wJLRcKUhrndoy5foOvOkubx2S6dAxhyhz1myCah9Gl5AZPT2SfZVqhtLoCfsdB1Al0CmiOFO/PSN8PdEY+2uXRg4SQxaKIPY459cd74kgppHlKNQ4o0cCCvQ2UR0fsIp9G24tAZUkLXCImwq1nerTb0ZkLS48ne5DQPMc1jTKsrmOa/YRpJ4z2isf53Gn+Hg6aX13xaG/wSs+0P</diagram>
+  <diagram id="p2" name="Second">
+    <mxGraphModel arrows="1" connect="1" dx="800" dy="600" fold="1" grid="1" gridSize="10" guides="1" math="0" page="1" pageHeight="1100" pageScale="1" pageWidth="850" shadow="0" tooltips="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s" value="S" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+          <mxGeometry x="100" y="200" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="t" value="T" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;" parent="1" vertex="1">
+          <mxGeometry x="260" y="60" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="st" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" parent="1" edge="1" source="s" target="t">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

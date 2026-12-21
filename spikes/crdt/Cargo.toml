@@ -1,0 +1,21 @@
+# DM1 evaluation spike (docs/specs/03-document-model.md). Its own workspace: not part
+# of the product build, not checked by CI. Run with scripts in README.md.
+[workspace]
+resolver = "2"
+members = ["scenario", "loro", "yrs", "automerge", "wasm-size"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[profile.release]
+opt-level = 3
+
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

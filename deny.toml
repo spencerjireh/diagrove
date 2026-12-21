@@ -1,0 +1,39 @@
+# Licence and advisory policy (docs/specs/01-licensing.md, R1).
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+
+[licenses]
+version = 2
+# Permissive licences only. No GPL, LGPL or AGPL.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "0BSD",
+    "BSL-1.0",
+]
+# MPL-2.0 is file-level copyleft. It is allowed only for the crates named here, used
+# unmodified as dependencies of the CRDT library (Loro, DM1). Owner decision 2026-12-16;
+# see docs/specs/01-licensing.md R1.
+exceptions = [
+    { allow = ["MPL-2.0"], crate = "imbl" },
+    { allow = ["MPL-2.0"], crate = "imbl-sized-chunks" },
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

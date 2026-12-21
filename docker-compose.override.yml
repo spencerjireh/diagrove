@@ -1,0 +1,8 @@
+# Local use: docker compose reads this file automatically next to
+# docker-compose.yml and publishes the server on 127.0.0.1:8080 (change
+# DIAGROVE_HTTP_BIND to move it). Coolify names its compose file explicitly and
+# never reads this one; behind your own reverse proxy you can delete it.
+services:
+  diagrove:
+    ports:
+      - "${DIAGROVE_HTTP_BIND:-127.0.0.1:8080}:8080"

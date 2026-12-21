@@ -1,0 +1,28 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="u1" value="&lt;B&gt;upper-case tag&lt;/B&gt;&lt;BR&gt;second line&lt;br/&gt;third&lt;br /&gt;fourth" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="u2" value="&lt;b&gt;never closed &lt;i&gt;nor this" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="u3" value="&lt;font color=red size=4&gt;unquoted attributes&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="u4" value="stray close&lt;/span&gt; and &lt;p&gt;paragraph without end" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="u5" value="&lt;div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;deep&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="u6" value="&lt;!-- an HTML comment in a label --&gt;visible&lt;span style=&quot;&quot;&gt;&lt;/span&gt;&lt;b&gt;&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="240" width="200" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,23 @@
+[
+  {
+    "SetLabel": {
+      "page": "p1",
+      "id": "a",
+      "text": "one"
+    }
+  },
+  {
+    "SetLabel": {
+      "page": "p2",
+      "id": "s",
+      "text": "two"
+    }
+  },
+  {
+    "SetLabel": {
+      "page": "p3",
+      "id": "x",
+      "text": "three"
+    }
+  }
+]

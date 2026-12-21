@@ -1,0 +1,24 @@
+<mxfile agent="judge" host="app.diagrams.net" modified="2026-12-01T10:00:00.000Z" version="24.0.0">
+  <diagram id="p1" name="Page-1">
+    <mxGraphModel arrows="1" connect="1" dx="800" dy="600" fold="1" grid="1" gridSize="10" guides="1" math="0" page="1" pageHeight="1100" pageScale="1" pageWidth="850" shadow="0" tooltips="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="L2" value="Upper" parent="0"/>
+        <mxCell id="u" value="U" style="rounded=0;whiteSpace=wrap;html=1;" parent="L2" vertex="1">
+          <mxGeometry x="300" y="300" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="w" value="W" style="rounded=0;whiteSpace=wrap;html=1;" parent="L2" vertex="1">
+          <mxGeometry x="420" y="380" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="uw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" parent="L2" edge="1" source="u" target="w">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ua" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" parent="L2" edge="1" source="u">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="80" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

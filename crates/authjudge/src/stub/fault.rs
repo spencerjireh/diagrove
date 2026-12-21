@@ -1,0 +1,463 @@
+//! The guards the reference stub can be told to leave out, one at a time.
+//! Each is a mistake a real server could make; the judge must catch every one.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Fault {
+    CsrfNotChecked,
+    OriginNotChecked,
+    StateNotChecked,
+    StateReusable,
+    NonceNotChecked,
+    NoPkce,
+    SignatureNotChecked,
+    IssuerNotChecked,
+    AudienceNotChecked,
+    ExpiryNotChecked,
+    UnverifiedEmailAccepted,
+    GithubAnyVerifiedEmail,
+    NoEmailLinking,
+    OpenReturnTo,
+    SignupModeIgnored,
+    PendingGrantNotClaimed,
+    BlockedDomainIgnored,
+    AdminNotChecked,
+    ViewerMaySave,
+    EditorMayShare,
+    ForbiddenInsteadOfNotFound,
+    TokensNotScoped,
+    ReadTokenMayWrite,
+    TokenOnSessionRoutes,
+    RevokedTokenWorks,
+    ExpiredTokenWorks,
+    TokenInResponse,
+    TokenInAudit,
+    TokenInLog,
+    LogoutKeepsSession,
+    NoIdleExpiry,
+    NoAbsoluteExpiry,
+    CookieNotHttpOnly,
+    DisableKeepsSessions,
+    QuotaNotEnforced,
+    ByteQuotaNotEnforced,
+    QuotaRefusalChanges,
+    NoSizeCap,
+    NoRateLimit,
+    NoRetryAfter,
+    StaleSaveAccepted,
+    ViewLinkAfterRevoke,
+    PublicLinksIgnored,
+    EditLinkGivesViewer,
+    DeletionKeepsTokens,
+    DisabledOwnerDocsReadable,
+    ExportStale,
+    PurgeEarly,
+    NoPurge,
+    ImageReadableByAnyone,
+    SvgWithoutCsp,
+    AuditMissesSignInFailure,
+    GrantConflictsAccepted,
+    CommenterMaySave,
+    DeletedInviteAdmits,
+    DisabledUserTokenWorks,
+    PublicRouteRefusesDeadToken,
+    ScopedTokenMayCreate,
+    TokenMayNotRename,
+    TokenMayDelete,
+    TokenMayReadGrants,
+    TokenMayReadLinks,
+}
+
+pub const FAULTS: &[(Fault, &str, &str)] = &[
+    (
+        Fault::CsrfNotChecked,
+        "csrf-not-checked",
+        "State-changing browser requests are accepted without the X-Diagrove-CSRF header",
+    ),
+    (
+        Fault::OriginNotChecked,
+        "origin-not-checked",
+        "A foreign Origin is accepted on state-changing browser requests",
+    ),
+    (
+        Fault::StateNotChecked,
+        "state-not-checked",
+        "The callback does not compare `state` with the browser's state cookie",
+    ),
+    (
+        Fault::StateReusable,
+        "state-reusable",
+        "A `state` value stays valid after its callback",
+    ),
+    (
+        Fault::NonceNotChecked,
+        "nonce-not-checked",
+        "The ID token's nonce is not compared",
+    ),
+    (
+        Fault::NoPkce,
+        "no-pkce",
+        "No PKCE challenge or verifier is sent",
+    ),
+    (
+        Fault::SignatureNotChecked,
+        "signature-not-checked",
+        "The ID token's signature is not verified",
+    ),
+    (
+        Fault::IssuerNotChecked,
+        "issuer-not-checked",
+        "The ID token's issuer is not compared",
+    ),
+    (
+        Fault::AudienceNotChecked,
+        "audience-not-checked",
+        "The ID token's audience is not compared",
+    ),
+    (
+        Fault::ExpiryNotChecked,
+        "expiry-not-checked",
+        "An expired ID token is accepted",
+    ),
+    (
+        Fault::UnverifiedEmailAccepted,
+        "unverified-email-accepted",
+        "An unverified email creates or links an account",
+    ),
+    (
+        Fault::GithubAnyVerifiedEmail,
+        "github-any-verified-email",
+        "GitHub: a verified email that is not the primary one counts",
+    ),
+    (
+        Fault::NoEmailLinking,
+        "no-email-linking",
+        "A new identity with an existing account's verified email gets a second account",
+    ),
+    (
+        Fault::OpenReturnTo,
+        "open-return-to",
+        "`return_to` may name another site",
+    ),
+    (
+        Fault::SignupModeIgnored,
+        "signup-mode-ignored",
+        "Signup behaves as `open` whatever the mode",
+    ),
+    (
+        Fault::PendingGrantNotClaimed,
+        "pending-grant-not-claimed",
+        "A pending grant stays pending after the first sign-in with its email",
+    ),
+    (
+        Fault::BlockedDomainIgnored,
+        "blocked-domain-ignored",
+        "Blocked domains change nothing",
+    ),
+    (
+        Fault::AdminNotChecked,
+        "admin-not-checked",
+        "Admin routes accept any signed-in user",
+    ),
+    (
+        Fault::ViewerMaySave,
+        "viewer-may-save",
+        "A viewer may save a new version",
+    ),
+    (
+        Fault::EditorMayShare,
+        "editor-may-share",
+        "An editor may add grants",
+    ),
+    (
+        Fault::ForbiddenInsteadOfNotFound,
+        "forbidden-instead-of-not-found",
+        "403 instead of 404 for a document the caller cannot see",
+    ),
+    (
+        Fault::TokensNotScoped,
+        "tokens-not-scoped",
+        "A token's document list is ignored",
+    ),
+    (
+        Fault::ReadTokenMayWrite,
+        "read-token-may-write",
+        "A read token may save and create",
+    ),
+    (
+        Fault::TokenOnSessionRoutes,
+        "token-on-session-routes",
+        "Session-only routes accept agent tokens",
+    ),
+    (
+        Fault::RevokedTokenWorks,
+        "revoked-token-works",
+        "A revoked token still works",
+    ),
+    (
+        Fault::ExpiredTokenWorks,
+        "expired-token-works",
+        "An expired token still works",
+    ),
+    (
+        Fault::TokenInResponse,
+        "token-in-response",
+        "The token list shows the token itself",
+    ),
+    (
+        Fault::TokenInAudit,
+        "token-in-audit",
+        "The token is written to the audit row of its creation",
+    ),
+    (
+        Fault::TokenInLog,
+        "token-in-log",
+        "The Authorization header is written to the log",
+    ),
+    (
+        Fault::LogoutKeepsSession,
+        "logout-keeps-session",
+        "Sign-out clears the cookie but keeps the session",
+    ),
+    (
+        Fault::NoIdleExpiry,
+        "no-idle-expiry",
+        "Sessions never expire when idle",
+    ),
+    (
+        Fault::NoAbsoluteExpiry,
+        "no-absolute-expiry",
+        "Sessions in use never expire",
+    ),
+    (
+        Fault::CookieNotHttpOnly,
+        "cookie-not-httponly",
+        "The session cookie lacks HttpOnly",
+    ),
+    (
+        Fault::DisableKeepsSessions,
+        "disable-keeps-sessions",
+        "Disabling an account leaves its sessions working",
+    ),
+    (
+        Fault::QuotaNotEnforced,
+        "quota-not-enforced",
+        "The document-count quota is not enforced",
+    ),
+    (
+        Fault::ByteQuotaNotEnforced,
+        "byte-quota-not-enforced",
+        "The byte quota is not enforced",
+    ),
+    (
+        Fault::QuotaRefusalChanges,
+        "quota-refusal-changes",
+        "A request refused for quota still creates the document",
+    ),
+    (
+        Fault::NoSizeCap,
+        "no-size-cap",
+        "Saves and uploads over 10 MB are accepted",
+    ),
+    (
+        Fault::NoRateLimit,
+        "no-rate-limit",
+        "Saves are not rate limited",
+    ),
+    (
+        Fault::NoRetryAfter,
+        "no-retry-after",
+        "429 answers carry no Retry-After",
+    ),
+    (
+        Fault::StaleSaveAccepted,
+        "stale-save-accepted",
+        "A save made from an older version is accepted",
+    ),
+    (
+        Fault::ViewLinkAfterRevoke,
+        "view-link-after-revoke",
+        "A revoked view link still opens the document",
+    ),
+    (
+        Fault::PublicLinksIgnored,
+        "public-links-ignored",
+        "View links work signed out when public links are off",
+    ),
+    (
+        Fault::EditLinkGivesViewer,
+        "edit-link-gives-viewer",
+        "An edit link gives a viewer grant",
+    ),
+    (
+        Fault::DeletionKeepsTokens,
+        "deletion-keeps-tokens",
+        "A deleted account's tokens keep working",
+    ),
+    (
+        Fault::DisabledOwnerDocsReadable,
+        "disabled-owner-docs-readable",
+        "Grantees still read documents whose owner is disabled",
+    ),
+    (
+        Fault::ExportStale,
+        "export-stale",
+        "The export holds each document's first version",
+    ),
+    (
+        Fault::PurgeEarly,
+        "purge-early",
+        "A deleted account's documents are purged after 1 day",
+    ),
+    (
+        Fault::NoPurge,
+        "no-purge",
+        "A deleted account's documents are never purged",
+    ),
+    (
+        Fault::ImageReadableByAnyone,
+        "image-readable-by-anyone",
+        "Images are served to any caller",
+    ),
+    (
+        Fault::SvgWithoutCsp,
+        "svg-without-csp",
+        "SVG images are served without the sandbox policy",
+    ),
+    (
+        Fault::AuditMissesSignInFailure,
+        "audit-misses-sign-in-failure",
+        "Refused sign-ins are not audited",
+    ),
+    (
+        Fault::GrantConflictsAccepted,
+        "grant-conflicts-accepted",
+        "a grant to the owner's own email or a second grant for the same email is accepted",
+    ),
+    (
+        Fault::CommenterMaySave,
+        "commenter-may-save",
+        "a commenter can save, as if an editor",
+    ),
+    (
+        Fault::DeletedInviteAdmits,
+        "deleted-invite-admits",
+        "deleting an invite does not stop it admitting the email",
+    ),
+    (
+        Fault::DisabledUserTokenWorks,
+        "disabled-user-token-works",
+        "a disabled user's tokens keep working",
+    ),
+    (
+        Fault::PublicRouteRefusesDeadToken,
+        "public-route-refuses-dead-token",
+        "a public route answers 401 to a revoked or expired token instead of ignoring it",
+    ),
+    (
+        Fault::ScopedTokenMayCreate,
+        "scoped-token-may-create",
+        "an edit token limited to a list of documents can create a document",
+    ),
+    (
+        Fault::TokenMayNotRename,
+        "token-may-not-rename",
+        "an edit token cannot rename a document it covers",
+    ),
+    (
+        Fault::TokenMayDelete,
+        "token-may-delete",
+        "an edit token on the owner's account can delete a document",
+    ),
+    (
+        Fault::TokenMayReadGrants,
+        "token-may-read-grants",
+        "a token can read a document's grants",
+    ),
+    (
+        Fault::TokenMayReadLinks,
+        "token-may-read-links",
+        "a token can read a document's links",
+    ),
+];
+
+pub fn name(f: Fault) -> &'static str {
+    FAULTS
+        .iter()
+        .find(|(g, _, _)| *g == f)
+        .map_or("?", |(_, n, _)| n)
+}
+
+pub fn by_name(n: &str) -> Option<Fault> {
+    FAULTS.iter().find(|(_, m, _)| *m == n).map(|(f, _, _)| *f)
+}
+
+/// The cases that must catch each fault, as a `--only` filter (a case-name
+/// fragment, a row or an area). The permanent test runs each fault against
+/// these cases alone; `--seeded-faults` runs every case.
+pub fn caught_by(f: Fault) -> &'static str {
+    use Fault::*;
+    match f {
+        CsrfNotChecked => "without the CSRF header",
+        OriginNotChecked => "from a foreign Origin",
+        StateNotChecked => "state",
+        StateReusable => "a used state",
+        NonceNotChecked => "nonce",
+        NoPkce => "pkce",
+        SignatureNotChecked => "signature",
+        IssuerNotChecked => "wrong issuer",
+        AudienceNotChecked => "wrong audience",
+        ExpiryNotChecked => "expired ID token",
+        UnverifiedEmailAccepted => "email",
+        GithubAnyVerifiedEmail => "not primary",
+        NoEmailLinking => "linking",
+        OpenReturnTo => "return_to",
+        SignupModeIgnored => "signup",
+        PendingGrantNotClaimed => "pending grant becomes",
+        BlockedDomainIgnored => "blocked",
+        AdminNotChecked => "admin list users as",
+        ViewerMaySave => "save as viewer",
+        EditorMayShare => "add grant as editor",
+        ForbiddenInsteadOfNotFound => "read as other user",
+        TokensNotScoped => "token for other documents",
+        ReadTokenMayWrite => "as read token",
+        TokenOnSessionRoutes => "list tokens as",
+        RevokedTokenWorks => "as revoked token",
+        ExpiredTokenWorks => "as expired token",
+        TokenInResponse => "POST /api/tokens without the CSRF header",
+        TokenInAudit => "create token as owner",
+        TokenInLog => "me as read token",
+        LogoutKeepsSession => "sign-out ends",
+        NoIdleExpiry => "idle for over",
+        NoAbsoluteExpiry => "in use ends",
+        CookieNotHttpOnly => "attributes",
+        DisableKeepsSessions => "disabling an account ends",
+        QuotaNotEnforced => "document-count quota",
+        ByteQuotaNotEnforced => "byte quota",
+        QuotaRefusalChanges => "quota refuses",
+        NoSizeCap => "size",
+        NoRateLimit => "saves are limited",
+        NoRetryAfter => "sign-in starts are limited",
+        StaleSaveAccepted => "stale save",
+        ViewLinkAfterRevoke => "revoked view link",
+        PublicLinksIgnored => "public links are off",
+        EditLinkGivesViewer => "edit link gives",
+        DeletionKeepsTokens => "deletion disables",
+        DisabledOwnerDocsReadable => "owner is disabled",
+        ExportStale => "export holds",
+        PurgeEarly => "purged after",
+        NoPurge => "purged after",
+        ImageReadableByAnyone => "read image as other user",
+        SvgWithoutCsp => "SVG",
+        AuditMissesSignInFailure => "a made-up state",
+        GrantConflictsAccepted => "duplicate",
+        CommenterMaySave => "save as commenter",
+        DeletedInviteAdmits => "a deleted invite",
+        DisabledUserTokenWorks => "a disabled user's token",
+        PublicRouteRefusesDeadToken => "health as revoked token",
+        ScopedTokenMayCreate => "create as token for other documents",
+        TokenMayNotRename => "rename as edit token",
+        TokenMayDelete => "delete as edit token",
+        TokenMayReadGrants => "list grants as edit token",
+        TokenMayReadLinks => "list links as edit token",
+    }
+}

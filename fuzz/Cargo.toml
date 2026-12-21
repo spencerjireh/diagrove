@@ -1,0 +1,86 @@
+# Fuzz targets (docs/specs/11-testing-and-parity.md, tracker M1-31).
+#
+# Not part of the main workspace: cargo-fuzz needs a nightly toolchain and libFuzzer.
+# Run through scripts/fuzz.sh, which also seeds the corpora from corpus/.
+[package]
+name = "diagrove-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+diagrove-compat-drawio = { path = "../crates/compat-drawio" }
+diagrove-style = { path = "../crates/style" }
+diagrove-scene = { path = "../crates/scene" }
+diagrove-render = { path = "../crates/render" }
+diagrove-text = { path = "../crates/text" }
+diagrove-robust = { path = "../crates/robust" }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+base64 = "0.23"
+percent-encoding = "2.3"
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "import"
+path = "fuzz_targets/import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_compressed"
+path = "fuzz_targets/import_compressed.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "style"
+path = "fuzz_targets/style.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pipeline"
+path = "fuzz_targets/pipeline.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pipeline_cells"
+path = "fuzz_targets/pipeline_cells.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "roundtrip"
+path = "fuzz_targets/roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "clipboard"
+path = "fuzz_targets/clipboard.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "image"
+path = "fuzz_targets/image.rs"
+test = false
+doc = false
+bench = false

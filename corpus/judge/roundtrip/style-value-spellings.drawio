@@ -1,0 +1,40 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="v1" value="short hex" style="whiteSpace=wrap;html=1;fillColor=#FC0;strokeColor=#369;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v2" value="lower-case hex" style="whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v3" value="upper-case hex" style="whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="115" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v4" value="no hash" style="whiteSpace=wrap;html=1;fillColor=FFE6CC;strokeColor=D79B00;" vertex="1" parent="1">
+          <mxGeometry x="270" y="115" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v5" value="named colours" style="whiteSpace=wrap;html=1;fillColor=lightyellow;strokeColor=DarkOliveGreen;" vertex="1" parent="1">
+          <mxGeometry x="40" y="190" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v6" value="none and default" style="whiteSpace=wrap;html=1;fillColor=none;strokeColor=default;fontColor=default;" vertex="1" parent="1">
+          <mxGeometry x="270" y="190" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v7" value="number spellings" style="whiteSpace=wrap;html=1;strokeWidth=2.0;fontSize=012;opacity=80.00;arcSize=1e1;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="265" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v8" value="fractions and signs" style="whiteSpace=wrap;html=1;strokeWidth=.5;rotation=-0;spacingLeft=+4;opacity=99.999;" vertex="1" parent="1">
+          <mxGeometry x="270" y="265" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v9" value="eight-digit hex" style="whiteSpace=wrap;html=1;fillColor=#FF000080;strokeColor=#00000040;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="v10" value="booleans spelled out" style="whiteSpace=wrap;html=1;rounded=true;dashed=false;shadow=TRUE;" vertex="1" parent="1">
+          <mxGeometry x="270" y="340" width="200" height="45" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

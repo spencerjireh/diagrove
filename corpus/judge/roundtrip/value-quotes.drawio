@@ -1,0 +1,28 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="q1" value="say &quot;hello&quot;" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id='q2' value='single-quoted attribute with "double" quotes inside' style='rounded=0;whiteSpace=wrap;html=0;' vertex='1' parent='1'>
+          <mxGeometry x='270' y='40' width='200' height='50' as='geometry'/>
+        </mxCell>
+        <mxCell id="q3" value="it's got an apostrophe" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id='q4' value='both &apos;single&apos; and "double"' style='rounded=0;whiteSpace=wrap;html=0;' vertex='1' parent='1'>
+          <mxGeometry x='270' y='120' width='200' height='50' as='geometry'/>
+        </mxCell>
+        <mxCell id="q5" value="&lt;span title=&quot;it&#39;s &amp;quot;quoted&amp;quot;&quot;&gt;nested quoting&lt;/span&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q6" value="back`tick` and \backslash\ and \n not a newline" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

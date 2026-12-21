@@ -1,0 +1,22 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="l1" value="far away" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="123456789.125" y="987654321.5" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="neighbour" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="123456999.875" y="987654321.25" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="exact integer 2^53 - 1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1" visible="0">
+          <mxGeometry x="123456789" y="987654450" width="9007199254740991" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e" value="between" style="endArrow=classic;html=1;" edge="1" parent="1" source="l1" target="l2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

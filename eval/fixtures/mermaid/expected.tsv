@@ -1,0 +1,15 @@
+file	type	nodes	edges	groups	notes
+flowchart-basic.mmd	flowchart	7	7	0	two labelled edges (yes, no)
+flowchart-subgraphs.mmd	flowchart	7	7	2	one dotted and one thick edge; inner direction TB in the first subgraph
+flowchart-shapes-and-links.mmd	flowchart	12	13	0	eleven node shapes; link kinds: arrow, open, dotted open, thick, circle end, cross end; three labelled edges
+flowchart-styles.mmd	flowchart	3	3	0	two classDefs, one style, one linkStyle on the third edge, one click
+sequence-basic.mmd	sequence	3	5	0	solid, dashed and async arrows; aliases
+sequence-blocks.mmd	sequence	3	7	3	autonumber; alt with else, loop, opt; one note over two participants; activations
+sequence-notes-and-par.mmd	sequence	3	6	3	box around two participants; par with and; critical with option; one cross-ended message
+class-basic.mmd	class	4	4	0	composition, aggregation and association with cardinalities; members with visibility
+class-relations.mmd	class	5	5	0	inheritance twice, realisation, dependency, link; two annotations; one generic class; one note
+state-basic.mmd	state	6	6	0	start and end pseudo-states
+state-composite.mmd	state	12	12	1	one composite state with two concurrent regions; one choice; one note
+er-basic.mmd	er	5	4	0	four cardinality pairs; two quoted labels
+er-attributes.mmd	er	3	3	0	attributes with PK, FK, UK and one comment; one non-identifying self relation
+malformed-unclosed.mmd	flowchart	0	0	0	must be rejected with an error that names line 2

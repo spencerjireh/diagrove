@@ -1,0 +1,5 @@
+file	must survive
+metadata-and-links.drawio	UserObject and object wrappers with every custom attribute (owner, tier, link, tooltip, name, env, placeholders); the wrapper's id, not the inner cell's; the doubly escaped ampersand in the edge label
+layers-groups-order.drawio	Layer names, the hidden and locked second layer; document order of z-first before z-second; group membership and child geometry relative to the group; collapsed="1" and the alternateBounds rectangle; page background and shadow="1" on the model
+edges-waypoints-labels.drawio	Waypoint arrays in order; the edge label as a child cell with relative geometry and offset; an edge with no source or target cell and its source and target points; the self-loop with entry and exit points; dashPattern with a space in its value
+html-labels-and-unknowns.drawio	HTML label markup byte for byte; html=0 label kept literal; the unknown shape name and unknown style key; the empty segment from the doubled separator and the missing trailing separator; the unknown model attribute; non-ASCII text; page names with an escaped ampersand; both pages with their own grid and math settings; mxfile attributes

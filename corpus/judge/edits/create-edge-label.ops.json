@@ -1,0 +1,36 @@
+[
+  {
+    "CreateElement": {
+      "page": "p1",
+      "id": "n1",
+      "parent": "ab",
+      "place": "Top",
+      "init": {
+        "kind": "Shape",
+        "label": "mid",
+        "style": "edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];",
+        "geometry": {
+          "x": 0.2,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "relative": true,
+          "offset": {
+            "x": 0,
+            "y": -12
+          },
+          "source_point": null,
+          "target_point": null,
+          "points": []
+        },
+        "source": null,
+        "target": null,
+        "visible": true,
+        "connectable": false,
+        "collapsed": false,
+        "properties": [],
+        "passthrough": []
+      }
+    }
+  }
+]

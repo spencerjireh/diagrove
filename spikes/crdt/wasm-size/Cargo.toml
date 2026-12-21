@@ -1,0 +1,21 @@
+[package]
+name = "wasm-size"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+# Build one feature at a time for wasm32-unknown-unknown with --profile web and compare
+# the .wasm size with the no-feature baseline.
+[features]
+loro = ["dep:loro"]
+yrs = ["dep:yrs"]
+automerge = ["dep:automerge"]
+
+[dependencies]
+loro = { version = "1.21", optional = true, default-features = false }
+yrs = { version = "0.28", optional = true }
+automerge = { version = "0.12", optional = true }

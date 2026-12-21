@@ -1,0 +1,11 @@
+[
+  {
+    "Reparent": {
+      "page": "p1",
+      "id": "a",
+      "parent": "L2",
+      "place": "Top",
+      "keep_position": true
+    }
+  }
+]

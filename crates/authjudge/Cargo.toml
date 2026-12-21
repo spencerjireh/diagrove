@@ -1,0 +1,25 @@
+[package]
+name = "diagrove-authjudge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Black-box judge for accounts and permissions (docs/specs/12-evals.md, S1 to S6)"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+base64.workspace = true
+flate2.workspace = true
+percent-encoding.workspace = true
+rsa = { version = "0.10", default-features = false, features = ["std", "getrandom", "pkcs1v15"] }
+getrandom = "0.4"
+
+[[bin]]
+name = "diagrove-authjudge"
+path = "src/main.rs"

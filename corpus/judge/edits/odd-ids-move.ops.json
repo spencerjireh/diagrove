@@ -1,0 +1,42 @@
+[
+  {
+    "Move": {
+      "page": "p1",
+      "id": "with space",
+      "to": {
+        "x": 40,
+        "y": 420
+      }
+    }
+  },
+  {
+    "Move": {
+      "page": "p1",
+      "id": "ünï-çødé-図",
+      "to": {
+        "x": 150,
+        "y": 480
+      }
+    }
+  },
+  {
+    "Move": {
+      "page": "p1",
+      "id": "<tag>&\"quote\"",
+      "to": {
+        "x": 480,
+        "y": 420
+      }
+    }
+  },
+  {
+    "Move": {
+      "page": "p1",
+      "id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "to": {
+        "x": 370,
+        "y": 500
+      }
+    }
+  }
+]

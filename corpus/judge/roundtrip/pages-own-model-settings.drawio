@@ -1,0 +1,37 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="s1" name="A4">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n1" value="A4 portrait" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m1" value="1" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n1" target="m1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="s2" name="Letter">
+    <mxGraphModel dx="0" dy="0" grid="0" gridSize="20" guides="0" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n2" value="Letter landscape, no grid" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2" value="2" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="n2" target="m2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="s3" name="Tinted">xZRLU4MwEIB/Te48bKcebaX1oKcePEdYIRpYJl1K8debQFKaYp2OHnphko/NbvLlweJVedgoXhcvmIFkUZAdWPzIomgRBPprQDeAuQO5EtmAwhFsxRdY6MIakcHOCyRESaL2YYpVBSl5jCuFrR/2jtKvWvMcJmCbcjmlryKjwi5rFoz8CUReuMqhW1/JXbAFu4Jn2HpZ33j6mStsKjsnFsXJYj1L7k07TljwwMzogMUrhUgecj/KwwqkUe50DuXW1wUfl6egoj+Mr+IhwZ7Lxhrb9uuEjEUrs1miItPuDVDntPaLBpNEp122hSDY1jw1f1t9jjQrqJS6F+qmLQGK4HBx2uG5s/OZbwBLINXpvs1yZ3em87vtuM/h3LLiZI8d4/Zo5cfEF71pbtVdZbWcWo0nCvUQfQngdvqOIi77u40+mOqb2sv0NbddVFRgjhWXyUiX/hEdY54Ra2v2A4g6+2bxhvAn76bQ79b1vLBRKfg3irjKgU7Pw5W7o0ByEnu/6L9l9/zkEbJxJ49+nHwD</diagram>
+</mxfile>

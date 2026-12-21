@@ -1,0 +1,465 @@
+//! Geometry primitives shared by every other crate: points, rectangles, affine
+//! transforms and vector paths.
+
+use std::ops::{Add, Mul, Sub};
+
+/// Control-point distance for approximating a quarter circle with a cubic Bezier.
+pub const KAPPA: f64 = 0.552_284_749_830_793_6;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "serde", serde(deny_unknown_fields))]
+pub struct Point {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl Point {
+    pub const ZERO: Point = Point { x: 0.0, y: 0.0 };
+
+    pub const fn new(x: f64, y: f64) -> Self {
+        Self { x, y }
+    }
+
+    pub fn distance(self, other: Point) -> f64 {
+        (self.x - other.x).hypot(self.y - other.y)
+    }
+
+    /// Rotates this point by `degrees` clockwise (screen coordinates) around `center`.
+    pub fn rotate_around(self, degrees: f64, center: Point) -> Point {
+        if degrees == 0.0 {
+            return self;
+        }
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        let dx = self.x - center.x;
+        let dy = self.y - center.y;
+        Point::new(
+            center.x + dx * cos - dy * sin,
+            center.y + dx * sin + dy * cos,
+        )
+    }
+}
+
+impl Add for Point {
+    type Output = Point;
+    fn add(self, rhs: Point) -> Point {
+        Point::new(self.x + rhs.x, self.y + rhs.y)
+    }
+}
+
+impl Sub for Point {
+    type Output = Point;
+    fn sub(self, rhs: Point) -> Point {
+        Point::new(self.x - rhs.x, self.y - rhs.y)
+    }
+}
+
+impl Mul<f64> for Point {
+    type Output = Point;
+    fn mul(self, rhs: f64) -> Point {
+        Point::new(self.x * rhs, self.y * rhs)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "serde", serde(deny_unknown_fields))]
+pub struct Rect {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+impl Rect {
+    pub const fn new(x: f64, y: f64, width: f64, height: f64) -> Self {
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
+    }
+
+    pub fn from_points(a: Point, b: Point) -> Self {
+        let x = a.x.min(b.x);
+        let y = a.y.min(b.y);
+        Self::new(x, y, (a.x - b.x).abs(), (a.y - b.y).abs())
+    }
+
+    pub fn right(&self) -> f64 {
+        self.x + self.width
+    }
+
+    pub fn bottom(&self) -> f64 {
+        self.y + self.height
+    }
+
+    pub fn center(&self) -> Point {
+        Point::new(self.x + self.width / 2.0, self.y + self.height / 2.0)
+    }
+
+    pub fn origin(&self) -> Point {
+        Point::new(self.x, self.y)
+    }
+
+    /// Grows the rectangle by `amount` on every side.
+    pub fn grow(&self, amount: f64) -> Rect {
+        Rect::new(
+            self.x - amount,
+            self.y - amount,
+            self.width + 2.0 * amount,
+            self.height + 2.0 * amount,
+        )
+    }
+
+    pub fn union(&self, other: &Rect) -> Rect {
+        let x = self.x.min(other.x);
+        let y = self.y.min(other.y);
+        let r = self.right().max(other.right());
+        let b = self.bottom().max(other.bottom());
+        Rect::new(x, y, r - x, b - y)
+    }
+
+    pub fn contains(&self, p: Point) -> bool {
+        p.x >= self.x && p.x <= self.right() && p.y >= self.y && p.y <= self.bottom()
+    }
+
+    /// Bounding box of this rectangle after rotating it by `degrees` around its centre.
+    pub fn rotated_bounds(&self, degrees: f64) -> Rect {
+        self.rotated_bounds_around(degrees, self.center())
+    }
+
+    /// Bounding box of this rectangle after rotating it by `degrees` around `c`.
+    pub fn rotated_bounds_around(&self, degrees: f64, c: Point) -> Rect {
+        if degrees == 0.0 {
+            return *self;
+        }
+        let corners = [
+            Point::new(self.x, self.y),
+            Point::new(self.right(), self.y),
+            Point::new(self.right(), self.bottom()),
+            Point::new(self.x, self.bottom()),
+        ];
+        let mut out: Option<Rect> = None;
+        for p in corners {
+            let q = p.rotate_around(degrees, c);
+            let r = Rect::new(q.x, q.y, 0.0, 0.0);
+            out = Some(out.map_or(r, |o| o.union(&r)));
+        }
+        out.unwrap_or(*self)
+    }
+}
+
+/// A 2D affine transform: `x' = a*x + c*y + e`, `y' = b*x + d*y + f`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Affine {
+    pub a: f64,
+    pub b: f64,
+    pub c: f64,
+    pub d: f64,
+    pub e: f64,
+    pub f: f64,
+}
+
+impl Affine {
+    pub const IDENTITY: Affine = Affine {
+        a: 1.0,
+        b: 0.0,
+        c: 0.0,
+        d: 1.0,
+        e: 0.0,
+        f: 0.0,
+    };
+
+    pub fn translate(dx: f64, dy: f64) -> Self {
+        Affine {
+            e: dx,
+            f: dy,
+            ..Self::IDENTITY
+        }
+    }
+
+    pub fn scale(sx: f64, sy: f64) -> Self {
+        Affine {
+            a: sx,
+            d: sy,
+            ..Self::IDENTITY
+        }
+    }
+
+    /// Clockwise rotation in screen coordinates around `center`.
+    pub fn rotate_around(degrees: f64, center: Point) -> Self {
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        Affine {
+            a: cos,
+            b: sin,
+            c: -sin,
+            d: cos,
+            e: center.x - center.x * cos + center.y * sin,
+            f: center.y - center.x * sin - center.y * cos,
+        }
+    }
+
+    /// Returns the transform that applies `self` first and `next` second.
+    pub fn then(&self, next: &Affine) -> Affine {
+        Affine {
+            a: next.a * self.a + next.c * self.b,
+            b: next.b * self.a + next.d * self.b,
+            c: next.a * self.c + next.c * self.d,
+            d: next.b * self.c + next.d * self.d,
+            e: next.a * self.e + next.c * self.f + next.e,
+            f: next.b * self.e + next.d * self.f + next.f,
+        }
+    }
+
+    pub fn apply(&self, p: Point) -> Point {
+        Point::new(
+            self.a * p.x + self.c * p.y + self.e,
+            self.b * p.x + self.d * p.y + self.f,
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PathEl {
+    MoveTo(Point),
+    LineTo(Point),
+    QuadTo(Point, Point),
+    CubicTo(Point, Point, Point),
+    Close,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Path {
+    pub els: Vec<PathEl>,
+}
+
+impl Path {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.els.is_empty()
+    }
+
+    pub fn move_to(&mut self, x: f64, y: f64) -> &mut Self {
+        self.els.push(PathEl::MoveTo(Point::new(x, y)));
+        self
+    }
+
+    pub fn line_to(&mut self, x: f64, y: f64) -> &mut Self {
+        self.els.push(PathEl::LineTo(Point::new(x, y)));
+        self
+    }
+
+    pub fn quad_to(&mut self, cx: f64, cy: f64, x: f64, y: f64) -> &mut Self {
+        self.els
+            .push(PathEl::QuadTo(Point::new(cx, cy), Point::new(x, y)));
+        self
+    }
+
+    pub fn cubic_to(&mut self, c1: Point, c2: Point, p: Point) -> &mut Self {
+        self.els.push(PathEl::CubicTo(c1, c2, p));
+        self
+    }
+
+    pub fn close(&mut self) -> &mut Self {
+        self.els.push(PathEl::Close);
+        self
+    }
+
+    pub fn extend(&mut self, other: &Path) {
+        self.els.extend_from_slice(&other.els);
+    }
+
+    pub fn rect(r: Rect) -> Path {
+        let mut p = Path::new();
+        p.move_to(r.x, r.y)
+            .line_to(r.right(), r.y)
+            .line_to(r.right(), r.bottom())
+            .line_to(r.x, r.bottom())
+            .close();
+        p
+    }
+
+    /// Rectangle with circular corners of radius `radius`, clamped to half the sides.
+    pub fn rounded_rect(r: Rect, radius: f64) -> Path {
+        let rad = radius.min(r.width / 2.0).min(r.height / 2.0).max(0.0);
+        if rad <= 0.0 {
+            return Path::rect(r);
+        }
+        let k = rad * (1.0 - KAPPA);
+        let (x0, y0, x1, y1) = (r.x, r.y, r.right(), r.bottom());
+        let mut p = Path::new();
+        p.move_to(x0 + rad, y0).line_to(x1 - rad, y0);
+        p.cubic_to(
+            Point::new(x1 - k, y0),
+            Point::new(x1, y0 + k),
+            Point::new(x1, y0 + rad),
+        );
+        p.line_to(x1, y1 - rad);
+        p.cubic_to(
+            Point::new(x1, y1 - k),
+            Point::new(x1 - k, y1),
+            Point::new(x1 - rad, y1),
+        );
+        p.line_to(x0 + rad, y1);
+        p.cubic_to(
+            Point::new(x0 + k, y1),
+            Point::new(x0, y1 - k),
+            Point::new(x0, y1 - rad),
+        );
+        p.line_to(x0, y0 + rad);
+        p.cubic_to(
+            Point::new(x0, y0 + k),
+            Point::new(x0 + k, y0),
+            Point::new(x0 + rad, y0),
+        );
+        p.close();
+        p
+    }
+
+    pub fn ellipse(r: Rect) -> Path {
+        let c = r.center();
+        let (rx, ry) = (r.width / 2.0, r.height / 2.0);
+        let (kx, ky) = (rx * KAPPA, ry * KAPPA);
+        let mut p = Path::new();
+        p.move_to(c.x - rx, c.y);
+        p.cubic_to(
+            Point::new(c.x - rx, c.y - ky),
+            Point::new(c.x - kx, c.y - ry),
+            Point::new(c.x, c.y - ry),
+        );
+        p.cubic_to(
+            Point::new(c.x + kx, c.y - ry),
+            Point::new(c.x + rx, c.y - ky),
+            Point::new(c.x + rx, c.y),
+        );
+        p.cubic_to(
+            Point::new(c.x + rx, c.y + ky),
+            Point::new(c.x + kx, c.y + ry),
+            Point::new(c.x, c.y + ry),
+        );
+        p.cubic_to(
+            Point::new(c.x - kx, c.y + ry),
+            Point::new(c.x - rx, c.y + ky),
+            Point::new(c.x - rx, c.y),
+        );
+        p.close();
+        p
+    }
+
+    pub fn polygon(points: &[Point], closed: bool) -> Path {
+        let mut p = Path::new();
+        for (i, pt) in points.iter().enumerate() {
+            if i == 0 {
+                p.move_to(pt.x, pt.y);
+            } else {
+                p.line_to(pt.x, pt.y);
+            }
+        }
+        if closed && !points.is_empty() {
+            p.close();
+        }
+        p
+    }
+
+    pub fn transformed(&self, t: &Affine) -> Path {
+        let els = self
+            .els
+            .iter()
+            .map(|el| match *el {
+                PathEl::MoveTo(p) => PathEl::MoveTo(t.apply(p)),
+                PathEl::LineTo(p) => PathEl::LineTo(t.apply(p)),
+                PathEl::QuadTo(c, p) => PathEl::QuadTo(t.apply(c), t.apply(p)),
+                PathEl::CubicTo(c1, c2, p) => PathEl::CubicTo(t.apply(c1), t.apply(c2), t.apply(p)),
+                PathEl::Close => PathEl::Close,
+            })
+            .collect();
+        Path { els }
+    }
+
+    /// Bounding box of all points including control points. Conservative for curves.
+    pub fn bounds(&self) -> Option<Rect> {
+        let mut out: Option<Rect> = None;
+        let mut add = |p: Point| {
+            let r = Rect::new(p.x, p.y, 0.0, 0.0);
+            out = Some(out.map_or(r, |o| o.union(&r)));
+        };
+        for el in &self.els {
+            match *el {
+                PathEl::MoveTo(p) | PathEl::LineTo(p) => add(p),
+                PathEl::QuadTo(c, p) => {
+                    add(c);
+                    add(p);
+                }
+                PathEl::CubicTo(c1, c2, p) => {
+                    add(c1);
+                    add(c2);
+                    add(p);
+                }
+                PathEl::Close => {}
+            }
+        }
+        out
+    }
+}
+
+/// Intersection of the infinite-precision segments `(p0, p1)` and `(p2, p3)`, if they cross.
+pub fn segment_intersection(p0: Point, p1: Point, p2: Point, p3: Point) -> Option<Point> {
+    let denom = (p3.y - p2.y) * (p1.x - p0.x) - (p3.x - p2.x) * (p1.y - p0.y);
+    if denom == 0.0 {
+        return None;
+    }
+    let ua = ((p3.x - p2.x) * (p0.y - p2.y) - (p3.y - p2.y) * (p0.x - p2.x)) / denom;
+    let ub = ((p1.x - p0.x) * (p0.y - p2.y) - (p1.y - p0.y) * (p0.x - p2.x)) / denom;
+    if (0.0..=1.0).contains(&ua) && (0.0..=1.0).contains(&ub) {
+        Some(Point::new(
+            p0.x + ua * (p1.x - p0.x),
+            p0.y + ua * (p1.y - p0.y),
+        ))
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rotate_quarter_turn_is_clockwise_on_screen() {
+        let p = Point::new(1.0, 0.0).rotate_around(90.0, Point::ZERO);
+        assert!((p.x - 0.0).abs() < 1e-9 && (p.y - 1.0).abs() < 1e-9);
+        let q = Affine::rotate_around(90.0, Point::ZERO).apply(Point::new(1.0, 0.0));
+        assert!((q.x - p.x).abs() < 1e-9 && (q.y - p.y).abs() < 1e-9);
+    }
+
+    #[test]
+    fn affine_then_applies_in_order() {
+        let t = Affine::translate(10.0, 0.0).then(&Affine::scale(2.0, 2.0));
+        assert_eq!(t.apply(Point::new(1.0, 1.0)), Point::new(22.0, 2.0));
+    }
+
+    #[test]
+    fn rounded_rect_bounds_match_rect() {
+        let r = Rect::new(5.0, 6.0, 40.0, 20.0);
+        assert_eq!(Path::rounded_rect(r, 4.0).bounds(), Some(r));
+        assert_eq!(Path::ellipse(r).bounds(), Some(r));
+    }
+
+    #[test]
+    fn segments_intersect() {
+        let p = segment_intersection(
+            Point::new(0.0, 0.0),
+            Point::new(2.0, 2.0),
+            Point::new(0.0, 2.0),
+            Point::new(2.0, 0.0),
+        );
+        assert_eq!(p, Some(Point::new(1.0, 1.0)));
+    }
+}

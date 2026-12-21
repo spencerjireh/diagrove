@@ -1,0 +1,24 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <object label="" project="Atlas" stage="beta" id="0">
+          <mxCell/>
+        </object>
+        <object label="Layer with vars" team="infra" id="1">
+          <mxCell parent="0"/>
+        </object>
+        <object label="Zone %zone%" placeholders="1" zone="dmz" id="grp">
+          <mxCell style="swimlane;whiteSpace=wrap;html=1;startSize=26;" vertex="1" parent="1">
+            <mxGeometry x="40" y="40" width="300" height="150" as="geometry"/>
+          </mxCell>
+        </object>
+        <object label="%project% / %stage% / %team% / %zone%" placeholders="1" id="leaf">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="grp">
+            <mxGeometry x="20" y="50" width="260" height="70" as="geometry"/>
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

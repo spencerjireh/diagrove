@@ -1,0 +1,13 @@
+[
+  {
+    "Group": {
+      "page": "p1",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "group_id": "g1",
+      "style": "rounded=1;whiteSpace=wrap;html=1;container=1;fillColor=none;dashed=1;"
+    }
+  }
+]

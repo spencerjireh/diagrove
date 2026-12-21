@@ -1,0 +1,11 @@
+[
+  {
+    "SetTerminal": {
+      "page": "p1",
+      "edge": "ab",
+      "end": "Target",
+      "terminal": "l1",
+      "point": null
+    }
+  }
+]

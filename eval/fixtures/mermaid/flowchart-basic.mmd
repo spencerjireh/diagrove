@@ -1,0 +1,8 @@
+flowchart TD
+    start([Order received]) --> check{In stock?}
+    check -- yes --> pack[Pack items]
+    check -- no --> back[Back-order]
+    back --> notify[Notify customer]
+    pack --> ship[Ship]
+    notify --> done([Done])
+    ship --> done

@@ -1,0 +1,104 @@
+<mxfile host="app.diagrams.net" modified="2026-10-04T08:15:30.000Z" agent="Mozilla/5.0 (Macintosh) Gecko/20100101 Firefox/140.0" etag="Qw7-zR2_tYpLmN0aBcDe" version="24.7.17" type="device" pages="2">
+  <diagram id="arch-main" name="Ledger — overview">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <object label="" system="Ledger" env="production" owner="payments" id="0">
+          <mxCell/>
+        </object>
+        <mxCell id="1" parent="0"/>
+        <UserObject label="%system% (%env%)" placeholders="1" id="title">
+          <mxCell style="text;html=1;fontSize=18;fontStyle=1;align=left;" vertex="1" parent="1">
+            <mxGeometry x="40" y="10" width="400" height="30" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="tier0" value="Edge" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=28;fillColor=#FFE6CC;strokeColor=#D79B00;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="640" height="90" as="geometry"/>
+        </mxCell>
+        <UserObject label="CDN" owner="%owner%" repo="https://example.org/cdn" link="data:page/id,arch-runbook" id="tier0-0">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier0">
+            <mxGeometry x="50" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="WAF" owner="%owner%" repo="https://example.org/waf" link="data:page/id,arch-runbook" id="tier0-1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier0">
+            <mxGeometry x="195" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="API gateway" owner="%owner%" repo="https://example.org/api-gateway" link="data:page/id,arch-runbook" id="tier0-2">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier0">
+            <mxGeometry x="340" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="tier1" value="Services" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=28;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="170" width="640" height="90" as="geometry"/>
+        </mxCell>
+        <UserObject label="accounts" owner="%owner%" repo="https://example.org/accounts" link="data:page/id,arch-runbook" id="tier1-0">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier1">
+            <mxGeometry x="50" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="transfers" owner="%owner%" repo="https://example.org/transfers" link="data:page/id,arch-runbook" id="tier1-1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier1">
+            <mxGeometry x="195" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="statements" owner="%owner%" repo="https://example.org/statements" link="data:page/id,arch-runbook" id="tier1-2">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier1">
+            <mxGeometry x="340" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="fraud" owner="%owner%" repo="https://example.org/fraud" link="data:page/id,arch-runbook" id="tier1-3">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="tier1">
+            <mxGeometry x="485" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="tier2" value="Data" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;startSize=28;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="640" height="90" as="geometry"/>
+        </mxCell>
+        <UserObject label="Postgres" owner="%owner%" repo="https://example.org/postgres" link="data:page/id,arch-runbook" id="tier2-0">
+          <mxCell style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;" vertex="1" parent="tier2">
+            <mxGeometry x="50" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="Kafka" owner="%owner%" repo="https://example.org/kafka" link="data:page/id,arch-runbook" id="tier2-1">
+          <mxCell style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;" vertex="1" parent="tier2">
+            <mxGeometry x="195" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <UserObject label="S3" owner="%owner%" repo="https://example.org/s3" link="data:page/id,arch-runbook" id="tier2-2">
+          <mxCell style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;" vertex="1" parent="tier2">
+            <mxGeometry x="340" y="20" width="120" height="50" as="geometry"/>
+          </mxCell>
+        </UserObject>
+        <mxCell id="c-tier0-0-tier0-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier0-0" target="tier0-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier0-1-tier0-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier0-1" target="tier0-2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier0-2-tier1-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier0-2" target="tier1-0">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier0-2-tier1-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier0-2" target="tier1-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier1-1-tier1-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier1-1" target="tier1-3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier1-0-tier2-0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier1-0" target="tier2-0">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier1-1-tier2-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier1-1" target="tier2-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier1-2-tier2-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier1-2" target="tier2-2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-tier1-3-tier2-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="tier1-3" target="tier2-1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="arch-runbook" name="Runbook">nZRNb8IwDIZ/Te/9GGhX1gG7TELjsHPamiQiras00Ha/fg5NaAtiQruAeey8SZzXBEladlvNavGJBaggDosuSN6DOH4NQ/q0oB/A0gOuZTGgaAR7+QMO+rKTLKCZFRpEZWQ9hzlWFeRmxpjW2M7LDqjmu9aMwx3Y50zd029ZGOGutQhH/gGSC79z5O9XMl/sQCNYge0EJesgXAU2DoMk1Yhmhnyi7FJQtqe+X4Pe5rni6/k1VOYf67UTODN1ci0J4qUiqTeRUMRt9HWqMsSjT5D4mPMQ1S1R0pNUQH60LyvgcpIhn/k0ZwZa1k/ks1ErLFgjMmS6mORH6fvNNkzaC+IZNH3tsDFck8OeW7yzdrFHXGBbWYHFnwsJTu99sYHpvbcMdJc+mlIRiChkSvKKYgUHm6EjGkleXDlssCbaCmlgX7PcyrQ0dVdtWw/dw4ePbl13+/ZbwBKMpk6HTuXFmbef/2zHUUi8v8V0DJYOMjd+/Kr80HrEnfvmg0F8MhuubvJnk6x/AQ==</diagram>
+</mxfile>

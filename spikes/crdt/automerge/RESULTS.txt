@@ -1,0 +1,41 @@
+library	automerge 0.12.0
+elements	5002
+build_ms	949.486 (put/put_object/splice_text per field, one commit)
+build_batch_ms	51.552 (one batch_create_object of a hydrate::Value tree, one commit; excludes nothing: tree construction is inside the timer)
+snapshot_bytes	199254 (AutoCommit::save, compressed columnar document)
+snapshot_nocompress_bytes	1546765 (save_nocompress)
+snapshot_batch_built_bytes	187582
+snapshot_encode_ms	4.324
+load_ms	244.673 (AutoCommit::load + read all elements with get/keys/text per field)
+load_hydrate_ms	87.339 (AutoCommit::load + one hydrate() of the elements map + convert)
+load_only_ms	34.644 (AutoCommit::load, no read)
+readback_equal	true (5002 elements, sorted by ord, styles compared as sorted key/value sets; batch-built doc dumps identically)
+style_order_preserved	false
+apply_10k_ms	419.653 (10000 commits, 0 ops skipped)
+update_10k_bytes	1535294 (save_after(heads before): 10000 concatenated change chunks)
+changes_after_10k	10001
+snapshot_after_10k_bytes	411390
+merge_ms	201.041 (A imports B: 98.937, B imports A: 102.103; load_incremental of 5000 changes each)
+converged	true
+merged_elements	5051
+merge_update_bytes	A: 769517, B: 769660 (save_after)
+snapshot_after_merge_bytes	417769
+merge_conflicted_registers	2456 (x/y/parent/ord keys where get_all returns >1 value; get returns one deterministic winner)
+probe_cycle	cycle=true; after merge s300.parent=Some("s301"), s301.parent=Some("s300"); both writes survive (independent registers), nothing in the library detects it
+probe_move_dup	no native move in automerge 0.12.0: Transactable has put/put_object/insert/insert_object/delete/splice/splice_text/mark/unmark/split_block/join_block/replace_block/update_* only; no move op for list items or map entries (an object cannot be re-homed: a nested record under a new key is a new object). A move is delete+insert and duplicates under concurrent moves. Not run.
+probe_undo_scope	no undo manager in the automerge 0.12.0 Rust crate (grep for undo/redo finds only transaction rollback of uncommitted ops). Not run. Building one needs: per local commit, capture the prior value of every key written (get/get_at at the heads before) and emit inverse puts/deletes as a new change; inverse splices for text positioned with cursors (get_cursor) so remote edits shift them; and for a deleted record, re-creating the whole subtree from hydrate(obj, Some(heads_before)) under NEW object ids (concurrent remote edits addressed to the old object id are then lost). Selective skipping of keys overwritten remotely must be hand-written (compare op ids via get_all).
+probe_undo_grouping	not applicable: no undo manager. Changes can be grouped at commit level only (several ops before one commit() are one change); there is no notion of an undo step.
+probe_richtext	text="helXXlo world"; runs on A=["helXXlo" bold=true][" world" -]; runs on B=["helXXlo" bold=true][" world" -]; replicas equal=true; marks()=[bold=true 0..7]; read with ReadDoc::spans(obj) (text runs + MarkSet) or ReadDoc::marks(obj) (Vec<Mark> with start/end); written with Transactable::mark(obj, Mark::new(name, value, start, end), ExpandMark::After)
+wasm_baseline_bytes	58 (wasm-size, no features; cargo build -p wasm-size --target wasm32-unknown-unknown --profile web; raw, no wasm-opt)
+wasm_build_default	FAILED: cargo build -p wasm-size --target wasm32-unknown-unknown --profile web --features automerge -> getrandom 0.4.4 compile_error: "The wasm32/64-unknown-unknown are not supported by default; you may need to enable the "wasm_js" crate feature. For more information see: https://docs.rs/getrandom/0.4.4/#webassembly-support" (getrandom-0.4.4/src/backends.rs:175)
+wasm_bytes	1693381 (--features automerge,automerge/wasm; automerge's "wasm" feature enables getrandom/wasm_js, js-sys, wasm-bindgen, web-sys, hexane/wasm; raw, no wasm-opt)
+wasm_delta_bytes	1693323
+wasm_bytes_custom_getrandom	1274568 (alternative fix without the wasm feature: RUSTFLAGS='--cfg getrandom_backend="custom" -C link-arg=--allow-undefined' --features automerge, built in a separate target dir; the module then has a single import env.__getrandom_v03_custom that the host must provide; without --allow-undefined the link fails with "undefined symbol: __getrandom_v03_custom")
+wasm_imports	with automerge/wasm the module imports wasm-bindgen glue (__wbg_getRandomValues_*, __wbg_log_*, __wbindgen_throw, __wbindgen_describe, jspi_spawn_poll, externref table helpers) and needs wasm-bindgen post-processing. Not instantiated or executed here.
+wasm_note	no undo step in the probe: the crate has no undo manager.
+version	automerge 0.12.0 (Cargo.toml requirement "0.12.0"; latest published per crates.io)
+licence	MIT (license field of automerge-0.12.0/Cargo.toml; the registry package ships no LICENSE file)
+latest_release	0.12.0 published 2026-09-16 (crates.io created_at 2026-09-16T13:45:41Z); 0.11.0 2026-08-12, 0.10.0 2026-06-05
+dependency_tree_lines	47 (cargo tree -p spike-automerge -e normal --prefix none | sort -u | wc -l; this count includes spike-automerge, scenario and 6 repeated "(*)" lines)
+dependency_crates_distinct	39 (distinct external crates incl. automerge itself; includes pre-release hexane 1.0.0-alpha.5; automerge declares rust-version 1.90.0)
+toolchain	rustc 1.100.0, Apple M6, macOS; native numbers from cargo build --release (opt-level 3), times are medians of 5 runs

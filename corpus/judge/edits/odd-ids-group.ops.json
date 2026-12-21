@@ -1,0 +1,14 @@
+[
+  {
+    "Group": {
+      "page": "p1",
+      "ids": [
+        "with space",
+        "ünï-çødé-図",
+        "a.b:c/d#e?f=g&h"
+      ],
+      "group_id": "group \"one\"",
+      "style": "group"
+    }
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "SetStyle": {
+      "page": "p1",
+      "id": "a",
+      "key": "fill;Color",
+      "value": {
+        "Value": "red"
+      }
+    }
+  }
+]

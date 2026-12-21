@@ -1,0 +1,66 @@
+<mxfile host="app.diagrams.net" modified="2026-10-04T08:15:30.000Z" agent="Mozilla/5.0 (Macintosh) Gecko/20100101 Firefox/140.0" etag="Qw7-zR2_tYpLmN0aBcDe" version="24.7.17" type="device" pages="5">
+  <diagram id="nb-0" name="0 · Cover">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t" value="&lt;h1&gt;Project notebook&lt;/h1&gt;&lt;p&gt;Pages follow; names carry odd characters on purpose.&lt;/p&gt;" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="360" height="120" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="nb-1" name="1 · Flow &lt;ETL&gt;">3ZbBbpwwEIafhjvgBHENLEkqtVKlPfTshQk4NR5khrD06WsWs+DQpKuqUdJeEP494/F8Pxg8ltbHO82b6gsWIL3QL44e23lhGPu+uY7CMAnRLJRaFJMULMJe/AArzmGdKKB1AglRkmhcMUelICdH41pj74Y9oHSrNryEjbDPudyq30RBlW3r2l/0exBlNVcO5v5qPgdboa14gf1KYpnn33jjve+xVCOSI80T9TEFOTKdeU3r3V4WfN6/BkV/kM+n/CcuO0vkkyqhJdsTDTMojZ0qYMwKPJb0lSDYNzwfZ3vzZBitolra6QchZYoS9SmX7W6y+DY1eksav8NqJkrjLDFbTew2QBMcX+wseI71eXN3gDWQHszYrnJl3RncYb94fXa0Wvk8+8/t41WeF34RrdEt3YvAHzbgUwlcnRIiXo9Ap6tRHlGo/8WQ0P+9I+G7OJJvHPnaHaRoq7+L/jqLd1e/Qh+HCYuiN0TP4o/6MkCwYb+BDoU5uO0QNVVYouIyW9RkscUUSZaYz4iNNeMRiAb7FeIdoWvVVHMs9Dp2sy/sdA7OEUpcl0Crl/tCczRITuLJLfmGqMMNajVaLYd/h/hhSzx/d+InffWVt3Gr3yaW/QQ=</diagram>
+  <diagram id="nb-2" name="2 · Schema &quot;v2&quot;">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t1" value="events" style="shape=table;startSize=26;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="180" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1-r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="t1">
+          <mxGeometry x="0" y="26" width="180" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1-r0-k" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1" parent="t1-r0">
+          <mxGeometry x="0" y="0" width="30" height="26" as="geometry">
+            <mxRectangle width="30" height="26" as="alternateBounds"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t1-r0-c" value="id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontStyle=4;" vertex="1" parent="t1-r0">
+          <mxGeometry x="30" y="0" width="150" height="26" as="geometry">
+            <mxRectangle width="150" height="26" as="alternateBounds"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t1-r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1" parent="t1">
+          <mxGeometry x="0" y="52" width="180" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1-r1-k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1" parent="t1-r1">
+          <mxGeometry x="0" y="0" width="30" height="26" as="geometry">
+            <mxRectangle width="30" height="26" as="alternateBounds"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t1-r1-c" value="kind" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1" parent="t1-r1">
+          <mxGeometry x="30" y="0" width="150" height="26" as="geometry">
+            <mxRectangle width="150" height="26" as="alternateBounds"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t1-r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1" parent="t1">
+          <mxGeometry x="0" y="78" width="180" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1-r2-k" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;fontStyle=1;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1" parent="t1-r2">
+          <mxGeometry x="0" y="0" width="30" height="26" as="geometry">
+            <mxRectangle width="30" height="26" as="alternateBounds"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t1-r2-c" value="at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;" vertex="1" parent="t1-r2">
+          <mxGeometry x="30" y="0" width="150" height="26" as="geometry">
+            <mxRectangle width="150" height="26" as="alternateBounds"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="nb-3" name="3 · (empty)">jdFBD4IgFAfwT8MdZbWuzawunjx0ZvISNvQ5pGl9+jR9KbNDFwY//sADmEiq/uJkozNUYFnMVc/EicXxgfOhHeE5wZ6gdEZNFC2QmxfMSLGHUdAGQY9ovWlCLLCuofCBSeewC2N3tOGpjSxhA3kh7VZvRnk9X2vHF7+CKTWdHNH9KknhGVotFXYrEinjRzb2OROJQ/QB0UTVJ2DHN6X3mvY7/xf+1u+g9r/Wr0oYcFXFZxx8q0jf</diagram>
+  <diagram id="nb-4" name="4 · 付録 &amp; notes">nZM9b4MwEIZ/ze2AG0pGcCBdOmXobMEFrBqMHKdAfn1NsBOcKFLVBZ2f+7LfO4DQdtwr1jefskIBUVCNQHYQRUkQmO8MpgXEDtSKVwsK7+DAL2ihCzvzCk9eoJZSaN77sJRdh6X2GFNKDn7YUQq/a89qfAKHkoln+sUr3dhnbYI7/0BeN65z6N7XMhdswalhlRxWiOQQpDDbARCqpNQeco52pChmTZ1eS73ib8G3+yvs9D/yL0v+DxNnqwjkMWzfId1cDQophTyBNIVtDjmBJIR0MQhsU2tk9GpEkCVWDD05hZU8dxXO7UIg2dBwjYeelbN3MCtlWKNbYd1HLgSVQqprLimKIqLU8JNW8htXnl2cxZvYeOz9UWkcX0oSPs7jUZU9yha1mszZVnmzY53843BfkjC2rFktiGPM7mV9K/xyJobbsfgbY/hqaWzc6i8k+S8=</diagram>
+</mxfile>

@@ -1,0 +1,287 @@
+case	expect	ids	oracle	what
+addlayer-empty-name	result	given	draw.io	Add a layer with an empty name.
+addlayer-generated-id	result	generated	draw.io	Add a layer and leave its id to the editor.
+addlayer-named	result	given	draw.io	Add a named layer: it goes in front of the others.
+addlayer-then-fill	result	given	draw.io	Add a layer, create a shape on it and move an existing cell to it.
+addpage-compressed-file	result	given	draw.io	Add a page to a file whose pages are compressed.
+addpage-end	result	given	draw.io	Add a page at the end. The new page has a root and one layer.
+addpage-generated-key	result	generated	draw.io	Add a page and leave its id to the editor.
+addpage-index-clamped	result	given	draw.io	Add a page at an index past the end: it goes last.
+addpage-middle	result	given	draw.io	Add a page between two pages of a file that states its page count.
+addpage-start	result	given	draw.io	Add a page before the first.
+addpage-then-fill	result	given	draw.io	Add a page and create two shapes and an edge on it.
+compressed-delete	result	given	draw.io	Delete a vertex with its edges on a compressed page.
+compressed-group	result	given	draw.io	Group on a compressed page.
+compressed-move	result	given	draw.io	Move a vertex on a compressed page.
+compressed-setlabel	result	given	draw.io	Change a label on a compressed page to markup with entities.
+create-edge-across-groups	result	given	draw.io	Create an edge between children of two groups, asked for under the first group: draw.io keeps an edge under the nearest common ancestor of its ends.
+create-edge-connected	result	given	draw.io	Create an edge between two vertices.
+create-edge-free	result	given	draw.io	Create an edge with two free ends and waypoints.
+create-edge-half-connected	result	given	draw.io	Create an edge with a source and a free target point, with a label.
+create-edge-inside-group	result	given	draw.io	Create an edge between two children of one group, asked for under the layer: draw.io puts it in the group.
+create-edge-label	result	given	draw.io	Create a label cell on an edge: a child with relative geometry and an offset.
+create-on-second-layer	result	given	draw.io	Create a shape on a second layer and an edge from it to the first.
+create-shape-above	result	given	draw.io	Create a shape directly in front of a named sibling.
+create-shape-below	result	given	draw.io	Create a shape directly behind a named sibling.
+create-shape-bottom	result	given	draw.io	Create a shape behind its siblings.
+create-shape-empty-label-and-style	result	given	draw.io	Create a shape with an empty label and an empty style at 0, 0.
+create-shape-flags	result	given	draw.io	Create a shape that is hidden, not connectable and collapsed.
+create-shape-generated-id	result	generated	draw.io	Create a shape and leave its id to the editor.
+create-shape-html-label	result	given	draw.io	Create a shape whose label is markup with entities.
+create-shape-in-group	result	given	draw.io	Create a shape inside a group, within its bounds.
+create-shape-in-group-outside-bounds	result	given	draw.io	Create a shape inside a group at a position past its bounds: draw.io grows the group.
+create-shape-top	result	given	draw.io	Create a shape in front of its siblings.
+create-shape-with-properties	result	given	draw.io	Create a shape with custom properties: draw.io stores them on a wrapper.
+create-two-generated	result	generated	draw.io	Create a shape and an edge to it, both with ids left to the editor.
+delete-between-comments	result	given	draw.io	Delete a cell that sits between comments: they stay.
+delete-both-ends-kept-in-turn	result	given	draw.io	Delete both ends of an edge one after the other and keep the edge: it is left with two free points.
+delete-child-of-group	result	given	draw.io	Delete one child of a group; the group keeps its size.
+delete-edge	result	given	draw.io	Delete an edge: its ends stay.
+delete-edge-connected-to-edge	result	given	draw.io	Delete a vertex whose edge is itself the end of another edge.
+delete-edge-label	result	given	draw.io	Delete one label cell of an edge.
+delete-edge-on-hidden-layer	result	given	draw.io	Delete a vertex and keep edges, where an attached edge is on a hidden layer: draw.io removes the edge it cannot show.
+delete-edge-with-labels	result	given	draw.io	Delete an edge that has label cells: they go with it.
+delete-group-edges-kept	result	given	draw.io	Delete a group and keep the edges that ended on its children.
+delete-group-with-edges	result	given	draw.io	Delete a group: its children go, and so do edges from outside that end on a child.
+delete-parent-and-child-listed	result	given	draw.io	Delete a group and one of its children named in the same list.
+delete-plain	result	given	draw.io	Delete a vertex that has nothing attached.
+delete-several	result	given	draw.io	Delete three cells in one operation.
+delete-with-edges-included	result	given	draw.io	Delete a vertex together with the edges attached to it, one of which has labels.
+delete-with-edges-kept	result	given	draw.io	Delete a vertex and keep its edges: draw.io frees each attached end at the point where the edge met the shape.
+delete-with-waypoint-edge-kept	result	given	draw.io	Delete a vertex and keep an edge that has waypoints and a fixed exit point.
+delete-wrapped-cell	result	given	draw.io	Delete a cell inside a UserObject wrapper.
+explicit-defaults-kept	result	given	draw.io	Cells that write defaults out (vertex="1" edge="0", connectable="1", relative="0", collapsed="0"): edit one attribute of each; the rest stay as written.
+group-custom-style	result	given	draw.io	Group with a container style instead of draw.io's own.
+group-generated-id	result	generated	draw.io	Group two cells and leave the id of the group to the editor.
+group-inside-group	result	given	draw.io	Group two children of a group: the new group is a child of the same group.
+group-non-adjacent	result	given	draw.io	Group the first and the last of four siblings: both leave their places in the order.
+group-on-second-layer	result	given	draw.io	Group cells on a second layer.
+group-rotated-members	result	given	draw.io	Group two rotated shapes: draw.io takes their bounds as written, before rotation.
+group-then-move	result	given	draw.io	Group two cells, then move the group.
+group-then-ungroup	result	given	draw.io	Group two cells and ungroup the group again: the cells end in front, at their old positions.
+group-three-with-outside-edge	result	given	draw.io	Group three cells, one of which has an edge to a cell that stays outside.
+group-two	result	given	draw.io	Group two siblings: the group takes their bounds and goes in front of the parent's other children; the edge between them moves into it.
+group-with-edge-member	result	given	draw.io	Group two shapes and a free edge named with them.
+mixed-forms-edit-compressed-page	result	given	draw.io	A file with one compressed and one plain page: edit the compressed one.
+mixed-forms-edit-plain-page	result	given	draw.io	A file with one compressed and one plain page: edit the plain one; the compressed one keeps its form.
+move-both-ends	result	given	draw.io	Move both ends of an edge with waypoints, one after the other: the waypoints stay where they are.
+move-child-in-group	result	given	draw.io	Move a child inside its group.
+move-child-outside-group-bounds	result	given	draw.io	Move a child to a position outside the bounds of its group. It stays a child.
+move-collapsed-group	result	given	draw.io	Move a collapsed group that carries alternate bounds.
+move-edge-label	result	given	format; draw.io writes the geometry (no draw.io call sets a relative position alone)	Move on an edge label sets its position along and across the edge.
+move-in-collapsed-group	result	given	draw.io	Move a child of a collapsed group. The child is not shown; its geometry changes all the same.
+move-in-flipped-parent	result	given	draw.io	Move a child of a container that is flipped horizontally and vertically.
+move-in-rotated-parent	result	given	draw.io	Move a child of a rotated group.
+move-negative-fractional	result	given	draw.io	Move to negative and fractional coordinates.
+move-noop	result	given	draw.io	Move a vertex to where it already is: the file does not change.
+move-on-hidden-layer	result	given	draw.io	Move a cell on a hidden layer.
+move-on-second-layer	result	given	draw.io	Move a cell on a second layer.
+move-passthrough-cell	result	given	draw.io	Move a cell that itself carries attributes the format does not define, on the cell and on its geometry, next to comments.
+move-plain	result	given	draw.io	Move one vertex that has nothing attached.
+move-relative-child	result	given	format; draw.io writes the geometry (no draw.io call sets a relative position alone)	Move on a child with relative geometry sets its relative position; the offset stays.
+move-swimlane-child-with-edge-out	result	given	draw.io	Move a child of a swimlane whose edge leaves the lane.
+move-to-origin	result	given	draw.io	Move to 0, 0: draw.io leaves both coordinates out of the file.
+move-with-children	result	given	draw.io	Move a container that has children and an edge between them: the children keep their geometry.
+move-with-connected-edges	result	given	draw.io	Move a vertex with three connected edges: straight, orthogonal with waypoints, and one with fixed exit points. The edges are not rewritten.
+move-with-relative-children	result	given	draw.io	Move a shape that has a child with relative geometry and an edge that carries labels.
+movepage-middle	result	given	draw.io	Move the first page to the middle.
+movepage-to-end-clamped	result	given	draw.io	Move the first page to an index past the end: it goes last.
+movepage-to-start	result	given	draw.io	Move the last page to the front.
+multi-page-edit-each	result	given	draw.io	One edit on each of three pages.
+multi-page-edit-third	result	given	draw.io	Edit only the third page of three; the others have the same cell ids as it.
+no-trailing-newline-single-line	result	given	draw.io	A source written on one line with single quotes and unusual attribute order: resize one cell.
+odd-ids-delete-and-connect	result	given	draw.io	Odd ids: delete one cell with its edge and reconnect another edge.
+odd-ids-group	result	given	draw.io	Odd ids: group three cells under a group whose id has a space and a quote.
+odd-ids-move	result	given	draw.io	Ids with spaces, non-ASCII letters, punctuation, markup characters and 60 characters: move four of the cells.
+odd-root-ids	result	given	draw.io	A page whose root and layer are not called 0 and 1.
+passthrough-everywhere	result	given	draw.io	A file with a declaration, comments at every level, a processing instruction, an unknown element beside the pages and unknown attributes on file, page, model, root, cells and geometry: change one style key.
+passthrough-on-edited-cell	result	given	draw.io	Every kind of edit on cells that carry attributes the format does not define.
+reject-cycle-reparent	rejected	-	interface: a parent that would create a cycle	Move a group under its own child.
+reject-cycle-reparent-self	rejected	-	interface: a parent that would create a cycle	Move an element under itself.
+reject-cycle-two-levels	rejected	-	interface: a parent that would create a cycle	Move a group under a child of its child group.
+reject-delete-layer	rejected	-	interface: layers are removed with RemoveLayer	Delete a layer with DeleteElements instead of RemoveLayer.
+reject-delete-root	rejected	-	interface: the root cannot be changed this way	Delete the root element.
+reject-existing-id	rejected	-	interface: an existing ID	Create an element with an id the page already has.
+reject-existing-layer-id	rejected	-	interface: an existing ID	Add a layer with an id the page already has.
+reject-existing-page-key	rejected	-	interface: an existing page	Add a page with the key of an existing page.
+reject-group-mixed-parents	rejected	-	interface: grouping elements of different parents	Group a cell of the layer with a child of a group.
+reject-last-of-many-invalid	rejected	-	interface: a parent that would create a cycle; nothing may be written	Five valid operations and a cycle-making reparent last.
+reject-negative-size	rejected	-	interface: negative sizes	Resize to a negative width.
+reject-negative-size-create	rejected	-	interface: negative sizes	Create a shape with a negative height.
+reject-not-a-list	rejected	-	interface: the script is not a list of operations	A script that is one operation and not a list.
+reject-not-a-sibling	rejected	-	interface: a sibling that is not a sibling	Reorder a cell in front of a cell that has another parent.
+reject-not-json	rejected	-	interface: the script is not a list of operations	A script that is not JSON.
+reject-place-not-a-child	rejected	-	interface: a sibling that is not a sibling	Move a cell into a group behind a cell that is not a child of that group.
+reject-remove-last-layer	rejected	-	interface: the last layer cannot be removed	Remove the only layer.
+reject-remove-last-page	rejected	-	interface: the last page cannot be removed	Remove the only page.
+reject-removelayer-on-shape	rejected	-	interface: not a layer	Remove a shape with RemoveLayer.
+reject-reparent-under-root	rejected	-	interface: a shape or edge directly under the root	Move a shape directly under the root.
+reject-second-operation-invalid	rejected	-	interface: unknown element; nothing may be written	A valid move followed by an operation on a missing element: the script is all or nothing.
+reject-setterminal-on-shape	rejected	-	interface: wrong kind of element	Set a terminal on an element that is not an edge.
+reject-shape-under-root	rejected	-	interface: a shape or edge directly under the root	Create a shape directly under the root.
+reject-style-key-with-equals	rejected	-	interface: style keys that cannot be printed	Set a style key that contains an equals sign.
+reject-style-key-with-semicolon	rejected	-	interface: style keys that cannot be printed	Set a style key that contains a semicolon.
+reject-style-value-with-semicolon	rejected	-	interface: style values that cannot be printed	Set a style value that contains a semicolon.
+reject-terminal-is-layer	rejected	-	interface: a terminal that is structural	Connect an edge to a layer.
+reject-terminal-is-own-label	rejected	-	interface: a terminal inside the edge	Connect an edge to its own label cell.
+reject-terminal-is-root	rejected	-	interface: a terminal that is structural	Connect an edge to the root.
+reject-terminal-is-self	rejected	-	interface: a terminal that is the edge itself	Connect an edge to itself.
+reject-terminal-missing	rejected	-	interface: a terminal that does not exist	Connect an edge to an element that does not exist.
+reject-unknown-element	rejected	-	interface: unknown element	Move an element that does not exist.
+reject-unknown-element-delete	rejected	-	interface: unknown element	Delete a list in which one id does not exist.
+reject-unknown-operation	rejected	-	interface: the script is not a list of operations	A script naming an operation that does not exist.
+reject-unknown-page	rejected	-	interface: unknown page	An operation on a page the file does not have.
+reject-unknown-parent	rejected	-	interface: unknown element	Create a shape under a parent that does not exist.
+removelayer-default	result	given	draw.io	Remove the default layer where an edge on the other layer ends on one of its cells: draw.io keeps the edge and frees that end.
+removelayer-empty	result	given	draw.io	Remove an empty layer.
+removelayer-with-content	result	given	draw.io	Remove a layer with its cells; an edge on it ended on a cell of the other layer.
+removepage-compressed	result	given	draw.io	Remove a page of a file whose pages are compressed.
+removepage-first	result	given	draw.io	Remove the first page.
+removepage-middle	result	given	draw.io	Remove the middle page of a file that states its page count.
+renamepage-compressed	result	given	draw.io	Rename a compressed page: its content is untouched.
+renamepage-entities	result	given	draw.io	Rename a page to a name with markup characters and non-ASCII text.
+renamepage-plain	result	given	draw.io	Rename a page.
+reorder-above	result	given	draw.io	Put a cell directly in front of a named sibling.
+reorder-already-top	result	given	draw.io	Bring the front cell to the front: the file does not change.
+reorder-below	result	given	draw.io	Put a cell directly behind a named sibling.
+reorder-bottom	result	given	draw.io	Send a cell to the back.
+reorder-edge	result	given	draw.io	Send an edge behind the shapes it connects.
+reorder-group-with-children	result	given	draw.io	Send a group to the back: its children move with it as a block.
+reorder-in-group	result	given	draw.io	Reorder children of a group.
+reorder-layer	result	given	draw.io	Send a layer behind the default layer, with its cells.
+reorder-top	result	given	draw.io	Bring a cell to the front.
+reorder-with-passthrough	result	given	draw.io	Reorder a cell that carries attributes the format does not define.
+reparent-edge	result	given	draw.io	Move an edge with free ends into a group.
+reparent-group-into-group	result	given	draw.io	Move a group with its children into another group.
+reparent-into-collapsed-group	result	given	draw.io	Move a cell into a collapsed group.
+reparent-into-group	result	given	draw.io	Move a cell into a group and keep its place on the page.
+reparent-into-group-inside-bounds	result	given	draw.io	Move a cell that lies within a group into it, keeping its place on the page.
+reparent-into-group-relative	result	given	draw.io	Move a cell into a group without keeping its position: its coordinates are read in the group.
+reparent-into-rotated-group	result	given	draw.io	Move a cell into a rotated group, keeping its position: draw.io shifts by the group origin and does not account for the rotation.
+reparent-nested-out-two-levels	result	given	draw.io	Move a cell out of a group nested in a group, to the layer.
+reparent-out-of-group	result	given	draw.io	Move a child out of its group to the layer, keeping its place on the page.
+reparent-place-above	result	given	draw.io	Move a cell into a group directly in front of a named child.
+reparent-place-bottom	result	given	draw.io	Move a cell into a group behind its other children.
+reparent-to-other-layer	result	given	draw.io	Move a cell to another layer.
+reparent-with-edges	result	given	draw.io	Move a cell with connected edges into a group: draw.io moves each edge to the nearest common ancestor of its ends.
+replacestyle-edge	result	given	draw.io	Replace the style of an edge that has waypoints and labels.
+replacestyle-empty	result	given	draw.io	Replace a style with the empty style.
+replacestyle-no-style-attribute	result	given	draw.io	Give a style to a cell that had no style attribute.
+replacestyle-plain	result	given	draw.io	Replace a whole style.
+replacestyle-with-unknown-keys	result	given	draw.io	Replace a style with one that has unknown keys, no final separator and mixed case.
+resize-child-beyond-parent	result	given	draw.io	Resize a child past the edge of its group: draw.io grows the group to hold it.
+resize-collapsed-group	result	given	draw.io	Resize a collapsed group: its alternate bounds stay.
+resize-flipped	result	given	draw.io	Resize a flipped shape.
+resize-fractional	result	given	draw.io	Resize to fractional bounds.
+resize-group-smaller-than-children	result	given	draw.io	Resize a group to bounds its children do not fit in.
+resize-plain	result	given	draw.io	Resize one vertex.
+resize-rotated	result	given	draw.io	Resize a rotated vertex: the bounds are set as given and the rotation stays.
+resize-to-origin	result	given	draw.io	Resize to bounds at 0, 0.
+resize-with-children	result	given	draw.io	Resize a container that has children.
+resize-with-fixed-connection-points	result	given	draw.io	Resize a vertex whose edges use fixed entry and exit points.
+resize-wrapped-cell	result	given	draw.io	Resize a cell inside a UserObject wrapper with custom properties.
+rotate-back-to-zero	result	given	draw.io	Set a rotation back to 0.
+rotate-existing	result	given	draw.io	Change an existing rotation in place.
+rotate-fractional	result	given	draw.io	Rotate by a fractional angle.
+rotate-group-with-children	result	given	draw.io	Rotate a group: draw.io turns the children with it as a rigid body, as its Arrange panel does.
+rotate-plain	result	given	draw.io	Rotate a shape that has no rotation.
+rotate-unknown-style-keys	result	given	draw.io	Rotate a shape whose style has keys draw.io does not know and a repeated separator.
+script-of-many	result	given	draw.io	A script of ten operations of different kinds on one page.
+script-undoing-itself	result	given	draw.io	A script whose second half undoes its first: move there and back, relabel and restore. The file does not change.
+setflag-collapse	result	given	draw.io	Collapse a container that has no alternate bounds: draw.io swaps in the collapsed size and remembers the old bounds.
+setflag-collapse-group	result	given	draw.io	Collapse a plain group.
+setflag-collapse-with-alternate-bounds	result	given	draw.io	Collapse a container that has alternate bounds: draw.io swaps the two.
+setflag-connectable-again	result	given	format; draw.io writes the attribute (no editor action sets it)	Make a cell connectable again: the attribute goes.
+setflag-expand	result	given	draw.io	Expand a collapsed container: draw.io swaps its bounds with the alternate bounds.
+setflag-expand-not-collapsed	result	given	draw.io	Expand a container that is not collapsed: the file does not change.
+setflag-hide	result	given	draw.io	Hide a cell.
+setflag-hide-layer	result	given	draw.io	Hide a layer.
+setflag-not-connectable	result	given	format; draw.io writes the attribute (no editor action sets it)	Make a cell not connectable.
+setflag-show	result	given	draw.io	Show a hidden cell: draw.io removes the attribute.
+setflag-show-already-visible	result	given	draw.io	Show a cell that says visible="1": the file does not change.
+setlabel-edge	result	given	draw.io	Set the label of an edge.
+setlabel-edge-label-child	result	given	draw.io	Change the label of an edge label cell.
+setlabel-empty	result	given	draw.io	Set a label to the empty string.
+setlabel-entities	result	given	draw.io	Set a label with every character XML escapes, a line break and a tab.
+setlabel-entity-text	result	given	draw.io	Set a label whose text itself spells entities: it must be escaped once more, and only once.
+setlabel-from-absent	result	given	draw.io	Set the label of a cell that has no value attribute.
+setlabel-html	result	given	draw.io	Set a label that is HTML markup.
+setlabel-layer	result	given	draw.io	Rename a layer by setting its label.
+setlabel-long	result	given	draw.io	Set a label of several thousand characters.
+setlabel-plain	result	given	draw.io	Change a plain label.
+setlabel-right-to-left	result	given	draw.io	Set a label that is one right-to-left word.
+setlabel-same	result	given	draw.io	Set a label to what it already is: the file does not change.
+setlabel-spaces	result	given	draw.io	Set a label with leading, trailing and repeated spaces.
+setlabel-unicode	result	given	draw.io	Set a label with accents, CJK and a character outside the basic plane.
+setlabel-wrapped-object-placeholders	result	given	draw.io	Change the label of an object with placeholders switched on.
+setlabel-wrapped-userobject	result	given	draw.io	Change the label of a cell inside a UserObject: the label attribute of the wrapper changes and its properties stay.
+setoffset-change	result	given	draw.io	Change an existing offset.
+setoffset-clear	result	given	draw.io	Clear an offset.
+setoffset-edge-label	result	given	draw.io	Give an edge label an offset.
+setoffset-relative-child	result	given	draw.io	Set the offset of a child with relative geometry.
+setpagesettings-background	result	given	draw.io	Set a page background colour.
+setpagesettings-background-clear	result	given	draw.io	Remove a page background colour.
+setpagesettings-grid-off	result	given	draw.io	Switch the grid off.
+setpagesettings-second-page	result	given	draw.io	Change the settings of the second page only.
+setpagesettings-shadow-and-math	result	given	draw.io	Switch page shadows and math typesetting on.
+setpagesettings-size	result	given	draw.io	Change the page size.
+setpagesettings-unchanged	result	given	draw.io	Set the page settings to what the page already has: the file does not change.
+setproperty-add	result	given	draw.io	Add a property to a wrapped cell.
+setproperty-change	result	given	draw.io	Change a property of a wrapped cell.
+setproperty-empty-value	result	given	draw.io	Set a property to the empty string: it is present and empty.
+setproperty-link-and-tooltip	result	given	draw.io	Set the link and the tooltip, which are custom properties with a meaning in draw.io.
+setproperty-on-object-wrapper	result	given	draw.io	Add a property to a cell wrapped in object: the wrapper keeps its element name.
+setproperty-on-plain	result	given	draw.io	Set a custom property on a plain cell: draw.io wraps it in a UserObject that takes the label and the id.
+setproperty-on-plain-edge	result	given	draw.io	Set a custom property on an edge.
+setproperty-remove	result	given	draw.io	Remove a property of a wrapped cell.
+setproperty-remove-last	result	given	draw.io	Remove the only property of a wrapped cell: the wrapper stays.
+setproperty-remove-missing	result	given	draw.io	Remove a property a plain cell does not have: draw.io wraps the cell all the same.
+setproperty-special-characters	result	given	draw.io	Set a property value with quotes, markup characters, a line break and non-ASCII text.
+setstyle-add-new	result	given	draw.io	Add a key to a style that ends without a separator.
+setstyle-change-existing	result	given	draw.io	Change a key in the middle of a style: it keeps its place.
+setstyle-empty-segments	result	given	draw.io	Change a key in a style with empty segments.
+setstyle-first-key	result	given	draw.io	Change the first key of a style.
+setstyle-no-style-attribute	result	given	draw.io	Set a key on a cell that has no style attribute.
+setstyle-number-value	result	given	draw.io	Set numeric values, whole and fractional.
+setstyle-on-edge	result	given	draw.io	Set arrow keys on an edge.
+setstyle-only-key	result	given	draw.io	Change the only key of a style that has no separator.
+setstyle-set-unknown-key	result	given	draw.io	Set a key draw.io does not know.
+setstyle-token-add	result	given	draw.io (mxUtils.addStylename; no editor action adds a bare token)	Add a bare token to a style.
+setstyle-token-unset	result	given	draw.io (mxUtils.removeStylename; no editor action removes a bare token)	Remove a bare token from a style.
+setstyle-two-cells	result	given	draw.io	Set the same key on two cells in one script.
+setstyle-unknown-keys-preserved	result	given	draw.io	Change one key of a style full of keys draw.io does not know, with odd letter case and a shape name first.
+setstyle-unset-existing	result	given	draw.io	Remove a key from the middle of a style.
+setstyle-unset-first	result	given	draw.io	Remove the first key of a style.
+setstyle-unset-last	result	given	draw.io	Remove the last key of a style that ends without a separator.
+setstyle-unset-missing	result	given	draw.io	Remove a key the style does not have: the file does not change.
+setstyle-value-with-spaces	result	given	draw.io	Set values that hold spaces and a comma.
+setstyle-wrapped-cell	result	given	draw.io	Set a key on a cell inside an object wrapper.
+setterminal-across-groups	result	given	draw.io	Connect an edge under the layer to a child of a group, and an edge inside a group to a cell outside: each edge moves to the nearest common ancestor of its ends.
+setterminal-connect-source	result	given	draw.io	Connect the free source of an edge to a vertex: the free point stays in the file.
+setterminal-connect-target	result	given	draw.io	Connect the free target of an edge to a vertex.
+setterminal-connect-with-point	result	given	draw.io	Connect an end and set its free point in the same operation.
+setterminal-disconnect-with-point	result	given	draw.io	Disconnect an end to a free point.
+setterminal-into-same-group	result	given	draw.io	Connect both ends of an edge under the layer to children of one group: draw.io moves the edge into the group and shifts its points.
+setterminal-reconnect	result	given	draw.io	Move the target of a connected edge to another vertex.
+setterminal-reconnect-with-fixed-points	result	given	draw.io	Reconnect an end that has a fixed exit point in the style: the style stays as it is.
+setterminal-self-loop	result	given	draw.io	Connect both ends of an edge to the same vertex.
+setterminal-to-edge	result	given	draw.io	Connect an end of an edge to another edge.
+setwaypoints-add	result	given	draw.io	Give an edge waypoints.
+setwaypoints-clear	result	given	draw.io	Remove the waypoints of an edge.
+setwaypoints-free-edge	result	given	draw.io	Set waypoints on an edge with free ends and labels.
+setwaypoints-replace	result	given	draw.io	Replace the waypoints of an edge.
+splicelabel-at-end	result	given	interface for the splice; draw.io writes the label	Append to a label.
+splicelabel-before-astral	result	given	interface for the splice; draw.io writes the label	Splice before a character outside the basic plane, which must survive whole.
+splicelabel-delete	result	given	interface for the splice; draw.io writes the label	Delete a range of a label.
+splicelabel-insert	result	given	interface for the splice; draw.io writes the label	Insert text into a label.
+splicelabel-inside-markup	result	given	interface for the splice; draw.io writes the label	Splice inside a label that is HTML: the index counts characters of the source text, tags and entities included.
+splicelabel-replace	result	given	interface for the splice; draw.io writes the label	Replace a range of a label with text that needs escaping.
+splicelabel-whole	result	given	interface for the splice; draw.io writes the label	Replace a whole label by a splice.
+splicelabel-wrapped	result	given	interface for the splice; draw.io writes the label	Splice the label of a wrapped cell.
+ungroup-filled	result	given	draw.io	Ungroup a container that is drawn (it has a fill): draw.io moves the children out and keeps the shape, with container=0.
+ungroup-inside-group	result	given	draw.io	Ungroup a group that is itself a child of a group.
+ungroup-nested	result	given	draw.io	Ungroup the outer of two nested groups: the inner group stays a group.
+ungroup-plain	result	given	draw.io	Ungroup: the children go to the parent in front of its other children, at the same place on the page, and the group is removed.
+ungroup-with-edge-on-group	result	given	draw.io	Ungroup a group that an edge is attached to: draw.io removes the edge with the group.
+ungroup-with-relative-child	result	given	draw.io	Ungroup a group that has a child with relative geometry: draw.io gives it absolute geometry.
+wrapper-everything	result	given	draw.io	Wrapped cells of both kinds with custom properties: move one, restyle one, relabel one, reconnect the wrapped edge.

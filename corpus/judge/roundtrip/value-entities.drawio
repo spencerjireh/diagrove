@@ -1,0 +1,34 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n1" value="Fish &amp; chips" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2" value="Fish &amp;amp; chips" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n3" value="a &lt; b &gt; c &quot;q&quot; &apos;s&apos;" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n4" value="&#38; &#60; &#62; &#34; &#39;" style="rounded=0;whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="270" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n5" value="&amp;lt;b&amp;gt; shown as text in HTML" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n6" value="&amp;nbsp;&amp;copy; &amp;eacute; &amp;#8364; &amp;#x20AC; &amp;mdash;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="240" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n7" value="&amp;notanentity; &amp; alone &amp;amp;amp; thrice" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="n8" value="5 &gt; 3 &amp;&amp; 2 &lt; 4" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="270" y="340" width="200" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

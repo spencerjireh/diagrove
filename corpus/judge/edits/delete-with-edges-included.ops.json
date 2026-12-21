@@ -1,0 +1,11 @@
+[
+  {
+    "DeleteElements": {
+      "page": "p1",
+      "ids": [
+        "a"
+      ],
+      "include_edges": true
+    }
+  }
+]

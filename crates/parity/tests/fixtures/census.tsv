@@ -1,0 +1,8 @@
+kind	name	files	pages	cells
+shape	ellipse	12	15	140
+shape	rhombus	9	10	60
+shape	cylinder3	4	4	22
+shape	rectangle	20	31	900
+style-key	html	21	33	1400
+style-key	dashed	7	8	95
+shape	mxgraph.aws4.lambda	1	1	5

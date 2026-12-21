@@ -1,0 +1,20 @@
+[
+  {
+    "DeleteElements": {
+      "page": "p1",
+      "ids": [
+        "-1"
+      ],
+      "include_edges": true
+    }
+  },
+  {
+    "SetTerminal": {
+      "page": "p1",
+      "edge": "edge 1",
+      "end": "Target",
+      "terminal": "a.b:c/d#e?f=g&h",
+      "point": null
+    }
+  }
+]

@@ -1,0 +1,33 @@
+<mxfile host="diagrove-eval" modified="2026-12-15T00:00:00.000Z" agent="hand-written" version="24.0.0" type="device">
+  <diagram id="html-1" name="HTML &amp; unknowns">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0" futureAttribute="keep-me">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="rich" value="&lt;b&gt;Bold&lt;/b&gt; and &lt;i&gt;italic&lt;/i&gt;&lt;br&gt;&lt;font color=&quot;#b85450&quot; style=&quot;font-size: 10px;&quot;&gt;small red&lt;/font&gt;&lt;ul&gt;&lt;li&gt;one&lt;/li&gt;&lt;li&gt;two&lt;/li&gt;&lt;/ul&gt;" style="whiteSpace=wrap;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="plain" value="Not HTML: &lt;b&gt; stays literal &amp;amp; so does this" style="whiteSpace=wrap;html=0;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="unknown-shape" value="Unknown stencil" style="shape=mxgraph.vendor.not_a_real_shape;whiteSpace=wrap;html=1;someFutureKey=42;;doubledSeparator=1" vertex="1" parent="1">
+          <mxGeometry x="40" y="190" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="unicode" value="Ünïcödé, 日本語, emoji-free" style="whiteSpace=wrap;html=1;fontFamily=Courier New;fontSize=14;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry x="280" y="190" width="220" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="html-2" name="Second page">
+    <mxGraphModel dx="400" dy="300" grid="1" gridSize="20" page="0" math="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="math" value="$$e^{i\pi}+1=0$$" style="text;html=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="40" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

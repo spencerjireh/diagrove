@@ -1,0 +1,9 @@
+[
+  {
+    "SetLabel": {
+      "page": "p1",
+      "id": "a",
+      "text": "New <b>label</b>"
+    }
+  }
+]

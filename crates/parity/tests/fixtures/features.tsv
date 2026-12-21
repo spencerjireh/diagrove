@@ -1,0 +1,11 @@
+kind	name	source
+shape	ellipse	mxgraph/src/shape/mxEllipse.js
+shape	rhombus	mxgraph/src/shape/mxRhombus.js
+shape	cylinder3	js/grapheditor/Shapes.js
+shape	rectangle	mxgraph/src/shape/mxRectangleShape.js
+shape	ellipse	mxgraph/src/view/mxStylesheet.js
+style-key	html	mxgraph/src/util/mxConstants.js
+style-key	dashed	mxgraph/src/util/mxConstants.js
+edge-style	orthogonalEdgeStyle	mxgraph/src/view/mxEdgeStyle.js
+perimeter	ellipsePerimeter	mxgraph/src/view/mxPerimeter.js
+marker	classic	mxgraph/src/shape/mxMarker.js

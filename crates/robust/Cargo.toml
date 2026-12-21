@@ -1,0 +1,31 @@
+[package]
+name = "diagrove-robust"
+description = "Robustness, determinism and performance checks for the render pipeline"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-compat-drawio.workspace = true
+diagrove-scene.workspace = true
+diagrove-render.workspace = true
+diagrove-text.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+diagrove-style.workspace = true
+diagrove-model.workspace = true
+diagrove-geom.workspace = true
+proptest.workspace = true
+criterion.workspace = true
+flate2.workspace = true
+base64.workspace = true
+
+[[bench]]
+name = "pipeline"
+harness = false

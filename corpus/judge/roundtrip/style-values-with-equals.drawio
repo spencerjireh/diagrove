@@ -1,0 +1,34 @@
+<mxfile host="diagrove-judge" modified="2026-12-16T09:00:00.000Z" agent="hand-written" version="24.7.17" type="device">
+  <diagram id="page-1" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="q1" value="equals in a value" style="whiteSpace=wrap;html=1;note=a=b=c;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q2" value="dash pattern with spaces" style="whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4 1 4;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q3" value="font family with spaces" style="whiteSpace=wrap;html=1;fontFamily=Liberation Serif;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q4" value="points array" style="whiteSpace=wrap;html=1;points=[[0,0.5,0],[1,0.5,0],[0.5,0,0,0,-3]];" vertex="1" parent="1">
+          <mxGeometry x="270" y="120" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q5" value="url with query" style="whiteSpace=wrap;html=1;link=https://example.org/a?b=c&amp;d=e;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q6" value="trailing equals" style="whiteSpace=wrap;html=1;base64ish=QUJD==;" vertex="1" parent="1">
+          <mxGeometry x="270" y="200" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q7" value="json-like" style="whiteSpace=wrap;html=1;meta={&quot;a&quot;:1,&quot;b&quot;:[2,3]};" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="q8" value="colour functions" style="whiteSpace=wrap;html=1;fillColor=light-dark(#DAE8FC,#1D293B);strokeColor=rgb(108, 142, 191);" vertex="1" parent="1">
+          <mxGeometry x="270" y="280" width="200" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

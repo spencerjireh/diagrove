@@ -1,0 +1,10 @@
+[
+  {
+    "SetProperty": {
+      "page": "p1",
+      "id": "a",
+      "key": "note",
+      "value": "say \"hi\" & <wave>\nsecond line – é"
+    }
+  }
+]

@@ -1,0 +1,21 @@
+Diagrove
+Copyright 2026 the Diagrove authors
+
+This product is licensed under the Apache License, Version 2.0.
+
+Portions of this software are ported to Rust from the draw.io project
+(https://github.com/jgraph/drawio), Copyright draw.io Ltd and draw.io AG,
+licensed under the Apache License, Version 2.0. Each ported file names its
+upstream source path and commit in its header and states that it was modified.
+The full list is maintained in docs/specs/01-licensing.md, section "Port ledger".
+
+This product bundles the Liberation Fonts 2.1.5 (assets/fonts/liberation),
+Copyright (c) 2010 Google Corporation and (c) 2012 Red Hat, Inc., licensed under
+the SIL Open Font License, Version 1.1. See assets/fonts/liberation/LICENSE.
+
+This repository does not contain draw.io icon sets, stencil libraries or
+diagram templates. Those are distributed by draw.io under separate terms and,
+when used with this software, remain subject to those terms.
+
+"draw.io" is a registered trademark of its owners. This project is independent
+and is not affiliated with, endorsed by, or sponsored by them.

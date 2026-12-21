@@ -1,0 +1,18 @@
+[package]
+name = "diagrove-scene"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-geom.workspace = true
+diagrove-style.workspace = true
+diagrove-model.workspace = true
+diagrove-shapes.workspace = true
+diagrove-routing.workspace = true
+diagrove-text.workspace = true

@@ -1,0 +1,24 @@
+classDiagram
+    class Library {
+        +String name
+        +add(Book book) void
+        +find(String isbn) Book
+    }
+    class Book {
+        +String isbn
+        +String title
+        -int copies
+        +isAvailable() bool
+    }
+    class Member {
+        +String id
+        +borrow(Book book) Loan
+    }
+    class Loan {
+        +Date due
+        +renew() void
+    }
+    Library "1" *-- "many" Book : holds
+    Library "1" o-- "many" Member
+    Member "1" --> "0..*" Loan : has
+    Loan --> Book

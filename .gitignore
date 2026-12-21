@@ -1,0 +1,45 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# WASM / web build output
+/dist/
+/dist-editor/
+/pkg/
+node_modules/
+
+# draw.io stencils, templates and icons: fetched locally, never committed.
+# See docs/specs/01-licensing.md
+/vendor/drawio-assets/
+
+# Parity test output (goldens live in the corpus, diffs do not)
+/parity-out/
+
+# Private corpus tier: your own diagrams, measured locally, never committed.
+# Only the README is tracked. See corpus/private/README.md
+/corpus/private/*
+!/corpus/private/README.md
+
+# External corpus tier: diagrams from other open-source projects, fetched by
+# scripts/fetch-external-corpus.sh, never committed. See corpus/external/README.md
+/corpus/external/*
+!/corpus/external/README.md
+!/corpus/external/manifest.tsv
+
+# Local data
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Performance measurements (scripts/bench.sh); the baseline is in eval/perf/
+/perf-out/
+
+# Spike build output (spikes are their own workspaces)
+/spikes/*/target/

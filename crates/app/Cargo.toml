@@ -1,0 +1,69 @@
+[package]
+name = "diagrove-app"
+description = "The browser editor shell: panels, canvas, selection"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# cdylib for the browser build; rlib so the native tests and lints see the crate.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+diagrove-compat-drawio.workspace = true
+diagrove-geom.workspace = true
+diagrove-model.workspace = true
+diagrove-render.workspace = true
+diagrove-replica = { path = "../replica" }
+diagrove-routing.workspace = true
+diagrove-scene.workspace = true
+diagrove-shapes.workspace = true
+diagrove-style.workspace = true
+diagrove-text.workspace = true
+egui.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# Synthetic diagrams for the scripted benchmarks.
+diagrove-robust.workspace = true
+eframe.workspace = true
+wgpu.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys = { workspace = true, features = [
+    "Blob",
+    "BlobPropertyBag",
+    "Document",
+    "Element",
+    "Event",
+    "EventTarget",
+    "File",
+    "FileList",
+    "Headers",
+    "History",
+    "HtmlCanvasElement",
+    "HtmlAnchorElement",
+    "HtmlElement",
+    "HtmlInputElement",
+    "Location",
+    "Performance",
+    "Request",
+    "RequestCredentials",
+    "RequestInit",
+    "RequestRedirect",
+    "Response",
+    "Url",
+    "Window",
+    "console",
+] }
+
+[dev-dependencies]
+diagrove-parity.workspace = true
+image.workspace = true

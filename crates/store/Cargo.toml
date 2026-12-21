@@ -1,0 +1,26 @@
+[package]
+name = "diagrove-store"
+description = "Postgres storage for the Diagrove server: accounts, documents, sharing, tokens, audit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-native-roots", "migrate", "macros", "time", "json"] }
+time = { version = "0.3.55", features = ["std"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tokio = { version = "1.54", features = ["fs", "io-util"] }
+reqwest = { version = "0.12.28", default-features = false, features = ["rustls-tls-native-roots", "http2"] }
+ring = "0.17.14"
+url = "2.5.9"
+
+[dev-dependencies]
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

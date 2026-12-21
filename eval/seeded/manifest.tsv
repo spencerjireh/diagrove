@@ -1,0 +1,25 @@
+name	category	cell	defect
+drop-bold	text	bold	bold label rendered regular
+font-size-plus-1	text	text	font size 12 to 13
+font-size-minus-1	text	text	font size 12 to 11
+label-one-letter	text	text	one letter of a label changed
+recolour-text	text	text	label colour #000000 to #333333
+remove-label	text	note	label removed
+shift-1px	shape	move	ellipse moved right by 1 px
+shift-2px	shape	move	ellipse moved right by 2 px
+shift-1px-down	shape	move	ellipse moved down by 1 px
+remove-gradient	shape	grad	gradient removed
+remove-shadow	shape	shadow	shadow removed
+stroke-width-plus-1	shape	stroke	rhombus stroke width 1 to 2
+edge-stroke-width-plus-1	shape	e1	edge stroke width 1 to 2
+dash-pattern	shape	dash	dash pattern 8 8 to 8 4
+dash-removed	shape	dash	dashed outline drawn solid
+recolour-fill-8	shape	color	fill colour changed by 8 per channel
+recolour-fill-3	shape	color	fill colour changed by 3 per channel
+recolour-stroke	shape	color	stroke colour changed by 16 per channel
+recolour-stroke-lighter	shape	color	stroke colour changed by 16 per channel towards the fill
+label-shift-1px	text	note	label moved right by 1 px
+label-shift-2px	text	note	label moved right by 2 px
+label-shift-1px-down	text	note	label moved down by 1 px
+drop-arrowhead	shape	e2	arrowhead removed
+round-corner	shape	sharp	sharp corners rounded

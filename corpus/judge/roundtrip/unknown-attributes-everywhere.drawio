@@ -1,0 +1,30 @@
+<mxfile host="diagrove-judge" version="24.7.17" k-file="f">
+  <diagram id="page-1" name="Page-1" k-diagram="d">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" page="1" pageWidth="850" pageHeight="1100" k-model="m">
+      <root k-root="r">
+        <mxCell id="0" k-cell0="c0"/>
+        <mxCell id="1" parent="0" k-cell1="c1"/>
+        <UserObject label="wrapped" k-user="u" id="w1">
+          <mxCell style="swimlane;whiteSpace=wrap;html=1;startSize=22;" vertex="1" parent="1" k-inner="i">
+            <mxGeometry x="40" y="40" width="200" height="100" as="geometry" k-geo="g">
+              <mxRectangle x="40" y="40" width="100" height="22" as="alternateBounds" k-rect="x"/>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <object label="object" k-object="o" id="w2">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="320" y="60" width="120" height="60" as="geometry"/>
+          </mxCell>
+        </object>
+        <mxCell id="e" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="w1" target="w2" k-edge="e">
+          <mxGeometry relative="1" as="geometry" k-egeo="eg">
+            <Array as="points" k-array="a">
+              <mxPoint x="280" y="20" k-point="p"/>
+            </Array>
+            <mxPoint x="0" y="10" as="offset" k-offset="of"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
