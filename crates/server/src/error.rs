@@ -57,6 +57,17 @@ impl ApiError {
         e.retry_after = Some(retry_after.max(1));
         e
     }
+    /// 503 `busy` with `Retry-After`: a sync socket over capacity (fifth amendment).
+    pub fn busy(retry_after: u64) -> Self {
+        let mut e = Self::new(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "busy",
+            "the server cannot take another connection to this document now",
+        );
+        e.retry_after = Some(retry_after.max(1));
+        e
+    }
+
     pub fn csrf() -> Self {
         Self::new(
             StatusCode::FORBIDDEN,

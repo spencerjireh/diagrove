@@ -571,8 +571,11 @@ async fn usage_bytes(s: &TestServer, b: &Browser) -> u64 {
 
 /// A document of exactly `len` bytes whose text differs by `n`.
 fn sized_doc(n: u32, len: usize) -> String {
-    let head = format!("<mxfile><diagram name=\"v{n:05}\">");
-    let tail = "</diagram></mxfile>";
+    // An uncompressed page whose root cell's value pads the text to `len` bytes, so
+    // saves import (08: a save is written into the live state).
+    let head =
+        format!("<mxfile><diagram name=\"v{n:05}\"><mxGraphModel><root><mxCell id=\"0\" value=\"");
+    let tail = "\"/></root></mxGraphModel></diagram></mxfile>";
     format!("{head}{}{tail}", "x".repeat(len - head.len() - tail.len()))
 }
 

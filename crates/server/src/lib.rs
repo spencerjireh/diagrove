@@ -14,6 +14,7 @@ pub mod error;
 pub mod providers;
 pub mod ratelimit;
 pub mod signin;
+pub mod sync;
 
 use crate::clock::Clock;
 use crate::config::{Config, SignupMode};
@@ -43,6 +44,8 @@ pub struct Inner {
     pub providers: Providers,
     pub limiter: RateLimiter,
     pub signer: Signer,
+    /// Live documents and their sockets (08 "Sync protocol contract").
+    pub sync: sync::Hub,
     /// OAuth state values already used, with their expiry, so a state cannot be replayed.
     used_states: Mutex<HashMap<String, i64>>,
 }
@@ -81,6 +84,7 @@ impl AppState {
             http,
             providers: Providers::default(),
             limiter,
+            sync: sync::Hub::default(),
             used_states: Mutex::new(HashMap::new()),
         })))
     }
@@ -215,6 +219,9 @@ async fn test_clock_advance(
     }
     state.clock.advance(b.advance_seconds);
     run_purge(&state).await?;
+    // Time-based expiry reaches open sockets before the reply (08 "Roles during a
+    // session").
+    sync::changed(&state, sync::Scope::All).await;
     Ok(test_clock_get(State(state)).await)
 }
 
@@ -254,13 +261,31 @@ async fn test_audit(
 /// Deletes accounts' documents past the grace period, dead sessions, orphan images and
 /// old audit rows.
 pub async fn run_purge(state: &AppState) -> ApiResult<diagrove_store::PurgeReport> {
-    Ok(state
+    let report = state
         .store
         .purge(
             state.clock.now(),
             time::Duration::days(auth::ABSOLUTE_EXPIRY_DAYS),
         )
-        .await?)
+        .await?;
+    sync::changed(state, sync::Scope::All).await;
+    Ok(report)
+}
+
+/// `GET /api/test/documents/{id}/storage` (fifth amendment).
+async fn test_storage(
+    State(state): State<AppState>,
+    axum::extract::Path(id): axum::extract::Path<String>,
+) -> ApiResult<Json<Value>> {
+    Ok(Json(sync::storage(&state, &id, false).await?))
+}
+
+/// `POST /api/test/documents/{id}/compact` (fifth amendment).
+async fn test_compact(
+    State(state): State<AppState>,
+    axum::extract::Path(id): axum::extract::Path<String>,
+) -> ApiResult<Json<Value>> {
+    Ok(Json(sync::storage(&state, &id, true).await?))
 }
 
 /// Removes capability ids (link ids) from a path before it is logged.
@@ -349,6 +374,8 @@ pub fn router(state: AppState) -> Router {
             get(d::get).put(d::save).patch(d::rename).delete(d::delete),
         )
         .route("/api/documents/{id}/meta", get(d::meta))
+        .route("/api/documents/{id}/sync", get(sync::doc_sync))
+        .route("/api/links/{link}/sync", get(sync::link_sync))
         .route("/api/documents/{id}/images", post(d::upload_image))
         .route(
             "/api/documents/{id}/grants",
@@ -389,7 +416,9 @@ pub fn router(state: AppState) -> Router {
                 get(test_clock_get).post(test_clock_advance),
             )
             .route("/api/test/purge", post(test_purge))
-            .route("/api/test/audit", get(test_audit));
+            .route("/api/test/audit", get(test_audit))
+            .route("/api/test/documents/{id}/storage", get(test_storage))
+            .route("/api/test/documents/{id}/compact", post(test_compact));
     }
     let serve = tower_http::services::ServeDir::new(&state.config.static_dir)
         .append_index_html_on_directories(true)

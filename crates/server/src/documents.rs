@@ -12,7 +12,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use diagrove_store::{Document, Grant, Link, SaveOutcome};
+use diagrove_store::{Document, Grant, Link};
 use percent_encoding::{percent_decode_str, utf8_percent_encode, AsciiSet, CONTROLS};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -167,7 +167,7 @@ fn clean_title(t: &str) -> ApiResult<String> {
 
 /// The body must be a `.drawio` file: UTF-8 XML without a DTD whose root is `mxfile`
 /// or `mxGraphModel`. Nothing else is interpreted.
-fn validate_drawio(bytes: &[u8]) -> ApiResult<&str> {
+pub(crate) fn validate_drawio(bytes: &[u8]) -> ApiResult<&str> {
     let text =
         std::str::from_utf8(bytes).map_err(|_| ApiError::invalid("document must be UTF-8"))?;
     let opts = roxmltree::ParsingOptions {
@@ -333,6 +333,7 @@ pub async fn get(
     Auth(p, _): Auth,
 ) -> ApiResult<Response> {
     let a = access(&state, &p, &id).await?;
+    crate::sync::seal(&state, &id).await?;
     let (text, version) = state
         .store
         .document_content(&id)
@@ -346,6 +347,8 @@ pub async fn meta(
     Path(id): Path<String>,
     Auth(p, _): Auth,
 ) -> ApiResult<Json<Value>> {
+    access(&state, &p, &id).await?;
+    crate::sync::seal(&state, &id).await?;
     let a = access(&state, &p, &id).await?;
     Ok(Json(meta_json(&a.doc, &a.role)))
 }
@@ -388,13 +391,15 @@ pub async fn save(
         .history_trim_bytes(&id, a.doc.current_version, keep)
         .await?;
     check_bytes_quota(&state, &a.doc.owner_id, text.len() as i64 - trimmed).await?;
-    let now = state.clock.now();
-    match state
-        .store
-        .save_document(&id, base, text, &p.user.id, p.token_id(), now, keep)
-        .await?
-    {
-        SaveOutcome::Saved(v) => {
+    // The save is a change to the live state (08 "Whole-document saves alongside live
+    // sessions").
+    let req = crate::sync::PutRequest {
+        text: text.to_owned(),
+        base_version: base,
+        principal: p.clone(),
+    };
+    match crate::sync::put(&state, &id, req).await? {
+        crate::sync::PutOutcome::Saved(v) => {
             audit::by(
                 &state,
                 &p,
@@ -411,11 +416,10 @@ pub async fn save(
             );
             Ok(r)
         }
-        SaveOutcome::Stale(current) => Err(ApiError::conflict(
+        crate::sync::PutOutcome::Stale(current) => Err(ApiError::conflict(
             "the document changed since that version",
         )
         .with(json!({"current_version": current}))),
-        SaveOutcome::Missing => Err(ApiError::not_found()),
     }
 }
 
@@ -440,6 +444,7 @@ pub async fn rename(
         .rename_document(&id, &title, state.clock.now())
         .await?;
     audit::by(&state, &p, &ctx, "document_renamed", Some(&id), json!({})).await;
+    crate::sync::seal(&state, &id).await?;
     let a = access(&state, &p, &id).await?;
     Ok(Json(meta_json(&a.doc, &a.role)))
 }
@@ -453,6 +458,7 @@ pub async fn delete(
     let a = access(&state, &p, &id).await?;
     need(&a, 3, "deleting")?;
     state.store.delete_document(&id).await?;
+    crate::sync::changed(&state, crate::sync::Scope::Doc(&id)).await;
     audit::by(&state, &p, &ctx, "document_deleted", Some(&id), json!({})).await;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -670,6 +676,7 @@ pub async fn add_grant(
         )
         .await?
         .ok_or_else(|| ApiError::conflict("that email already has a grant on this document"))?;
+    crate::sync::changed(&state, crate::sync::Scope::Doc(&id)).await;
     audit::by(
         &state,
         &p,
@@ -705,6 +712,7 @@ pub async fn change_grant(
         .ok_or_else(ApiError::not_found)?;
     limit(&state, &p, Bucket::Share).await?;
     state.store.set_grant_role(&id, &grant, role).await?;
+    crate::sync::changed(&state, crate::sync::Scope::Doc(&id)).await;
     audit::by(
         &state,
         &p,
@@ -734,6 +742,7 @@ pub async fn remove_grant(
     if !state.store.delete_grant(&id, &grant).await? {
         return Err(ApiError::not_found());
     }
+    crate::sync::changed(&state, crate::sync::Scope::Doc(&id)).await;
     audit::by(
         &state,
         &p,
@@ -834,6 +843,7 @@ pub async fn revoke_link(
     {
         return Err(ApiError::not_found());
     }
+    crate::sync::changed(&state, crate::sync::Scope::Doc(&id)).await;
     audit::by(
         &state,
         &p,
@@ -868,7 +878,7 @@ async fn live_link(state: &AppState, link_id: &str) -> ApiResult<(Link, Document
     Ok((link, doc))
 }
 
-async fn live_view_link(
+pub(crate) async fn live_view_link(
     state: &AppState,
     link_id: &str,
     signed_in: bool,
@@ -890,6 +900,7 @@ pub async fn link_document(
     PublicAuth(p, _): PublicAuth,
 ) -> ApiResult<Response> {
     let (_, doc) = live_view_link(&state, &link_id, p.is_some()).await?;
+    crate::sync::seal(&state, &doc.id).await?;
     let (text, version) = state
         .store
         .document_content(&doc.id)
@@ -960,6 +971,7 @@ async fn share_page_inner(
             )
             .await?;
         if raised {
+            crate::sync::changed(state, crate::sync::Scope::Doc(&doc.id)).await;
             audit::by(state, &p, ctx, "grant_added", Some(&doc.id),
                 json!({"role": "editor", "by": "edit_link", "link": link.id.chars().take(6).collect::<String>()})).await;
         }

@@ -157,6 +157,7 @@ pub async fn delete_token(
     {
         return Err(ApiError::not_found());
     }
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(&state, &p, &ctx, "token_revoked", Some(&id), json!({})).await;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -212,6 +213,10 @@ fn entry_options(size: u64) -> zip::write::SimpleFileOptions {
 /// The entries of a user's export: every owned document at its current version, each
 /// image once, and `manifest.json`.
 async fn export_plan(state: &AppState, p: &auth::Principal) -> ApiResult<Vec<Entry>> {
+    // Live documents are sealed first, so the archive has their latest state.
+    for listed in state.store.list_owned(&p.user.id).await? {
+        crate::sync::seal(state, &listed.doc.id).await?;
+    }
     let docs = state.store.list_owned(&p.user.id).await?;
     let mut entries = Vec::new();
     let mut manifest = Vec::new();
@@ -461,6 +466,7 @@ pub async fn delete_me(
         .store
         .delete_account(&p.user.id, state.clock.now())
         .await?;
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(
         &state,
         &p,
