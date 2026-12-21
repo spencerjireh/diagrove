@@ -892,6 +892,7 @@ impl Actor {
             return Ok(());
         }
         let text = diagrove_compat_drawio::export(&self.live.document());
+        let readers: Vec<_> = self.authors.iter().cloned().collect();
         let v = self
             .state
             .store
@@ -900,6 +901,7 @@ impl Actor {
                     document_id: &self.id,
                     content: &text,
                     images: &crate::images::refs(&text),
+                    readers: &readers,
                     kind: "auto",
                     restored_from: None,
                     log_seq: self.log_seq,
@@ -1189,6 +1191,7 @@ impl Actor {
         let now = self.state.clock.now();
         let mut authors = self.authors.clone();
         authors.insert((Some(p.user.id.clone()), p.token_id().map(str::to_owned)));
+        let readers: Vec<_> = authors.iter().cloned().collect();
         let authors_json = Value::Array(
             authors
                 .iter()
@@ -1221,6 +1224,7 @@ impl Actor {
                     document_id: &self.id,
                     content: &req.text,
                     images: &crate::images::refs(&req.text),
+                    readers: &readers,
                     kind: "save",
                     restored_from: None,
                     log_seq,
@@ -1289,6 +1293,7 @@ impl Actor {
         let now = self.state.clock.now();
         let mut authors = self.authors.clone();
         authors.insert((Some(p.user.id.clone()), p.token_id().map(str::to_owned)));
+        let readers: Vec<_> = authors.iter().cloned().collect();
         let authors_json = Value::Array(
             authors
                 .iter()
@@ -1312,6 +1317,7 @@ impl Actor {
                     document_id: &self.id,
                     content: &content,
                     images: &crate::images::refs(&content),
+                    readers: &readers,
                     kind: "restore",
                     restored_from: Some(from),
                     log_seq,

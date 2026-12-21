@@ -573,6 +573,8 @@ impl Store {
     ) -> Result<i64> {
         let size = content.len() as i64;
         let mut tx = self.pool.begin().await?;
+        let readers = [(Some(author_id.to_owned()), token_id.map(str::to_owned))];
+        let images = history::admit_images(&mut tx, images, &readers).await?;
         sqlx::query(
             "INSERT INTO documents (id, owner_id, title, current_version, size, created_at, updated_at) \
              VALUES ($1, $2, $3, 1, $4, $5, $5)",
@@ -594,7 +596,7 @@ impl Store {
         .bind(now)
         .bind(author_id)
         .bind(token_id)
-        .bind(images)
+        .bind(&images)
         .execute(&mut *tx)
         .await?;
         history::recompute_images(&mut tx, id).await?;
@@ -1066,6 +1068,7 @@ impl Store {
     pub async fn attach_image(
         &self,
         document_id: &str,
+        uploaded_by: &str,
         hash: &str,
         bytes: &[u8],
         mime: &str,
@@ -1085,11 +1088,13 @@ impl Store {
         .await?;
         // An upload stays in the document's image set for its life (08 "Images").
         sqlx::query(
-            "INSERT INTO document_images (document_id, hash, uploaded) VALUES ($1, $2, TRUE) \
-             ON CONFLICT (document_id, hash) DO UPDATE SET uploaded = TRUE",
+            "INSERT INTO document_images (document_id, hash, uploaded, uploaded_by) VALUES ($1, $2, TRUE, $3) \
+             ON CONFLICT (document_id, hash) DO UPDATE SET uploaded = TRUE, \
+             uploaded_by = coalesce(document_images.uploaded_by, $3)",
         )
         .bind(document_id)
         .bind(hash)
+        .bind(uploaded_by)
         .execute(&mut *tx)
         .await?;
         tx.commit().await?;
@@ -1126,6 +1131,19 @@ impl Store {
         )
         .bind(document_id)
         .fetch_all(&self.pool)
+        .await?)
+    }
+
+    /// An image in a document's image set.
+    pub async fn document_image(&self, document_id: &str, hash: &str) -> Result<Option<Image>> {
+        Ok(sqlx::query_as(
+            "SELECT i.hash, i.size, i.mime FROM document_images di JOIN images i ON i.hash = di.hash \
+             JOIN documents d ON d.id = di.document_id \
+             WHERE di.document_id = $1 AND di.hash = $2 AND d.deleted_at IS NULL",
+        )
+        .bind(document_id)
+        .bind(hash)
+        .fetch_optional(&self.pool)
         .await?)
     }
 
