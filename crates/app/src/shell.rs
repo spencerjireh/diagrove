@@ -5,10 +5,11 @@ use diagrove_model::{Element, ElementKind};
 use egui::{Key, KeyboardShortcut, Modifiers};
 
 use crate::account::ui::{EditorFacts, UiAction};
-use crate::account::{Account, Effect};
+use crate::account::{Account, Effect, Notice};
 use crate::canvas::Canvas;
 use crate::editor::{Command, Editor, Panel, ThemeChoice, ZOOM_STEP};
 use crate::icons::{self, Icon};
+use crate::live::{Live, LocalPresence, Target};
 use crate::text as t;
 use crate::theme::{self, Palette};
 
@@ -312,6 +313,8 @@ pub struct Shell {
     pub editor: Editor,
     /// Accounts, server documents and sharing; idle without a server.
     pub account: Account,
+    /// Real-time editing of the open server document; off otherwise.
+    pub live: Live,
     canvas: Canvas,
     search: String,
     format_tab: FormatTab,
@@ -339,6 +342,7 @@ impl Shell {
         Self {
             editor: Editor::new(),
             account: Account::new(),
+            live: Live::new(),
             canvas: Canvas::default(),
             search: String::new(),
             format_tab: FormatTab::Style,
@@ -363,7 +367,12 @@ impl Shell {
 
     fn perform(&mut self, action: Action) {
         match action {
-            Action::Run(command) => self.editor.apply(command),
+            Action::Run(command) => {
+                if moves_view(&command) {
+                    self.live.stop_following();
+                }
+                self.editor.apply(command);
+            }
             Action::OpenFile => self.requests.open_file = true,
             Action::Save => self.save(),
             Action::Download => self.download(),
@@ -382,6 +391,7 @@ impl Shell {
 
     /// Opens a file from this computer; it is no longer a server document.
     pub fn open_local(&mut self, name: String, bytes: Vec<u8>) {
+        self.live.stop();
         self.account.forget_opened();
         self.editor.apply(Command::Open { name, bytes });
     }
@@ -390,6 +400,10 @@ impl Shell {
     /// server (with its version, so a newer one there is not overwritten); any
     /// other is handed to the user as a download.
     pub fn save(&mut self) {
+        // A live document is saved by acknowledgements, never by `PUT`.
+        if self.account.opened.is_some() && self.live.save() {
+            return;
+        }
         if self.account.opened.is_some() {
             if let Some(text) = self.editor.export() {
                 let position = self.editor.save_position();
@@ -431,6 +445,18 @@ impl Shell {
                     self.editor.apply(Command::Open { name, bytes });
                     if read_only {
                         self.editor.apply(Command::SetReadOnly(true));
+                    }
+                    match self.account.opened.as_ref() {
+                        Some(opened) if self.editor.has_document() => {
+                            let target = match &opened.link {
+                                Some(link) => Target::Link(link.clone()),
+                                None => Target::Document(opened.id.clone()),
+                            };
+                            let can_edit = opened.can_edit();
+                            self.live.start(target, can_edit);
+                            self.live_read_only(crate::now_ms());
+                        }
+                        _ => self.live.stop(),
                     }
                 }
                 Effect::MarkSavedAt(position) => {
@@ -489,6 +515,7 @@ impl Shell {
         self.dropped_files(&ctx);
         self.keys(&ctx);
         self.drive_bench(&ctx);
+        self.live_frame(&ctx, crate::now_ms());
 
         egui::Panel::top("menu")
             .frame(bar_frame(palette.panel, 4, 2))
@@ -530,13 +557,86 @@ impl Shell {
                     .canvas
                     .show(ui, &mut self.editor, &palette, crate::now_ms());
                 for command in commands {
+                    if moves_view(&command) {
+                        self.live.stop_following();
+                    }
                     self.editor.apply(command);
+                }
+                if let Some(rect) = self.canvas.rect.filter(|_| self.live.is_live()) {
+                    if self.editor.has_document() {
+                        self.live
+                            .draw_overlay(&ui.painter_at(rect), rect, &mut self.editor);
+                    }
                 }
                 self.error_banner(ui, &palette);
             });
         self.shortcuts_window(&ctx);
+        self.live.history_window(&ctx, &palette);
         self.account_windows(&ctx, &palette);
         self.account_effects(&ctx);
+        self.live_frame(&ctx, crate::now_ms());
+    }
+
+    /// Makes the editor read-only or not as live editing requires.
+    fn live_read_only(&mut self, now: f64) {
+        if let Some(read_only) = self.live.read_only(now) {
+            if self.editor.is_read_only() != read_only {
+                self.editor.apply(Command::SetReadOnly(read_only));
+            }
+        }
+    }
+
+    /// Live editing's share of a frame: timers and updates, read-only state,
+    /// notices, the role, presence and follow mode.
+    pub fn live_frame(&mut self, ctx: &egui::Context, now: f64) {
+        // The document it was started for is no longer open (deleted, a local
+        // file opened, signed out).
+        let still_open = match (self.live.target(), self.account.opened.as_ref()) {
+            (None, _) => true,
+            (Some(Target::Document(id)), Some(o)) => o.link.is_none() && o.id == *id,
+            (Some(Target::Link(link)), Some(o)) => o.link.as_deref() == Some(link.as_str()),
+            (Some(_), None) => false,
+        };
+        if !still_open {
+            self.live.stop();
+        }
+        self.live.csrf = self.account.me.as_ref().map(|m| m.csrf.clone());
+        if self.live.is_live() {
+            let presence = LocalPresence {
+                page: self.editor.current_page_key(),
+                cursor: self.canvas.pointer().map(|p| (p.x, p.y)),
+                selection: self.editor.selection().to_vec(),
+                viewport: self.editor.has_document().then(|| {
+                    let a = self.editor.visible_area();
+                    [a.x, a.y, a.width, a.height]
+                }),
+            };
+            self.live.set_presence(presence);
+        }
+        self.live.tick(&mut self.editor, now);
+        self.live_read_only(now);
+        if self.live.is_live() {
+            self.live.apply_follow(&mut self.editor);
+            if self.live.status(now) == Some(crate::live::Status::Saved) && self.editor.is_dirty() {
+                self.editor.apply(Command::MarkSaved);
+            }
+            if self.live.phase() == crate::live::Phase::Open {
+                if let Some(opened) = self.account.opened.as_mut().filter(|o| o.link.is_none()) {
+                    opened.role = self.live.role;
+                }
+            }
+            ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        }
+        if let Some((text, error)) = self.live.notice.take() {
+            self.account.notice = Some(Notice {
+                text,
+                error,
+                shown_ms: None,
+            });
+        }
+        if std::mem::take(&mut self.live.sign_in) && self.account.available() {
+            self.account.windows.sign_in = true;
+        }
     }
 
     fn dropped_files(&mut self, ctx: &egui::Context) {
@@ -620,6 +720,10 @@ impl Shell {
                     now: crate::unix_now(),
                 };
                 self.account.file_menu(ui, &facts);
+                if self.live.history_available() && ui.button(t::VERSION_HISTORY).clicked() {
+                    self.live.open_history();
+                    ui.close();
+                }
             });
             let any = !self.editor.selection().is_empty();
             ui.menu_button(t::MENU_EDIT, |ui| {
@@ -851,8 +955,11 @@ impl Shell {
                 ui.label(dim(origin));
             }
             if self.editor.has_document() {
-                // The dirty marker: unsaved changes exist.
-                if self.editor.is_dirty() {
+                // The dirty marker: unsaved changes exist. A live document shows
+                // its connection instead ("Saved" comes from acknowledgements).
+                if self.live.is_live() {
+                    self.live.status_ui(ui, palette, crate::now_ms());
+                } else if self.editor.is_dirty() {
                     ui.label(egui::RichText::new(t::MODIFIED).color(palette.warn).small());
                 }
                 if let Some(angle) = self.editor.gesture().and_then(|g| g.angle) {
@@ -880,6 +987,9 @@ impl Shell {
                     egui::RichText::new(format!("{:.0}%", self.editor.viewport.zoom * 100.0))
                         .small(),
                 );
+                if self.live.is_live() {
+                    self.live.participants_ui(ui, palette);
+                }
                 if stats.update.missing > 0 {
                     ui.label(dim(t::RASTERISING.to_owned()));
                 }
@@ -1306,6 +1416,23 @@ impl Bench {
             overlay_max
         )
     }
+}
+
+/// Commands with which the person moves the view, which end follow mode.
+fn moves_view(command: &Command) -> bool {
+    matches!(
+        command,
+        Command::PanBy { .. }
+            | Command::ZoomBy { .. }
+            | Command::SetZoom(_)
+            | Command::Fit
+            | Command::FitPage
+            | Command::ZoomToSelection
+            | Command::ResetView
+            | Command::SetPage(_)
+            | Command::NextPage
+            | Command::PreviousPage
+    )
 }
 
 #[cfg(not(target_arch = "wasm32"))]

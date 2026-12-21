@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diagrove editor judge: reference client</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 0; height: 100vh; }
+  #status { padding: 8px 12px; background: #eee; }
+  #notice { padding: 8px 12px; color: #8a1c1c; min-height: 1.2em; }
+  #canvas { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; }
+</style>
+</head>
+<body>
+<!-- A client of the sync contract written for the judge, not the editor. -->
+<div id="status"></div>
+<div id="notice"></div>
+<div id="canvas" tabindex="0"></div>
+<script src="/reference.js"></script>
+</body>
+</html>

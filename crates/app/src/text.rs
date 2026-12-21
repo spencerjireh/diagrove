@@ -26,6 +26,7 @@ pub const NUDGE_GRID: &str = "Move by one grid step";
 pub const RESIZE_ONE: &str = "Resize by 1";
 pub const RESIZE_GRID: &str = "Resize by one grid step";
 pub const MODIFIED: &str = "Unsaved changes";
+pub const VERSION_HISTORY: &str = "Version history\u{2026}";
 pub const UNDO: &str = "Undo";
 pub const REDO: &str = "Redo";
 pub const SELECT_ALL: &str = "Select all";

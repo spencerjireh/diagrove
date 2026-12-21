@@ -14,6 +14,7 @@
 //! recorded as a [`Note`] so parity reports can separate "wrong" from "not built yet".
 
 mod label;
+mod placeholders;
 
 use std::collections::HashMap;
 
@@ -435,9 +436,29 @@ impl<'a> Builder<'a> {
             stroke_offset,
         );
 
-        if let Some(outcome) = label::vertex(self, element, rect) {
+        let shown = self.displayed(element);
+        if let Some(outcome) = label::vertex(self, &shown, rect) {
             self.push_label(element, outcome);
         }
+    }
+
+    /// The element as its label is shown: placeholders replaced (see
+    /// [`placeholders`]); borrowed unchanged when there are none.
+    fn displayed<'e>(&mut self, element: &'e Element) -> std::borrow::Cow<'e, Element> {
+        if !placeholders::wanted(element) {
+            return std::borrow::Cow::Borrowed(element);
+        }
+        let mut unresolved = Vec::new();
+        let label = placeholders::replace(self.page, element, &mut unresolved).into_owned();
+        for name in unresolved {
+            self.note(
+                element,
+                format!("placeholder {name} depends on the clock; shown as written"),
+            );
+        }
+        let mut shown = element.clone();
+        shown.label = label;
+        std::borrow::Cow::Owned(shown)
     }
 
     fn push_label(&mut self, element: &Element, outcome: label::Outcome) {
@@ -722,7 +743,8 @@ impl<'a> Builder<'a> {
             });
         }
 
-        if let Some(outcome) = label::edge(self, element, &route, &geometry) {
+        let shown = self.displayed(element);
+        if let Some(outcome) = label::edge(self, &shown, &route, &geometry) {
             self.push_label(element, outcome);
         }
     }
