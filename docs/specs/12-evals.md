@@ -47,7 +47,7 @@ invariants.
 | Viewer | M1 | Evals implemented, except where noted |
 | Single-user editor | M2 | Round trip of unedited files (E1, E2) and of edited files against draw.io (E6, and E3 at model level) implemented; pointer interactions against draw.io (the document half of E4, E3 at gesture level for pointer and key input) implemented; E4's interface state and picture, and E5, specified only |
 | Accounts and permissions | M3 | Judge built (EV-30), proven on a reference stub with seeded faults; not yet run against the server |
-| Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21): EV-19 protocol judge and EV-31 editor judge, neither built |
+| Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge not built |
 | Agent API | M4 | Specified only |
 | Mermaid | M5 | Specified only |
 | Excalidraw import | M6 | Specified only |
@@ -1435,11 +1435,11 @@ named in `stub::fault::caught_by`.
 - The seeded faults prove that each kind of mistake is seen where the stub makes it,
   not that the cases reach every route where a real server could make it.
 
-## Collaborative editor with server (specified only)
+## Collaborative editor with server
 
 Judged against the sync contract in 08 ("Sync protocol contract", "Presence", "Version
 history", the fifth amendment), written 2026-12-21 before the server or the editor's
-sync client exist. Two independent harnesses (D18), neither built yet:
+sync client exist. Two independent harnesses (D18); EV-31 is built, EV-19 is not:
 
 - **EV-19, the protocol judge**: `crates/syncjudge`, binary `diagrove-syncjudge`. It
   drives a real server over HTTP and the WebSocket only, with its own clients. It may
@@ -1450,9 +1450,12 @@ sync client exist. Two independent harnesses (D18), neither built yet:
   through its own fake identity provider, as `diagrove-authjudge` does, and reuses that
   judge's `env` and launch arrangement (`DIAGROVE_TEST_CLOCK=1` and the fifth
   amendment's test routes).
-- **EV-31, the editor judge**: browser tests in the style of `crates/app/browser-tests`,
-  written by the judge, that load the built editor against a scripted sync server the
-  judge writes from 08, and check what the editor does on each message and close code.
+- **EV-31, the editor judge**: `crates/editorjudge`, built 2026-12-21. A scripted sync
+  server (`diagrove-editorjudge`, Rust on `std::net`, real Loro updates through
+  `diagrove-replica`) and browser cases (`browser/judge.mjs`, Playwright) that load any
+  built editor directory against it and check what the editor does on each message and
+  close code. Written from 08, 10-ui and 12-evals; it does not read `crates/app/src` or
+  the real server.
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
@@ -1467,7 +1470,7 @@ sync client exist. Two independent harnesses (D18), neither built yet:
 | C9 | Presence is ephemeral and honest | Presence from each role; spoofed fields (`user`, `colour`, `kind` in a client message are ignored); anonymous sockets; rate (a client sending 100 per second); join and leave; a document reopened after everyone left | 08 "Presence": delivery within 1 s, at most 10 per second per sender, identity from the server, colour rule, nothing in any version, export or snapshot | Cases matching | Zero mismatches |
 | C10 | Limits hold | Each row of "Limits (M3-11, A14)" reached and passed by one | 08 | Cases matching | Zero mismatches |
 | C11 | Saves and live sessions agree | HTTP reads, `PUT` with current and stale `If-Match`, account export and document list during live editing; a document saved before it was ever opened live; a body that does not round-trip byte for byte | "Whole-document saves alongside live sessions": seal before content reads, 409 on any live edit since the client's version, a save reaching live clients as an update, the list not sealing | Cases matching | Zero mismatches |
-| C12 | The editor follows the protocol | EV-31: the editor against the scripted server | Below | Cases matching | Zero mismatches |
+| C12 | The editor follows the protocol | EV-31: the editor against the scripted server (`crates/editorjudge`); 19 cases, 20 with `--long` | Below | Cases matching | Zero mismatches; the reference client passes all and each of its 22 seeded faults fails at least one |
 
 ### Randomised runs (C1)
 
@@ -1561,6 +1564,37 @@ and later changes gone and not replayed; `role` lowering making it read-only and
 making it editable; 4401, 4403, 4404, 4413, 4426 ending reconnection with the right
 notice; leaving with unacknowledged updates asking first; others' cursors, selections
 and follow mode drawn from `presence`, `join` and `leave`.
+
+Built (2026-12-21) as `crates/editorjudge`; how to run it, the cases with the section
+each checks, and what it needs from the editor's check handle are in its README.
+Cases: upgrade and first `hello`; updates under the welcomed peer with `seq` from 1;
+remote edits and a restore made elsewhere reaching the editor; "Saved" only after
+every ack; `nack` answered; `role` lowering and raising; Ctrl+S sending no `PUT` on a
+live document; presence shape and rate; the unload prompt; `meta` after a refused
+upgrade; reset after `reject` and 4409; 4401, 4403, 4404, 4413 and 4426 each ending
+reconnection with a notice and refusing edits; a newer `schema` in `welcome`; the
+grace period end to end; the backoff schedule with its restart and the 5 s floor after
+4503; keepalive `ping` (`--long`). The judge reads the editor only through
+`window.diagrove.state()` (`dirty`, `can_undo`, notices), `command("select a")`, the
+keyboard, and what reaches the scripted server.
+
+Not judged, because 08 and 10-ui do not decide them: the drawing of others' cursors
+and selections, follow mode and agents (no editor state for them is specified, and the
+canvas cannot be read); the history panel (10-ui has no section for it yet); what
+Ctrl+S shows; notice wording beyond the words 08 gives ("sign in again", "access
+removed", "reload", the count of unsaved changes); what the editor does after a
+refused upgrade whose meta answers 404; the backoff tail and the 45 s silent-socket
+rule.
+
+As for EV-30, the judge carries a reference client (`reference/`, a page following
+08 whose replica sits behind the scripted server's `/ref/` routes) that passes every
+case, and 22 seeded faults, each removing one behaviour, that each fail at least one
+case (`judge.mjs --all-faults`): `no-subprotocol`, `hello-keeps-vv-null`,
+`send-before-welcome`, `presence-unthrottled`, `wrong-peer`, `seq-from-zero`,
+`saved-before-ack`, `ignore-nack`, `no-grace`, `grace-forever`, `no-unsaved-count`,
+`edit-while-readonly`, `no-backoff`, `reset-replays`, `reset-keeps-replica`,
+`no-reset-notice`, `role-ignored`, `reconnect-after-fatal`, `no-unload-prompt`,
+`ctrl-s-puts`, `remote-ignored`, `no-meta-after-refusal`.
 
 ### What this cannot detect
 
