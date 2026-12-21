@@ -35,11 +35,14 @@
 //! ```
 
 mod apply;
+mod diff;
 mod graph;
 mod ops;
 mod replica;
 mod schema;
+mod sync;
 
 pub use ops::{Change, ElementInit, End, Fields, Flag, Op, OpError, PageKey, Place, StyleValue};
 pub use replica::{migrate, LoadError, Replica, TransactError};
 pub use schema::SCHEMA_VERSION;
+pub use sync::{check_document, read_update, Checked, Limits, LiveDoc, Refusal, UpdateInfo};

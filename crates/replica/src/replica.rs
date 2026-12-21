@@ -238,7 +238,7 @@ fn read_page_fields(map: &LoroMap, page: &mut Page) -> String {
 /// created it concurrently), the node with the smaller tree ID keeps it and the
 /// others read as `<id>#<counter>@<peer>`; a record without an ID reads as
 /// `#<counter>@<peer>`. The rule depends only on the state, so replicas agree.
-fn load_page(doc: &LoroDoc, key: &str) -> (PageState, Page) {
+pub(crate) fn load_page(doc: &LoroDoc, key: &str) -> (PageState, Page) {
     let map = doc.get_map(schema::page_name(key));
     let tree = doc.get_tree(schema::tree_name(key));
     let mut page = Page::new(String::new(), String::new());
@@ -380,7 +380,7 @@ impl Replica {
         }
     }
 
-    fn wrap(doc: LoroDoc, peer: u64) -> Self {
+    pub(crate) fn wrap(doc: LoroDoc, peer: u64) -> Self {
         // A peer ID is refused only while a transaction is open; there is none.
         let _ = doc.set_peer_id(peer);
         doc.set_record_timestamp(false);
