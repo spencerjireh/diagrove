@@ -316,11 +316,14 @@ impl Run<'_> {
     }
 
     fn kill(&mut self) -> bool {
-        let Some(c) = self.ctx.control.clone() else {
+        if self.ctx.control.is_none() {
             return false;
-        };
+        }
         self.note("kill".into());
-        if c.kill().is_err() || c.start().is_err() {
+        if let Err(super::Fail::Mismatch(e) | super::Fail::Skip(e) | super::Fail::Undecided(e)) =
+            self.ctx.restart()
+        {
+            self.note(format!("restart failed: {e}"));
             return false;
         }
         self.fault("kills");

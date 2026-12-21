@@ -364,6 +364,9 @@ impl Stub {
 
     /// Starts again from the durable state.
     pub fn start(&self) {
+        // The test clock is in memory: a restarted server starts from real
+        // time again (08 does not say the offset survives a restart).
+        self.lock().offset = 0;
         self.down.store(false, Ordering::SeqCst);
         self.say("started");
     }
@@ -1045,6 +1048,13 @@ impl Stub {
         let Some(claims) = claims else {
             return Response::redirect("/auth/refused?reason=provider_error");
         };
+        // As a server does: an ID token issued in the future (beyond a
+        // minute of skew) or already expired, by the test clock, is refused.
+        let iat = claims.get("iat").and_then(Value::as_i64).unwrap_or(now);
+        let exp = claims.get("exp").and_then(Value::as_i64).unwrap_or(now + 1);
+        if iat > now + 60 || exp <= now {
+            return Response::redirect("/auth/refused?reason=provider_error");
+        }
         let email = claims
             .get("email")
             .and_then(Value::as_str)

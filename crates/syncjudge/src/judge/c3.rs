@@ -6,23 +6,14 @@ use std::time::{Duration, Instant};
 use diagrove_authjudge::judge::User;
 
 use super::c6::owner_doc;
-use super::{add_shape, case, ensure, need, Case, Check, Ctx, Fail, PATIENCE};
+use super::{add_shape, case, ensure, need, Case, Check, Ctx, PATIENCE};
 use crate::client::{holds_all, Answer, Client};
 use crate::rng::Rng;
 
 const P: &str = "08 Sync protocol contract, Persistence";
 
-fn control(ctx: &Ctx) -> Result<&std::sync::Arc<dyn super::Control>, Fail> {
-    ctx.control
-        .as_ref()
-        .ok_or_else(|| Fail::Skip("needs --server-cmd".into()))
-}
-
 fn restart(ctx: &Ctx) -> Check {
-    let c = control(ctx)?;
-    c.kill().map_err(Fail::Mismatch)?;
-    c.start().map_err(Fail::Mismatch)?;
-    Ok(())
+    ctx.restart()
 }
 
 /// Every change of every acknowledged update of `c` is in a fresh client's

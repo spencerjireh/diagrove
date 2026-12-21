@@ -265,6 +265,19 @@ impl Ctx {
         Ok(self.auth.advance(seconds)?)
     }
 
+    /// Kills the server and starts it again, then sets the fake providers'
+    /// clock to the server's test clock, which need not survive a restart
+    /// (08 does not say), so tokens are not issued in the server's future.
+    pub fn restart(&self) -> Check {
+        let c = self
+            .control
+            .as_ref()
+            .ok_or_else(|| Fail::Skip("needs --server-cmd".into()))?;
+        c.kill().map_err(Fail::Mismatch)?;
+        c.start().map_err(Fail::Mismatch)?;
+        self.auth.sync_clock().map_err(Fail::Mismatch)
+    }
+
     pub fn now(&self) -> Result<i64, Fail> {
         let mut b = self.auth.browser();
         let r = b.get("/api/test/clock");
@@ -661,6 +674,8 @@ pub fn run(ctx: &Ctx, filter: Option<&str>, progress: bool) -> Result<Run, Strin
         if progress {
             eprint!("\r[{}/{}] {:60}", i + 1, total, truncate(&c.name, 60));
         }
+        // Each case starts with the providers on the server's clock.
+        let _ = ctx.auth.sync_clock();
         let started = Instant::now();
         let outcome = if c.kills && ctx.control.is_none() {
             Outcome::Skipped("needs --server-cmd to kill and restart the server".into())

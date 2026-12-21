@@ -40,6 +40,9 @@ With `--server-cmd`, the judge starts `sh -c CMD` with the file's variables, app
 its output to `--server-log`, waits for `/healthz`, kills it with SIGKILL where a case
 needs that and starts it again from the same database, and kills it at the end. Without
 it the kill cases are reported as skipped, and the trim case judges the reset only.
+After each restart, and before each case, the fake providers take their time from the
+server's test clock (`GET /api/test/clock`). 08 does not say the clock's offset survives a
+restart, and the judge assumes neither way.
 
 Options of `run`:
 
