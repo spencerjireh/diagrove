@@ -529,11 +529,17 @@ fn one_run(ctx: &Ctx, n: usize, seed: u64, steps: usize) -> Result<(), Fail> {
             }
         }
     }
-    // Quiescence.
+    // Quiescence: the faults stop and every client reconnects (12-evals
+    // "Randomised runs"). A socket that looks open may be a dead half of a
+    // cut or partitioned connection, so each is closed and opened again;
+    // its unacknowledged changes are resent after the new handshake.
     for m in run.members.iter_mut() {
         m.proxy.set_plan(Plan::default());
         m.proxy.partition(false);
         m.cut_until = None;
+        m.client.pump(Duration::from_millis(20));
+        m.client.close();
+        m.client.abort();
     }
     let q = Instant::now();
     let deadline = q + Duration::from_secs(90);
