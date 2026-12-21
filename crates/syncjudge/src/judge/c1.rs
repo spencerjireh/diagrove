@@ -672,6 +672,28 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         docs::same(&fr.rebuilt_document(), &fdoc),
         "O3: rebuilt_document() differs from document()"
     );
+    // O5 by content: nothing any forged update wrote is in the fresh
+    // client's state or any replica, whatever the server answered.
+    if run.members.iter().any(|m| !m.rejected.is_empty()) {
+        if let Some(what) = forged_content(&fr.snapshot()) {
+            return super::fail(format!(
+                "O5: the fresh client's state holds {what}, written only by a refused update"
+            ));
+        }
+        for m in &run.members {
+            if let Some(what) = m
+                .client
+                .replica
+                .as_ref()
+                .and_then(|r| forged_content(&r.snapshot()))
+            {
+                return super::fail(format!(
+                    "O5: {}'s state holds {what}, written only by a refused update",
+                    m.client.name
+                ));
+            }
+        }
+    }
     // O4, O5, O6.
     for m in &run.members {
         let c = &m.client;
@@ -694,6 +716,15 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
                     c.name
                 ));
             }
+            // Spans are judged only for an update the server answered with
+            // `reject`: the forged update used the client's peer and next
+            // counters, so when it never reached the server, or its answer
+            // was lost to a cut or a kill, the client legitimately sends
+            // honest changes under the same (peer, counter) span. What the
+            // forged update wrote is judged by content below either way.
+            if !matches!(s.answer, Some((Answer::Reject(..), _))) {
+                continue;
+            }
             super::ensure!(
                 !holds_any(&fv, sp),
                 "O5: a refused update of {} landed in the fresh client's state",
@@ -707,17 +738,19 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
                     o.client.name
                 );
             }
-            if matches!(s.answer, Some((Answer::Reject(..), _))) {
-                let closed = c
-                    .closes
-                    .iter()
-                    .any(|(sock, cl, _)| *sock == s.socket && cl.code == 4409);
-                super::ensure!(
-                    closed,
-                    "O5: {}'s socket was not closed 4409 after a reject",
-                    c.name
-                );
-            }
+            // The 4409 must follow; a socket the proxy or a kill cut first
+            // (1006) cannot show it (C7 judges the close without faults).
+            let code = c
+                .closes
+                .iter()
+                .find(|(sock, _, _)| *sock == s.socket)
+                .map(|(_, cl, _)| cl.code);
+            super::ensure!(
+                matches!(code, Some(4409) | Some(1006)),
+                "O5: {}'s socket closed {:?} after a reject (expected 4409)",
+                c.name,
+                code
+            );
         }
         if !m.reset_ever && m.kind.writes() {
             for sp in &c.made {
@@ -736,6 +769,40 @@ fn oracles(ctx: &Ctx, run: &mut Run, fresh: &Client) -> Check {
         );
     }
     Ok(())
+}
+
+/// What a forged update of `hostile_update` writes, if a state holds any of
+/// it: a root map `evil`, `meta.schema` 9, a node `judge-k9`, or a `pos` of
+/// three numbers. No honest client writes any of these.
+fn forged_content(snapshot: &[u8]) -> Option<String> {
+    use loro::{LoroDoc, LoroValue};
+    fn walk(v: &LoroValue, key: Option<&str>) -> Option<String> {
+        match v {
+            LoroValue::Map(m) => m.iter().find_map(|(k, x)| walk(x, Some(k.as_str()))),
+            LoroValue::List(l) => {
+                if key == Some("pos") && l.len() == 3 {
+                    return Some("a pos of three numbers".into());
+                }
+                l.iter().find_map(|x| walk(x, None))
+            }
+            LoroValue::String(t) if t.as_str() == "judge-k9" => Some("the node judge-k9".into()),
+            _ => None,
+        }
+    }
+    let doc = LoroDoc::from_snapshot(snapshot).ok()?;
+    let root = doc.get_deep_value();
+    let LoroValue::Map(m) = &root else {
+        return None;
+    };
+    if m.contains_key("evil") {
+        return Some("the root map evil".into());
+    }
+    if let Some(LoroValue::Map(meta)) = m.get("meta") {
+        if matches!(meta.get("schema"), Some(LoroValue::I64(9))) {
+            return Some("meta.schema 9".into());
+        }
+    }
+    walk(&root, None)
 }
 
 fn runs_case(n: usize, slow: bool) -> Case {
