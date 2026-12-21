@@ -62,6 +62,12 @@ async fn main() {
             std::process::exit(1);
         });
     tracing::info!(%listen, "listening");
+    // No Nagle delay: small frames (presence, acks) go out when written.
+    let listener = axum::serve::ListenerExt::tap_io(listener, |tcp| {
+        if let Err(e) = tcp.set_nodelay(true) {
+            tracing::warn!(error = %e, "TCP_NODELAY");
+        }
+    });
     axum::serve(listener, app)
         .with_graceful_shutdown(async move {
             let ctrl_c = tokio::signal::ctrl_c();

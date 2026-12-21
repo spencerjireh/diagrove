@@ -251,6 +251,29 @@ pub async fn put(state: &AppState, id: &str, req: PutRequest) -> ApiResult<PutOu
     }
 }
 
+/// Restores version `from` as a change to the live state (08 "Restore"); returns the
+/// new version.
+pub async fn restore(
+    state: &AppState,
+    id: &str,
+    from: i64,
+    principal: &crate::auth::Principal,
+) -> ApiResult<i64> {
+    match state
+        .sync
+        .call(state, id, |reply| Msg::Restore {
+            from,
+            principal: Box::new(principal.clone()),
+            reply,
+        })
+        .await
+    {
+        Some(Ok(v)) => Ok(v),
+        Some(Err(f)) => Err(fail(f)),
+        None => Err(ApiError::busy(BUSY_RETRY)),
+    }
+}
+
 /// Re-checks access on open sockets after a change (08 "Roles during a session").
 /// Returns once every affected socket was told.
 pub async fn changed(state: &AppState, scope: Scope<'_>) {

@@ -27,7 +27,10 @@ const CHECKPOINT: time::Duration = time::Duration::minutes(10);
 /// History is trimmed after this long without sockets, when large.
 const IDLE_TRIM: time::Duration = time::Duration::minutes(10);
 const TRIM_MIN_BYTES: usize = 8 << 20;
-const TICK: Duration = Duration::from_millis(200);
+const TICK: Duration = Duration::from_millis(50);
+/// Presence goes to others at most 10 times a second per sender (08 "Presence"). 110 ms
+/// apart keeps any one-second window to 10 even at its ends.
+const PRESENCE_EVERY: Duration = Duration::from_millis(110);
 
 const COLOURS: [&str; 12] = [
     "#d1495b", "#edae49", "#00798c", "#30638e", "#6a4c93", "#2a9d8f", "#e76f51", "#8ab17d",
@@ -89,6 +92,17 @@ pub(crate) enum Msg {
         req: Box<PutRequest>,
         reply: Reply<PutOutcome>,
     },
+    /// Restoring a version (08 "Restore").
+    Restore {
+        from: i64,
+        principal: Box<Principal>,
+        reply: Reply<i64>,
+    },
+    /// Checked presence fields from a socket (08 "Presence").
+    Presence {
+        sid: u64,
+        fields: serde_json::Map<String, Value>,
+    },
     Recheck {
         reply: oneshot::Sender<()>,
     },
@@ -126,6 +140,11 @@ struct Conn {
     out: Outbox,
     /// When time-based access (session, token, link expiry) must be checked again.
     deadline: Option<Time>,
+    /// The participant's current presence, null until the first `presence`.
+    presence: Value,
+    /// A presence change not yet sent to others, and when it was last sent.
+    presence_dirty: bool,
+    presence_at: Option<std::time::Instant>,
 }
 
 impl Conn {
@@ -241,13 +260,16 @@ fn refuse(m: Msg, f: &Fail) {
         Msg::Put { reply, .. } => {
             let _ = reply.send(Err(again()));
         }
+        Msg::Restore { reply, .. } => {
+            let _ = reply.send(Err(again()));
+        }
         Msg::Storage { reply } | Msg::Compact { reply } => {
             let _ = reply.send(Err(again()));
         }
         Msg::Recheck { reply } | Msg::Shutdown { reply } => {
             let _ = reply.send(());
         }
-        Msg::Update { .. } | Msg::Leave { .. } => {}
+        Msg::Update { .. } | Msg::Leave { .. } | Msg::Presence { .. } => {}
     }
 }
 
@@ -416,7 +438,7 @@ impl Actor {
             }
             Msg::Update { sid, seq, bytes } => self.update(sid, seq, bytes).await,
             Msg::Leave { sid } => {
-                if self.conns.remove(&sid).is_some() {
+                if self.take_conn(sid).is_some() {
                     self.after_leave().await;
                 }
             }
@@ -428,6 +450,15 @@ impl Actor {
                 let r = self.put(*req).await;
                 let _ = reply.send(r);
             }
+            Msg::Restore {
+                from,
+                principal,
+                reply,
+            } => {
+                let r = self.restore(from, *principal).await;
+                let _ = reply.send(r);
+            }
+            Msg::Presence { sid, fields } => self.presence(sid, fields),
             Msg::Recheck { reply } => {
                 self.recheck(None).await;
                 self.update_readonly().await;
@@ -546,7 +577,7 @@ impl Actor {
             "token": token.map(|t| json!({"id": t.id, "name": t.name})),
             "colour": colour(token.map_or(&p.user.id, |t| &t.id)),
             "role": conn.role,
-            "presence": null,
+            "presence": conn.presence,
         })
     }
 
@@ -616,6 +647,9 @@ impl Actor {
             peer,
             out,
             deadline,
+            presence: Value::Null,
+            presence_dirty: false,
+            presence_at: None,
         };
         let reason = self.effective(conn.readonly);
         conn.told = (conn.role.clone(), reason.is_some(), reason);
@@ -656,9 +690,72 @@ impl Actor {
         frame.push(0x02);
         frame.extend_from_slice(&catch_up);
         conn.out.binary(frame);
+        let joined = Self::participant(&conn);
         self.conns.insert(sid, conn);
         self.idle_since = None;
+        if !joined.is_null() {
+            self.others(sid, &json!({"type": "join", "participant": joined}));
+        }
         Ok(())
+    }
+
+    /// Sends `v` to every socket but `sid`.
+    fn others(&self, sid: u64, v: &Value) {
+        for (s, c) in &self.conns {
+            if *s != sid {
+                c.out.json(v);
+            }
+        }
+    }
+
+    /// Removes a socket; others are told a participant left (08 "Presence").
+    fn take_conn(&mut self, sid: u64) -> Option<Conn> {
+        let conn = self.conns.remove(&sid)?;
+        if conn.principal().is_some() {
+            self.others(sid, &json!({"type": "leave", "session": conn.session}));
+        }
+        Some(conn)
+    }
+
+    /// A participant's presence fields: absent unchanged, null cleared. Others get the
+    /// whole presence, at most every 100 ms per sender (the latest wins).
+    fn presence(&mut self, sid: u64, fields: serde_json::Map<String, Value>) {
+        let Some(c) = self.conns.get_mut(&sid) else {
+            return;
+        };
+        if c.principal().is_none() {
+            return;
+        }
+        if !c.presence.is_object() {
+            c.presence = json!({});
+        }
+        for (k, v) in fields {
+            c.presence[k] = v;
+        }
+        c.presence_dirty = true;
+        self.flush_presence(false);
+    }
+
+    /// Sends pending presence that is due (all of it with `all`).
+    fn flush_presence(&mut self, all: bool) {
+        let now = std::time::Instant::now();
+        let mut due = Vec::new();
+        for (sid, c) in &mut self.conns {
+            let ready = c
+                .presence_at
+                .is_none_or(|t| now.duration_since(t) >= PRESENCE_EVERY);
+            if c.presence_dirty && (ready || all) {
+                c.presence_dirty = false;
+                c.presence_at = Some(now);
+                due.push((
+                    *sid,
+                    json!({"type": "presence", "session": c.session, "presence": c.presence}),
+                ));
+            }
+        }
+        for (sid, v) in due {
+            self.others(sid, &v);
+        }
     }
 
     fn send_to(&self, sid: u64, v: Value) {
@@ -669,7 +766,7 @@ impl Actor {
 
     /// `reject`, the close with 4409 `reset`, and the retired peer (A15).
     async fn reject(&mut self, sid: u64, seq: u32, code: &str, message: String) {
-        let Some(conn) = self.conns.remove(&sid) else {
+        let Some(conn) = self.take_conn(sid) else {
             return;
         };
         conn.out.json(&json!({
@@ -744,7 +841,7 @@ impl Actor {
             .await;
         if let Err(e) = stored {
             tracing::error!(error = %e, "logging an update");
-            if let Some(c) = self.conns.remove(&sid) {
+            if let Some(c) = self.take_conn(sid) {
                 c.out.close(4503, "busy");
             }
             return;
@@ -882,7 +979,7 @@ impl Actor {
             };
             match self.evaluate(&mut info).await {
                 Ok(Verdict::Close(code, name)) => {
-                    if let Some(c) = self.conns.remove(&sid) {
+                    if let Some(c) = self.take_conn(sid) {
                         c.out.close(code, name);
                         closed = true;
                     }
@@ -935,6 +1032,7 @@ impl Actor {
     }
 
     async fn tick(&mut self) {
+        self.flush_presence(false);
         self.time_rules().await;
     }
 
@@ -991,12 +1089,12 @@ impl Actor {
 
     /// The history trim (08 "Persistence"): with no socket open, a full snapshot over
     /// 8 MiB and more than four times a shallow one is replaced by the shallow one.
-    /// `now` skips the wait for 10 minutes without sockets (the test route).
+    /// `now` (the test compact route) waives the 10 minutes without sockets, open
+    /// sockets included (fifth amendment).
     async fn trim(&mut self, now: bool) -> Result<(), Fail> {
-        if !self.conns.is_empty() {
+        if !now && !self.conns.is_empty() {
             return Ok(());
         }
-        let _ = now;
         self.compact().await?;
         let full = self.snapshot_bytes as usize;
         if full <= TRIM_MIN_BYTES {
@@ -1149,6 +1247,96 @@ impl Actor {
             self.compact().await?;
         }
         Ok(PutOutcome::Saved(v))
+    }
+
+    /// Restores version `from` (08 "Restore"): the difference between the live state
+    /// and the import of its text, as one change under a fresh peer issued to the
+    /// caller, broadcast, and sealed as a version of kind `restore`.
+    async fn restore(&mut self, from: i64, p: Principal) -> Result<i64, Fail> {
+        self.seal().await?;
+        let text = self
+            .state
+            .store
+            .version_content(&self.id, from)
+            .await?
+            .ok_or(Fail::NotFound)?;
+        let document = diagrove_compat_drawio::import(text.as_bytes())
+            .map_err(|e| Fail::Invalid(format!("that version does not import: {e}")))?
+            .document;
+        let peer = issue_peer(
+            &self.state,
+            &self.id,
+            Some(&p.user.id),
+            p.token_id(),
+            "restore",
+        )
+        .await?;
+        let update = self.live.diff_to(&document, peer).map_err(|e| {
+            tracing::error!(error = %e, "writing a restore into the live state");
+            Fail::Internal
+        })?;
+        // The state after the change: its version vector and its export.
+        let mut after = self.live.replica(0);
+        if let Some(u) = &update {
+            after.import(u).map_err(|_| Fail::Internal)?;
+        }
+        let content = diagrove_compat_drawio::export(after.document());
+        let vv = after.version();
+        let log_seq = self.log_seq + i64::from(update.is_some());
+        let now = self.state.clock.now();
+        let mut authors = self.authors.clone();
+        authors.insert((Some(p.user.id.clone()), p.token_id().map(str::to_owned)));
+        let authors_json = Value::Array(
+            authors
+                .iter()
+                .map(|(u, t)| json!({"user": u, "token": t, "agent": t.is_some()}))
+                .collect(),
+        );
+        let append = update.as_ref().map(|u| Append {
+            document_id: &self.id,
+            log_seq,
+            bytes: u,
+            peer,
+            user_id: Some(&p.user.id),
+            token_id: p.token_id(),
+            now,
+        });
+        let v = self
+            .state
+            .store
+            .seal_version(
+                Seal {
+                    document_id: &self.id,
+                    content: &content,
+                    kind: "restore",
+                    restored_from: Some(from),
+                    log_seq,
+                    vv: &vv,
+                    authors: authors_json,
+                    author_id: Some(&p.user.id),
+                    token_id: p.token_id(),
+                    now,
+                    keep: self.state.config.history_versions,
+                },
+                append,
+            )
+            .await?
+            .ok_or(Fail::NotFound)?;
+        if let Some(u) = &update {
+            if let Err(e) = self.live.accept(u) {
+                tracing::error!(error = %e, "importing a restore");
+            }
+            self.log_seq = log_seq;
+            self.log_rows += 1;
+            self.log_bytes += u.len() as i64;
+            self.broadcast(None, log_seq, u);
+        }
+        self.sealed(v, content.len() as i64).await;
+        if self.log_rows >= COMPACT_ROWS || self.log_bytes >= COMPACT_BYTES || self.conns.is_empty()
+        {
+            self.compact().await?;
+        }
+        Ok(v)
     }
 
     async fn shutdown(&mut self) {

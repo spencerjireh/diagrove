@@ -11,6 +11,7 @@ pub mod config;
 pub mod crypto;
 pub mod documents;
 pub mod error;
+pub mod history;
 pub mod providers;
 pub mod ratelimit;
 pub mod signin;
@@ -268,6 +269,11 @@ pub async fn run_purge(state: &AppState) -> ApiResult<diagrove_store::PurgeRepor
             time::Duration::days(auth::ABSOLUTE_EXPIRY_DAYS),
         )
         .await?;
+    // Version history retention (A12), hourly with the purge.
+    let thinned = state.store.thin_history(state.clock.now()).await?;
+    if thinned > 0 {
+        tracing::info!(thinned, "version history thinned");
+    }
     sync::changed(state, sync::Scope::All).await;
     Ok(report)
 }
@@ -375,6 +381,18 @@ pub fn router(state: AppState) -> Router {
         )
         .route("/api/documents/{id}/meta", get(d::meta))
         .route("/api/documents/{id}/sync", get(sync::doc_sync))
+        .route(
+            "/api/documents/{id}/versions",
+            get(history::list).post(history::name_latest),
+        )
+        .route(
+            "/api/documents/{id}/versions/{version}",
+            get(history::read).patch(history::rename),
+        )
+        .route(
+            "/api/documents/{id}/versions/{version}/restore",
+            post(history::restore),
+        )
         .route("/api/links/{link}/sync", get(sync::link_sync))
         .route("/api/documents/{id}/images", post(d::upload_image))
         .route(
