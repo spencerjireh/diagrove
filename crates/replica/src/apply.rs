@@ -90,7 +90,7 @@ fn ensure_geometry(m: &LoroMap, e: &Element) -> Result<(), OpError> {
     Ok(())
 }
 
-fn text_of(m: &LoroMap) -> Result<LoroText, OpError> {
+pub(crate) fn text_of(m: &LoroMap) -> Result<LoroText, OpError> {
     match m.get(key::LABEL) {
         Some(ValueOrContainer::Container(c)) => c
             .into_text()
@@ -99,7 +99,7 @@ fn text_of(m: &LoroMap) -> Result<LoroText, OpError> {
     }
 }
 
-fn map_of(m: &LoroMap, k: &str) -> Result<LoroMap, OpError> {
+pub(crate) fn map_of(m: &LoroMap, k: &str) -> Result<LoroMap, OpError> {
     match m.get(k) {
         Some(ValueOrContainer::Container(c)) => c
             .into_map()
@@ -126,6 +126,31 @@ fn element_from(id: &str, parent: &str, init: ElementInit) -> Element {
     }
 }
 
+/// The page keys a document gets when written: a page's key is its ID; a page with
+/// no ID, or with one an earlier page already has, gets a generated key that is no
+/// page's ID.
+pub(crate) fn page_keys(document: &Document, peer: u64) -> Vec<String> {
+    let ids: HashSet<&str> = document.pages.iter().map(|p| p.id.as_str()).collect();
+    let mut used: HashSet<String> = HashSet::new();
+    let mut keys = Vec::with_capacity(document.pages.len());
+    for (n, page) in document.pages.iter().enumerate() {
+        let mut page_key = page.id.clone();
+        if page_key.is_empty() || used.contains(&page_key) {
+            let mut i = n;
+            loop {
+                page_key = format!("{peer:x}-p{i}");
+                if !used.contains(&page_key) && !ids.contains(page_key.as_str()) {
+                    break;
+                }
+                i += 1;
+            }
+        }
+        used.insert(page_key.clone());
+        keys.push(page_key);
+    }
+    keys
+}
+
 /// Writes a whole document into an empty CRDT document.
 pub(crate) fn write_document(doc: &LoroDoc, document: &Document, peer: u64) -> Result<(), OpError> {
     let meta = doc.get_map(META);
@@ -148,23 +173,12 @@ pub(crate) fn write_document(doc: &LoroDoc, document: &Document, peer: u64) -> R
     }
     let pages = doc.get_map(PAGES);
     let page_ords = order::initial(document.pages.len());
-    // A page's key is its ID; a page with no ID, or with one an earlier page
-    // already has, gets a generated key that is no page's ID.
-    let ids: HashSet<&str> = document.pages.iter().map(|p| p.id.as_str()).collect();
-    let mut used: HashSet<String> = HashSet::new();
-    for (n, page) in document.pages.iter().enumerate() {
-        let mut page_key = page.id.clone();
-        if page_key.is_empty() || used.contains(&page_key) {
-            let mut i = n;
-            loop {
-                page_key = format!("{peer:x}-p{i}");
-                if !used.contains(&page_key) && !ids.contains(page_key.as_str()) {
-                    break;
-                }
-                i += 1;
-            }
-        }
-        used.insert(page_key.clone());
+    for (n, (page, page_key)) in document
+        .pages
+        .iter()
+        .zip(page_keys(document, peer))
+        .enumerate()
+    {
         pages.insert(&schema::stored_key(&page_key), true)?;
         let map = doc.get_map(schema::page_name(&page_key));
         map.insert(key::ID, page.id.as_str())?;
@@ -191,18 +205,52 @@ pub(crate) fn write_document(doc: &LoroDoc, document: &Document, peer: u64) -> R
 fn write_elements(tree: &LoroTree, page: &Page) -> Result<(), OpError> {
     let elements = page.elements();
     let ords = order::initial(elements.len());
+    let mut nodes: Vec<Option<TreeID>> = vec![None; elements.len()];
+    for (i, place) in placements(page) {
+        let at = match place {
+            Placement::Under(p) => TreeParentId::Node(nodes[p].expect("parents come first")),
+            Placement::Top(_) => TreeParentId::Root,
+        };
+        let raw = match &place {
+            Placement::Top(raw) => raw.as_deref(),
+            Placement::Under(_) => None,
+        };
+        let node = tree.create(at)?;
+        schema::encode(&tree.get_meta(node)?, &elements[i], &ords[i], raw)?;
+        nodes[i] = Some(node);
+    }
+    Ok(())
+}
+
+/// Where an element of a written page sits in the tree.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Placement {
+    /// Under the element with this index.
+    Under(usize),
+    /// At the top of the tree, with the source parent ID kept when it names no
+    /// element (or closes a cycle).
+    Top(Option<String>),
+}
+
+/// The tree placement of each element of `page`, by index, parents before their
+/// children. An element whose parent names no element, or whose parents form a
+/// cycle, hangs off the tree root and keeps the source parent ID in its record, so
+/// the page reads back exactly as it was.
+pub(crate) fn placements(page: &Page) -> Vec<(usize, Placement)> {
+    let elements = page.elements();
     let index: HashMap<&str, usize> = elements
         .iter()
         .enumerate()
         .map(|(i, e)| (e.id.as_str(), i))
         .collect();
-    let mut nodes: Vec<Option<TreeID>> = vec![None; elements.len()];
+    let mut placed = vec![false; elements.len()];
+    let mut out = Vec::with_capacity(elements.len());
     for start in 0..elements.len() {
-        if nodes[start].is_some() {
+        if placed[start] {
             continue;
         }
-        // Walk up to the first ancestor that has a node (or has no usable parent),
-        // then create nodes back down.
+        // Walk up to the first ancestor that is placed (or has no usable parent),
+        // then place back down.
         let mut chain = vec![start];
         let mut detached = false;
         loop {
@@ -214,7 +262,7 @@ fn write_elements(tree: &LoroTree, page: &Page) -> Result<(), OpError> {
                     break;
                 }
                 Some(Some(&p)) => {
-                    if nodes[p].is_some() {
+                    if placed[p] {
                         break;
                     }
                     if chain.contains(&p) {
@@ -228,24 +276,21 @@ fn write_elements(tree: &LoroTree, page: &Page) -> Result<(), OpError> {
         for (depth, &i) in chain.iter().enumerate().rev() {
             let e = &elements[i];
             let top = depth == chain.len() - 1;
-            let parent_node = e
+            let parent = e
                 .parent
                 .as_deref()
                 .and_then(|p| index.get(p))
-                .and_then(|&p| nodes[p]);
-            let (at, raw) = match parent_node {
-                Some(p) if !(top && detached) => (TreeParentId::Node(p), None),
-                _ => (
-                    TreeParentId::Root,
-                    e.parent.as_deref().filter(|_| top && detached),
-                ),
+                .copied()
+                .filter(|&p| placed[p]);
+            let place = match parent {
+                Some(p) if !(top && detached) => Placement::Under(p),
+                _ => Placement::Top(e.parent.clone().filter(|_| top && detached)),
             };
-            let node = tree.create(at)?;
-            schema::encode(&tree.get_meta(node)?, e, &ords[i], raw)?;
-            nodes[i] = Some(node);
+            out.push((i, place));
+            placed[i] = true;
         }
     }
-    Ok(())
+    out
 }
 
 impl Replica {
@@ -1162,7 +1207,7 @@ fn graph_index(
 }
 
 /// Longest strictly increasing subsequence of the present values: the indices kept.
-fn increasing<T: Ord>(values: &[Option<T>]) -> HashSet<usize> {
+pub(crate) fn increasing<T: Ord>(values: &[Option<T>]) -> HashSet<usize> {
     // Patience sorting with back links.
     let mut tails: Vec<usize> = Vec::new();
     let mut back: Vec<Option<usize>> = vec![None; values.len()];

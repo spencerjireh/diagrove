@@ -1,0 +1,8 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 09cdb825edc7e26e000b0e7dc39fb942d6f3cca9f61c1ff3ab780fa8c5110dab # shrinks to steps = [(2, 8, Seed { kind: 28, a: 0, b: 0, n: 0, m: 0, flag: true, text: "" }), (0, 0, Seed { kind: 0, a: 0, b: 0, n: 0, m: 0, flag: false, text: "" }), (0, 48, Seed { kind: 5, a: 90, b: 0, n: 0, m: 0, flag: true, text: "" }), (2, 104, Seed { kind: 12, a: 753, b: 0, n: 27, m: 0, flag: false, text: "" })]
+cc 1b9ce4a09f2b5b50587b6aa043e91a68896b2dbc584243d55736cf1bba0dd1af # shrinks to steps = [(2, 8, Seed { kind: 29, a: 106, b: 188, n: 0, m: 0, flag: false, text: "" }), (2, 230, Seed { kind: 0, a: 0, b: 0, n: 0, m: 0, flag: false, text: "" }), (0, 119, Seed { kind: 0, a: 0, b: 0, n: 0, m: 0, flag: false, text: "" }), (2, 52, Seed { kind: 0, a: 0, b: 0, n: 0, m: 0, flag: false, text: "" }), (2, 158, Seed { kind: 0, a: 0, b: 0, n: 0, m: 0, flag: false, text: "" }), (0, 184, Seed { kind: 30, a: 77, b: 74, n: 0, m: 0, flag: false, text: "" })]
