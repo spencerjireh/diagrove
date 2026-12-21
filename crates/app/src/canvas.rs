@@ -53,6 +53,8 @@ pub struct Canvas {
     last_pointer: Option<(Point, Mods)>,
     overlay: Option<Overlay>,
     pub stats: CanvasStats,
+    /// Where the canvas was drawn this frame, for what is painted over it.
+    pub rect: Option<egui::Rect>,
 }
 
 /// The drag preview as a texture.
@@ -65,6 +67,11 @@ struct Overlay {
 }
 
 impl Canvas {
+    /// The pointer over the canvas, in page units; `None` when it is elsewhere.
+    pub fn pointer(&self) -> Option<Point> {
+        self.last_pointer.map(|(p, _)| p)
+    }
+
     /// Draws the canvas into the rest of `ui` and returns the commands its input
     /// produced.
     pub fn show(
@@ -75,6 +82,7 @@ impl Canvas {
         now_ms: f64,
     ) -> Vec<Command> {
         let rect = ui.available_rect_before_wrap();
+        self.rect = Some(rect);
         let response = ui.allocate_rect(rect, Sense::click_and_drag());
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 0.0, palette.canvas);

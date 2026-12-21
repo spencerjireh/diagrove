@@ -1465,6 +1465,141 @@ impl Editor {
         GRID
     }
 
+    // ---- live documents (crates/app/src/live) -----------------------------
+
+    /// Replaces the open document with a replica loaded from the server's
+    /// snapshot, writing under `peer`. The page and view stay where they were when
+    /// that page still exists; undo history starts empty.
+    pub fn load_live(&mut self, name: String, snapshot: &[u8], peer: u64) -> Result<(), String> {
+        let replica = Replica::load(snapshot, peer).map_err(|e| e.to_string())?;
+        let key = self.page_key();
+        let viewport = self.viewport;
+        let keep_fitted = self.keep_fitted;
+        let had = self.loaded.is_some();
+        self.cancel_gesture();
+        self.close_nudge();
+        let keys: Vec<String> = replica.page_keys().map(str::to_owned).collect();
+        let page = key
+            .and_then(|k| keys.iter().position(|x| *x == k))
+            .unwrap_or(0);
+        let warnings = self
+            .loaded
+            .as_ref()
+            .map(|l| l.warnings.clone())
+            .unwrap_or_default();
+        self.loaded = Some(Loaded {
+            name,
+            warnings,
+            views: keys.iter().map(|_| None).collect(),
+            keys,
+            replica,
+        });
+        let selection = std::mem::take(&mut self.selection);
+        self.page = page;
+        self.error = None;
+        self.position = 0;
+        self.saved = Some(0);
+        self.after_scene_change();
+        if had {
+            self.viewport = viewport;
+            self.keep_fitted = keep_fitted;
+            if keep_fitted {
+                self.fit_drawing();
+            }
+            self.selection = selection;
+            self.keep_selection_that_exists();
+        }
+        Ok(())
+    }
+
+    /// Merges an update from the server into the open document and redraws what
+    /// it changed. The selection keeps only elements that still exist.
+    pub fn import_remote(&mut self, bytes: &[u8]) -> Result<(), String> {
+        let Some(loaded) = self.loaded.as_mut() else {
+            return Err("no document is open".into());
+        };
+        let changes = loaded.replica.import(bytes).map_err(|e| e.to_string())?;
+        let pages = loaded.replica.page_keys().count() != loaded.keys.len();
+        self.apply_changes(changes);
+        if pages {
+            self.rebuild_views();
+        }
+        self.keep_selection_that_exists();
+        Ok(())
+    }
+
+    /// The updates local edits, undo and redo produced since the last call.
+    pub fn take_local_updates(&mut self) -> Vec<Vec<u8>> {
+        self.loaded
+            .as_mut()
+            .map(|l| l.replica.take_updates())
+            .unwrap_or_default()
+    }
+
+    /// The replica's version vector (`Replica::version`).
+    pub fn replica_version(&self) -> Option<Vec<u8>> {
+        self.loaded.as_ref().map(|l| l.replica.version())
+    }
+
+    /// The replica's peer.
+    pub fn replica_peer(&self) -> Option<u64> {
+        self.loaded.as_ref().map(|l| l.replica.peer())
+    }
+
+    /// Everything the replica has that a replica at `version` lacks.
+    pub fn updates_since(&self, version: &[u8]) -> Option<Vec<u8>> {
+        self.loaded
+            .as_ref()
+            .and_then(|l| l.replica.updates_since(version).ok())
+    }
+
+    /// The key of the page shown.
+    pub fn current_page_key(&self) -> Option<String> {
+        self.page_key()
+    }
+
+    /// Shows `rect` of the page `key` (follow mode): switches page if needed and
+    /// fits the area in the canvas.
+    pub fn show_area(&mut self, key: &str, rect: Rect) {
+        let index = self
+            .loaded
+            .as_ref()
+            .and_then(|l| l.keys.iter().position(|k| k == key));
+        if let Some(index) = index {
+            self.set_page(index);
+        }
+        if rect.width > 0.0
+            && rect.height > 0.0
+            && rect.width.is_finite()
+            && rect.height.is_finite()
+        {
+            self.keep_fitted = false;
+            let (cw, ch) = self.canvas_size;
+            if cw > 1.0 && ch > 1.0 {
+                let zoom = (cw / rect.width)
+                    .min(ch / rect.height)
+                    .clamp(MIN_ZOOM, MAX_ZOOM);
+                let centre = rect.center();
+                self.viewport = Viewport {
+                    origin: Point::new(centre.x - cw / 2.0 / zoom, centre.y - ch / 2.0 / zoom),
+                    zoom,
+                };
+            }
+        }
+    }
+
+    /// The part of the page the canvas shows, in page units.
+    pub fn visible_area(&self) -> Rect {
+        let (cw, ch) = self.canvas_size;
+        let z = self.viewport.zoom.max(MIN_ZOOM);
+        Rect::new(
+            self.viewport.origin.x,
+            self.viewport.origin.y,
+            cw / z,
+            ch / z,
+        )
+    }
+
     // ---- commands ----------------------------------------------------------
 
     fn open(&mut self, name: String, bytes: &[u8]) {
