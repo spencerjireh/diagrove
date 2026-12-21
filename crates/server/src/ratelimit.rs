@@ -32,6 +32,8 @@ pub enum Bucket {
     Export,
     Token,
     Ip,
+    /// New sync sockets per user, or per IP when anonymous (fifth amendment).
+    Sync,
 }
 
 impl Bucket {
@@ -46,6 +48,7 @@ impl Bucket {
             Bucket::Export => "export",
             Bucket::Token => "token",
             Bucket::Ip => "ip",
+            Bucket::Sync => "sync",
         }
     }
 }

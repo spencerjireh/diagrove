@@ -535,6 +535,7 @@ pub async fn logout(
     if let auth::Via::Session { id_hash, .. } = &p.via {
         state.store.delete_session(id_hash).await?;
     }
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(&state, &p, &ctx, "sign_out", Some(&p.user.id), json!({})).await;
     let mut r = StatusCode::NO_CONTENT.into_response();
     set_cookie(&mut r, &auth::clear_session_cookie());

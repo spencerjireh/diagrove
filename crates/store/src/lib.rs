@@ -11,6 +11,7 @@
 
 mod images;
 mod s3;
+mod sync;
 
 use serde::Serialize;
 use sqlx::postgres::{PgPool, PgPoolOptions};
@@ -20,6 +21,7 @@ use time::{Duration, OffsetDateTime};
 
 pub use images::{ImageDir, ImageStore};
 pub use s3::{S3Config, S3Images};
+pub use sync::{Append, DocLocks, DocState, LoggedUpdate, PeerRow, Seal, SyncStorage, VersionMark};
 
 pub type Time = OffsetDateTime;
 
@@ -580,8 +582,8 @@ impl Store {
         .execute(&mut *tx)
         .await?;
         sqlx::query(
-            "INSERT INTO document_versions (document_id, version, content, size, created_at, author_id, token_id) \
-             VALUES ($1, 1, $2, $3, $4, $5, $6)",
+            "INSERT INTO document_versions (document_id, version, content, size, created_at, author_id, token_id, kind) \
+             VALUES ($1, 1, $2, $3, $4, $5, $6, 'create')",
         )
         .bind(id)
         .bind(content)

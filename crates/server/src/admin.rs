@@ -56,6 +56,7 @@ pub async fn disable(
         .await?
         .ok_or_else(ApiError::not_found)?;
     state.store.disable_user(&id, state.clock.now()).await?;
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(
         &state,
         &p,
@@ -79,6 +80,7 @@ pub async fn enable(
         .await?
         .ok_or_else(ApiError::not_found)?;
     state.store.enable_user(&id).await?;
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(
         &state,
         &p,
@@ -102,6 +104,7 @@ pub async fn delete_content(
         .await?
         .ok_or_else(ApiError::not_found)?;
     let n = state.store.delete_owned_documents(&id).await?;
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(
         &state,
         &p,
@@ -165,6 +168,7 @@ pub async fn put_settings(
         state.store.set_setting("public_links", &json!(pl)).await?;
     }
     let now = effective_settings(&state).await?;
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(
         &state,
         &p,
@@ -224,6 +228,7 @@ pub async fn add_blocked_domain(
         return Err(ApiError::conflict("domain already blocked"));
     }
     let disabled = state.store.disable_domain(&d, now).await?;
+    crate::sync::changed(&state, crate::sync::Scope::All).await;
     audit::by(
         &state,
         &p,

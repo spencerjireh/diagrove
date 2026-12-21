@@ -98,6 +98,8 @@ pub struct Rates {
     pub token: Rate,
     /// Every `/api/` and `/auth/` request per client IP.
     pub ip: Rate,
+    /// New sync sockets per user, or per IP when anonymous (fifth amendment).
+    pub sync: Rate,
 }
 
 impl Default for Rates {
@@ -113,6 +115,7 @@ impl Default for Rates {
             export: r(3, 3600),
             token: r(600, 60),
             ip: r(1200, 60),
+            sync: r(60, 60),
         }
     }
 }
@@ -388,6 +391,7 @@ impl Config {
             ("EXPORT", &mut rates.export),
             ("TOKEN", &mut rates.token),
             ("IP", &mut rates.ip),
+            ("SYNC", &mut rates.sync),
         ] {
             let k = format!("DIAGROVE_RATE_{name}");
             if let Some(v) = get(&k) {

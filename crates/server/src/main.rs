@@ -53,6 +53,7 @@ async fn main() {
         "storage"
     );
     spawn_purge(state.clone());
+    let shutdown_state = state.clone();
     let app = router(state).into_make_service_with_connect_info::<SocketAddr>();
     let listener = tokio::net::TcpListener::bind(listen)
         .await
@@ -62,7 +63,7 @@ async fn main() {
         });
     tracing::info!(%listen, "listening");
     axum::serve(listener, app)
-        .with_graceful_shutdown(async {
+        .with_graceful_shutdown(async move {
             let ctrl_c = tokio::signal::ctrl_c();
             #[cfg(unix)]
             {
@@ -75,6 +76,9 @@ async fn main() {
             {
                 let _ = ctrl_c.await;
             }
+            // Seal live documents, close sockets with 1001 and release the locks
+            // (08 "Several server instances").
+            diagrove_server::sync::shutdown(&shutdown_state).await;
         })
         .await
         .expect("server");
