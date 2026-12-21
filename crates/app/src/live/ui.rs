@@ -203,7 +203,7 @@ impl Live {
             .id(egui::Id::unique("live-history"))
             .open(&mut open)
             .collapsible(false)
-            .default_width(560.0)
+            .default_width(640.0)
             .pivot(egui::Align2::CENTER_TOP)
             .default_pos(egui::pos2(
                 ctx.content_rect().center().x,
@@ -247,13 +247,22 @@ impl Live {
                             .striped(true)
                             .show(ui, |ui| {
                                 for v in &self.history.versions {
-                                    ui.label(egui::RichText::new(v.version.to_string()).strong());
+                                    ui.label(
+                                        egui::RichText::new(v.version.to_string())
+                                            .font(crate::theme::bold(13.0))
+                                            .color(palette.text),
+                                    );
                                     ui.vertical(|ui| {
+                                        ui.set_min_width(240.0);
                                         match &self.history.rename {
                                             Some((n, _)) if *n == v.version => {}
                                             _ => {
                                                 if let Some(name) = &v.name {
-                                                    ui.label(egui::RichText::new(name).strong());
+                                                    ui.label(
+                                                        egui::RichText::new(name)
+                                                            .font(crate::theme::bold(13.0))
+                                                            .color(palette.text),
+                                                    );
                                                 }
                                             }
                                         }

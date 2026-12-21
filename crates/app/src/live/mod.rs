@@ -1315,4 +1315,8 @@ pub fn lacks(local: Option<&[u8]>, server: &[u8]) -> bool {
 }
 
 #[cfg(test)]
+use crate as app;
+#[cfg(test)]
+mod standin;
+#[cfg(test)]
 mod tests;
