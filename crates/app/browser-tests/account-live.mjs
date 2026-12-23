@@ -1,5 +1,5 @@
 // Drives the editor's account screens end to end against a real diagrove-server,
-// with three people signing in through fake identity providers, and takes a
+// with four people signing in through fake identity providers, and takes a
 // screenshot of each screen. Unlike account.mjs there is no stub: every check
 // goes through the server's HTTP contract (docs/specs/08-collaboration-and-server.md).
 //
@@ -204,27 +204,45 @@ await check("save a local file to the server; My documents lists it", async () =
   await ann.command("account close");
 });
 
-await check("edit and Ctrl+S saves a new version with If-Match", async () => {
-  const v = (await ann.account()).opened.version;
+/// The frame `[x, y, w, h, rotation]` of the first cell, as the canvas draws it.
+const firstFrame = (t) => t.page.evaluate(() => JSON.parse(window.diagrove.cells())[0].frame);
+/// Waits until the document is edited live and every local edit is acknowledged.
+const liveSaved = (t, what = "live and saved") =>
+  t.until((a) => a.live.phase === "Open" && a.live.status === "Saved" && a.live.unsaved === 0 && !a.busy, what);
+/// The server's `.drawio` text of the shared document (reading it seals the live edits).
+const serverText = async (t, id) => {
+  const r = await t.api("GET", `api/documents/${id}`);
+  assert(r.ok(), `GET document answered ${r.status()}`);
+  return r.text();
+};
+
+await check("a saved document goes live: an edit is saved by acks, Ctrl+S sends no PUT", async () => {
+  await liveSaved(ann, "live after saving to the server");
+  const before = await serverText(ann, doc);
+  const puts = [];
+  const onRequest = (r) => r.method() === "PUT" && puts.push(r.url());
+  ann.page.on("request", onRequest);
   await ann.nudge();
   await ann.save();
-  const a = await ann.until((a) => a.opened.version !== v && !a.busy, "saved");
-  assert(!(await ann.state()).dirty, "clean after save");
-  const r = await ann.api("GET", `api/documents/${doc}`);
-  assert(r.ok() && r.headers().etag?.includes(a.opened.version), `server etag ${r.headers().etag}`);
+  await liveSaved(ann);
+  assert(!(await ann.state()).dirty, "clean after the acks");
+  assert((await serverText(ann, doc)) !== before, "the server's text does not have the edit");
+  ann.page.off("request", onRequest);
+  assert(puts.length === 0, `PUT sent on a live document: ${puts.join()}`);
   await ann.shot("05-saved");
 });
 
-await check("an edit and Ctrl+S in the same frame: the save has the edit", async () => {
-  const v = (await ann.account()).opened.version;
+await check("an edit and Ctrl+S in the same frame: the server has the edit", async () => {
+  const before = await serverText(ann, doc);
   await ann.focusCanvas();
   await ann.command("select-all");
   // No frame in between: both keys reach the editor in one frame.
   await ann.page.keyboard.press("Shift+ArrowLeft");
   await ann.page.keyboard.press(`${mod}+s`);
-  await ann.until((a) => a.opened.version !== v && !a.busy, "saved");
   await ann.frames(4);
-  assert(!(await ann.state()).dirty, "the edit was not in the save");
+  await liveSaved(ann);
+  assert(!(await ann.state()).dirty, "unsaved after the acks");
+  assert((await serverText(ann, doc)) !== before, "the edit did not reach the server");
 });
 
 await check("rename through the API's PATCH; title shows", async () => {
@@ -287,42 +305,70 @@ await check("Shared with me: the editor opens it with edit rights", async () => 
   await bob.command("account close");
 });
 
-await check("conflict between two people: message, reload theirs", async () => {
+await check("two people edit live: each sees the other and the other's edit", async () => {
+  await bob.until((a) => a.live.phase === "Open" && a.live.participants.length === 1, "bob sees ann");
+  await ann.until((a) => a.live.participants.length === 1, "ann sees bob");
+  const seen = async (t, from, what) => {
+    const start = Date.now();
+    for (;;) {
+      const f = await firstFrame(t);
+      if (f[0] !== from[0] || f[1] !== from[1]) return f;
+      assert(Date.now() - start < 10000, what);
+      await t.frames(2);
+    }
+  };
+  let at = await firstFrame(bob);
   await ann.nudge("Shift+ArrowDown");
-  await ann.save();
-  const v = await ann.until((a) => !a.busy && !(a.notice ?? "").includes("ail"), "ann saved");
-  assert(!(await ann.state()).dirty, "ann saved clean");
+  await liveSaved(ann);
+  at = await seen(bob, at, "bob does not see ann's move");
+  assert(JSON.stringify(at) === JSON.stringify(await firstFrame(ann)), "bob and ann differ after ann's move");
   await bob.nudge("Shift+ArrowUp");
-  await bob.save();
-  await bob.until((a) => a.conflict, "conflict for bob");
-  await bob.shot("09-conflict");
-  await bob.command("account reload-theirs");
-  const b = await bob.until((a) => !a.conflict && !a.busy && a.opened?.version === v.opened.version, "reloaded");
-  assert(!(await bob.state()).dirty, "clean after reload");
-  assert(b.opened.role === "editor", "still editor");
+  await liveSaved(bob);
+  await seen(ann, at, "ann does not see bob's move");
+  assert(JSON.stringify(await firstFrame(ann)) === JSON.stringify(await firstFrame(bob)), "ann and bob differ after bob's move");
+  assert(!(await ann.account()).conflict && !(await bob.account()).conflict, "a conflict was reported");
+  // Presence: bob's pointer and selection reach ann.
+  await bob.page.mouse.move(700, 400);
+  await bob.frames(4);
+  await bob.page.mouse.move(720, 420);
+  await ann.until((a) => a.live.participants[0]?.presence, "ann gets bob's presence");
+  await ann.frames(6);
+  await ann.shot("09-two-people-live");
 });
 
-await check("conflict between two tabs of one person: save mine as a copy", async () => {
+await check("two tabs of one person edit live", async () => {
   const second = await tab(annContext, "ann-2");
   await second.go(`/?doc=${doc}`);
-  await second.until((a) => a.opened?.id === doc && !a.busy, "second tab opened");
+  await second.until((a) => a.opened?.id === doc && a.live.phase === "Open" && !a.busy, "second tab live");
+  const at = await firstFrame(ann);
   await second.nudge("Shift+ArrowLeft");
-  await second.save();
-  await second.until((a) => !a.busy && !(a.notice ?? "").includes("ail"), "second tab saved");
-  assert(!(await second.state()).dirty, "second tab clean");
-  await ann.nudge("Shift+ArrowRight");
-  await ann.save();
-  await ann.until((a) => a.conflict, "conflict in the first tab");
-  await ann.shot("10-conflict-two-tabs");
-  const before = (await (await ann.api("GET", "api/documents?scope=owned")).json()).length;
-  await ann.command("account save-copy");
-  const a = await ann.until((a) => !a.conflict && !a.busy && a.opened?.title.endsWith("(copy)"), "copy");
-  const after = await (await ann.api("GET", "api/documents?scope=owned")).json();
-  assert(after.length === before + 1, `owned ${before} -> ${after.length}`);
-  assert(a.opened.id !== doc, "the copy is a new document");
+  await liveSaved(second);
+  const start = Date.now();
+  while (JSON.stringify(await firstFrame(ann)) === JSON.stringify(at)) {
+    assert(Date.now() - start < 10000, "the first tab does not see the second tab's move");
+    await ann.frames(2);
+  }
+  assert(JSON.stringify(await firstFrame(ann)) === JSON.stringify(await firstFrame(second)), "the two tabs differ");
   await second.page.close();
-  await ann.command(`account open ${doc}`);
-  await ann.until((a) => a.opened?.id === doc && !a.busy, "back to the shared document");
+});
+
+await check("version history: the live edits are listed, one is named and restored", async () => {
+  await ann.command("live history");
+  await ann.until((a) => a.live.history_open && a.live.history.length >= 2, "history listed");
+  await ann.command("live name Before review");
+  await ann.until((a) => a.live.history[0].name === "Before review", "named");
+  await ann.shot("10-history");
+  const at = await firstFrame(bob);
+  const oldest = (await ann.account()).live.history.at(-1).version;
+  await ann.command(`live restore ${oldest}`);
+  await ann.until((a) => a.live.history[0].kind === "restore", "restored");
+  const start = Date.now();
+  while (JSON.stringify(await firstFrame(bob)) === JSON.stringify(at)) {
+    assert(Date.now() - start < 10000, "bob does not see the restore");
+    await bob.frames(2);
+  }
+  assert(JSON.stringify(await firstFrame(ann)) === JSON.stringify(await firstFrame(bob)), "ann and bob differ after the restore");
+  await ann.command("account close");
 });
 
 // ---- links ----------------------------------------------------------------------
@@ -443,9 +489,14 @@ await check("account page: export downloads a zip of the documents", async () =>
 });
 
 await check("delete a document from My documents", async () => {
+  // A third document, made through the API so the open one stays open.
+  const made = await ann.api("POST", "api/documents", await readFile(path.join(samples, await sample)), {
+    "X-Diagrove-Title": "To delete", "Content-Type": "application/xml",
+  });
+  assert(made.ok(), `creating a document answered ${made.status()}`);
+  const copy = (await made.json()).id;
   await ann.command("account documents");
-  const a = await ann.until((a) => a.owned_ids.length >= 3, "list");
-  const copy = a.owned_ids.find((id) => id !== doc && id !== doc2);
+  await ann.until((a) => a.owned_ids.includes(copy), "list");
   await ann.command(`account delete-document ${copy}`);
   await ann.until((a) => !a.owned_ids.includes(copy) && !a.busy, "deleted");
   await ann.command("account close");

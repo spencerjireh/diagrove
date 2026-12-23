@@ -540,8 +540,24 @@ fn open_save_and_version_flow() {
     );
     assert_eq!(put.header_value("Content-Type"), Some("application/xml"));
     assert_eq!(account.opened.as_ref().unwrap().version, "2");
-    assert!(account.take_effects().contains(&Effect::MarkSavedAt(3)));
+    // A `PUT` save marks the position saved, then offers live editing.
+    let effects = account.take_effects();
+    let saved = effects.iter().position(|e| *e == Effect::MarkSavedAt(3));
+    let live = effects.iter().position(|e| *e == Effect::GoLive);
+    assert!(saved.is_some() && saved < live, "{effects:?}");
     assert!(stub.docs[0].text.contains("value=\"B\""));
+}
+
+#[test]
+fn a_created_document_offers_live_editing_after_it_is_marked_saved() {
+    let mut stub = Stub::new().signed_in("ann@example.com");
+    let mut account = started(&mut stub, "/", "");
+    account.save_as_new("New plan", SAMPLE.to_owned(), 5);
+    pump(&mut account, &mut stub);
+    let effects = account.take_effects();
+    let saved = effects.iter().position(|e| *e == Effect::MarkSavedAt(5));
+    let live = effects.iter().position(|e| *e == Effect::GoLive);
+    assert!(saved.is_some() && saved < live, "{effects:?}");
 }
 
 #[test]

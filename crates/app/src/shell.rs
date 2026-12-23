@@ -469,6 +469,22 @@ impl Shell {
                     self.requests.download = Some((name, mime, bytes));
                 }
                 Effect::Copy(text) => ctx.copy_text(text),
+                Effect::GoLive => {
+                    // Only a document that has not been tried yet (a server
+                    // without sync stays on `PUT`), and only when the server
+                    // has every edit: connecting loads the server's document.
+                    let opened = self.account.opened.as_ref().filter(|o| o.link.is_none());
+                    if let Some(opened) = opened {
+                        if self.live.phase() == crate::live::Phase::Off
+                            && self.editor.has_document()
+                            && !self.editor.is_dirty()
+                        {
+                            let target = Target::Document(opened.id.clone());
+                            let can_edit = opened.can_edit();
+                            self.live.start(target, can_edit);
+                        }
+                    }
+                }
             }
         }
     }
