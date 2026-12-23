@@ -484,12 +484,21 @@ pub fn cases() -> Vec<Case> {
         }),
         case("C13", "images", "images count at the seal that takes the owner over the quota (read-only, quota_exceeded)", QUOTA, |ctx| {
             let (mut o, d, used, quota) = near_quota(ctx, "image seal quota")?;
-            // An image that leaves room for 30 kB, then a live edit of 60 kB.
+            // An image that leaves room for 30 kB, then live edits of 60 kB.
             let img = png(&format!("seal quota {}", ctx.opts.seed), (quota - used - 30_000) as usize);
             upload(&mut o.b, &d, &img)?;
             let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
-            ensure!(super::set_label(&mut c, "b", &docs::noise(60_000, ctx.opts.seed)), "the live edit failed");
-            ensure!(c.settle(PATIENCE), "the live edit was not acknowledged");
+            // Thirty labels of 2 kB, not one of 60 kB: one 60 kB label takes this
+            // client's debug build 20 s to make (longer in CI), with the socket
+            // silent meanwhile, and the server rightly closed it 4408 after 45 s.
+            for i in 0..30 {
+                let label = docs::noise(2_000, ctx.opts.seed + i);
+                ensure!(super::add_shape(&mut c, None, &label), "the live edit failed");
+            }
+            if !c.settle(PATIENCE) {
+                let close = format!("{:?}", c.last_close());
+                ensure!(false, "the live edits were not acknowledged: socket open {}, last close {close}", c.is_open());
+            }
             ctx.read(&mut o, &d)?;
             let after = usage(&mut o)?;
             ensure!(after > quota, "usage.bytes is {after} after the seal, within the quota {quota}: the image was not counted");

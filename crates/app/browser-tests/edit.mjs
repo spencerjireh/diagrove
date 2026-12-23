@@ -72,7 +72,9 @@ async function open(file, size = { width: 1400, height: 900 }) {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // This file server has no account routes: the editor asks for them once, takes
+  // the 404 as "no server here", and the browser logs each one.
+  page.on("console", (m) => m.type() === "error" && !m.text().includes("Failed to load resource") && errors.push(m.text()));
   const query = renderer === "webgl2" ? "?renderer=webgl2" : "";
   await page.goto(base + query);
   // Until the editor has started, `window.diagrove` is the canvas element of that id.

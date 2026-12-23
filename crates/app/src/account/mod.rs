@@ -109,6 +109,9 @@ pub enum Effect {
     },
     /// Put text on the clipboard.
     Copy(String),
+    /// The open server document was just created or saved with `PUT`: edit it
+    /// live from here on if the server can and nothing has changed since.
+    GoLive,
 }
 
 /// How long a link or token lasts.
@@ -861,6 +864,7 @@ impl Account {
                 self.effects.push(Effect::Rename(title.clone()));
                 self.effects.push(Effect::MarkSavedAt(position));
                 self.effects.push(Effect::SetAddress(self.path.clone()));
+                self.effects.push(Effect::GoLive);
                 self.tell(format!("Saved \"{title}\" to your documents."));
                 self.refresh_me();
             }
@@ -872,6 +876,7 @@ impl Account {
                 if let Some(opened) = self.opened.as_mut().filter(|o| o.id == id) {
                     opened.version = saved.version;
                     self.effects.push(Effect::MarkSavedAt(position));
+                    self.effects.push(Effect::GoLive);
                     self.tell("Saved.");
                 }
                 self.refresh_me();
