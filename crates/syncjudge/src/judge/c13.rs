@@ -484,19 +484,20 @@ pub fn cases() -> Vec<Case> {
         }),
         case("C13", "images", "images count at the seal that takes the owner over the quota (read-only, quota_exceeded)", QUOTA, |ctx| {
             let (mut o, d, used, quota) = near_quota(ctx, "image seal quota")?;
-            // An image that leaves room for 30 kB, then a live edit of 60 kB.
+            // An image that leaves room for 30 kB, then live edits of 60 kB.
             let img = png(&format!("seal quota {}", ctx.opts.seed), (quota - used - 30_000) as usize);
             upload(&mut o.b, &d, &img)?;
             let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
-            ensure!(super::set_label(&mut c, "b", &docs::noise(60_000, ctx.opts.seed)), "the live edit failed");
+            // Thirty labels of 2 kB, not one of 60 kB: one 60 kB label takes this
+            // client's debug build 20 s to make (longer in CI), with the socket
+            // silent meanwhile, and the server rightly closed it 4408 after 45 s.
+            for i in 0..30 {
+                let label = docs::noise(2_000, ctx.opts.seed + i);
+                ensure!(super::add_shape(&mut c, None, &label), "the live edit failed");
+            }
             if !c.settle(PATIENCE) {
-                // Seen twice in CI and never here (the answer takes 50 ms):
-                // say what the server did instead.
-                let w = c.welcome.clone().unwrap_or(Value::Null);
                 let close = format!("{:?}", c.last_close());
-                let tail: Vec<String> = c.received.iter().rev().take(3).map(|r| r.msg.to_string()).collect();
-                let now = usage(&mut o)?;
-                ensure!(false, "the live edit was not acknowledged: welcome readonly {} ({}), socket open {}, last close {close}, last messages {tail:?}, usage {now} of {quota} (was {used} before a {} byte image)", w["readonly"], w["readonly_reason"], c.is_open(), img.len());
+                ensure!(false, "the live edits were not acknowledged: socket open {}, last close {close}", c.is_open());
             }
             ctx.read(&mut o, &d)?;
             let after = usage(&mut o)?;
