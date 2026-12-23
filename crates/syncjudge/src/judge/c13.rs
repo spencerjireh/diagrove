@@ -489,7 +489,15 @@ pub fn cases() -> Vec<Case> {
             upload(&mut o.b, &d, &img)?;
             let mut c = ctx.connect("owner", ctx.ep_session(&o, &d))?;
             ensure!(super::set_label(&mut c, "b", &docs::noise(60_000, ctx.opts.seed)), "the live edit failed");
-            ensure!(c.settle(PATIENCE), "the live edit was not acknowledged");
+            if !c.settle(PATIENCE) {
+                // Seen twice in CI and never here (the answer takes 50 ms):
+                // say what the server did instead.
+                let w = c.welcome.clone().unwrap_or(Value::Null);
+                let close = format!("{:?}", c.last_close());
+                let tail: Vec<String> = c.received.iter().rev().take(3).map(|r| r.msg.to_string()).collect();
+                let now = usage(&mut o)?;
+                ensure!(false, "the live edit was not acknowledged: welcome readonly {} ({}), socket open {}, last close {close}, last messages {tail:?}, usage {now} of {quota} (was {used} before a {} byte image)", w["readonly"], w["readonly_reason"], c.is_open(), img.len());
+            }
             ctx.read(&mut o, &d)?;
             let after = usage(&mut o)?;
             ensure!(after > quota, "usage.bytes is {after} after the seal, within the quota {quota}: the image was not counted");

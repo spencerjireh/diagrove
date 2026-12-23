@@ -19,15 +19,8 @@ fn opts(slow: bool) -> Options {
     }
 }
 
-/// The two tests take turns. The control's cases wait a few seconds for each
-/// answer, and the control once failed a case in CI with "the live edit was not
-/// acknowledged" (2026-12-21) while four fault runs shared the machine; most
-/// likely it was starved, so it now runs alone.
-static TURN: Mutex<()> = Mutex::new(());
-
 #[test]
 fn the_control_passes_every_case() {
-    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let run = stub_run(&[], None, &opts(false), false).expect("control run");
     let fails: Vec<String> = run
         .results
@@ -52,7 +45,6 @@ fn the_control_passes_every_case() {
 
 #[test]
 fn every_seeded_fault_is_caught() {
-    let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     let queue = Mutex::new(FAULTS.to_vec());
     let missed = Mutex::new(Vec::new());
     std::thread::scope(|s| {
