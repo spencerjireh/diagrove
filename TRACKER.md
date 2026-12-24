@@ -231,7 +231,7 @@ in a document a person has open.
 - [x] M4-6 MCP server over the same operations (`/mcp`, streamable HTTP)
 - [x] M4-7 Agent presence and attribution in history
 - [ ] M4-8 Evaluate the outline format with real agents (AG3); needs a model API key
-- [ ] M4-9 Independent judge `agentjudge` (12-evals A2, A3)
+- [x] M4-9 Independent judge `agentjudge` (12-evals A2, A3) (2026-12-24: built from 09 alone, `crates/agentjudge`, 119 cases in G1 to G8; proven on a reference stub with 90 seeded faults, each caught by a case of its group; not yet run against the server, which the integrator does; its contract questions are in the pull request)
 
 Not in M4: a "propose" mode (AG1), Excalidraw and Mermaid import, PDF export, undo of
 one agent batch from the editor (AG4).

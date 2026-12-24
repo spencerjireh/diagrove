@@ -976,6 +976,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagrove-agentjudge"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "clap",
+ "diagrove-authjudge",
+ "diagrove-compat-drawio",
+ "diagrove-geom",
+ "diagrove-model",
+ "diagrove-replica",
+ "diagrove-syncjudge",
+ "image",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tungstenite 0.30.0",
+]
+
+[[package]]
 name = "diagrove-app"
 version = "0.1.0"
 dependencies = [
