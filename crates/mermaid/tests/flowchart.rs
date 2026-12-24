@@ -452,12 +452,12 @@ fn subgraph_ids_and_titles() {
         [
             ("kitchen", "The kitchen"),
             ("hall", "hall"),
-            ("subGraph2", "Back garden"),
-            ("subGraph3", "Two words"),
+            ("subGraph0", "Back garden"),
+            ("subGraph1", "Two words"),
         ]
     );
     assert_eq!(sub(&f, "kitchen").nodes, ["oven"]);
-    assert_eq!(sub(&f, "subGraph3").nodes, ["pond"]);
+    assert_eq!(sub(&f, "subGraph1").nodes, ["pond"]);
     assert_eq!(ids(&f), ["oven", "coat", "shed", "pond"]);
 }
 
@@ -483,9 +483,7 @@ fn nesting_direction_and_order() {
     assert_eq!(f.subgraphs[1].direction, Some(Direction::RL));
     assert_eq!(f.subgraphs[0].subgraphs, ["inner"]);
     assert_eq!(f.subgraphs[0].nodes, ["z"]);
-    let mut inner = f.subgraphs[1].nodes.clone();
-    inner.sort();
-    assert_eq!(inner, ["x", "y"]);
+    assert_eq!(f.subgraphs[1].nodes, ["x", "y"]);
     assert!(f.subgraphs[1].subgraphs.is_empty());
     assert_eq!(f.direction, Direction::LR);
 }
@@ -502,8 +500,171 @@ fn a_node_belongs_to_one_subgraph() {
     end
 ",
     );
-    assert!(sub(&f, "first").nodes.contains(&"shared".to_owned()));
+    assert_eq!(sub(&f, "first").nodes, ["shared", "a"]);
     assert_eq!(sub(&f, "second").nodes, ["b"]);
+}
+
+#[test]
+fn a_node_first_seen_outside_is_in_no_subgraph() {
+    let f = flow(
+        "flowchart TB
+    a --> b
+    subgraph group
+        b --> c
+    end
+",
+    );
+    assert_eq!(sub(&f, "group").nodes, ["c"]);
+    // The innermost subgraph open at the first appearance has it.
+    let f = flow(
+        "flowchart TB
+    subgraph outer
+        p --> q
+        subgraph inner
+            q --> r --> p
+            s
+        end
+        r --> t
+    end
+    subgraph late
+        t --> s --> u
+    end
+",
+    );
+    assert_eq!(sub(&f, "outer").nodes, ["p", "q", "t"]);
+    assert_eq!(sub(&f, "inner").nodes, ["r", "s"]);
+    assert_eq!(sub(&f, "late").nodes, ["u"]);
+    assert_eq!(sub(&f, "outer").subgraphs, ["inner"]);
+}
+
+#[test]
+fn members_are_listed_in_source_order() {
+    let f = flow(
+        "flowchart LR
+    subgraph group
+        a --> b
+        c & d --> e --> f
+        subgraph two
+            x
+        end
+        g
+        subgraph one
+            y
+        end
+    end
+",
+    );
+    assert_eq!(sub(&f, "group").nodes, ["a", "b", "c", "d", "e", "f", "g"]);
+    assert_eq!(sub(&f, "group").subgraphs, ["two", "one"]);
+}
+
+#[test]
+fn generated_ids_count_only_themselves_in_keyword_order() {
+    let f = flow(
+        "flowchart TB
+    subgraph named
+        n1
+    end
+    subgraph Not a single word
+        n2
+    end
+    subgraph also
+        n3
+    end
+    subgraph Again two words
+        n4
+    end
+",
+    );
+    let got: Vec<(&str, &str)> = f
+        .subgraphs
+        .iter()
+        .map(|s| (s.id.as_str(), s.title.as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("named", "named"),
+            ("subGraph0", "Not a single word"),
+            ("also", "also"),
+            ("subGraph1", "Again two words"),
+        ]
+    );
+    // The outer keyword comes first, so the outer one is numbered first.
+    let f = flow(
+        "flowchart TB
+    subgraph Outer box
+        subgraph Inner box
+            k
+        end
+    end
+    subgraph
+        m
+    end
+",
+    );
+    let got: Vec<(&str, &str)> = f
+        .subgraphs
+        .iter()
+        .map(|s| (s.id.as_str(), s.title.as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("subGraph0", "Outer box"),
+            ("subGraph1", "Inner box"),
+            ("subGraph2", "subGraph2"),
+        ]
+    );
+    assert_eq!(f.subgraphs[0].subgraphs, ["subGraph1"]);
+}
+
+#[test]
+fn a_quoted_word_is_the_id() {
+    let f = flow(
+        "flowchart TB\n subgraph \"Team\"\n  t1\n end\n subgraph crew [\"The crew\"]\n  t2\n end\n",
+    );
+    let got: Vec<(&str, &str)> = f
+        .subgraphs
+        .iter()
+        .map(|s| (s.id.as_str(), s.title.as_str()))
+        .collect();
+    assert_eq!(got, [("Team", "Team"), ("crew", "The crew")]);
+}
+
+#[test]
+fn a_bare_click_is_an_error() {
+    parse_error("flowchart LR\n a --> b\n click\n", 3);
+    parse_error("flowchart LR\n a --> b\n click   %% nothing\n b --> c\n", 3);
+    parse_error("flowchart LR\n a --> b; click\n", 2);
+    let f = flow("flowchart LR\n a --> b\n click a href \"https://example.org\"\n");
+    assert!(f.nodes[0].classes.is_empty());
+}
+
+#[test]
+fn mixed_link_ends() {
+    let e = only_edge("flowchart LR\n a o--> b\n");
+    assert_eq!(
+        (e.start, e.end, e.length),
+        (EdgeEnd::Circle, EdgeEnd::Arrow, 1)
+    );
+    let e = only_edge("flowchart LR\n a x--o b\n");
+    assert_eq!(
+        (e.start, e.end, e.length),
+        (EdgeEnd::Cross, EdgeEnd::Circle, 1)
+    );
+    let e = only_edge("flowchart LR\n a <-- text --x b\n");
+    assert_eq!(
+        (e.start, e.end, e.label.as_deref()),
+        (EdgeEnd::Arrow, EdgeEnd::Cross, Some("text"))
+    );
+    let e = only_edge("flowchart LR\n a <==== b\n");
+    assert_eq!(
+        (e.start, e.end, e.line, e.length),
+        (EdgeEnd::Arrow, EdgeEnd::None, EdgeLine::Thick, 2)
+    );
+    let e = only_edge(&format!("flowchart LR\n a {}> b\n", "-".repeat(14)));
+    assert_eq!(e.length, 13);
 }
 
 #[test]
@@ -648,7 +809,6 @@ fn parse_errors_name_the_first_wrong_line() {
     parse_error("flowchart TD\n classDef hot\n", 2);
     parse_error("flowchart TD\n a ==> b\n a = b\n", 3);
     parse_error("flowchart TD\n a -> b\n", 2);
-    parse_error("flowchart TD\n a <-- text --x b\n", 2);
     parse_error("flowchart TD\n a[\"open string]\n b\n", 2);
 }
 
@@ -771,6 +931,22 @@ fn a_megabyte_is_answered_in_time() {
     let wide = format!("flowchart TD\n {side} --> {side}\n");
     let e = refused(&wide);
     assert_eq!((e.kind, e.line), (ErrorKind::Unsupported, 2));
+    // Many statements on one line.
+    for piece in ["a --> b;", "a[x];", "c --> d; direction; ", "e ~~~ f;g;"] {
+        let mut line = String::from("flowchart TB\n  ");
+        while line.len() < size {
+            line.push_str(piece);
+        }
+        line.push('\n');
+        let start = Instant::now();
+        let f = flow(&line);
+        assert!(
+            start.elapsed() < Duration::from_secs(5),
+            "{piece}: {:?}",
+            start.elapsed()
+        );
+        assert!(!f.nodes.is_empty());
+    }
     // One long line.
     let long = format!("flowchart TD\n a[{}]\n", "word ".repeat(size / 5));
     assert_eq!(flow(&long).nodes.len(), 1);
