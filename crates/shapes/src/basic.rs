@@ -33,26 +33,26 @@ pub(crate) fn radius(r: Rect, style: &Style) -> f64 {
     }
 }
 
-pub(crate) fn rhombus(r: Rect) -> Vec<Part> {
+pub(crate) fn rhombus(r: Rect, style: &Style) -> Vec<Part> {
     let (w, h) = (r.width, r.height);
     let at = |px: f64, py: f64| Point::new(r.x + px, r.y + py);
-    solid(Path::polygon(
+    solid(crate::rounding::polygon(
         &[
             at(w / 2.0, 0.0),
             at(w, h / 2.0),
             at(w / 2.0, h),
             at(0.0, h / 2.0),
         ],
-        true,
+        style,
     ))
 }
 
-pub(crate) fn triangle(r: Rect) -> Vec<Part> {
+pub(crate) fn triangle(r: Rect, style: &Style) -> Vec<Part> {
     let (w, h) = (r.width, r.height);
     let at = |px: f64, py: f64| Point::new(r.x + px, r.y + py);
-    solid(Path::polygon(
+    solid(crate::rounding::polygon(
         &[at(0.0, 0.0), at(w, h / 2.0), at(0.0, h)],
-        true,
+        style,
     ))
 }
 
@@ -64,7 +64,7 @@ pub(crate) fn hexagon(r: Rect, style: &Style) -> Vec<Part> {
     } else {
         w * style.f64_or("size", 0.25).clamp(0.0, 1.0)
     };
-    solid(Path::polygon(
+    solid(crate::rounding::polygon(
         &[
             at(s, 0.0),
             at(w - s, 0.0),
@@ -73,7 +73,7 @@ pub(crate) fn hexagon(r: Rect, style: &Style) -> Vec<Part> {
             at(s, h),
             at(0.0, h / 2.0),
         ],
-        true,
+        style,
     ))
 }
 
@@ -85,8 +85,8 @@ pub(crate) fn parallelogram(r: Rect, style: &Style) -> Vec<Part> {
     } else {
         w * style.f64_or("size", 0.2).clamp(0.0, 1.0)
     };
-    solid(Path::polygon(
+    solid(crate::rounding::polygon(
         &[at(0.0, h), at(dx, 0.0), at(w, 0.0), at(w - dx, h)],
-        true,
+        style,
     ))
 }

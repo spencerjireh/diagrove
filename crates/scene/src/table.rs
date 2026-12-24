@@ -228,6 +228,7 @@ pub(crate) fn push_lines(
                 fill: None,
                 stroke: Some(stroke.clone()),
                 element: element.id.clone(),
+                ..Item::default()
             });
         }
     }
@@ -316,6 +317,7 @@ pub(crate) fn push_cell_lines(
                 ..stroke.clone()
             }),
             element: element.id.clone(),
+            ..Item::default()
         });
     }
 }

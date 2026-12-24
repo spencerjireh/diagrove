@@ -31,6 +31,8 @@ pub use containers::{swimlane_horizontal, title_size};
 pub use label_bounds::label_bounds;
 pub use named::{named_default, resolve_named};
 
+pub mod rounding;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ShapeKind {
     /// `rectangle`, and `label`, which is a rectangle that also draws the cell's
@@ -280,14 +282,7 @@ impl ShapeKind {
     /// True when `rounded=1` is honoured for this shape in this version, or has no
     /// effect on it in draw.io.
     pub fn supports_rounding(&self) -> bool {
-        !matches!(
-            self,
-            ShapeKind::Rhombus
-                | ShapeKind::Triangle
-                | ShapeKind::Hexagon
-                | ShapeKind::Parallelogram
-                | ShapeKind::Unknown(_)
-        )
+        !matches!(self, ShapeKind::Unknown(_))
     }
 
     /// True for the swimlane family, whose label sits in the title area.
@@ -393,8 +388,8 @@ pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
         }
         ShapeKind::None => return basic::rectangle(r, style),
         ShapeKind::Ellipse => return solid(Path::ellipse(r)),
-        ShapeKind::Rhombus => return basic::rhombus(r),
-        ShapeKind::Triangle => return basic::triangle(r),
+        ShapeKind::Rhombus => return basic::rhombus(r, style),
+        ShapeKind::Triangle => return basic::triangle(r, style),
         ShapeKind::Hexagon => return basic::hexagon(r, style),
         ShapeKind::Parallelogram => return basic::parallelogram(r, style),
         ShapeKind::Cylinder => return cylinder::cylinder3(r, style),

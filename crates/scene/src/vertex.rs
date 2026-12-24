@@ -140,11 +140,7 @@ pub(crate) fn part_paint(
             Some(c) => Some(Stroke {
                 color: c.with_opacity(opacity * style.f64_or("strokeOpacity", 100.0) / 100.0),
                 width,
-                dash: paint
-                    .stroke
-                    .as_ref()
-                    .map(|s| s.dash.clone())
-                    .unwrap_or_default(),
+                ..paint.stroke.clone().unwrap_or_default()
             }),
         };
         base.map(|mut s| {
@@ -220,8 +216,10 @@ pub(crate) fn push_image(
                     color: Color::rgb(0x99, 0x99, 0x99),
                     width: 1.0,
                     dash: vec![4.0, 4.0],
+                    ..Stroke::default()
                 }),
                 element: element.id.clone(),
+                ..Item::default()
             });
         }
     }

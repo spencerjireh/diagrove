@@ -32,6 +32,7 @@ pub(crate) fn probe(image: &ImageItem) -> Item {
         fill: None,
         stroke: None,
         element: image.element.clone(),
+        ..Item::default()
     }
 }
 
@@ -112,6 +113,7 @@ mod tests {
             fill: Some(color),
             stroke: None,
             element: element.into(),
+            ..Item::default()
         };
         Scene {
             bounds: Rect::new(0.0, 0.0, 40.0, 20.0),

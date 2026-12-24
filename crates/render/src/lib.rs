@@ -4,12 +4,16 @@
 //! every platform because parity results depend on it, and an SVG writer. Neither
 //! knows anything about the document model.
 
-mod images;
-
 use std::fmt::Write as _;
 
 use diagrove_geom::{Path, PathEl};
-use diagrove_scene::{Item, Scene};
+use diagrove_scene::{ImageItem, Item, LineCap, LineJoin, Scene};
+
+mod images;
+mod raster;
+mod svg_paint;
+
+use raster::{Frame, PixelRect, View};
 
 /// The rasteriser, for callers of [`paint_into`] that compose an image of their own.
 pub use tiny_skia;
@@ -100,33 +104,80 @@ pub fn to_png(scene: &Scene, options: PngOptions) -> Result<Vec<u8>, RenderError
         pixmap.fill(tiny_skia::Color::from_rgba8(r, g, b, a));
     }
 
-    let s = options.scale as f32;
-    let transform =
-        tiny_skia::Transform::from_translate(-scene.bounds.x as f32, -scene.bounds.y as f32)
-            .post_scale(s, s);
-
     let limits = Limits::new(scene, options.scale);
-    let mut next = 0;
-    for (index, item) in scene.items.iter().enumerate() {
-        for image in images::due(scene, &mut next, index) {
-            images::draw(&mut pixmap, image, transform);
-        }
-        draw_item(
-            &mut pixmap,
-            item,
-            transform,
-            &limits,
-            options.scale,
-            Parts::ALL,
-        );
-    }
-    for image in images::due(scene, &mut next, usize::MAX) {
-        images::draw(&mut pixmap, image, transform);
-    }
+    let entries: Vec<(usize, &Item)> = scene.items.iter().enumerate().collect();
+    let mut frame = Frame {
+        image: whole(&pixmap),
+        pixmap: &mut pixmap,
+        view: View {
+            origin: (scene.bounds.x, scene.bounds.y),
+            scale: options.scale,
+            pixel: (0, 0),
+        },
+        limits: &limits,
+    };
+    steps(scene, &entries, &|_| true, |step| match step {
+        Step::Items(items) => raster::draw_items(&mut frame, items),
+        Step::Image(image) => images::draw(frame.pixmap, image, frame.view.transform()),
+    });
 
     pixmap
         .encode_png()
         .map_err(|e| RenderError::Encode(e.to_string()))
+}
+
+/// One step of painting a scene: a run of path items, or an embedded image.
+enum Step<'a, 'b> {
+    Items(&'b [&'a Item]),
+    Image(&'a ImageItem),
+}
+
+/// Walks `entries` (indices into `scene.items` with their items, in paint order)
+/// and the images of the scene that `image_ok` accepts, each image before the item
+/// it precedes. A run of items is not cut where no image falls into it.
+fn steps<'a>(
+    scene: &'a Scene,
+    entries: &[(usize, &'a Item)],
+    image_ok: &dyn Fn(&ImageItem) -> bool,
+    mut step: impl FnMut(Step<'a, '_>),
+) {
+    let mut run: Vec<&'a Item> = Vec::new();
+    let mut next = 0;
+    for &(index, item) in entries {
+        for image in images::due(scene, &mut next, index) {
+            if image_ok(image) {
+                if !run.is_empty() {
+                    step(Step::Items(&run));
+                    run.clear();
+                }
+                step(Step::Image(image));
+            }
+        }
+        run.push(item);
+    }
+    if !run.is_empty() {
+        step(Step::Items(&run));
+    }
+    for image in images::due(scene, &mut next, usize::MAX) {
+        if image_ok(image) {
+            step(Step::Image(image));
+        }
+    }
+}
+
+/// The area an image of a scene can cover, in scene coordinates.
+pub fn image_bounds(image: &ImageItem) -> diagrove_geom::Rect {
+    images::bounds(image)
+}
+
+/// The pixels of `pixmap` as a rectangle.
+fn whole(pixmap: &tiny_skia::Pixmap) -> PixelRect {
+    PixelRect {
+        x0: 0,
+        y0: 0,
+        x1: pixmap.width() as i32,
+        y1: pixmap.height() as i32,
+    }
 }
 
 /// Paints the items of `scene` that `keep` accepts into `pixmap`, in paint order,
@@ -143,109 +194,31 @@ pub fn paint_into(
     if !(scale.is_finite() && scale > 0.0) {
         return Err(RenderError::BadScale);
     }
-    let s = scale as f32;
-    let transform =
-        tiny_skia::Transform::from_translate(-origin.0 as f32, -origin.1 as f32).post_scale(s, s);
     let limits = Limits::new(scene, scale);
-    let mut next = 0;
-    for (index, item) in scene.items.iter().enumerate() {
-        for image in images::due(scene, &mut next, index) {
-            if keep(&images::probe(image)) {
-                images::draw(pixmap, image, transform);
-            }
-        }
-        if keep(item) {
-            draw_item(pixmap, item, transform, &limits, scale, Parts::ALL);
-        }
-    }
-    for image in images::due(scene, &mut next, usize::MAX) {
-        if keep(&images::probe(image)) {
-            images::draw(pixmap, image, transform);
-        }
-    }
+    let entries: Vec<(usize, &Item)> = scene
+        .items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| keep(item))
+        .collect();
+    let mut frame = Frame {
+        image: whole(pixmap),
+        pixmap,
+        view: View {
+            origin,
+            scale,
+            pixel: (0, 0),
+        },
+        limits: &limits,
+    };
+    // An image is kept when the filter keeps a path standing for it.
+    let image_ok = |image: &ImageItem| keep(&images::probe(image));
+    steps(scene, &entries, &image_ok, |step| match step {
+        Step::Items(items) => raster::draw_items(&mut frame, items),
+        Step::Image(image) => images::draw(frame.pixmap, image, frame.view.transform()),
+    });
     Ok(())
 }
-
-/// Paints one display-list item. Shared by [`to_png`] and [`rasterize_region`] so
-/// that both produce the same pixels for the same transform.
-fn draw_item(
-    pixmap: &mut tiny_skia::Pixmap,
-    item: &Item,
-    transform: tiny_skia::Transform,
-    limits: &Limits,
-    scale: f64,
-    parts: Parts,
-) {
-    let Some(path) = to_skia_path(&item.path, limits) else {
-        return;
-    };
-    if let Some(fill) = item.fill.filter(|_| parts.fill) {
-        let mut paint = tiny_skia::Paint::default();
-        paint.set_color_rgba8(fill.r, fill.g, fill.b, fill.a);
-        paint.anti_alias = true;
-        pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, transform, None);
-    }
-    if let Some(stroke) = item.stroke.as_ref().filter(|_| parts.stroke) {
-        // Not `width <= 0.0`: a NaN width must be skipped too. The rasteriser
-        // also fails on absurd widths (seen at 1e38), so the width gets the same
-        // limit as coordinates; a stroke that wide covers the image either way.
-        if stroke.width.is_nan() || stroke.width <= 0.0 {
-            return;
-        }
-        let width = stroke.width.min(MAX_DEVICE_COORD / scale);
-        let mut paint = tiny_skia::Paint::default();
-        paint.set_color_rgba8(
-            stroke.color.r,
-            stroke.color.g,
-            stroke.color.b,
-            stroke.color.a,
-        );
-        paint.anti_alias = true;
-        let dash = if stroke.dash.is_empty() {
-            None
-        } else {
-            // A dash array needs an even number of entries; SVG repeats odd ones.
-            let mut pattern: Vec<f32> = stroke.dash.iter().map(|v| *v as f32).collect();
-            if pattern.len() % 2 == 1 {
-                pattern.extend_from_within(..);
-            }
-            tiny_skia::StrokeDash::new(pattern, 0.0)
-        };
-        let sk = tiny_skia::Stroke {
-            width: width as f32,
-            miter_limit: 10.0,
-            line_cap: tiny_skia::LineCap::Butt,
-            line_join: tiny_skia::LineJoin::Miter,
-            dash,
-        };
-        pixmap.stroke_path(&path, &paint, &sk, transform, None);
-    }
-}
-
-/// Which of an item's two paint operations to perform.
-#[derive(Clone, Copy)]
-struct Parts {
-    fill: bool,
-    stroke: bool,
-}
-
-impl Parts {
-    const ALL: Parts = Parts {
-        fill: true,
-        stroke: true,
-    };
-    const FILL: Parts = Parts {
-        fill: true,
-        stroke: false,
-    };
-    const STROKE: Parts = Parts {
-        fill: false,
-        stroke: true,
-    };
-}
-
-/// Largest scratch buffer, in pixels, used to draw a part of an item unclipped.
-const MAX_SCRATCH_PIXELS: i64 = 8_000_000;
 
 /// Premultiplied RGBA pixels of a rectangular part of a scene, row by row.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -272,20 +245,36 @@ impl Raster {
 }
 
 /// The area an item can paint, in scene coordinates: the path's bounds grown by the
-/// reach of its stroke (half the width, times the miter limit). `None` for an item
-/// that paints nothing.
+/// reach of its stroke (half the width, times the miter limit) and of its shadow.
+/// `None` for an item that paints nothing.
 pub fn item_bounds(item: &Item) -> Option<diagrove_geom::Rect> {
     let bounds = item.path.bounds()?;
     let reach = match &item.stroke {
-        Some(stroke) if stroke.width > 0.0 => stroke.width * 5.0 + 1.0,
+        Some(stroke) if stroke.width > 0.0 => {
+            let limit = if stroke.miter_limit.is_finite() {
+                stroke.miter_limit.clamp(1.0, 1e6)
+            } else {
+                10.0
+            };
+            stroke.width * limit.max(1.5) / 2.0 + 1.0
+        }
         _ => 1.0,
     };
-    Some(bounds.grow(reach))
-}
-
-/// The area an image of a scene can cover, in scene coordinates.
-pub fn image_bounds(image: &diagrove_scene::ImageItem) -> diagrove_geom::Rect {
-    images::bounds(image)
+    let own = bounds.grow(reach);
+    match &item.shadow {
+        Some(shadow) => {
+            // The blur reaches three standard deviations.
+            let blur = shadow.blur.max(0.0) * 3.0 + 1.0;
+            let cast = diagrove_geom::Rect::new(
+                own.x + shadow.dx - blur,
+                own.y + shadow.dy - blur,
+                own.width + 2.0 * blur,
+                own.height + 2.0 * blur,
+            );
+            Some(own.union(&cast))
+        }
+        None => Some(own),
+    }
 }
 
 /// Rasterises the part of `scene` that [`to_png`] at `scale` would put in the pixel
@@ -294,7 +283,9 @@ pub fn image_bounds(image: &diagrove_scene::ImageItem) -> diagrove_geom::Rect {
 ///
 /// `items` are indices into `scene.items`, in paint order; pass only the items that
 /// can touch the region to save time (see [`item_bounds`]). With every item passed
-/// and a region covering the image, the pixels are those of [`to_png`].
+/// and a region covering the image, the pixels are those of [`to_png`]. An item that
+/// casts a shadow is drawn together with the neighbours it casts it with, whether
+/// they were passed or not.
 pub fn rasterize_region(
     scene: &Scene,
     scale: f64,
@@ -306,13 +297,52 @@ pub fn rasterize_region(
         return None;
     }
     let mut pixmap = tiny_skia::Pixmap::new(size.0, size.1)?;
-    let s = scale as f32;
-    let transform =
-        tiny_skia::Transform::from_translate(-scene.bounds.x as f32, -scene.bounds.y as f32)
-            .post_scale(s, s)
-            .post_translate(-(origin.0 as f32), -(origin.1 as f32));
     let limits = Limits::new(scene, scale);
-    let image = pixel_size(scene, scale).ok();
+    // Hairlines and shadow groups are cut where the image ends; without a valid
+    // image size nothing is cut differently from the region itself.
+    let image = match pixel_size(scene, scale) {
+        Ok((w, h)) => PixelRect {
+            x0: -origin.0,
+            y0: -origin.1,
+            x1: (w as i32).saturating_sub(origin.0),
+            y1: (h as i32).saturating_sub(origin.1),
+        },
+        Err(_) => whole(&pixmap),
+    };
+    let all: Vec<&Item> = scene.items.iter().collect();
+    let mut wanted: Vec<(usize, &Item)> = Vec::with_capacity(items.len());
+    let mut done = 0usize;
+    for &index in items {
+        if index >= all.len() || index < done {
+            continue;
+        }
+        if all[index].shadow.is_none() {
+            wanted.push((index, all[index]));
+            done = index + 1;
+            continue;
+        }
+        // The whole run of items that cast this shadow together.
+        let mut start = index;
+        while start > done
+            && all[start - 1].shadow == all[index].shadow
+            && all[start - 1].element == all[index].element
+        {
+            start -= 1;
+        }
+        let end = raster::group_end(&all, start);
+        wanted.extend((start..end).map(|i| (i, all[i])));
+        done = end;
+    }
+    let mut frame = Frame {
+        pixmap: &mut pixmap,
+        view: View {
+            origin: (scene.bounds.x, scene.bounds.y),
+            scale,
+            pixel: origin,
+        },
+        image,
+        limits: &limits,
+    };
     // Images that reach the region are painted whether or not their neighbours in
     // paint order were passed.
     let region = diagrove_geom::Rect::new(
@@ -322,63 +352,17 @@ pub fn rasterize_region(
         f64::from(size.1) / scale,
     )
     .grow(1.0);
-    let mut next = 0;
-    let mut draw_images = |pixmap: &mut tiny_skia::Pixmap, upto: usize| {
-        for image in images::due(scene, &mut next, upto) {
-            let b = images::bounds(image);
-            let apart = b.right() < region.x
-                || region.right() < b.x
-                || b.bottom() < region.y
-                || region.bottom() < b.y;
-            if !apart {
-                images::draw(pixmap, image, transform);
-            }
-        }
+    let reaches = |image: &ImageItem| {
+        let b = images::bounds(image);
+        !(b.right() < region.x
+            || region.right() < b.x
+            || b.bottom() < region.y
+            || region.bottom() < b.y)
     };
-    for &index in items {
-        let Some(item) = scene.items.get(index) else {
-            continue;
-        };
-        draw_images(&mut pixmap, index);
-        // An item that the edge of the pixmap cuts comes out slightly differently
-        // from the same item drawn whole: the rasteriser splits curves and slanted
-        // lines where they leave the pixmap, and restarts the segments of hairlines
-        // (strokes of at most one pixel) at the cut. Such an item is drawn into a
-        // buffer large enough to hold all of it, as it would be in the whole image,
-        // on top of a copy of what the region holds so far, and the region's part is
-        // copied back. Fills and wide strokes made only of horizontal and vertical
-        // lines are not affected and are drawn directly.
-        let curved = !axis_aligned(&item.path);
-        let thin = item
-            .stroke
-            .as_ref()
-            .is_some_and(|stroke| stroke.width > 0.0 && stroke.width * scale <= 1.0);
-        let scratch = if curved || thin {
-            image.and_then(|image| scratch_rect(scene, item, scale, origin, size, image))
-        } else {
-            None
-        };
-        match scratch {
-            Some(rect) => {
-                let through = if curved { Parts::ALL } else { Parts::STROKE };
-                if !curved {
-                    draw_item(&mut pixmap, item, transform, &limits, scale, Parts::FILL);
-                }
-                draw_through_scratch(
-                    &mut pixmap,
-                    item,
-                    &limits,
-                    scene,
-                    scale,
-                    origin,
-                    rect,
-                    through,
-                );
-            }
-            None => draw_item(&mut pixmap, item, transform, &limits, scale, Parts::ALL),
-        }
-    }
-    draw_images(&mut pixmap, usize::MAX);
+    steps(scene, &wanted, &reaches, |step| match step {
+        Step::Items(items) => raster::draw_items(&mut frame, items),
+        Step::Image(image) => images::draw(frame.pixmap, image, frame.view.transform()),
+    });
     Some(Raster {
         width: size.0,
         height: size.1,
@@ -386,128 +370,16 @@ pub fn rasterize_region(
     })
 }
 
-/// True when the path consists of horizontal and vertical lines only.
-fn axis_aligned(path: &Path) -> bool {
-    let mut last = None;
-    let mut start = None;
-    for el in &path.els {
-        match *el {
-            PathEl::MoveTo(p) => {
-                last = Some(p);
-                start = Some(p);
-            }
-            PathEl::LineTo(p) => {
-                if last.is_some_and(|l| l.x != p.x && l.y != p.y) {
-                    return false;
-                }
-                last = Some(p);
-            }
-            PathEl::QuadTo(..) | PathEl::CubicTo(..) => return false,
-            PathEl::Close => {
-                if let (Some(l), Some(s)) = (last, start) {
-                    if l.x != s.x && l.y != s.y {
-                        return false;
-                    }
-                }
-                last = start;
-            }
-        }
-    }
-    true
-}
-
-/// The pixel rectangle `(x0, y0, x1, y1)`, in image coordinates, that `item` has to
-/// be drawn in to come out as in the whole image: all of the
-/// item's reach, cut to the image. `None` when the region already holds all of it
-/// (nothing is cut differently), when the item misses the region, or when the
-/// buffer would be unreasonably large.
-fn scratch_rect(
-    scene: &Scene,
-    item: &Item,
-    scale: f64,
-    origin: (i32, i32),
-    size: (u32, u32),
-    image: (u32, u32),
-) -> Option<(i64, i64, i64, i64)> {
-    let bounds = item_bounds(item)?;
-    let to_px = |v: f64, lo: f64| ((v - lo) * scale).clamp(-1e9, 1e9);
-    let x0 = (to_px(bounds.x, scene.bounds.x).floor() as i64 - 2).max(0);
-    let y0 = (to_px(bounds.y, scene.bounds.y).floor() as i64 - 2).max(0);
-    let x1 = (to_px(bounds.right(), scene.bounds.x).ceil() as i64 + 2).min(i64::from(image.0));
-    let y1 = (to_px(bounds.bottom(), scene.bounds.y).ceil() as i64 + 2).min(i64::from(image.1));
-    let (rx0, ry0) = (i64::from(origin.0), i64::from(origin.1));
-    let (rx1, ry1) = (rx0 + i64::from(size.0), ry0 + i64::from(size.1));
-    if x0 >= x1 || y0 >= y1 || x0 >= rx1 || x1 <= rx0 || y0 >= ry1 || y1 <= ry0 {
-        return None;
-    }
-    // The region may reach past the image; within the image it must hold the item.
-    let inside = x0 >= rx0.max(0)
-        && y0 >= ry0.max(0)
-        && x1 <= rx1.min(i64::from(image.0))
-        && y1 <= ry1.min(i64::from(image.1));
-    if inside || (x1 - x0) * (y1 - y0) > MAX_SCRATCH_PIXELS {
-        return None;
-    }
-    Some((x0, y0, x1, y1))
-}
-
-/// Draws `parts` of `item` into a buffer covering `rect` (image pixels) on top of
-/// the region's current pixels, then copies the overlap back into the region.
-#[allow(clippy::too_many_arguments)]
-fn draw_through_scratch(
-    pixmap: &mut tiny_skia::Pixmap,
-    item: &Item,
-    limits: &Limits,
-    scene: &Scene,
-    scale: f64,
-    origin: (i32, i32),
-    rect: (i64, i64, i64, i64),
-    parts: Parts,
-) {
-    let (x0, y0, x1, y1) = rect;
-    let Some(mut scratch) = tiny_skia::Pixmap::new((x1 - x0) as u32, (y1 - y0) as u32) else {
-        return;
-    };
-    // Overlap of the scratch buffer and the region, in image pixels.
-    let (rx0, ry0) = (i64::from(origin.0), i64::from(origin.1));
-    let ox0 = x0.max(rx0);
-    let oy0 = y0.max(ry0);
-    let ox1 = x1.min(rx0 + i64::from(pixmap.width()));
-    let oy1 = y1.min(ry0 + i64::from(pixmap.height()));
-    if ox0 >= ox1 || oy0 >= oy1 {
-        return;
-    }
-    let row = ((ox1 - ox0) * 4) as usize;
-    let region_stride = pixmap.width() as usize * 4;
-    let scratch_stride = scratch.width() as usize * 4;
-    let region_at = |y: i64| (y - ry0) as usize * region_stride + (ox0 - rx0) as usize * 4;
-    let scratch_at = |y: i64| (y - y0) as usize * scratch_stride + (ox0 - x0) as usize * 4;
-    for y in oy0..oy1 {
-        let (src, dst) = (region_at(y), scratch_at(y));
-        scratch.data_mut()[dst..dst + row].copy_from_slice(&pixmap.data()[src..src + row]);
-    }
-    let s = scale as f32;
-    let transform =
-        tiny_skia::Transform::from_translate(-scene.bounds.x as f32, -scene.bounds.y as f32)
-            .post_scale(s, s)
-            .post_translate(-(x0 as f32), -(y0 as f32));
-    draw_item(&mut scratch, item, transform, limits, scale, parts);
-    for y in oy0..oy1 {
-        let (dst, src) = (region_at(y), scratch_at(y));
-        pixmap.data_mut()[dst..dst + row].copy_from_slice(&scratch.data()[src..src + row]);
-    }
-}
-
 /// Largest distance from the image origin, in pixels, that a path coordinate may
 /// have when it reaches the rasteriser. `tiny-skia` panics while filling paths whose
 /// coordinates are near or beyond the `i32` range (seen from about 1e9), so anything
 /// further out is pulled in to this distance. The limit is far outside any image
 /// (`MAX_DIMENSION` is 16,384), so paths of ordinary files are never touched.
-const MAX_DEVICE_COORD: f64 = 1_000_000.0;
+pub(crate) const MAX_DEVICE_COORD: f64 = 1_000_000.0;
 
 /// The range of scene coordinates that maps to within [`MAX_DEVICE_COORD`] of the
 /// image.
-struct Limits {
+pub(crate) struct Limits {
     x: (f64, f64),
     y: (f64, f64),
 }
@@ -524,19 +396,24 @@ impl Limits {
     /// The point as `f32` scene coordinates, pulled in to the limits; `None` if a
     /// coordinate is not a number.
     fn point(&self, p: diagrove_geom::Point) -> Option<(f32, f32)> {
+        self.clamp(p).map(|(x, y)| (x as f32, y as f32))
+    }
+
+    /// The point pulled in to the limits; `None` if a coordinate is not a number.
+    pub(crate) fn clamp(&self, p: diagrove_geom::Point) -> Option<(f64, f64)> {
         if p.x.is_nan() || p.y.is_nan() {
             return None;
         }
         Some((
-            p.x.max(self.x.0).min(self.x.1) as f32,
-            p.y.max(self.y.0).min(self.y.1) as f32,
+            p.x.max(self.x.0).min(self.x.1),
+            p.y.max(self.y.0).min(self.y.1),
         ))
     }
 }
 
 /// Converts a path for the rasteriser. Returns `None` for an empty path and for one
 /// with a coordinate that is not a number, which is then not drawn.
-fn to_skia_path(path: &Path, limits: &Limits) -> Option<tiny_skia::Path> {
+pub(crate) fn to_skia_path(path: &Path, limits: &Limits) -> Option<tiny_skia::Path> {
     let mut pb = tiny_skia::PathBuilder::new();
     for el in &path.els {
         match *el {
@@ -615,23 +492,47 @@ fn color_attrs(name: &str, c: diagrove_style::Color) -> String {
     s
 }
 
-fn svg_item(out: &mut String, item: &Item) {
+fn svg_item(out: &mut String, item: &Item, defs: &mut svg_paint::Defs, indent: &str) {
     let d = path_data(&item.path);
     if d.is_empty() {
         return;
     }
-    let _ = write!(out, "  <path d=\"{d}\"");
-    match item.fill {
-        Some(c) => out.push_str(&color_attrs("fill", c)),
-        None => out.push_str(" fill=\"none\""),
+    let gradient = item
+        .gradient
+        .as_ref()
+        .filter(|_| item.fill.is_some())
+        .map(|g| defs.gradient(out, g));
+    let _ = write!(out, "{indent}<path d=\"{d}\"");
+    match (gradient, item.fill) {
+        (Some(id), _) => {
+            let _ = write!(out, " fill=\"url(#{id})\"");
+        }
+        (None, Some(c)) => out.push_str(&color_attrs("fill", c)),
+        (None, None) => out.push_str(" fill=\"none\""),
     }
     if let Some(stroke) = &item.stroke {
         out.push_str(&color_attrs("stroke", stroke.color));
+        let limit = if stroke.miter_limit.is_finite() {
+            stroke.miter_limit.max(1.0)
+        } else {
+            10.0
+        };
         let _ = write!(
             out,
-            " stroke-width=\"{}\" stroke-miterlimit=\"10\"",
-            num(stroke.width)
+            " stroke-width=\"{}\" stroke-miterlimit=\"{}\"",
+            num(stroke.width),
+            num(limit)
         );
+        match stroke.cap {
+            LineCap::Butt => {}
+            LineCap::Round => out.push_str(" stroke-linecap=\"round\""),
+            LineCap::Square => out.push_str(" stroke-linecap=\"square\""),
+        }
+        match stroke.join {
+            LineJoin::Miter => {}
+            LineJoin::Round => out.push_str(" stroke-linejoin=\"round\""),
+            LineJoin::Bevel => out.push_str(" stroke-linejoin=\"bevel\""),
+        }
         if !stroke.dash.is_empty() {
             let dash: Vec<String> = stroke.dash.iter().map(|v| num(*v)).collect();
             let _ = write!(out, " stroke-dasharray=\"{}\"", dash.join(" "));
@@ -640,26 +541,55 @@ fn svg_item(out: &mut String, item: &Item) {
     out.push_str("/>\n");
 }
 
-/// Writes the items of `scene` that `keep` accepts as SVG `<path>` elements, one per
-/// line, in page coordinates: the body [`to_svg`] writes. Export wraps them in a
-/// frame of its own.
-pub fn svg_items(out: &mut String, scene: &Scene, keep: &dyn Fn(&Item) -> bool) {
-    let mut next = 0;
-    for (index, item) in scene.items.iter().enumerate() {
-        for image in images::due(scene, &mut next, index) {
-            if keep(&images::probe(image)) {
-                images::svg(out, image);
+/// Writes `items` in order. A run of items that cast one shadow together (see
+/// [`diagrove_scene::Shadow`]) goes in a group with a drop-shadow filter.
+fn svg_run(out: &mut String, items: &[&Item], defs: &mut svg_paint::Defs) {
+    let mut start = 0;
+    while start < items.len() {
+        let end = raster::group_end(items, start);
+        let run = &items[start..end];
+        start = end;
+        let region = run
+            .iter()
+            .filter_map(|item| item_bounds(item))
+            .reduce(|a, b| a.union(&b));
+        match (run[0].shadow, region) {
+            (Some(shadow), Some(region)) => {
+                let id = defs.shadow(out, &shadow, region);
+                let _ = writeln!(out, "  <g filter=\"url(#{id})\">");
+                for item in run {
+                    svg_item(out, item, defs, "    ");
+                }
+                out.push_str("  </g>\n");
+            }
+            _ => {
+                for item in run {
+                    svg_item(out, item, defs, "  ");
+                }
             }
         }
-        if keep(item) {
-            svg_item(out, item);
-        }
     }
-    for image in images::due(scene, &mut next, usize::MAX) {
-        if keep(&images::probe(image)) {
-            images::svg(out, image);
-        }
-    }
+}
+
+/// Writes the items of `scene` that `keep` accepts as SVG `<path>` elements, one per
+/// line, in page coordinates: the body [`to_svg`] writes. Gradients and shadows
+/// bring a `<defs>` line of their own, and a shadow a `<g>` around what casts it.
+/// Export wraps them in a frame of its own.
+pub fn svg_items(out: &mut String, scene: &Scene, keep: &dyn Fn(&Item) -> bool) {
+    let entries: Vec<(usize, &Item)> = scene
+        .items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| keep(item))
+        .collect();
+    let mut defs = svg_paint::Defs::default();
+    let mut text = String::new();
+    let image_ok = |image: &ImageItem| keep(&images::probe(image));
+    steps(scene, &entries, &image_ok, |step| match step {
+        Step::Items(items) => svg_run(&mut text, items, &mut defs),
+        Step::Image(image) => images::svg(&mut text, image),
+    });
+    out.push_str(&text);
 }
 
 /// A number as the SVG writer prints it: shortest form, no trailing zeros.
@@ -701,8 +631,10 @@ mod tests {
                     color: Color::BLACK,
                     width: 1.0,
                     dash: vec![3.0, 3.0],
+                    ..Stroke::default()
                 }),
                 element: "a".into(),
+                ..Item::default()
             }],
             notes: Vec::new(),
             label_items: Vec::new(),
@@ -793,8 +725,10 @@ mod tests {
                             color: Color::BLACK,
                             width: 2.0,
                             dash: Vec::new(),
+                            ..Stroke::default()
                         }),
                         element: "far".into(),
+                        ..Item::default()
                     });
                     for scale in [1.0, 0.25, 3.0] {
                         let png = to_png(
@@ -824,6 +758,7 @@ mod tests {
             fill: Some(Color::rgb(0, 0, 255)),
             stroke: None,
             element: "nan".into(),
+            ..Item::default()
         });
         assert_eq!(to_png(&s, PngOptions::default()).unwrap(), plain);
     }
@@ -839,6 +774,7 @@ mod tests {
                 fill: Some(Color::rgb(0, 0, 255)),
                 stroke: None,
                 element: "wide".into(),
+                ..Item::default()
             });
             to_png(&s, PngOptions::default()).unwrap()
         };
@@ -865,6 +801,7 @@ mod tests {
                     color: Color::BLACK,
                     width,
                     dash: vec![dash, 3.0, dash],
+                    ..Stroke::default()
                 });
                 let _ = to_png(&s, PngOptions::default());
                 let _ = to_svg(&s);
@@ -879,6 +816,139 @@ mod tests {
         assert!(svg.contains("d=\"M 15 15 L 45 15 L 45 25 L 15 25 Z\""));
         assert!(svg.contains("fill=\"#ff0000\""));
         assert!(svg.contains("stroke-dasharray=\"3 3\""));
+    }
+
+    fn painted_scene() -> Scene {
+        use diagrove_geom::{Affine, Point};
+        use diagrove_scene::{Gradient, GradientKind, Shadow};
+        use diagrove_style::Color;
+        let shadow = Some(Shadow {
+            dx: 2.0,
+            dy: 3.0,
+            blur: 2.0,
+            color: Color::BLACK.with_opacity(0.25),
+        });
+        let rect = Rect::new(20.25, 20.5, 60.0, 30.0);
+        let mut turned = Path::ellipse(Rect::new(100.0, 20.0, 50.0, 30.0));
+        turned = turned.transformed(&Affine::rotate_around(30.0, Point::new(125.0, 35.0)));
+        Scene {
+            bounds: Rect::new(10.0, 10.0, 170.0, 60.0),
+            items: vec![
+                Item {
+                    path: Path::rounded_rect(rect, 8.0),
+                    fill: Some(Color::rgb(255, 255, 255)),
+                    stroke: Some(Stroke {
+                        color: Color::BLACK,
+                        width: 2.0,
+                        ..Stroke::default()
+                    }),
+                    element: "a".into(),
+                    gradient: Some(Gradient {
+                        kind: GradientKind::Linear {
+                            from: Point::new(0.0, 0.0),
+                            to: Point::new(0.0, 1.0),
+                        },
+                        start: Color::rgb(255, 255, 255),
+                        end: Color::rgb(0, 0, 255),
+                        unit_to_page: Affine::scale(rect.width, rect.height)
+                            .then(&Affine::translate(rect.x, rect.y)),
+                    }),
+                    shadow,
+                    ..Item::default()
+                },
+                Item {
+                    path: turned,
+                    fill: Some(Color::rgb(255, 0, 0)),
+                    element: "b".into(),
+                    gradient: Some(Gradient {
+                        kind: GradientKind::Radial,
+                        start: Color::rgb(255, 0, 0).with_opacity(0.5),
+                        end: Color::rgb(0, 255, 0),
+                        unit_to_page: Affine::scale(50.0, 30.0)
+                            .then(&Affine::translate(100.0, 20.0))
+                            .then(&Affine::rotate_around(30.0, Point::new(125.0, 35.0))),
+                    }),
+                    shadow,
+                    ..Item::default()
+                },
+            ],
+            ..Scene::default()
+        }
+    }
+
+    fn pixel(png: &[u8], x: u32, y: u32) -> [u8; 4] {
+        let pixmap = tiny_skia::Pixmap::decode_png(png).unwrap();
+        let p = pixmap.pixel(x, y).unwrap().demultiply();
+        [p.red(), p.green(), p.blue(), p.alpha()]
+    }
+
+    #[test]
+    fn gradients_and_shadows_are_painted() {
+        let png = to_png(&painted_scene(), PngOptions::default()).unwrap();
+        // The linear gradient runs from white at the top to blue at the bottom.
+        let top = pixel(&png, 40, 14);
+        let bottom = pixel(&png, 40, 37);
+        assert!(top[0] > 200 && top[2] == 255, "{top:?}");
+        assert!(bottom[0] < 60 && bottom[2] == 255, "{bottom:?}");
+        // The shadow falls to the lower right, outside the stroke, and is faint.
+        let cast = pixel(&png, 40, 44);
+        assert_eq!(&cast[..3], &[0, 0, 0]);
+        assert!(cast[3] > 20 && cast[3] < 80, "{cast:?}");
+        // Nothing is cast above the shape.
+        assert_eq!(pixel(&png, 40, 5)[3], 0);
+    }
+
+    #[test]
+    fn a_region_of_a_painted_scene_equals_the_whole() {
+        let scene = painted_scene();
+        let every: Vec<usize> = (0..scene.items.len()).collect();
+        for scale in [1.0, 0.6, 1.7] {
+            let options = PngOptions {
+                scale,
+                background: None,
+            };
+            let whole = tiny_skia::Pixmap::decode_png(&to_png(&scene, options).unwrap()).unwrap();
+            let (w, h) = (whole.width(), whole.height());
+            for (x, y, tw, th) in [(0, 0, 64, 64), (37, 11, 50, 40), (w - 30, h - 25, 30, 25)] {
+                let part = rasterize_region(&scene, scale, (x as i32, y as i32), (tw, th), &every)
+                    .unwrap();
+                for py in 0..th.min(h - y) {
+                    for px in 0..tw.min(w - x) {
+                        let at = ((py * tw + px) * 4) as usize;
+                        let want = whole.pixel(x + px, y + py).unwrap();
+                        assert_eq!(
+                            &part.data[at..at + 4],
+                            &[want.red(), want.green(), want.blue(), want.alpha()],
+                            "scale {scale}, tile at {x},{y}, pixel {px},{py}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn svg_writes_gradients_shadows_and_stroke_attributes() {
+        let mut painted = painted_scene();
+        if let Some(stroke) = &mut painted.items[0].stroke {
+            stroke.cap = LineCap::Round;
+            stroke.join = LineJoin::Bevel;
+            stroke.miter_limit = 4.0;
+        }
+        let svg = to_svg(&painted);
+        assert_eq!(svg.matches("<linearGradient").count(), 1);
+        assert_eq!(svg.matches("<radialGradient").count(), 1);
+        assert_eq!(svg.matches("fill=\"url(#g").count(), 2);
+        // The two elements cast the same shadow, each in a group of its own.
+        assert_eq!(svg.matches("<g filter=\"url(#s").count(), 2);
+        assert_eq!(svg.matches("</g>").count(), 2);
+        assert!(svg.contains("stroke-linecap=\"round\""));
+        assert!(svg.contains("stroke-linejoin=\"bevel\""));
+        assert!(svg.contains("stroke-miterlimit=\"4\""));
+        // A plain scene is written as before.
+        let plain = to_svg(&scene());
+        assert!(!plain.contains("<defs>") && !plain.contains("<g "));
+        assert!(plain.contains("stroke-miterlimit=\"10\""));
     }
 
     #[test]

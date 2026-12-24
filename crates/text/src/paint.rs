@@ -541,14 +541,14 @@ impl Painter<'_> {
                     ListStyle::Square => self.fill_rect(rect, style.color),
                     ListStyle::Circle => {
                         // A one pixel stroke centred on the box's ellipse.
-                        let mut path = Path::ellipse(rect.grow(0.5));
-                        let inner = Path::ellipse(rect.grow(-0.5));
+                        let mut path = Path::ellipse_arcs(rect.grow(0.5));
+                        let inner = Path::ellipse_arcs(rect.grow(-0.5));
                         // The inner contour is reversed so the ring fills under
                         // either fill rule.
                         path.extend(&reversed_ellipse(&inner));
                         self.fill_path(path, style.color);
                     }
-                    _ => self.fill_path(Path::ellipse(rect), style.color),
+                    _ => self.fill_path(Path::ellipse_arcs(rect), style.color),
                 }
             }
             Marker::Text(text) => {
