@@ -23,7 +23,7 @@ use std::sync::Mutex;
 use tokio::sync::{mpsc, oneshot};
 
 pub(crate) use actor::Msg;
-pub use actor::{PutOutcome, PutRequest};
+pub use actor::{BatchRequest, LivePages, LiveRead, PutOutcome, PutRequest};
 
 /// The WebSocket subprotocol.
 pub const PROTOCOL: &str = "diagrove-sync.1";
@@ -195,7 +195,7 @@ impl Hub {
     }
 }
 
-fn fail(f: actor::Fail) -> ApiError {
+pub(crate) fn fail(f: actor::Fail) -> ApiError {
     match f {
         actor::Fail::NotFound => ApiError::not_found(),
         actor::Fail::Busy => ApiError::busy(BUSY_RETRY),
@@ -247,6 +247,34 @@ pub async fn put(state: &AppState, id: &str, req: PutRequest) -> ApiResult<PutOu
     {
         Some(Ok(o)) => Ok(o),
         Some(Err(f)) => Err(fail(f)),
+        None => Err(ApiError::busy(BUSY_RETRY)),
+    }
+}
+
+/// The live document and its `<state>`, without sealing (09 "Live state").
+pub async fn read(state: &AppState, id: &str) -> ApiResult<LiveRead> {
+    match state
+        .sync
+        .call(state, id, |reply| Msg::Read { reply })
+        .await
+    {
+        Some(Ok(r)) => Ok(r),
+        Some(Err(f)) => Err(fail(f)),
+        None => Err(ApiError::busy(BUSY_RETRY)),
+    }
+}
+
+/// An agent batch on the live document (09 "Batch"); the answer is the route's body.
+pub async fn batch(state: &AppState, id: &str, req: BatchRequest) -> ApiResult<Value> {
+    match state
+        .sync
+        .call(state, id, |reply| Msg::Batch {
+            req: Box::new(req.clone()),
+            reply,
+        })
+        .await
+    {
+        Some(r) => r,
         None => Err(ApiError::busy(BUSY_RETRY)),
     }
 }

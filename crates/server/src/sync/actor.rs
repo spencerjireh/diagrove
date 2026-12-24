@@ -9,6 +9,7 @@ use super::{ConnInfo, Who};
 use crate::auth::{Principal, Via, ABSOLUTE_EXPIRY_DAYS, IDLE_EXPIRY_DAYS};
 use crate::body::CONTENT_MAX;
 use crate::documents::level;
+use crate::error::ApiError;
 use crate::AppState;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
@@ -16,6 +17,7 @@ use diagrove_replica::{Limits, LiveDoc, Refusal, SCHEMA_VERSION};
 use diagrove_store::{Append, Seal, SyncStorage, Time};
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
+use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
 
@@ -32,6 +34,9 @@ const TICK: Duration = Duration::from_millis(50);
 /// apart leaves room for delivery to bunch a few messages without a reader seeing
 /// more than 10 in a second.
 const PRESENCE_EVERY: Duration = Duration::from_millis(150);
+/// An agent that writes through the batch route stays listed this long after its
+/// last batch (09 "Presence and attribution"), on the server's clock.
+const AGENT_LINGER: time::Duration = time::Duration::seconds(30);
 
 const COLOURS: [&str; 12] = [
     "#d1495b", "#edae49", "#00798c", "#30638e", "#6a4c93", "#2a9d8f", "#e76f51", "#8ab17d",
@@ -66,6 +71,35 @@ pub struct PutRequest {
 pub enum PutOutcome {
     Saved(i64),
     Stale(i64),
+}
+
+/// A batch of the agent API (`POST /api/documents/{id}/ops`).
+#[derive(Clone)]
+pub struct BatchRequest {
+    pub batch: crate::agent::batch::Batch,
+    pub principal: Principal,
+}
+
+/// The live document as the agent routes read it (09 "Live state").
+#[derive(Clone)]
+pub struct LiveRead {
+    pub pages: Arc<LivePages>,
+    pub state: String,
+}
+
+/// The plain document and the keys of its pages, in page order.
+pub struct LivePages {
+    pub document: diagrove_model::Document,
+    pub keys: Vec<String>,
+}
+
+impl LivePages {
+    fn of(replica: &diagrove_replica::Replica) -> Arc<LivePages> {
+        Arc::new(LivePages {
+            document: replica.document().clone(),
+            keys: replica.page_keys().map(str::to_owned).collect(),
+        })
+    }
 }
 
 type Reply<T> = oneshot::Sender<Result<T, Fail>>;
@@ -103,6 +137,15 @@ pub(crate) enum Msg {
     Presence {
         sid: u64,
         fields: serde_json::Map<String, Value>,
+    },
+    /// The live document, without sealing (09 "Live state").
+    Read {
+        reply: Reply<LiveRead>,
+    },
+    /// An agent batch (09 "Batch").
+    Batch {
+        req: Box<BatchRequest>,
+        reply: oneshot::Sender<Result<Value, ApiError>>,
     },
     Recheck {
         reply: oneshot::Sender<()>,
@@ -173,6 +216,16 @@ fn colour(id: &str) -> &'static str {
     COLOURS[usize::from(Sha256::digest(id.as_bytes())[0]) % COLOURS.len()]
 }
 
+/// A token listed as a participant because it wrote through the batch route.
+struct Agent {
+    session: String,
+    principal: Principal,
+    role: String,
+    presence: Value,
+    /// When it leaves unless it writes again.
+    until: Time,
+}
+
 struct Actor {
     state: AppState,
     id: String,
@@ -194,6 +247,10 @@ struct Actor {
     /// Read-only for everyone: `quota_exceeded` or `too_large`.
     doc_readonly: Option<&'static str>,
     conns: HashMap<u64, Conn>,
+    /// Agents of the batch route, by token id.
+    agents: HashMap<String, Agent>,
+    /// The plain document at `log_seq`, kept between reads.
+    plain: Option<(i64, Arc<LivePages>)>,
     idle_since: Option<Time>,
     stopped: bool,
 }
@@ -266,6 +323,12 @@ fn refuse(m: Msg, f: &Fail) {
         }
         Msg::Storage { reply } | Msg::Compact { reply } => {
             let _ = reply.send(Err(again()));
+        }
+        Msg::Read { reply } => {
+            let _ = reply.send(Err(again()));
+        }
+        Msg::Batch { reply, .. } => {
+            let _ = reply.send(Err(super::fail(again())));
         }
         Msg::Recheck { reply } | Msg::Shutdown { reply } => {
             let _ = reply.send(());
@@ -414,6 +477,8 @@ impl Actor {
             authors,
             doc_readonly: None,
             conns: HashMap::new(),
+            agents: HashMap::new(),
+            plain: None,
             idle_since: Some(now),
             stopped: false,
         };
@@ -460,6 +525,13 @@ impl Actor {
                 let _ = reply.send(r);
             }
             Msg::Presence { sid, fields } => self.presence(sid, fields),
+            Msg::Read { reply } => {
+                let _ = reply.send(Ok(self.read()));
+            }
+            Msg::Batch { req, reply } => {
+                let r = self.batch(*req).await;
+                let _ = reply.send(r);
+            }
             Msg::Recheck { reply } => {
                 self.recheck(None).await;
                 self.update_readonly().await;
@@ -660,6 +732,7 @@ impl Actor {
             .values()
             .map(Self::participant)
             .filter(|v| !v.is_null())
+            .chain(self.agents.values().map(Self::agent_participant))
             .collect();
         let l = limits();
         let welcome = json!({
@@ -698,6 +771,220 @@ impl Actor {
             self.others(sid, &json!({"type": "join", "participant": joined}));
         }
         Ok(())
+    }
+
+    fn agent_participant(a: &Agent) -> Value {
+        let p = &a.principal;
+        let token = p.token();
+        json!({
+            "session": a.session,
+            "kind": "agent",
+            "user": {"id": p.user.id, "name": p.user.name},
+            "token": token.map(|t| json!({"id": t.id, "name": t.name})),
+            "colour": colour(token.map_or(&p.user.id, |t| &t.id)),
+            "role": a.role,
+            "presence": a.presence,
+        })
+    }
+
+    fn everyone(&self, v: &Value) {
+        for c in self.conns.values() {
+            c.out.json(v);
+        }
+    }
+
+    /// Lists the token of a batch as a participant (09 "Presence and attribution"):
+    /// `join` on its first batch, its `presence` with the selection of what the batch
+    /// changed, and `leave` 30 s after its last.
+    fn agent_wrote(&mut self, p: &Principal, role: &str, selection: Option<(String, Vec<String>)>) {
+        let Some(token) = p.token_id() else {
+            return;
+        };
+        let until = self.state.clock.now() + AGENT_LINGER;
+        let presence = json!({
+            "selection": selection.map(|(page, ids)| json!({"page": page, "ids": ids})),
+        });
+        let joined = if let Some(a) = self.agents.get_mut(token) {
+            a.until = until;
+            a.presence = presence;
+            a.principal = p.clone();
+            a.role = role.to_owned();
+            None
+        } else {
+            let a = Agent {
+                session: crate::crypto::random_b64(12),
+                principal: p.clone(),
+                role: role.to_owned(),
+                presence,
+                until,
+            };
+            let v = Self::agent_participant(&a);
+            self.agents.insert(token.to_owned(), a);
+            Some(v)
+        };
+        let a = &self.agents[token];
+        match joined {
+            // The participant entry carries the presence.
+            Some(v) => self.everyone(&json!({"type": "join", "participant": v})),
+            None => self.everyone(
+                &json!({"type": "presence", "session": a.session, "presence": a.presence}),
+            ),
+        }
+    }
+
+    /// Agents whose 30 s passed leave.
+    fn agents_leave(&mut self, now: Time) {
+        let gone: Vec<String> = self
+            .agents
+            .iter()
+            .filter(|(_, a)| a.until <= now)
+            .map(|(k, _)| k.clone())
+            .collect();
+        for k in gone {
+            if let Some(a) = self.agents.remove(&k) {
+                self.everyone(&json!({"type": "leave", "session": a.session}));
+            }
+        }
+    }
+
+    /// The opaque `<state>` of the agent routes: it changes with every accepted
+    /// update and is equal for equal live states of the document.
+    fn state_tag(&self) -> String {
+        format!("s{}", self.log_seq)
+    }
+
+    fn read(&mut self) -> LiveRead {
+        let pages = match &self.plain {
+            Some((seq, d)) if *seq == self.log_seq => d.clone(),
+            _ => {
+                let d = LivePages::of(&self.live.replica(0));
+                self.plain = Some((self.log_seq, d.clone()));
+                d
+            }
+        };
+        LiveRead {
+            pages,
+            state: self.state_tag(),
+        }
+    }
+
+    /// An agent batch (09 "Batch"): the operations applied to a copy of the live
+    /// state under a fresh peer issued to the caller, checked like any update (V1 to
+    /// V7), stored, imported and broadcast as one update.
+    async fn batch(&mut self, req: BatchRequest) -> Result<Value, ApiError> {
+        let p = &req.principal;
+        // The caller's role now: the route checked it before the request queued.
+        let role = match crate::documents::access(&self.state, p, &self.id).await {
+            Ok(a) if a.level() >= 2 => a.role,
+            Ok(_) => return Err(ApiError::forbidden("your role does not allow editing")),
+            Err(e) => return Err(e),
+        };
+        self.update_readonly().await;
+        if let Some(r) = self.doc_readonly {
+            return Err(ApiError::forbidden(format!(
+                "the document is read-only for everyone ({r})"
+            )));
+        }
+        if req
+            .batch
+            .if_state
+            .as_ref()
+            .is_some_and(|s| *s != self.state_tag())
+        {
+            return Err(ApiError::conflict("the document changed since that state")
+                .with(json!({"state": self.state_tag()})));
+        }
+        let peer = issue_peer(
+            &self.state,
+            &self.id,
+            Some(&p.user.id),
+            p.token_id(),
+            "save",
+        )
+        .await
+        .map_err(super::fail)?;
+        let before = self.live.version();
+        let mut replica = self.live.replica(peer);
+        let applied = crate::agent::batch::run(&mut replica, req.batch.ops)?;
+        if replica.version() == before {
+            // Nothing was written: no log row, no broadcast, the same state.
+            return Ok(applied.json(&self.state_tag()));
+        }
+        let update = replica.updates_since(&before).map_err(|e| {
+            tracing::error!(error = %e, "exporting a batch");
+            ApiError::internal()
+        })?;
+        let l = limits();
+        let state_bytes = self.state_bytes();
+        let added = match self.live.check(&update, peer, &l, state_bytes) {
+            Ok(c) => c.added,
+            Err(Refusal::TooLarge(m)) => return Err(ApiError::too_large(m)),
+            // Text sizes are limits of 08 "Limits" too.
+            Err(r @ Refusal::Invalid { rule: "V6", .. }) => {
+                return Err(ApiError::too_large(r.to_string()))
+            }
+            Err(r) => {
+                tracing::error!(refusal = %r, "a batch made an update the validator refuses");
+                return Err(ApiError::invalid(r.to_string()));
+            }
+        };
+        if !added {
+            // Nothing changed: no log row, no broadcast, the same state.
+            return Ok(applied.json(&self.state_tag()));
+        }
+        // A result that would make the document read-only at its next seal (08
+        // "Limits": the sealed text over the save cap, the owner over the quota).
+        let text = diagrove_compat_drawio::export(replica.document());
+        if text.len() > CONTENT_MAX {
+            return Err(ApiError::too_large(format!(
+                "the document would be {} bytes as .drawio text, over {CONTENT_MAX}",
+                text.len()
+            )));
+        }
+        let keep = self.state.config.history_versions;
+        let freed = self.state.store.history_trim_bytes(&self.id, keep).await?;
+        let usage = self.state.store.usage(&self.owner_id).await?;
+        if usage.bytes + (text.len() as i64 - freed).max(0) > self.state.config.quota_bytes {
+            return Err(ApiError::quota("storage quota exceeded"));
+        }
+        let log_seq = self.log_seq + 1;
+        let now = self.state.clock.now();
+        self.state
+            .store
+            .append_update(Append {
+                document_id: &self.id,
+                log_seq,
+                bytes: &update,
+                peer,
+                user_id: Some(&p.user.id),
+                token_id: p.token_id(),
+                now,
+            })
+            .await?;
+        if let Err(e) = self.live.accept(&update) {
+            tracing::error!(error = %e, "importing a batch");
+        }
+        self.log_seq = log_seq;
+        self.log_rows += 1;
+        self.log_bytes += update.len() as i64;
+        self.authors
+            .insert((Some(p.user.id.clone()), p.token_id().map(str::to_owned)));
+        self.first_unsealed.get_or_insert(now);
+        if self.conns.is_empty() {
+            // With no socket open the task stays until the checkpoint has sealed this
+            // edit (08 "Version history": `auto`), then stops as an idle one does.
+            self.idle_since = Some(now);
+        }
+        self.plain = Some((log_seq, LivePages::of(&replica)));
+        self.broadcast(None, log_seq, &update);
+        let answer = applied.json(&self.state_tag());
+        self.agent_wrote(p, &role, applied.selection);
+        if self.log_rows >= COMPACT_ROWS || self.log_bytes >= COMPACT_BYTES {
+            if let Err(f) = self.compact().await {
+                tracing::error!(?f, "compaction");
+            }
+        }
+        Ok(answer)
     }
 
     /// Sends `v` to every socket but `sid`.
@@ -1014,6 +1301,7 @@ impl Actor {
     /// Rules on the server's clock: expiry deadlines, the checkpoint, the idle trim.
     async fn time_rules(&mut self) {
         let now = self.state.clock.now();
+        self.agents_leave(now);
         if self
             .conns
             .values()

@@ -45,7 +45,7 @@ listed under "State of the partly done items". Readiness thresholds are still to
 | M1 | Viewer parity | Read-only `.drawio` renderer, measured against draw.io | In progress |
 | M2 | Editor | Single-user editing with lossless `.drawio` export | Not started |
 | M3 | Collaboration | Server, accounts, real-time co-editing, version history | In progress: accounts first |
-| M4 | Agent API | HTTP API and MCP server | Not started |
+| M4 | Agent API | HTTP API and MCP server | In progress: server built, layout and judge open |
 | M5 | Mermaid | Rust Mermaid port and live blocks | Not started |
 | M6 | Excalidraw | Import and best-effort export | Not started |
 | M7 | Release | Packaging, docs, legal review, public release | Not started |
@@ -224,12 +224,12 @@ in a document a person has open.
 
 - [x] M4-1 API tokens and scopes (built with accounts, M3-16)
 - [x] M4-0 Contract: 09 "Agent API contract" (2026-12-24)
-- [ ] M4-2 HTTP API: pages, export; documents and import of `.drawio` are the 08 routes
-- [ ] M4-3 Read forms: outline 1, elements, image
-- [ ] M4-4 Edit operations and atomic batch on the live document
+- [x] M4-2 HTTP API: pages, export; documents and import of `.drawio` are the 08 routes
+- [x] M4-3 Read forms: outline 1, elements, image
+- [x] M4-4 Edit operations and atomic batch on the live document (`Layout` is wired to `diagrove_layout::plan`, which refuses until M4-5)
 - [ ] M4-5 Auto-layout operation: crate `layout` (layered, tree, grid) (AG2)
-- [ ] M4-6 MCP server over the same operations (`/mcp`, streamable HTTP)
-- [ ] M4-7 Agent presence and attribution in history
+- [x] M4-6 MCP server over the same operations (`/mcp`, streamable HTTP)
+- [x] M4-7 Agent presence and attribution in history
 - [ ] M4-8 Evaluate the outline format with real agents (AG3); needs a model API key
 - [ ] M4-9 Independent judge `agentjudge` (12-evals A2, A3)
 
@@ -375,6 +375,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | M4-2, M4-3, M4-4, M4-6, M4-7: the server side of the agent API (09 "Agent API contract"), in `crates/server/src/agent` and the document task. Live reads without sealing (pages, `outline 1`, elements, PNG and SVG pictures, export) with `X-Diagrove-State`; `POST /api/documents/{id}/ops` applies a batch atomically as one update from a peer issued to the caller, validated, stored before the answer and broadcast; refusal codes, `if_state`, limits, the save bucket and an audit row (`ops_applied`); a token that writes is listed in presence as an agent until 30 s after its last batch, and the sealed version names it; `/mcp` (streamable HTTP, revision 2025-06-18, stateless, bearer token only) offers the eight tools. `Layout` operations call `diagrove_layout::plan`, which refuses until M4-5 lands. Found on the way: `SetLabel` searches for the smallest text edit in time quadratic in the difference, so a megabyte label held the document's task for minutes; the batch route now writes a long label as one splice of the part that differs (the same fix is owed where a whole-document save or a restore writes a long label, `crates/replica/src/diff.rs`). Points the contract leaves open are listed in the pull request. |
 | 2026-12-24 | Viewer round merged (#16 judging files: 247 new pages in five folders; #17 edges; #18 paint; #20 shapes, perimeters, containers, images). Owner's merge check on each PR combined with main: no judging page regressed, known failures only, round trip 150 / 150, edits 286 / 286. Found on the way and fixed in #19: the sync validator refused an honest update that wrote a negative width or height, which a `.drawio` file may carry (08 V2, eighth amendment). M4 contract written (09). Follow-ups: `scripts/reference/render.sh` names its compose project `diagrove-reference` while the running containers are `tessera-reference-*`, so sessions bypassed the script; the server test `export_streams_and_is_rate_limited` failed once under load and passed alone (timing); the tile test in `crates/app` was loosened at scale 1 (thin curves differ slightly by tile offset, a renderer fix is owed); two copies of the rounded-polygon port (`shapes/rounding.rs`, `shapes/canvas.rs`) should be folded into one. |
 | 2026-12-24 | M1-9 paint (part of EV-17): gradient fills (linear in four directions, radial), cell shadows with draw.io's offset, blur, colour and bounding box, rounded polygon corners, glass, `linecap` / `linejoin` / `miterlimit`, stroke width and dash scaling rules, CSS colour forms, in the PNG and SVG backends. New modules `scene/paint.rs`, `render/raster.rs`, `render/svg_paint.rs`, `shapes/rounding.rs`, `style/css.rs`; `Item` and `Stroke` gained fields and `Default`. Ellipses and rounded corners are cut as the reference rasteriser cuts them. On main at 7387c04: unit 260 / 271 (was 243 / 252), feature 7 / 8 (was 5), judge shapes 23 / 61 (was 19), judge paint 8 / 43 (was 3). An exact-coverage rasteriser was tried and dropped: it scored worse than supersampling. |
 | 2026-12-24 | Viewer edges (M1-18, M1-20, M1-21, M1-33): the full arrowhead set, curved and bezier edges, line jumps, the edge shapes other than the connector, edge label position along and across the route, label cells attached to edges, plain-text edge labels placed as draw.io's SVG text, edges that end on edges. 104 unit corpus files added. |

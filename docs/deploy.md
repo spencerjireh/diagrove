@@ -107,6 +107,30 @@ default of each `DIAGROVE_*` key, including rate limits, S3 and Valkey, are in
 - Never set `DIAGROVE_TEST_CLOCK` on a deployment; the server refuses it unless the
   public URL is on localhost.
 
+## Agents: the HTTP API and MCP
+
+An agent works on documents with an agent token, which a signed-in person creates on
+the tokens page (scope `read` or `edit`, all of their documents or chosen ones). The
+routes are in `docs/specs/09-agent-api.md` ("Agent API contract"); nothing needs to be
+switched on.
+
+- HTTP: send `Authorization: Bearer <token>`. `GET /api/documents/{id}/pages`,
+  `.../pages/{page}/outline`, `.../elements` and `.../image` read the live document;
+  `POST /api/documents/{id}/ops` applies a batch of operations atomically; `GET
+  /api/documents/{id}/export` downloads it as `.drawio`, SVG or PNG.
+- MCP: point an MCP client at `https://<host>/mcp` (streamable HTTP, protocol revision
+  2025-06-18) with the same bearer token. The endpoint is stateless: it issues no
+  session id and answers every `POST` with one JSON response, so it needs no sticky
+  routing and no long-lived connection through a proxy. It offers eight tools
+  (`list_documents`, `create_document`, `list_pages`, `read_outline`, `read_elements`,
+  `view_page`, `apply_operations`, `export_document`).
+
+Each batch counts as one save in `DIAGROVE_RATE_SAVE`, and every request with a token
+in `DIAGROVE_RATE_TOKEN`. A request body for a batch may be up to 4 MiB (5 MiB through
+`/mcp`): a proxy in front of the server must allow that. Edits made with a token show
+up live for people who have the document open, with the token listed as an agent, and
+in version history under the token's name.
+
 ## Behind a reverse proxy or Cloudflare
 
 Delete `docker-compose.override.yml` (or bind it to an address only the proxy can

@@ -3,6 +3,7 @@
 
 pub mod account;
 pub mod admin;
+pub mod agent;
 pub mod audit;
 pub mod auth;
 pub mod body;
@@ -311,7 +312,7 @@ async fn edge(State(state): State<AppState>, req: Request, next: Next) -> Respon
     let started = std::time::Instant::now();
     let method = req.method().clone();
     let path = req.uri().path().to_string();
-    let api = path.starts_with("/api/") || path.starts_with("/auth/");
+    let api = path.starts_with("/api/") || path.starts_with("/auth/") || path == "/mcp";
     // The test routes are the judge's, not a client's: no per-IP limit on them.
     let limited = api && !path.starts_with("/api/test/");
     let (parts, body) = req.into_parts();
@@ -371,7 +372,7 @@ async fn edge(State(state): State<AppState>, req: Request, next: Next) -> Respon
 }
 
 pub fn router(state: AppState) -> Router {
-    use crate::{account as a, admin as ad, documents as d, signin as s};
+    use crate::{account as a, admin as ad, agent as ag, documents as d, signin as s};
     let mut api = Router::new()
         .route("/api/me", get(a::me).delete(a::delete_me))
         .route("/api/me/export", post(a::export))
@@ -394,6 +395,21 @@ pub fn router(state: AppState) -> Router {
             "/api/documents/{id}/versions/{version}/restore",
             post(history::restore),
         )
+        .route("/api/documents/{id}/pages", get(ag::pages_route))
+        .route(
+            "/api/documents/{id}/pages/{page}/outline",
+            get(ag::outline_route),
+        )
+        .route(
+            "/api/documents/{id}/pages/{page}/elements",
+            get(ag::elements_route),
+        )
+        .route(
+            "/api/documents/{id}/pages/{page}/image",
+            get(ag::image_route),
+        )
+        .route("/api/documents/{id}/export", get(ag::export_route))
+        .route("/api/documents/{id}/ops", post(ag::ops_route))
         .route("/api/links/{link}/sync", get(sync::link_sync))
         .route("/api/documents/{id}/images", post(d::upload_image))
         .route(
@@ -453,6 +469,12 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/{provider}/callback", get(s::callback))
         .route("/auth/{provider}/link/start", post(s::link_start))
         .route("/s/{link}", get(d::share_page))
+        .route(
+            "/mcp",
+            post(ag::mcp::post)
+                .get(ag::mcp::other)
+                .delete(ag::mcp::other),
+        )
         .route("/healthz", get(healthz))
         .route("/version.json", get(version))
         .fallback_service(serve)

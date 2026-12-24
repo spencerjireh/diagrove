@@ -209,6 +209,37 @@ pub fn edge_route(page: &Page, id: &str) -> Option<Vec<Point>> {
     builder.route_of(element)
 }
 
+/// The box of a shape in page coordinates, from its own geometry and that of its
+/// ancestors (relative geometry and cells on an edge included), whether or not it is
+/// drawn. `None` for anything but a shape and for a shape without geometry. The agent
+/// API reports it as an element's `bounds` (docs/specs/09-agent-api.md).
+pub fn shape_rect(page: &Page, id: &str) -> Option<Rect> {
+    let element = page.get(id).filter(|e| e.kind == ElementKind::Shape)?;
+    bare_builder(page).absolute_rect(element)
+}
+
+/// What is added to an edge's own points (waypoints, free ends) to get page
+/// coordinates: the origin of its nearest shape ancestor.
+pub fn edge_origin(page: &Page, id: &str) -> Point {
+    match page.get(id) {
+        Some(element) => bare_builder(page).edge_origin(element),
+        None => Point::ZERO,
+    }
+}
+
+/// A builder that only answers geometry questions: no fonts, nothing painted.
+fn bare_builder(page: &Page) -> Builder<'_> {
+    Builder {
+        page,
+        fonts: None,
+        scene: Scene::default(),
+        children: HashMap::new(),
+        graph_bounds: None,
+        images: HashMap::new(),
+        edges: edge::Edges::default(),
+    }
+}
+
 /// The exported area for a page whose cells have the bounding box `graph_bounds`.
 ///
 /// Follows draw.io's export page (js/export.js): the diagram is translated by the
