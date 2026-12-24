@@ -1,0 +1,30 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "C",
+   "label": "Customer",
+   "kind": "actor"
+  },
+  {
+   "id": "S",
+   "label": "Shop front",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "C",
+    "to": "S",
+    "text": "order",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

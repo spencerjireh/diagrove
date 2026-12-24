@@ -1,0 +1,87 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  },
+  {
+   "id": "C",
+   "label": "C",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "par",
+    "sections": [
+     {
+      "label": "worker",
+      "items": [
+       {
+        "block": {
+         "kind": "loop",
+         "sections": [
+          {
+           "label": "forever",
+           "items": [
+            {
+             "block": {
+              "kind": "opt",
+              "sections": [
+               {
+                "label": "has job",
+                "items": [
+                 {
+                  "message": {
+                   "from": "A",
+                   "to": "B",
+                   "text": "job",
+                   "line": "solid",
+                   "head": "arrow",
+                   "activate": false,
+                   "deactivate": false
+                  }
+                 }
+                ]
+               }
+              ]
+             }
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "label": "monitor",
+      "items": [
+       {
+        "message": {
+         "from": "C",
+         "to": "A",
+         "text": "check",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

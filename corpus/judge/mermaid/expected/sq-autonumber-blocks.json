@@ -1,0 +1,74 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": true,
+ "items": [
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "one",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "block": {
+    "kind": "loop",
+    "sections": [
+     {
+      "label": "twice",
+      "items": [
+       {
+        "message": {
+         "from": "B",
+         "to": "A",
+         "text": "two",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "note": {
+    "placement": "over",
+    "participants": [
+     "A",
+     "B"
+    ],
+    "text": "notes are not numbered"
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "three",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

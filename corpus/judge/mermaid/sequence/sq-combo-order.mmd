@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  box LightBlue Shop
+    participant Cart
+    participant Pay as Payments
+  end
+  participant Bank
+  Cart->>+Pay: charge
+  Pay->>+Bank: authorise
+  Note right of Bank: checks funds
+  Bank-->>-Pay: approved
+  Pay-->>-Cart: paid
+  opt receipt wanted
+    Cart-)Cart: print receipt
+  end

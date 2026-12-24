@@ -1,0 +1,36 @@
+{
+ "fc-combo-org": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "fc-subgraph-anonymous-after-named": [
+  "subgraph id subGraph1 upstream is subGraph0 by the contract",
+  "subgraph id subGraph3 upstream is subGraph1 by the contract"
+ ],
+ "fc-subgraph-direction-nested": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "fc-subgraph-edge-inside-for-outside-nodes": [
+  "subgraph group: upstream lists c,b,a; the contract c"
+ ],
+ "fc-subgraph-nested-siblings": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "fc-subgraph-nested-three": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "fc-subgraph-nested-two": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "fc-subgraph-node-first-inside-inner": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "fc-subgraph-node-first-outside": [
+  "subgraph group: upstream lists c,b; the contract c"
+ ],
+ "fc-subgraph-order-keywords": [
+  "upstream lists the subgraphs in the order of their end"
+ ],
+ "sq-box-transparent": [
+  "box 0: upstream keeps no colour for transparent"
+ ]
+}

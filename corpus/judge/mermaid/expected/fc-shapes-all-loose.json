@@ -1,0 +1,106 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "n1",
+   "label": "rect",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n2",
+   "label": "round",
+   "shape": "round",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n3",
+   "label": "stadium",
+   "shape": "stadium",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n4",
+   "label": "subroutine",
+   "shape": "subroutine",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n5",
+   "label": "cylinder",
+   "shape": "cylinder",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n6",
+   "label": "circle",
+   "shape": "circle",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n7",
+   "label": "double",
+   "shape": "double_circle",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n8",
+   "label": "asymmetric",
+   "shape": "asymmetric",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n9",
+   "label": "diamond",
+   "shape": "diamond",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n10",
+   "label": "hexagon",
+   "shape": "hexagon",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n11",
+   "label": "lean right",
+   "shape": "lean_right",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n12",
+   "label": "lean left",
+   "shape": "lean_left",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n13",
+   "label": "trapezoid",
+   "shape": "trapezoid",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "n14",
+   "label": "inverse",
+   "shape": "inv_trapezoid",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [],
+ "subgraphs": []
+}

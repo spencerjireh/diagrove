@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph company [Company]
+    subgraph eng [Engineering]
+      lead1[Lead] --> dev1[Developer] & dev2[Developer two]
+    end
+    subgraph ops [Operations]
+      lead2[Lead] --> admin[Admin]
+    end
+    ceo[Chief] --> lead1 & lead2
+  end

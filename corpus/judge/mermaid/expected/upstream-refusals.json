@@ -1,0 +1,636 @@
+{
+ "no-empty": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 1
+ },
+ "no-fc-bad-direction": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SEMANTIC",
+  "line": 1
+ },
+ "no-fc-bad-subgraph-direction": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-broken-arrow": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-class-no-name": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-classdef-no-styles": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-click-nothing": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-dangling-amp": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-dangling-link-at-end": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-empty-brackets": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-end-without-subgraph": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-error-after-directive-and-blank": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 5
+ },
+ "no-fc-error-after-front-matter": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 6
+ },
+ "no-fc-error-in-subgraph": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-fc-error-on-line-5": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 5
+ },
+ "no-fc-first-of-two-errors": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-header-junk": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 1
+ },
+ "no-fc-link-first": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 1
+ },
+ "no-fc-linkstyle-no-styles": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-linkstyle-not-a-number": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-linkstyle-out-of-range": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SEMANTIC",
+  "line": 3
+ },
+ "no-fc-mismatched-close": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-stray-close": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-style-no-properties": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-subgraph-inner-unclosed": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-subgraph-unclosed": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-text-after-shape": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-two-links": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-two-nodes-no-link": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-unclosed-curly": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-unclosed-pipe-label": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-unclosed-quote": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-fc-unclosed-round": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-fc-unclosed-square": {
+  "refused": true,
+  "type": "flowchart-v2",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-front-matter-unclosed": {
+  "refused": true,
+  "type": null,
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-only-blank-lines": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 1
+ },
+ "no-only-comment": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 1
+ },
+ "no-prose": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 1
+ },
+ "no-sq-activate-no-name": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-alt-unclosed-nested": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-and-outside-par": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-box-unclosed": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-deactivate-inactive": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-else-in-loop": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-sq-else-outside-alt": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-end-without-block": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-error-after-front-matter": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 5
+ },
+ "no-sq-error-inside-block": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-sq-error-on-line-6": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 6
+ },
+ "no-sq-first-of-two-errors": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-garbage-line": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-header-junk": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 1
+ },
+ "no-sq-loop-unclosed": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-message-in-box": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-message-no-colon": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-message-no-receiver": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-minus-inactive": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-note-bad-placement": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-note-left-of-two": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-note-no-placement": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-note-no-text": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-sq-option-outside-critical": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-sq-participant-no-name": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-rect-unclosed": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-sq-unknown-arrow": {
+  "refused": true,
+  "type": "sequence",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-unknown-type-after-comment": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 2
+ },
+ "no-unknown-type-after-front-matter": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 4
+ },
+ "no-unknown-type": {
+  "refused": true,
+  "type": null,
+  "code": "UNSUPPORTED_DIAGRAM",
+  "line": 1
+ },
+ "un-fc-icon-node": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-icon-quoted": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-markdown-after-front-matter": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-markdown-edge-label": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-markdown-node": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-markdown-subgraph-title": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-shape-attributes-later": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-fc-shape-attributes": {
+  "refused": false,
+  "type": "flowchart-v2"
+ },
+ "un-sq-create-actor": {
+  "refused": false,
+  "type": "sequence"
+ },
+ "un-sq-create": {
+  "refused": false,
+  "type": "sequence"
+ },
+ "un-sq-destroy": {
+  "refused": false,
+  "type": "sequence"
+ },
+ "un-sq-link": {
+  "refused": false,
+  "type": "sequence"
+ },
+ "un-sq-links": {
+  "refused": false,
+  "type": "sequence"
+ },
+ "un-sq-properties": {
+  "refused": false,
+  "type": "sequence"
+ },
+ "un-type-agentflow": {
+  "refused": true,
+  "type": "agentflow",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "un-type-architecture-beta": {
+  "refused": false,
+  "type": "architecture"
+ },
+ "un-type-block-beta": {
+  "refused": false,
+  "type": "block"
+ },
+ "un-type-c4component": {
+  "refused": false,
+  "type": "c4"
+ },
+ "un-type-c4container": {
+  "refused": false,
+  "type": "c4"
+ },
+ "un-type-c4context": {
+  "refused": false,
+  "type": "c4"
+ },
+ "un-type-c4deployment": {
+  "refused": false,
+  "type": "c4"
+ },
+ "un-type-c4dynamic": {
+  "refused": false,
+  "type": "c4"
+ },
+ "un-type-classdiagram-v2": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-type-classdiagram": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-type-cynefin-beta": {
+  "refused": false,
+  "type": "cynefin"
+ },
+ "un-type-erdiagram": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-type-eventmodeling": {
+  "refused": false,
+  "type": "eventmodeling"
+ },
+ "un-type-flowchart-elk": {
+  "refused": false,
+  "type": "flowchart-elk"
+ },
+ "un-type-gantt": {
+  "refused": false,
+  "type": "gantt"
+ },
+ "un-type-gitgraph": {
+  "refused": false,
+  "type": "gitGraph"
+ },
+ "un-type-info": {
+  "refused": false,
+  "type": "info"
+ },
+ "un-type-ishikawa-beta": {
+  "refused": false,
+  "type": "ishikawa"
+ },
+ "un-type-journey": {
+  "refused": false,
+  "type": "journey"
+ },
+ "un-type-json": {
+  "refused": false,
+  "type": "json"
+ },
+ "un-type-kanban": {
+  "refused": false,
+  "type": "kanban"
+ },
+ "un-type-mindmap": {
+  "refused": false,
+  "type": "mindmap"
+ },
+ "un-type-packet-beta": {
+  "refused": false,
+  "type": "packet"
+ },
+ "un-type-pie": {
+  "refused": false,
+  "type": "pie"
+ },
+ "un-type-quadrantchart": {
+  "refused": false,
+  "type": "quadrantChart"
+ },
+ "un-type-radar-beta": {
+  "refused": false,
+  "type": "radar"
+ },
+ "un-type-railroad-beta": {
+  "refused": true,
+  "type": "railroad",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "un-type-requirementdiagram": {
+  "refused": true,
+  "type": "requirement",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "un-type-sankey-beta": {
+  "refused": false,
+  "type": "sankey"
+ },
+ "un-type-statediagram-v2": {
+  "refused": false,
+  "type": "stateDiagram"
+ },
+ "un-type-statediagram": {
+  "refused": false,
+  "type": "stateDiagram"
+ },
+ "un-type-swimlane": {
+  "refused": true,
+  "type": "swimlane",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "un-type-timeline": {
+  "refused": false,
+  "type": "timeline"
+ },
+ "un-type-treemap-beta": {
+  "refused": false,
+  "type": "treemap"
+ },
+ "un-type-treeview-beta": {
+  "refused": false,
+  "type": "treeView"
+ },
+ "un-type-usecase": {
+  "refused": false,
+  "type": "usecase"
+ },
+ "un-type-venn-beta": {
+  "refused": false,
+  "type": "venn"
+ },
+ "un-type-wardley-beta": {
+  "refused": false,
+  "type": "wardley"
+ },
+ "un-type-xychart-beta": {
+  "refused": true,
+  "type": "xychart",
+  "code": "SYNTAX",
+  "line": 1
+ },
+ "un-type-zenuml": {
+  "refused": false,
+  "type": "zenuml"
+ }
+}

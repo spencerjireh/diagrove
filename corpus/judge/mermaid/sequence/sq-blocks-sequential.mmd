@@ -1,0 +1,12 @@
+sequenceDiagram
+  loop first
+    A->>B: 1
+  end
+  opt second
+    B->>A: 2
+  end
+  alt third
+    A->>B: 3
+  else fourth
+    B->>A: 4
+  end

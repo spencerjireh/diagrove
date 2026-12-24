@@ -1,0 +1,119 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "note": {
+    "placement": "over",
+    "participants": [
+     "A",
+     "B"
+    ],
+    "text": "handshake"
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "syn",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "B",
+    "to": "A",
+    "text": "syn ack",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "ack",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "deactivate": "B"
+  },
+  {
+   "note": {
+    "placement": "right",
+    "participants": [
+     "B"
+    ],
+    "text": "connected"
+   }
+  },
+  {
+   "block": {
+    "kind": "rect",
+    "sections": [
+     {
+      "label": "rgb(245, 245, 220)",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "data",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "B",
+         "to": "A",
+         "text": "data",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "close",
+    "line": "solid",
+    "head": "cross",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

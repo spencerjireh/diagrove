@@ -1,0 +1,81 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "a",
+   "label": "a",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "d",
+   "label": "d",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "e",
+   "label": "e",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "f",
+   "label": "f",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "c",
+   "to": "d",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 2,
+   "style": {}
+  },
+  {
+   "from": "e",
+   "to": "f",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 4,
+   "style": {}
+  }
+ ],
+ "subgraphs": []
+}

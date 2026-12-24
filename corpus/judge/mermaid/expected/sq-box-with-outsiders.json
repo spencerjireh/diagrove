@@ -1,0 +1,71 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "Out",
+   "label": "Out",
+   "kind": "participant"
+  },
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  },
+  {
+   "id": "Late",
+   "label": "Late",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [
+  {
+   "label": "Inner",
+   "color": "Green",
+   "participants": [
+    "A",
+    "B"
+   ]
+  }
+ ],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "Out",
+    "to": "A",
+    "text": "enter",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "pass",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "B",
+    "to": "Late",
+    "text": "leave",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

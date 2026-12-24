@@ -1,0 +1,43 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "a",
+   "label": "Start",
+   "shape": "rect",
+   "classes": [
+    "mark"
+   ],
+   "style": {
+    "stroke": "#00aa00",
+    "stroke-width": "3px"
+   }
+  },
+  {
+   "id": "b",
+   "label": "End",
+   "shape": "round",
+   "classes": [
+    "mark"
+   ],
+   "style": {
+    "stroke": "#00aa00",
+    "stroke-width": "3px"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": []
+}

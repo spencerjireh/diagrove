@@ -1,0 +1,13 @@
+flowchart TD
+  subgraph author [Author]
+    write[Write change] --> push([Push])
+  end
+  subgraph review [Review]
+    read{Looks right?}
+    read -->|no| comment[Comment]
+  end
+  push --> read
+  comment --> write
+  read -->|yes| merge((Merge))
+  classDef done fill:#ccffcc,stroke:#008800
+  class merge done

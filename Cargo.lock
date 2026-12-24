@@ -1176,6 +1176,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagrove-mermaidjudge"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "diagrove-compat-drawio",
+ "diagrove-geom",
+ "diagrove-model",
+ "diagrove-scene",
+ "diagrove-style",
+ "diagrove-text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "diagrove-model"
 version = "0.1.0"
 dependencies = [

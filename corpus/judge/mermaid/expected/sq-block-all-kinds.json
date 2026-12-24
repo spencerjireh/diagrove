@@ -1,0 +1,180 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "loop",
+    "sections": [
+     {
+      "label": "l",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "0",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "alt",
+    "sections": [
+     {
+      "label": "a",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "1",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "opt",
+    "sections": [
+     {
+      "label": "o",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "2",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "par",
+    "sections": [
+     {
+      "label": "p",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "3",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "critical",
+    "sections": [
+     {
+      "label": "c",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "4",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "break",
+    "sections": [
+     {
+      "label": "b",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "5",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "rect",
+    "sections": [
+     {
+      "label": "rgb(1, 2, 3)",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "6",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

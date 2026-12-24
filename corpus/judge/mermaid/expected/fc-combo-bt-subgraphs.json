@@ -1,0 +1,105 @@
+{
+ "type": "flowchart",
+ "direction": "BT",
+ "nodes": [
+  {
+   "id": "f1",
+   "label": "f1",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "f2",
+   "label": "f2",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "u1",
+   "label": "u1",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "u2",
+   "label": "u2",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "roof",
+   "label": "Roof",
+   "shape": "asymmetric",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "f1",
+   "to": "f2",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "u1",
+   "to": "u2",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "f2",
+   "to": "u1",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "u2",
+   "to": "roof",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 2,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "base",
+   "title": "Foundation",
+   "direction": null,
+   "nodes": [
+    "f1",
+    "f2"
+   ],
+   "subgraphs": []
+  },
+  {
+   "id": "upper",
+   "title": "Upper floor",
+   "direction": null,
+   "nodes": [
+    "u1",
+    "u2"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

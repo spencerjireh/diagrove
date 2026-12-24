@@ -1,0 +1,104 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "loop",
+    "sections": [
+     {
+      "label": "first",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "1",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "opt",
+    "sections": [
+     {
+      "label": "second",
+      "items": [
+       {
+        "message": {
+         "from": "B",
+         "to": "A",
+         "text": "2",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "alt",
+    "sections": [
+     {
+      "label": "third",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "3",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     },
+     {
+      "label": "fourth",
+      "items": [
+       {
+        "message": {
+         "from": "B",
+         "to": "A",
+         "text": "4",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

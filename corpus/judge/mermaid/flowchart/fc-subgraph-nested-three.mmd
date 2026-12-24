@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph l1 [Level one]
+    subgraph l2 [Level two]
+      subgraph l3 [Level three]
+        deep
+      end
+      mid --> deep
+    end
+    top --> mid
+  end
+  out --> top

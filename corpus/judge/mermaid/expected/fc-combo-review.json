@@ -1,0 +1,120 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "write",
+   "label": "Write change",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "push",
+   "label": "Push",
+   "shape": "stadium",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "read",
+   "label": "Looks right?",
+   "shape": "diamond",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "comment",
+   "label": "Comment",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "merge",
+   "label": "Merge",
+   "shape": "circle",
+   "classes": [
+    "done"
+   ],
+   "style": {
+    "fill": "#ccffcc",
+    "stroke": "#008800"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "write",
+   "to": "push",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "read",
+   "to": "comment",
+   "label": "no",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "push",
+   "to": "read",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "comment",
+   "to": "write",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "read",
+   "to": "merge",
+   "label": "yes",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "author",
+   "title": "Author",
+   "direction": null,
+   "nodes": [
+    "write",
+    "push"
+   ],
+   "subgraphs": []
+  },
+  {
+   "id": "review",
+   "title": "Review",
+   "direction": null,
+   "nodes": [
+    "read",
+    "comment"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

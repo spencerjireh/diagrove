@@ -1,0 +1,30 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "Alice",
+   "label": "Alice",
+   "kind": "participant"
+  },
+  {
+   "id": "Bob",
+   "label": "Bob",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "Alice",
+    "to": "Bob",
+    "text": "Hello",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

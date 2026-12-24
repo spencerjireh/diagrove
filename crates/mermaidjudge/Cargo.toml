@@ -1,0 +1,26 @@
+[package]
+name = "diagrove-mermaidjudge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Black-box judge for Mermaid support (docs/specs/12-evals.md, M1 to M3)"
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-model.workspace = true
+diagrove-compat-drawio.workspace = true
+diagrove-geom.workspace = true
+diagrove-style.workspace = true
+diagrove-scene.workspace = true
+diagrove-text.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "diagrove-mermaidjudge"
+path = "src/main.rs"

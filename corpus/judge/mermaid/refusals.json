@@ -1,0 +1,745 @@
+{
+ "no-empty": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-fc-bad-direction": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-fc-bad-subgraph-direction": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-broken-arrow": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-class-no-name": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-classdef-no-styles": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-click-nothing": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-dangling-amp": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-dangling-link-at-end": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-empty-brackets": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-end-without-subgraph": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-error-after-directive-and-blank": {
+  "kind": "parse",
+  "lines": [
+   5
+  ]
+ },
+ "no-fc-error-after-front-matter": {
+  "kind": "parse",
+  "lines": [
+   6
+  ]
+ },
+ "no-fc-error-in-subgraph": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "no-fc-error-on-line-5": {
+  "kind": "parse",
+  "lines": [
+   5
+  ]
+ },
+ "no-fc-first-of-two-errors": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-header-junk": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-fc-link-first": {
+  "kind": "parse",
+  "lines": [
+   1,
+   2
+  ]
+ },
+ "no-fc-linkstyle-no-styles": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-linkstyle-not-a-number": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-linkstyle-out-of-range": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-mismatched-close": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-stray-close": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-style-no-properties": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-subgraph-inner-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3,
+   5
+  ]
+ },
+ "no-fc-subgraph-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3
+  ]
+ },
+ "no-fc-text-after-shape": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-two-links": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-two-nodes-no-link": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-unclosed-curly": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-unclosed-pipe-label": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-unclosed-quote": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-fc-unclosed-round": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-fc-unclosed-square": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-front-matter-unclosed": {
+  "kind": "parse",
+  "lines": [
+   1,
+   4
+  ]
+ },
+ "no-only-blank-lines": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-only-comment": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-prose": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-sq-activate-no-name": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-alt-unclosed-nested": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3,
+   5
+  ]
+ },
+ "no-sq-and-outside-par": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-sq-box-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2,
+   4
+  ]
+ },
+ "no-sq-deactivate-inactive": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-else-in-loop": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "no-sq-else-outside-alt": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-end-without-block": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-error-after-front-matter": {
+  "kind": "parse",
+  "lines": [
+   5
+  ]
+ },
+ "no-sq-error-inside-block": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "no-sq-error-on-line-6": {
+  "kind": "parse",
+  "lines": [
+   6
+  ]
+ },
+ "no-sq-first-of-two-errors": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-sq-garbage-line": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-header-junk": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-sq-loop-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3
+  ]
+ },
+ "no-sq-message-in-box": {
+  "kind": "parse",
+  "lines": [
+   2,
+   4
+  ]
+ },
+ "no-sq-message-no-colon": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-sq-message-no-receiver": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-sq-minus-inactive": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-sq-note-bad-placement": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-note-left-of-two": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-note-no-placement": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-note-no-text": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-sq-option-outside-critical": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "no-sq-participant-no-name": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-sq-rect-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3
+  ]
+ },
+ "no-sq-unknown-arrow": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-unknown-type": {
+  "kind": "parse",
+  "lines": [
+   1
+  ]
+ },
+ "no-unknown-type-after-comment": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-unknown-type-after-front-matter": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "un-fc-icon-node": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-fc-icon-quoted": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-fc-markdown-after-front-matter": {
+  "kind": "unsupported",
+  "lines": [
+   5
+  ]
+ },
+ "un-fc-markdown-edge-label": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-fc-markdown-node": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-fc-markdown-subgraph-title": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-fc-shape-attributes": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-fc-shape-attributes-later": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-sq-create": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-sq-create-actor": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-sq-destroy": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-sq-link": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-sq-links": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-sq-properties": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-type-agentflow": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-architecture-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-block-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-c4component": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-c4container": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-c4context": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-c4deployment": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-c4dynamic": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-classdiagram": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-classdiagram-v2": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-cynefin-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-erdiagram": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-eventmodeling": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-flowchart-elk": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-gantt": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-type-gitgraph": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-info": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-ishikawa-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-journey": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-json": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-kanban": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-mindmap": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-type-packet-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-pie": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-type-quadrantchart": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-radar-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-railroad-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-requirementdiagram": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-sankey-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-statediagram": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-statediagram-v2": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-swimlane": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-timeline": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-treemap-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-treeview-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-usecase": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-venn-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-wardley-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-xychart-beta": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ },
+ "un-type-zenuml": {
+  "kind": "unsupported",
+  "lines": [
+   1
+  ]
+ }
+}

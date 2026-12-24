@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  loop up to three times
+    C->>S: request
+    break success
+      S-->>C: 200
+    end
+    S--xC: timeout
+    Note left of C: wait and retry
+  end

@@ -1,0 +1,26 @@
+---
+title: All of it
+---
+sequenceDiagram
+  autonumber
+  box Teal Left
+    actor U as User
+  end
+  box rgb(250, 240, 230) Right
+    participant S as Service
+    participant D as Store
+  end
+  U->>+S: start
+  Note left of U: waits
+  loop each record
+    S->>+D: save
+    alt stored
+      D-->>S: ok
+    else conflict
+      D--xS: refused
+      S->>S: merge
+    end
+    deactivate D
+  end
+  S-->>-U: finished
+  Note over S,D: idle
