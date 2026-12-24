@@ -198,7 +198,7 @@ pub fn connection_point(vertex: &Terminal, constraint: FixedPoint) -> Point {
 /// of `terminal`, grown by `border` and the terminal's own spacing.
 pub fn perimeter_point(terminal: &Terminal, next: Point, orthogonal: bool, border: f64) -> Point {
     let Some(perimeter) = terminal.perimeter else {
-        return terminal.bounds.center();
+        return terminal.anchor.unwrap_or(terminal.bounds.center());
     };
     let bounds = terminal.bounds.grow(border + terminal.spacing);
     if !(bounds.width > 0.0 || bounds.height > 0.0) {
