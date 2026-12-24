@@ -1,0 +1,42 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "rect",
+    "sections": [
+     {
+      "label": "rgb(200, 220, 255)",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "inside",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

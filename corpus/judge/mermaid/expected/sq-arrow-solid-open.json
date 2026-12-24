@@ -1,0 +1,30 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "solid line no head",
+    "line": "solid",
+    "head": "none",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

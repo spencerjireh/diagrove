@@ -1,0 +1,6 @@
+flowchart TB
+  idle([Idle]) -- start --> running([Running])
+  running -- pause --> paused([Paused])
+  paused -- resume --> running
+  running -- finish ---> finished(((Finished)))
+  paused -- cancel --> finished

@@ -1,0 +1,9 @@
+sequenceDiagram
+  loop retry
+    A->>B: attempt
+    alt ok
+      B-->>A: fine
+    else failed
+      B-->>A: again
+    end
+  end

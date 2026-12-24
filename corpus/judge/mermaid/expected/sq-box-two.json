@@ -1,0 +1,79 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "U",
+   "label": "U",
+   "kind": "actor"
+  },
+  {
+   "id": "App",
+   "label": "App",
+   "kind": "participant"
+  },
+  {
+   "id": "Api",
+   "label": "Api",
+   "kind": "participant"
+  },
+  {
+   "id": "Db",
+   "label": "Db",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [
+  {
+   "label": "Clients",
+   "color": "Purple",
+   "participants": [
+    "U",
+    "App"
+   ]
+  },
+  {
+   "label": "Servers",
+   "color": "Gray",
+   "participants": [
+    "Api",
+    "Db"
+   ]
+  }
+ ],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "U",
+    "to": "App",
+    "text": "tap",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "App",
+    "to": "Api",
+    "text": "call",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "Api",
+    "to": "Db",
+    "text": "read",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

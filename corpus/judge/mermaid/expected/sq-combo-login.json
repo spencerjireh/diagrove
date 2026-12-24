@@ -1,0 +1,140 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "U",
+   "label": "User",
+   "kind": "actor"
+  },
+  {
+   "id": "W",
+   "label": "Web app",
+   "kind": "participant"
+  },
+  {
+   "id": "A",
+   "label": "Auth",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "U",
+    "to": "W",
+    "text": "open page",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "W",
+    "to": "A",
+    "text": "check session",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "block": {
+    "kind": "alt",
+    "sections": [
+     {
+      "label": "valid",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "W",
+         "text": "session ok",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     },
+     {
+      "label": "expired",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "W",
+         "text": "sign in again",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "W",
+         "to": "U",
+         "text": "show form",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "U",
+         "to": "W",
+         "text": "credentials",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "W",
+         "to": "A",
+         "text": "verify",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "W",
+    "text": "token",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  },
+  {
+   "message": {
+    "from": "W",
+    "to": "U",
+    "text": "welcome",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

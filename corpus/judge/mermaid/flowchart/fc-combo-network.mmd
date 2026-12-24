@@ -1,0 +1,6 @@
+flowchart LR
+  user((User)) --> lb{{Balancer}}
+  lb --> web1[Web one] & web2[Web two]
+  web1 & web2 --> db[(Database)]
+  db -.-> replica[(Replica)]
+  web1 <--> cache([Cache])

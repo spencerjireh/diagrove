@@ -1,0 +1,85 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "C",
+   "label": "Client",
+   "kind": "participant"
+  },
+  {
+   "id": "S",
+   "label": "Server",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "loop",
+    "sections": [
+     {
+      "label": "up to three times",
+      "items": [
+       {
+        "message": {
+         "from": "C",
+         "to": "S",
+         "text": "request",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "block": {
+         "kind": "break",
+         "sections": [
+          {
+           "label": "success",
+           "items": [
+            {
+             "message": {
+              "from": "S",
+              "to": "C",
+              "text": "200",
+              "line": "dotted",
+              "head": "arrow",
+              "activate": false,
+              "deactivate": false
+             }
+            }
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "message": {
+         "from": "S",
+         "to": "C",
+         "text": "timeout",
+         "line": "dotted",
+         "head": "cross",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "note": {
+         "placement": "left",
+         "participants": [
+          "C"
+         ],
+         "text": "wait and retry"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

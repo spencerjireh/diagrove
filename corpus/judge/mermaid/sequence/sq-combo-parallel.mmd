@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant O as Orchestrator
+  participant A
+  participant B
+  participant C
+  par fan out
+    O-)A: task
+  and
+    O-)B: task
+  and
+    O-)C: task
+  end
+  critical gather
+    A-->>O: done
+    B-->>O: done
+    C-->>O: done
+  option one missing
+    O->>O: mark partial
+  end

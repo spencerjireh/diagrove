@@ -1,0 +1,53 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "opt",
+    "sections": [
+     {
+      "label": "cached",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "read",
+         "line": "solid",
+         "head": "arrow",
+         "activate": true,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "B",
+         "to": "A",
+         "text": "value",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": true
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

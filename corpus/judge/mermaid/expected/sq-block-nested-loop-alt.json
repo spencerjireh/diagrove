@@ -1,0 +1,81 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "loop",
+    "sections": [
+     {
+      "label": "retry",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "B",
+         "text": "attempt",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "block": {
+         "kind": "alt",
+         "sections": [
+          {
+           "label": "ok",
+           "items": [
+            {
+             "message": {
+              "from": "B",
+              "to": "A",
+              "text": "fine",
+              "line": "dotted",
+              "head": "arrow",
+              "activate": false,
+              "deactivate": false
+             }
+            }
+           ]
+          },
+          {
+           "label": "failed",
+           "items": [
+            {
+             "message": {
+              "from": "B",
+              "to": "A",
+              "text": "again",
+              "line": "dotted",
+              "head": "arrow",
+              "activate": false,
+              "deactivate": false
+             }
+            }
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

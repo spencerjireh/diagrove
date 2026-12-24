@@ -1,0 +1,6 @@
+flowchart TD
+  start([Start]) --> check{Ready?}
+  check -->|yes| run[Run]
+  check -->|no| wait[Wait]
+  wait --> check
+  run --> done([Done])

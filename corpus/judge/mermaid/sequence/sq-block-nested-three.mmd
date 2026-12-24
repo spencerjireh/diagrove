@@ -1,0 +1,10 @@
+sequenceDiagram
+  par worker
+    loop forever
+      opt has job
+        A->>B: job
+      end
+    end
+  and monitor
+    C->>A: check
+  end

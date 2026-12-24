@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor U as User
+  participant W as Web app
+  participant A as Auth
+  U->>W: open page
+  W->>+A: check session
+  alt valid
+    A-->>W: session ok
+  else expired
+    A-->>W: sign in again
+    W->>U: show form
+    U->>W: credentials
+    W->>A: verify
+  end
+  A-->>-W: token
+  W-->>U: welcome

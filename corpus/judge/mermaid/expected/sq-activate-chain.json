@@ -1,0 +1,68 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  },
+  {
+   "id": "C",
+   "label": "C",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "call",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "B",
+    "to": "C",
+    "text": "forward",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "C",
+    "to": "B",
+    "text": "result",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  },
+  {
+   "message": {
+    "from": "B",
+    "to": "A",
+    "text": "result",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  }
+ ]
+}

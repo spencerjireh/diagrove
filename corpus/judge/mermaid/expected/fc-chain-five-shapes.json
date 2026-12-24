@@ -1,0 +1,84 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "a",
+   "label": "One",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "Two",
+   "shape": "round",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "Three",
+   "shape": "diamond",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "d",
+   "label": "Four",
+   "shape": "circle",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "e",
+   "label": "Five",
+   "shape": "asymmetric",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "b",
+   "to": "c",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "c",
+   "to": "d",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "d",
+   "to": "e",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": []
+}

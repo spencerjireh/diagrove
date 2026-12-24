@@ -1,0 +1,7 @@
+flowchart LR
+  src[(Source)] -->|extract| stage[[Staging]]
+  stage -->|transform| clean{Clean?}
+  clean -- yes --> load([Load])
+  clean -. no .-> fix[/Fix by hand/]
+  fix --> stage
+  load ==> wh[(Warehouse)]
