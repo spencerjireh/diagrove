@@ -1,0 +1,31 @@
+[package]
+name = "diagrove-agentjudge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Black-box judge for the agent API (docs/specs/12-evals.md, A2 and A3, G1 to G8)"
+
+[lints]
+workspace = true
+
+[dependencies]
+diagrove-authjudge = { path = "../authjudge" }
+diagrove-syncjudge = { path = "../syncjudge" }
+diagrove-replica = { workspace = true, features = ["serde"] }
+diagrove-model.workspace = true
+diagrove-compat-drawio.workspace = true
+diagrove-geom.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+base64.workspace = true
+image.workspace = true
+roxmltree.workspace = true
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+
+[[bin]]
+name = "diagrove-agentjudge"
+path = "src/main.rs"
