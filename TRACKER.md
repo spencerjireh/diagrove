@@ -20,9 +20,9 @@ on https://diagrove.spencerjireh.com (open signup with GitHub and Google; a
 development instance runs invite only). The contract judge passes every case against
 the server (EV-30), and the security review's high and medium findings are fixed
 (DP-12). Co-editing is built to the contract in 08 and passes both judges (EV-19,
-EV-31) and a two-person browser run against the real server; the development instance
-has it, production (v0.3.0) does not until the next release. Open: M3-14, M3-25, M3-26.
-No backups yet (R11).
+EV-31) and a two-person browser run against the real server; production has it since
+v0.4.0 (2026-12-24). M3 is complete except backup and restore (M3-14), which the owner
+deferred on 2026-12-24 until the core product is done (R11: no backups meanwhile).
 
 **M2 Editor, with M1 gaps continuing.** The eval track's first round is in: strict
 graded diff, judging corpus, 300-file external corpus, census, inventory, fuzzing,
@@ -200,9 +200,9 @@ contract at the same time by other sessions (D18).
 - [x] M3-11 Sync limits (A14): frame sizes, update and presence rates with backpressure, sockets per document and per user, the `SYNC` rate bucket, V6 and V7, read-only for everyone over the size cap or quota (2026-12-21: all rows of 08 "Limits"; presence frames rate-limited and dropped until M3-5 relays them)
 - [x] M3-24 Editor sync client (`crates/app`): connect on opening a server document, the handshake, sending and acknowledging updates, the grace period and read-only state (A11), reconnect backoff, reset with a notice (A15), role changes, "Saved" from acks, presence drawing and follow mode, a history panel (list, name, restore); Ctrl+S waits for acks instead of a `PUT` on a live document; 10-ui gets a co-editing section first. Done 2026-12-21 (`crates/app/src/live`, 10-ui "Co-editing"): built and tested against a scripted stand-in written from 08 (22 unit tests; 10 browser checks with two people through the `sync_standin` example, WebGPU and WebGL2), not yet against the real server (M3-3, M3-4 in progress). A server without the sync route is detected by a plain `GET` of it and keeps `PUT` saves. The editor side of M3-5 (cursors, selections, follow mode) is in; its server side is not
 - [x] M3-13 Builder's own convergence property tests and multi-client soak test (the independent check is EV-19) (2026-12-21: replica proptests with three honest clients and the corpus; `crates/server/tests/sync.rs` multi-client soak over real sockets, `DIAGROVE_SOAK_ROUNDS` for longer runs)
-- [ ] M3-14 Container image, backup and restore procedure (first version comes with DP-8)
-- [ ] M3-25 Contract gap from EV-19: 08 "Peers" retires a peer whose update is rejected, but "Durable before acknowledged" covers acks only, so whether the retirement must be committed before the `reject` is sent (a peer retired just before a kill staying retired after the restart) is undecided; the judge does not depend on it
-- [ ] M3-26 Exporter gap from EV-19: a file that is a bare `<mxGraphModel>` (no `mxfile` or `diagram` wrapper) is exported in the same form, which has no page name, so a rename never reaches the sealed text and 08's "import equals the live document" fails for it; C1 leaves such files out (`corpus/judge/roundtrip/mxfile-bare-model-root.drawio`)
+- [~] M3-14 Container image, backup and restore procedure: the image and compose stack are done (DP-8); backup and restore are deferred by the owner until the core product is done (2026-12-24, R11)
+- [x] M3-25 Contract gap from EV-19: 08 "Peers" retires a peer whose update is rejected, but "Durable before acknowledged" covers acks only, so whether the retirement must be committed before the `reject` is sent (a peer retired just before a kill staying retired after the restart) is undecided; the judge does not depend on it (2026-12-24: decided yes; 08 "Durable before acknowledged" says so and the server commits the retirement before sending the frame)
+- [x] M3-26 Exporter gap from EV-19: a file that is a bare `<mxGraphModel>` (no `mxfile` or `diagram` wrapper) is exported in the same form, which has no page name, so a rename never reaches the sealed text and 08's "import equals the live document" fails for it; C1 leaves such files out (`corpus/judge/roundtrip/mxfile-bare-model-root.drawio`) (2026-12-24: the exporter keeps the bare form only while the page has its default name, and otherwise writes an `mxfile` with one `diagram` carrying the name; the judge still leaves the file out)
 
 Removed 2026-12-20: M3-8 folders and document browser (D24: personal spaces, no
 folders); M3-12 Postgres backend (now the only backend, M3-2).
@@ -360,6 +360,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | v0.4.0 released to production: live co-editing, presence, version history and images under sync (migrations 0004 to 0006). M3-25 decided and built (a peer's retirement is committed before its `reject` is sent). M3-26 fixed (a renamed bare `<mxGraphModel>` file is written as an `mxfile`). The first production build failed when two image stages unpacked one crate into the shared cargo cache at once; a redeploy of the same commit went through, and the cache mounts are now locked. Owner's decision: backups (M3-14, R11) wait until the core product is done. |
 | 2026-12-21 | EV-19 row C13 (12-evals): 08 "Images (M3-10)" judged by `diagrove-syncjudge`, 15 cases on image sets, thinning, deletion, access, uploads and quota; ten more seeded faults; four cases not judged where 08 is silent |
 | 2026-12-21 | EV-19 protocol judge built (`crates/syncjudge`, 12-evals C1 to C11): black-box over HTTP and the WebSocket, randomised runs through a fault proxy per client with kills and restarts, scripted merge pairs, the handshake, V1 to V7, roles, presence, limits, saves and history; a reference stub with 46 seeded faults; four cases not judged where 08 is silent; not yet run against the server |
 | 2026-12-21 | EV-31 editor judge built (`crates/editorjudge`, 12-evals C12): a scripted sync server written from 08 (Rust on `std::net`, real Loro updates through `diagrove-replica`, control routes for the script) and 19 browser cases (20 with `--long`) that run against any built editor directory; a reference client passes all of them and each of its 22 seeded faults fails at least one. Cases 08 and 10-ui do not decide (others' cursors and follow mode, the history panel, Ctrl+S feedback, notice wording) are listed as not judged. Not yet run against the editor's sync client (M3-24). |

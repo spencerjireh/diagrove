@@ -184,7 +184,7 @@ fn import_file(text: &str) -> Result<Import, ImportError> {
         "mxGraphModel" => {
             doc.source.set("#bare", "1");
             let mut page = PageFields {
-                name: "Page-1".to_owned(),
+                name: default_page_name(0),
                 ..PageFields::default()
             };
             read_model(&root, &mut page, 0, &mut warnings);
@@ -630,5 +630,24 @@ mod tests {
         let import = import_str(file).unwrap();
         assert_eq!(import.document.pages[0].elements().len(), 1);
         assert_eq!(import.warnings.len(), 1);
+    }
+
+    #[test]
+    fn a_renamed_bare_model_gains_a_container_for_its_name() {
+        let file = r#"<mxGraphModel dx="5"><root><mxCell id="0"/><mxCell id="1" parent="0"/></root></mxGraphModel>"#;
+        let mut document = import_str(file).unwrap().document;
+        // Untouched, it is written as it was read.
+        assert_eq!(export(&document), file);
+        document.pages[0].name = "Plan".to_owned();
+        let out = export(&document);
+        assert!(out.starts_with("<mxfile>"), "{out}");
+        let again = import_str(&out).unwrap().document;
+        assert_eq!(again.pages[0].name, "Plan");
+        assert_eq!(
+            again.pages[0].elements().len(),
+            document.pages[0].elements().len()
+        );
+        // And the wrapped form is stable.
+        assert_eq!(export(&again), out);
     }
 }

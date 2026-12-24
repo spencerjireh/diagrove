@@ -44,8 +44,12 @@ FROM toolchain AS site
 # Coolify passes the commit being built when "include source commit in build" is on.
 ARG SOURCE_COMMIT=unknown
 
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/usr/local/cargo/git \
+# The registry and git caches are locked: this stage and the server stage otherwise
+# unpack the same crate at once and one fails with "File exists" (v0.4.0's first
+# production build did). The two stages therefore build one after the other.
+
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/cache/target \
     set -eu; \
     # The build scripts install wasm-bindgen-cli under target/web-tools; point
@@ -63,8 +67,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # The native server binary. Queries are not checked against a database at
 # build time (crates/store), so no database is needed here.
 FROM toolchain AS server-build
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/usr/local/cargo/git \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/cache/target \
     set -eu; \
     test -f crates/server/Cargo.toml || \
