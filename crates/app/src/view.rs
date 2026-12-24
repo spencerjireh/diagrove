@@ -402,6 +402,8 @@ pub fn affected(
             continue;
         }
         stack.extend(index.children(id).iter().map(String::as_str));
+        // Edges that end on this edge or on a label cell of it.
+        stack.extend(index.edges(id).iter().map(String::as_str));
     }
     set.retain(|id| page.contains(id) || known(id));
     set
@@ -427,13 +429,23 @@ pub fn partial_page(m: &Model, ids: &HashSet<String>, draft: Option<&Draft>, tri
     let replaced = |id: &str| draft.and_then(|d| d.element(id));
     let mut keep: HashSet<&str> = HashSet::new();
     fn add_chain<'a>(page: &'a Page, keep: &mut HashSet<&'a str>, start: Option<&'a Element>) {
-        let mut current = start;
-        for _ in 0..256 {
-            let Some(e) = current else { break };
-            if !keep.insert(e.id.as_str()) {
-                break;
+        // An edge among the ancestors (of a label cell on it) is placed by its
+        // ends, so those and their ancestors are needed too.
+        let mut starts = vec![start];
+        while let Some(start) = starts.pop() {
+            let mut current = start;
+            for _ in 0..256 {
+                let Some(e) = current else { break };
+                if !keep.insert(e.id.as_str()) {
+                    break;
+                }
+                if e.kind == ElementKind::Edge {
+                    for end in [&e.source, &e.target].into_iter().flatten() {
+                        starts.push(page.get(end));
+                    }
+                }
+                current = e.parent.as_deref().and_then(|p| page.get(p));
             }
-            current = e.parent.as_deref().and_then(|p| page.get(p));
         }
     }
     for id in ids {

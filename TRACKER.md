@@ -115,10 +115,10 @@ Shapes
 
 Edges
 - [~] M1-17 Perimeters and connection points per shape
-- [~] M1-18 Straight and waypoint edges, arrowhead set
+- [x] M1-18 Straight and waypoint edges, arrowhead set
 - [x] M1-19 Orthogonal, elbow, entity-relation, isometric routing (ported)
 - [~] M1-20 Curved and rounded edges, line jumps, loops, parallel edges
-- [ ] M1-21 Edge labels and their positioning
+- [x] M1-21 Edge labels and their positioning
 
 Text
 - [~] M1-22 Font loading, shaping, plain text layout with wrap, alignment, overflow
@@ -134,7 +134,7 @@ Delivery
 - [~] M1-30 Corpus growth: feature and real tiers
 - [~] M1-31 Fuzzing of the `.drawio`, style and HTML parsers (`fuzz/` targets and property tests in `crates/robust` cover import, style strings and the whole pipeline; the HTML label parser gets a target once M1-23 lands)
 - [x] M1-32 Replace `rustybuzz` (flagged unmaintained, RUSTSEC-2026-0206) with `harfrust` + `skrifa`; remove the ignore in `deny.toml`
-- [ ] M1-33 Edge labels: child label cells, perpendicular offset, default background
+- [x] M1-33 Edge labels: child label cells, perpendicular offset, default background
 - [x] M1-34 Tighten the diff: separate text scoring, smaller region limit (11-testing TP1). Done as EV-2
 
 State of the partly done items:
@@ -145,9 +145,9 @@ State of the partly done items:
 - M1-11: swimlane (header, `startSize`, `horizontal`, `swimlaneLine`, `swimlaneFillColor`, child offset), table, table row, partial rectangle, group, collapsed cells. Not done: `tableRender=collapsed`, table stripes.
 - M1-15: `shape=image` and `image=` on rectangles and labels with PNG, JPEG and SVG data URIs, `imageAspect`, alignment, background and border. Remote addresses are not fetched (placeholder and a note in `info`). Not done: GIF, WebP, `clipPath`.
 - M1-17: every perimeter except `cloudPerimeter` and `outlinePerimeter` (they need the browser's path geometry; rectangle used, with a note); fixed and floating points.
-- M1-18: classic, block, open, oval, diamond and thin variants.
+- M1-18: every arrowhead draw.io registers (`mxMarker`, `Shapes.js`, the ER and SysML sets), with fill, size, own fill and stroke colours. An unknown arrow name draws none, as in draw.io.
 - M1-19: also segment, side-to-side, top-to-bottom and loop styles, port constraints, jetty sizes and perimeter spacing. Not ported: `sourcePort`/`targetPort`, `sequenceEdgeStyle`, ties, `snapToPoint`.
-- M1-20: rounded edge corners (draw.io's default for edges) and self-loops. No curved edges, line jumps or parallel edge spreading.
+- M1-20: rounded edge corners, self-loops, curved and bezier edges, line jumps (arc, gap, sharp, line) on straight edges, the edge shapes `flexArrow`, `link`, `arrow`, `arrowConnector`, `filledEdge`, `pipe`, `wire`, and edges that end on edges. Open: `trimCurve`, line jumps on curved edges (`curveGeometry=1`), `labelPlacement=auto`, `taperedArrow`, the miter limit and round joins of `flexArrow` and `link` at sharp bends. draw.io does not spread parallel edges when it paints, so there is nothing to do for them.
 - M1-22: plain text with wrap and alignment in Liberation Sans. No underline, vertical text or other families.
 
 ## M2 Editor
@@ -362,6 +362,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Viewer edges (M1-18, M1-20, M1-21, M1-33): the full arrowhead set, curved and bezier edges, line jumps, the edge shapes other than the connector, edge label position along and across the route, label cells attached to edges, plain-text edge labels placed as draw.io's SVG text, edges that end on edges. 104 unit corpus files added. |
 | 2026-12-24 | v0.4.0 released to production: live co-editing, presence, version history and images under sync (migrations 0004 to 0006). M3-25 decided and built (a peer's retirement is committed before its `reject` is sent). M3-26 fixed (a renamed bare `<mxGraphModel>` file is written as an `mxfile`). The first production build failed when two image stages unpacked one crate into the shared cargo cache at once; a redeploy of the same commit went through, and the cache mounts are now locked. Owner's decision: backups (M3-14, R11) wait until the core product is done. |
 | 2026-12-21 | EV-19 row C13 (12-evals): 08 "Images (M3-10)" judged by `diagrove-syncjudge`, 15 cases on image sets, thinning, deletion, access, uploads and quota; ten more seeded faults; four cases not judged where 08 is silent |
 | 2026-12-21 | EV-19 protocol judge built (`crates/syncjudge`, 12-evals C1 to C11): black-box over HTTP and the WebSocket, randomised runs through a fault proxy per client with kills and restarts, scripted merge pairs, the handshake, V1 to V7, roles, presence, limits, saves and history; a reference stub with 46 seeded faults; four cases not judged where 08 is silent; not yet run against the server |

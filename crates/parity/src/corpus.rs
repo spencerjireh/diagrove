@@ -4,6 +4,9 @@
 
 use std::fmt::Write as _;
 
+#[path = "corpus_edges.rs"]
+mod edges;
+
 mod shapes;
 
 /// The default style draw.io gives a new rectangle.
@@ -513,6 +516,7 @@ pub fn unit_files() -> Vec<(&'static str, String)> {
         f.finish()
     }));
     out.extend(routing_files());
+    out.extend(edges::files());
     out.extend(shapes::files());
     out
 }

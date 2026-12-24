@@ -229,10 +229,7 @@ fn v2_keys_and_types() {
             LoroValue::from(vec![LoroValue::from(f64::NAN), LoroValue::from(1.0)]),
         ),
         ("pos", LoroValue::from(vec![LoroValue::from(1.0)])),
-        (
-            "size",
-            LoroValue::from(vec![LoroValue::from(-1.0), LoroValue::from(1.0)]),
-        ),
+        ("size", LoroValue::from(vec![LoroValue::from(1.0); 3])),
         ("pts", LoroValue::from(vec![LoroValue::from(1.0)])),
         ("alt", LoroValue::from(vec![LoroValue::from(1.0); 3])),
         ("vis", LoroValue::from("no")),
@@ -748,6 +745,31 @@ fn honest_clients_on_imported_files_pass() {
             })
             .collect();
         eprintln!("{name}");
+        serve(&start, 2, &steps);
+    }
+}
+
+/// A file with a negative width: honest clients write negative sizes back (undo, a
+/// resize that scales), and the server takes them (08 V2, eighth amendment).
+#[test]
+fn honest_clients_on_a_negative_size_pass() {
+    let files = imports();
+    let (_, doc) = files
+        .iter()
+        .find(|(name, _)| name.ends_with("geom-zero-and-degenerate.drawio"))
+        .expect("corpus not found");
+    let start = Replica::from_document(doc, 1).unwrap();
+    for n in 0..200u64 {
+        let mut rng = Rng(0x9e37_79b9_7f4a_7c15 ^ n);
+        let steps: Vec<(usize, u8, Seed)> = (0..40)
+            .map(|_| {
+                (
+                    (rng.next() % 2) as usize,
+                    (rng.next() % 256) as u8,
+                    rng.seed(),
+                )
+            })
+            .collect();
         serve(&start, 2, &steps);
     }
 }

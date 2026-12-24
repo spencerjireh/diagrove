@@ -173,7 +173,7 @@ impl ShapeKind {
                 "ellipse" => return ShapeKind::Ellipse,
                 "rhombus" => return ShapeKind::Rhombus,
                 "triangle" => return ShapeKind::Triangle,
-                "text" | "group" => return ShapeKind::None,
+                "text" | "group" | "edgeLabel" => return ShapeKind::None,
                 "swimlane" => return ShapeKind::Swimlane,
                 "image" | "roundImage" | "rhombusImage" => return ShapeKind::Image,
                 "line" => return ShapeKind::Line,
