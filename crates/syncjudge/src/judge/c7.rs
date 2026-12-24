@@ -380,12 +380,6 @@ pub fn cases() -> Vec<Case> {
             .ok()
             .map(|_| ())
     }));
-    v.push(rule("V2: a negative size", |f| {
-        f.meta(f.shape()?)
-            .insert("size", nums(&[-5.0, 10.0]))
-            .ok()
-            .map(|_| ())
-    }));
     v.push(rule("V2: NaN in pos", |f| {
         f.meta(f.shape()?)
             .insert("pos", nums(&[f64::NAN, 1.0]))

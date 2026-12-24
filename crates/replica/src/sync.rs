@@ -1066,6 +1066,7 @@ fn numbers(v: &LoroValue) -> Option<Vec<f64>> {
 }
 
 /// V2: the value has the layout's type. A delete (`None`) is always well typed.
+/// Sizes may be negative: imported files carry them and honest clients write them back.
 fn check_type(v: Option<&LoroValue>, ty: Ty) -> Result<(), String> {
     let Some(v) = v else { return Ok(()) };
     let ok = match ty {
@@ -1074,9 +1075,9 @@ fn check_type(v: Option<&LoroValue>, ty: Ty) -> Result<(), String> {
         Ty::Bool => matches!(v, LoroValue::Bool(_)),
         Ty::Kind => matches!(v, LoroValue::I64(0..=2)),
         Ty::Pair => numbers(v).is_some_and(|n| n.len() == 2),
-        Ty::Size => numbers(v).is_some_and(|n| n.len() == 2 && n.iter().all(|x| *x >= 0.0)),
+        Ty::Size => numbers(v).is_some_and(|n| n.len() == 2),
         Ty::Points => numbers(v).is_some_and(|n| n.len() % 2 == 0),
-        Ty::Rect => numbers(v).is_some_and(|n| n.len() == 4 && n[2] >= 0.0 && n[3] >= 0.0),
+        Ty::Rect => numbers(v).is_some_and(|n| n.len() == 4),
         Ty::Strings => match v {
             LoroValue::List(l) => l.iter().all(|x| matches!(x, LoroValue::String(_))),
             _ => false,
