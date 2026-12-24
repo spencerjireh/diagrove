@@ -24,6 +24,9 @@ of the implementation; a builder works against `corpus/unit`, `corpus/feature` a
 measurement itself: a change to the diff, its thresholds or the known-failures list is
 reviewed apart from any renderer change, and a renderer change never edits them to turn
 a result green. The scorecard is rerun independently before a change is merged.
+The viewer's judging files are the folders `labels/`, `shapes/`, `edges/`, `containers/`,
+`shapes2/`, `images/`, `edges2/` and `paint/` (`corpus/judge/README.md` says what each
+judges).
 
 **EV2 Coverage is counted only on passing tests (D19).** A feature is covered only if
 
