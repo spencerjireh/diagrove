@@ -1164,7 +1164,11 @@ dependencies = [
 name = "diagrove-mermaid"
 version = "0.1.0"
 dependencies = [
+ "diagrove-compat-drawio",
+ "diagrove-geom",
+ "diagrove-layout",
  "diagrove-model",
+ "diagrove-style",
  "diagrove-text",
  "proptest",
  "serde",

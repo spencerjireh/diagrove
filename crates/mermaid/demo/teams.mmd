@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph front [Front end]
+        web[Web app] & mobile[Mobile app]
+    end
+    subgraph back [Back end]
+        gateway{{Gateway}} --> users[Users<br>service] & orders[Orders<br>service]
+        orders --> orders
+    end
+    subgraph store [Storage]
+        direction LR
+        sql[(SQL)] --- blob[(Blobs)]
+    end
+    web & mobile --> gateway
+    users & orders --> store
+    orders -. events .-> bus([Event bus])
+    bus --> mail[/Mailer/]

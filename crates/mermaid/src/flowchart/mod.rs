@@ -1,5 +1,9 @@
-//! The flowchart (docs/specs/06-mermaid.md, "Contract (M5)"). Not built yet: both
-//! functions refuse.
+//! The flowchart (docs/specs/06-mermaid.md, "Contract (M5)"): `parse` reads a source
+//! to its structure, `layout` places the structure as a page of shapes and edges.
+
+mod draw;
+mod parse;
+mod text;
 
 use crate::source::Source;
 use crate::structure::{Error, Flowchart};
@@ -8,13 +12,10 @@ use diagrove_text::Fonts;
 
 /// The structure the source describes.
 pub fn parse(src: &Source<'_>) -> Result<Flowchart, Error> {
-    Err(Error::unsupported(
-        src.header.0,
-        "the flowchart is not built yet",
-    ))
+    parse::parse(src)
 }
 
 /// The structure as one page of shapes and edges, each with its role.
-pub fn layout(_diagram: &Flowchart, _fonts: &Fonts) -> Result<Page, Error> {
-    Err(Error::unsupported(1, "the flowchart is not built yet"))
+pub fn layout(diagram: &Flowchart, fonts: &Fonts) -> Result<Page, Error> {
+    draw::layout(diagram, fonts)
 }

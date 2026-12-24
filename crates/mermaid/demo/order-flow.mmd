@@ -1,0 +1,12 @@
+flowchart TD
+    start([Order placed]) --> paid{Payment ok?}
+    paid -- no --> retry[Ask for another card]
+    retry --> paid
+    paid -- yes --> stock{In stock?}
+    stock -->|yes| pick[/Pick items/]
+    stock -->|no| supplier[(Supplier)]
+    supplier -.->|restock| pick
+    pick --> pack[[Pack]]
+    pack ==> ship((Ship))
+    ship --> done(((Done)))
+    retry --x cancel>Cancelled]
