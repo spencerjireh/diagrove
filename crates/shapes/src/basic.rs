@@ -15,17 +15,21 @@ use crate::{limit, solid, Part};
 
 pub(crate) fn rectangle(r: Rect, style: &Style) -> Vec<Part> {
     if style.flag("rounded", false) {
-        let radius = if style.flag("absoluteArcSize", false) {
-            (style.f64_or("arcSize", 20.0) / 2.0)
-                .min(r.width / 2.0)
-                .min(r.height / 2.0)
-        } else {
-            let f = style.f64_or("arcSize", 15.0) / 100.0;
-            (r.width * f).min(r.height * f)
-        };
-        solid(Path::rounded_rect(r, radius))
+        solid(Path::rounded_rect(r, radius(r, style)))
     } else {
         solid(Path::rect(r))
+    }
+}
+
+/// The corner radius of a rounded rectangle (mxRectangleShape.paintBackground).
+pub(crate) fn radius(r: Rect, style: &Style) -> f64 {
+    if style.flag("absoluteArcSize", false) {
+        (style.f64_or("arcSize", 20.0) / 2.0)
+            .min(r.width / 2.0)
+            .min(r.height / 2.0)
+    } else {
+        let f = style.f64_or("arcSize", 15.0) / 100.0;
+        (r.width * f).min(r.height * f)
     }
 }
 

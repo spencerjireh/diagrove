@@ -4,6 +4,8 @@
 //! every platform because parity results depend on it, and an SVG writer. Neither
 //! knows anything about the document model.
 
+mod images;
+
 use std::fmt::Write as _;
 
 use diagrove_geom::{Path, PathEl};
@@ -104,7 +106,11 @@ pub fn to_png(scene: &Scene, options: PngOptions) -> Result<Vec<u8>, RenderError
             .post_scale(s, s);
 
     let limits = Limits::new(scene, options.scale);
-    for item in &scene.items {
+    let mut next = 0;
+    for (index, item) in scene.items.iter().enumerate() {
+        for image in images::due(scene, &mut next, index) {
+            images::draw(&mut pixmap, image, transform);
+        }
         draw_item(
             &mut pixmap,
             item,
@@ -113,6 +119,9 @@ pub fn to_png(scene: &Scene, options: PngOptions) -> Result<Vec<u8>, RenderError
             options.scale,
             Parts::ALL,
         );
+    }
+    for image in images::due(scene, &mut next, usize::MAX) {
+        images::draw(&mut pixmap, image, transform);
     }
 
     pixmap
@@ -138,8 +147,21 @@ pub fn paint_into(
     let transform =
         tiny_skia::Transform::from_translate(-origin.0 as f32, -origin.1 as f32).post_scale(s, s);
     let limits = Limits::new(scene, scale);
-    for item in scene.items.iter().filter(|item| keep(item)) {
-        draw_item(pixmap, item, transform, &limits, scale, Parts::ALL);
+    let mut next = 0;
+    for (index, item) in scene.items.iter().enumerate() {
+        for image in images::due(scene, &mut next, index) {
+            if keep(&images::probe(image)) {
+                images::draw(pixmap, image, transform);
+            }
+        }
+        if keep(item) {
+            draw_item(pixmap, item, transform, &limits, scale, Parts::ALL);
+        }
+    }
+    for image in images::due(scene, &mut next, usize::MAX) {
+        if keep(&images::probe(image)) {
+            images::draw(pixmap, image, transform);
+        }
     }
     Ok(())
 }
@@ -261,6 +283,11 @@ pub fn item_bounds(item: &Item) -> Option<diagrove_geom::Rect> {
     Some(bounds.grow(reach))
 }
 
+/// The area an image of a scene can cover, in scene coordinates.
+pub fn image_bounds(image: &diagrove_scene::ImageItem) -> diagrove_geom::Rect {
+    images::bounds(image)
+}
+
 /// Rasterises the part of `scene` that [`to_png`] at `scale` would put in the pixel
 /// rectangle starting at `origin` (which may lie outside the image, on any side) with
 /// the given `size`, on a transparent background.
@@ -286,10 +313,33 @@ pub fn rasterize_region(
             .post_translate(-(origin.0 as f32), -(origin.1 as f32));
     let limits = Limits::new(scene, scale);
     let image = pixel_size(scene, scale).ok();
+    // Images that reach the region are painted whether or not their neighbours in
+    // paint order were passed.
+    let region = diagrove_geom::Rect::new(
+        scene.bounds.x + f64::from(origin.0) / scale,
+        scene.bounds.y + f64::from(origin.1) / scale,
+        f64::from(size.0) / scale,
+        f64::from(size.1) / scale,
+    )
+    .grow(1.0);
+    let mut next = 0;
+    let mut draw_images = |pixmap: &mut tiny_skia::Pixmap, upto: usize| {
+        for image in images::due(scene, &mut next, upto) {
+            let b = images::bounds(image);
+            let apart = b.right() < region.x
+                || region.right() < b.x
+                || b.bottom() < region.y
+                || region.bottom() < b.y;
+            if !apart {
+                images::draw(pixmap, image, transform);
+            }
+        }
+    };
     for &index in items {
         let Some(item) = scene.items.get(index) else {
             continue;
         };
+        draw_images(&mut pixmap, index);
         // An item that the edge of the pixmap cuts comes out slightly differently
         // from the same item drawn whole: the rasteriser splits curves and slanted
         // lines where they leave the pixmap, and restarts the segments of hairlines
@@ -328,6 +378,7 @@ pub fn rasterize_region(
             None => draw_item(&mut pixmap, item, transform, &limits, scale, Parts::ALL),
         }
     }
+    draw_images(&mut pixmap, usize::MAX);
     Some(Raster {
         width: size.0,
         height: size.1,
@@ -593,8 +644,21 @@ fn svg_item(out: &mut String, item: &Item) {
 /// line, in page coordinates: the body [`to_svg`] writes. Export wraps them in a
 /// frame of its own.
 pub fn svg_items(out: &mut String, scene: &Scene, keep: &dyn Fn(&Item) -> bool) {
-    for item in scene.items.iter().filter(|item| keep(item)) {
-        svg_item(out, item);
+    let mut next = 0;
+    for (index, item) in scene.items.iter().enumerate() {
+        for image in images::due(scene, &mut next, index) {
+            if keep(&images::probe(image)) {
+                images::svg(out, image);
+            }
+        }
+        if keep(item) {
+            svg_item(out, item);
+        }
+    }
+    for image in images::due(scene, &mut next, usize::MAX) {
+        if keep(&images::probe(image)) {
+            images::svg(out, image);
+        }
     }
 }
 
@@ -615,9 +679,7 @@ pub fn to_svg(scene: &Scene) -> String {
         w = num(b.width),
         h = num(b.height),
     );
-    for item in &scene.items {
-        svg_item(&mut out, item);
-    }
+    svg_items(&mut out, scene, &|_| true);
     out.push_str("</svg>\n");
     out
 }

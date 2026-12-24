@@ -482,11 +482,7 @@ fn rich_vertex(builder: &mut Builder, element: &Element, rect: Rect) -> Option<O
     }
     if hpos == "center" && vpos == "middle" {
         // mxSwimlane.getLabelBounds: the label sits in the title area.
-        let swimlane = match style.get("shape") {
-            Some(shape) => shape == "swimlane",
-            None => style.has_token("swimlane"),
-        };
-        if swimlane {
+        if diagrove_shapes::ShapeKind::from_style(style).is_swimlane() {
             let start = look.num("startSize", 40.0).max(0.0);
             if start > 0.0 {
                 h = h.min(start);

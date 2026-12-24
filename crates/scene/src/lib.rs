@@ -15,6 +15,10 @@
 
 mod label;
 mod placeholders;
+mod table;
+mod vertex;
+#[cfg(test)]
+mod vertex_tests;
 
 use std::collections::HashMap;
 
@@ -22,7 +26,7 @@ use diagrove_geom::{Affine, Path, Point, Rect};
 use diagrove_model::{Element, ElementKind, Page};
 use diagrove_routing::{
     edge_style, marker, polyline, port_constraint_mask, route, Direction, Edge, EdgeStyle, End,
-    FixedPoint, Perimeter, Terminal,
+    FixedPoint, Terminal,
 };
 use diagrove_shapes::ShapeKind;
 use diagrove_style::{Color, Style};
@@ -64,6 +68,25 @@ pub struct Note {
     pub message: String,
 }
 
+/// An embedded image of a cell. It is painted just before the item with the index
+/// `before` (after every item when there is none), so it keeps its place between
+/// the paths.
+#[derive(Clone, Debug)]
+pub struct ImageItem {
+    pub image: diagrove_image::Image,
+    /// The box the image is fitted into, before `transform`.
+    pub rect: Rect,
+    /// Keep the image's proportions and centre it in `rect`, instead of stretching.
+    pub aspect: bool,
+    pub opacity: f64,
+    pub transform: Affine,
+    pub before: usize,
+    /// ID of the element this image belongs to.
+    pub element: String,
+    /// The data URI the image was read from.
+    pub uri: std::sync::Arc<str>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Scene {
     /// Area to export, in page coordinates. Empty pages have a zero-size rectangle.
@@ -79,6 +102,8 @@ pub struct Scene {
     /// Bounding boxes of the painted cells, in paint order; a cell can appear twice
     /// (shape and label).
     pub cells: Vec<CellBounds>,
+    /// Embedded images, in paint order.
+    pub images: Vec<ImageItem>,
 }
 
 impl Scene {
@@ -95,6 +120,7 @@ impl Scene {
             label_items: Vec::new(),
             graph_bounds: self.graph_bounds,
             cells: self.cells.clone(),
+            images: Vec::new(),
         }
     }
 }
@@ -107,6 +133,7 @@ pub fn build(page: &Page, fonts: &Fonts) -> Scene {
         scene: Scene::default(),
         children: HashMap::new(),
         graph_bounds: None,
+        images: HashMap::new(),
     };
     for element in page.elements() {
         if let Some(parent) = element.parent.as_deref() {
@@ -136,6 +163,7 @@ pub fn edge_route(page: &Page, id: &str) -> Option<Vec<Point>> {
         scene: Scene::default(),
         children: HashMap::new(),
         graph_bounds: None,
+        images: HashMap::new(),
     };
     builder.route_of(element)
 }
@@ -173,6 +201,8 @@ struct Builder<'a> {
     scene: Scene,
     children: HashMap<&'a str, Vec<&'a Element>>,
     graph_bounds: Option<Rect>,
+    /// Decoded images by data URI, so a repeated image is decoded once.
+    images: HashMap<String, Result<diagrove_image::Image, diagrove_image::Error>>,
 }
 
 /// Shared paint attributes of a cell.
@@ -325,6 +355,8 @@ impl<'a> Builder<'a> {
         let Some(rect) = self.absolute_rect(element) else {
             return;
         };
+        let resolved = vertex::resolved(self.page, element);
+        let element: &Element = &resolved;
         let style = &element.style;
 
         // Children of edges (edge labels) are positioned along the edge path.
@@ -343,10 +375,17 @@ impl<'a> Builder<'a> {
 
         let kind = ShapeKind::from_style(style);
         let (default_fill, default_stroke) = match kind {
-            ShapeKind::None => (None, None),
+            ShapeKind::None | ShapeKind::Image => (None, None),
             _ => (Some(Color::WHITE), Some(Color::BLACK)),
         };
         let mut paint = self.paint(element, default_fill, default_stroke);
+        if kind == ShapeKind::Image {
+            // An image cell has no outline of its own (mxImageShape.apply).
+            paint = Paint {
+                fill: None,
+                stroke: None,
+            };
+        }
 
         if let ShapeKind::Unknown(name) = &kind {
             self.note(
@@ -369,15 +408,17 @@ impl<'a> Builder<'a> {
                 "rounded corners are not rendered for this shape yet",
             );
         }
-        if style.get("direction").is_some_and(|d| d != "east") {
-            self.note(element, "shape direction is not applied yet");
-        }
 
+        // A shape facing north or south is painted in bounds turned about their
+        // centre, with its flips exchanged (mxShape.apply, mxShape.paint).
+        let (paint_rect, turn) = vertex::directed(style, rect);
         let rotation = style.f64_or("rotation", 0.0);
         let center = rect.center();
         let mut transform = Affine::IDENTITY;
-        let flip_h = style.flag("flipH", false);
-        let flip_v = style.flag("flipV", false);
+        let (mut flip_h, mut flip_v) = (style.flag("flipH", false), style.flag("flipV", false));
+        if paint_rect != rect {
+            std::mem::swap(&mut flip_h, &mut flip_v);
+        }
         if flip_h || flip_v {
             let (sx, sy) = (
                 if flip_h { -1.0 } else { 1.0 },
@@ -387,21 +428,26 @@ impl<'a> Builder<'a> {
                 .then(&Affine::scale(sx, sy))
                 .then(&Affine::translate(center.x, center.y));
         }
-        if rotation != 0.0 {
-            transform = transform.then(&Affine::rotate_around(rotation, center));
+        if rotation + turn != 0.0 {
+            transform = transform.then(&Affine::rotate_around(rotation + turn, center));
         }
         let sw = style.f64_or("strokeWidth", 1.0).max(0.0);
-        let offset = screen_offset(sw);
+        // Image cells are not shifted (mxImageShape.getSvgScreenOffset).
+        let offset = if kind == ShapeKind::Image {
+            0.0
+        } else {
+            screen_offset(sw)
+        };
         transform = transform.then(&Affine::translate(offset, offset));
         let identity = transform == Affine::IDENTITY;
 
-        for part in diagrove_shapes::build(&kind, rect, style) {
-            let fill = if part.fill { paint.fill } else { None };
-            let stroke = if part.stroke {
-                paint.stroke.clone()
-            } else {
-                None
-            };
+        let outlined = paint.stroke.is_some();
+        for part in diagrove_shapes::build(&kind, paint_rect, style) {
+            if let Some(slot) = part.image {
+                vertex::push_image(self, element, slot, &transform);
+                continue;
+            }
+            let (fill, stroke) = vertex::part_paint(&part, &paint, style);
             if fill.is_none() && stroke.is_none() {
                 continue;
             }
@@ -417,27 +463,31 @@ impl<'a> Builder<'a> {
                 element: element.id.clone(),
             });
         }
+        if kind == ShapeKind::Table {
+            table::push_lines(self, element, rect, paint.stroke.as_ref(), offset);
+        }
+        let filled_lane = kind.is_swimlane()
+            && (paint.fill.is_some() || vertex::paints_color(style.color("swimlaneFillColor")));
+        if filled_lane || (kind == ShapeKind::PartialRectangle && paint.fill.is_some()) {
+            table::push_cell_lines(self, element, paint_rect, paint.stroke.as_ref(), &transform);
+        }
 
-        // draw.io's bounding box of a cell: its bounds grown by half the stroke width
-        // when it has a stroke, then rotated.
-        let grow = if paint.stroke.is_some() {
-            sw / 2.0
+        // draw.io's bounding box of a cell: its paint bounds grown by half the stroke
+        // width when it has a stroke, then rotated (mxShape.updateBoundingBox). The
+        // turned bounds of a shape with a direction are turned back here, with the
+        // rounding that brings.
+        let grow = if outlined { sw / 2.0 } else { 0.0 } + vertex::edge_shape_reach(style, sw);
+        let stroke_offset = if outlined && sw > 0.0 { offset } else { 0.0 };
+        let bounding = if turn == 0.0 {
+            rect.grow(grow).rotated_bounds(rotation)
         } else {
-            0.0
+            vertex::turned_bounds(paint_rect.grow(grow), rotation + turn)
         };
-        let stroke_offset = if paint.stroke.is_some() && sw > 0.0 {
-            offset
-        } else {
-            0.0
-        };
-        self.grow_bounds(
-            element,
-            rect.grow(grow).rotated_bounds(rotation),
-            stroke_offset,
-        );
+        self.grow_bounds(element, bounding, stroke_offset);
 
         let shown = self.displayed(element);
-        if let Some(outcome) = label::vertex(self, &shown, rect) {
+        let label_rect = vertex::label_rect(&kind, rect, style);
+        if let Some(outcome) = label::vertex(self, &shown, label_rect) {
             self.push_label(element, outcome);
         }
     }
@@ -483,24 +533,13 @@ impl<'a> Builder<'a> {
             return None;
         }
         let bounds = self.absolute_rect(target)?;
-        let style = &target.style;
-        let kind = ShapeKind::from_style(style);
-        let perimeter_name = style
-            .get("perimeter")
-            .unwrap_or_else(|| kind.default_perimeter());
-        let center_perimeter = perimeter_name == "centerPerimeter";
-        let perimeter = if perimeter_name == "none" || center_perimeter {
+        let resolved = vertex::resolved_style(self.page, target);
+        let style: &Style = &resolved;
+        let center_perimeter = style.get("perimeter") == Some("centerPerimeter");
+        let perimeter = if center_perimeter {
             None
         } else {
-            Some(Perimeter::from_style(perimeter_name).unwrap_or_else(|| {
-                self.note(
-                    edge,
-                    format!(
-                        "perimeter {perimeter_name:?} is not implemented; used the rectangle perimeter"
-                    ),
-                );
-                Perimeter::Rectangle
-            }))
+            vertex::perimeter_of(self, edge, style)
         };
 
         Some(Terminal {
@@ -857,7 +896,7 @@ mod tests {
         let scene = build(
             &page_with(vec![
                 boxed("a", 0.0, 0.0, "shape=mxgraph.aws4.lambda;shadow=1;"),
-                boxed("b", 300.0, 200.0, "triangle;"),
+                boxed("b", 300.0, 200.0, "triangle;perimeter=outlinePerimeter;"),
                 e,
             ]),
             &Fonts::bundled(),

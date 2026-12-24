@@ -106,11 +106,11 @@ Rendering core
 
 Shapes
 - [~] M1-10 General shape set (ported)
-- [ ] M1-11 Containers, groups, collapsed state, swimlanes, tables
+- [~] M1-11 Containers, groups, collapsed state, swimlanes, tables
 - [ ] M1-12 Stencil XML interpreter
 - [ ] M1-13 Stencil pack loading; placeholder when missing
 - [ ] M1-14 Code-defined libraries: flowchart, arrows, UML, ER, BPMN, then the rest
-- [ ] M1-15 Images: PNG, JPEG, SVG, data URIs
+- [~] M1-15 Images: PNG, JPEG, SVG, data URIs
 - [ ] M1-16 Sketch style with seeded generator
 
 Edges
@@ -141,8 +141,10 @@ State of the partly done items:
 - M1-3: style strings parse and print losslessly; the typed property set is getters only.
 - M1-4: wrappers and custom properties are read; placeholders (`%name%`) are not substituted.
 - M1-9: fills, strokes, dashes, opacity, rotation, flips, rounded rectangles. No gradients, shadows or rounded polygons.
-- M1-10: rectangle, ellipse, rhombus, triangle, hexagon, cylinder, parallelogram. `direction` is not applied.
-- M1-17: rectangle, ellipse and rhombus perimeters; fixed and floating points. Others fall back to the rectangle.
+- M1-10: every code-defined shape of the General, flowchart-basic and UML palettes (`diagrove_shapes::SHAPE_NAMES`), `direction`, named styles, `inherit` colours, label bounds per shape. Not done: `ext` symbols, lifeline participant icons, `glass`, square caps on dashed partial rectangles; rotated shapes still differ in edge smoothing (renderer).
+- M1-11: swimlane (header, `startSize`, `horizontal`, `swimlaneLine`, `swimlaneFillColor`, child offset), table, table row, partial rectangle, group, collapsed cells. Not done: `tableRender=collapsed`, table stripes.
+- M1-15: `shape=image` and `image=` on rectangles and labels with PNG, JPEG and SVG data URIs, `imageAspect`, alignment, background and border. Remote addresses are not fetched (placeholder and a note in `info`). Not done: GIF, WebP, `clipPath`.
+- M1-17: every perimeter except `cloudPerimeter` and `outlinePerimeter` (they need the browser's path geometry; rectangle used, with a note); fixed and floating points.
 - M1-18: classic, block, open, oval, diamond and thin variants.
 - M1-19: also segment, side-to-side, top-to-bottom and loop styles, port constraints, jetty sizes and perimeter spacing. Not ported: `sourcePort`/`targetPort`, `sequenceEdgeStyle`, ties, `snapToPoint`.
 - M1-20: rounded edge corners (draw.io's default for edges) and self-loops. No curved edges, line jumps or parallel edge spreading.

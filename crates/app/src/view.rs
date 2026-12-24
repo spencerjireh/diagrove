@@ -201,6 +201,14 @@ impl PageView {
                 );
             }
         }
+        // Embedded images are not path items.
+        out.extend(
+            self.scene
+                .images
+                .iter()
+                .filter(|image| ids.contains(image.element.as_ref() as &str))
+                .map(diagrove_render::image_bounds),
+        );
         out
     }
 
@@ -222,7 +230,12 @@ impl PageView {
         let index = PageIndex::build(page);
         let after = affected(page, &index, changed, &|_| true);
 
-        let spliced = !structural && self.contiguous && self.splice(page, &index, fonts, &after);
+        // Images sit between the items by index, which an update in place would
+        // shift: a page with images is built anew.
+        let spliced = !structural
+            && self.contiguous
+            && self.scene.images.is_empty()
+            && self.splice(page, &index, fonts, &after);
         if spliced {
             self.index = index;
             self.hit = HitIndex::build(page, &self.scene);
@@ -254,6 +267,13 @@ impl PageView {
     ) -> bool {
         let model = Model { page, index };
         let part = partial_scene(&model, fonts, ids, None);
+        if part
+            .images
+            .iter()
+            .any(|image| ids.contains(image.element.as_ref() as &str))
+        {
+            return false;
+        }
         let mut fresh: HashMap<&str, Vec<(Item, bool)>> = HashMap::new();
         let mut label = vec![false; part.items.len()];
         for &i in &part.label_items {
@@ -344,8 +364,9 @@ impl PageView {
     }
 }
 
-/// The elements whose display can change when `changed` do: they, everything below
-/// them, the edges attached to any of those, and what is below those edges.
+/// The elements whose display can change when `changed` do: they, the tables they
+/// are in, everything below those, the edges attached to any of them, and what is
+/// below those edges.
 pub fn affected(
     page: &Page,
     index: &PageIndex,
@@ -354,6 +375,19 @@ pub fn affected(
 ) -> HashSet<String> {
     let mut set: HashSet<String> = HashSet::new();
     let mut stack: Vec<&str> = changed.iter().map(String::as_str).collect();
+    // A table draws the lines between its rows and cells, and a filled cell draws
+    // the lines along it again, so a change inside a table affects all of it.
+    for id in changed {
+        let mut current = page.get(id);
+        for _ in 0..256 {
+            let Some(e) = current else { break };
+            if diagrove_shapes::ShapeKind::from_style(&e.style) == diagrove_shapes::ShapeKind::Table
+            {
+                stack.push(e.id.as_str());
+            }
+            current = e.parent.as_deref().and_then(|p| page.get(p));
+        }
+    }
     let mut edges: Vec<&str> = Vec::new();
     while let Some(id) = stack.pop() {
         if !set.insert(id.to_owned()) {
@@ -478,6 +512,19 @@ impl Preview {
         d: &Draft,
     ) -> Self {
         let mut scene = partial_scene(m, fonts, ids, Some(d));
+        // Each image keeps its place among the items that stay.
+        let mut kept_before = Vec::with_capacity(scene.items.len() + 1);
+        let mut kept = 0;
+        for item in &scene.items {
+            kept_before.push(kept);
+            kept += usize::from(ids.contains(&item.element));
+        }
+        scene
+            .images
+            .retain(|image| ids.contains(image.element.as_ref() as &str));
+        for image in &mut scene.images {
+            image.before = kept_before.get(image.before).copied().unwrap_or(kept);
+        }
         scene.items.retain(|item| ids.contains(&item.element));
         scene.label_items.clear();
         scene.notes.clear();

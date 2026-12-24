@@ -2,14 +2,11 @@ tier	case	reason
 feature	curved-edge	a region of 764 differing pixels outside text
 feature	rounded-polygons	a region of 112 differing pixels outside text
 feature	shadow-and-gradient	size differs: reference 287x74, ours 283x63
-feature	swimlane	a region of 20506 differing pixels outside text
 real	architecture-web-service	a region of 20454 differing pixels outside text
 real	data-pipeline-multipage.p1	a region of 22859 differing pixels outside text
 real	data-pipeline-multipage.p2	a region of 9008 differing pixels outside text
-real	data-pipeline-multipage.p3	a region of 52013 differing pixels outside text
 real	er-diagram-bookshop	a region of 31100 differing pixels outside text
 real	flowchart-incident-triage	a region of 9461 differing pixels outside text
-real	flowchart-order-fulfilment	a region of 6732 differing pixels outside text
 real	kanban-board-compressed	a region of 58703 differing pixels outside text
 real	mind-map-product-launch	size differs: reference 1083x583, ours 1083x584
 real	network-office-lan	a region of 17604 differing pixels outside text
@@ -19,8 +16,6 @@ real	swimlane-purchase-approval	a region of 430894 differing pixels outside text
 real	timeline-platform-roadmap	a region of 1880 differing pixels outside text
 real	uml-class-library	a region of 27591 differing pixels outside text
 real	uml-sequence-checkout	size differs: reference 923x568, ours 923x578
-real	wireframe-web-app.p1	a region of 7931 differing pixels outside text
-real	wireframe-web-app.p2	a region of 55587 differing pixels outside text
 unit	arrow-large	a region of 98 differing pixels outside text
 unit	edge-rotated-target	a region of 726 differing pixels outside text
 unit	paint-dashed	a region of 12 differing pixels outside text
