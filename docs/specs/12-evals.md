@@ -51,7 +51,7 @@ invariants.
 | Single-user editor | M2 | Round trip of unedited files (E1, E2) and of edited files against draw.io (E6, and E3 at model level) implemented; pointer interactions against draw.io (the document half of E4, E3 at gesture level for pointer and key input) implemented; E4's interface state and picture, and E5, specified only |
 | Accounts and permissions | M3 | Judge built (EV-30), proven on a reference stub with seeded faults; not yet run against the server |
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
-| Agent API | M4 | Specified only |
+| Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
 | Excalidraw import | M6 | Specified only |
 
@@ -1637,13 +1637,13 @@ case (`judge.mjs --all-faults`): `no-subprotocol`, `hello-keeps-vv-null`,
   history panel (10-ui, when written).
 - Load beyond the A14 limits, or on hardware unlike the reference machine.
 
-## Agent API (specified only)
+## Agent API
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
 | A1 | An agent can do real tasks | Agent task evals: each task in `eval/fixtures/agent-tasks.tsv` is given to an agent with the API or MCP tools and a starting diagram | The task's acceptance criteria, checked by a program against the resulting document; rendered before and after for review | Tasks passing; tool calls and tokens per task | Threshold to be set after baseline |
-| A2 | The API does what it documents | Contract tests per endpoint and MCP tool | The published schema | Calls conforming | Zero non-conforming |
-| A3 | An agent cannot exceed its grant | Permission and rate-limit tests with scoped tokens | None. Invariants: a token acts only within its document and role; an agent's edits pass the same validation as a person's | Violations | Zero |
+| A2 | The API does what it documents | Black-box suite `agentjudge` against a running server, written from 09 "Agent API contract" alone by a session that does not read the server (D18): G1 pages and elements, G2 outline (format, escaping, order), G3 image and export (size, region, type; content compared with `diagrove export` of the same state), G4 batch (every operation, atomicity, ids created in the batch, `if_state`, every refusal code), G5 layout invariants (no overlap, spacing, direction, determinism, forest refusal), G6 live effects (a socket sees the batch as one update; agent presence join and leave; attribution in the sealed version), G7 MCP (tool list and schemas, each tool against its route, errors as `isError`) | The contract | Checks passing, per group | Zero failing; seeded faulty servers prove each group catches its fault |
+| A3 | An agent cannot exceed its grant | In `agentjudge`, G8: every agent route and MCP tool by owner, editor, viewer, stranger, `read` and `edit` tokens (all documents and listed ones), revoked and expired tokens, a disabled user, a read-only document; rate limits per token | None. Invariants: a token acts only within its documents and role; an agent's edits pass the same validation as a person's (08 V1 to V7) | Violations | Zero |
 
 ## Mermaid (specified only)
 
