@@ -324,6 +324,175 @@ fn routing_files() -> Vec<(&'static str, String)> {
     ]
 }
 
+/// Paint features: gradients, shadows, rounded polygons, the glass highlight,
+/// stroke widths, joins and caps, opacity and the colour forms draw.io accepts.
+fn paint_files() -> Vec<(&'static str, String)> {
+    let grad = "rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;gradientColor=#7ea6e0;strokeColor=#6c8ebf;";
+    let filled = "whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;";
+    let hexagon = "shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;";
+    let parallelogram =
+        "shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;";
+    let lines = |styles: &[&str]| {
+        let mut f = File::new();
+        for (i, style) in styles.iter().enumerate() {
+            let y = 40.0 + 30.0 * i as f64;
+            f.free_edge(style, (40.0, y), (240.0, y), &[]);
+        }
+        f.finish()
+    };
+    vec![
+        ("paint-gradient-directions", row(&[
+            grad,
+            &with(grad, "gradientDirection=north;"),
+            &with(grad, "gradientDirection=east;"),
+            &with(grad, "gradientDirection=west;"),
+            &with(grad, "gradientDirection=radial;"),
+        ])),
+        ("paint-gradient-shapes", row(&[
+            "ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;",
+            "rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;gradientColor=#ea6b66;strokeColor=#b85450;",
+            "rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;gradientColor=#97d077;strokeColor=#82b366;",
+            "triangle;whiteSpace=wrap;html=1;fillColor=#e1d5e7;gradientColor=#9673a6;gradientDirection=east;",
+            "shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#dae8fc;gradientColor=#7ea6e0;",
+        ])),
+        ("paint-gradient-opacity-flip", row(&[
+            &with(grad, "opacity=50;"),
+            &with(grad, "gradientDirection=east;flipH=1;"),
+            &with(grad, "fillOpacity=40;gradientDirection=radial;"),
+            &with(grad, "flipV=1;rotation=90;"),
+            "triangle;whiteSpace=wrap;html=1;fillColor=#e1d5e7;gradientColor=#9673a6;flipH=1;rotation=180;",
+        ])),
+        // The gradient turns with the shape. The outlines of turned shapes are
+        // where these two differ from the reference (see known-failures).
+        ("paint-gradient-rotated", row(&[
+            &with(grad, "rotation=30;"),
+            "ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;gradientColor=#000000;rotation=45;",
+            &with(grad, "gradientDirection=radial;rotation=-20;opacity=60;"),
+        ])),
+        ("paint-shadow", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;",
+            "rounded=1;whiteSpace=wrap;html=1;shadow=1;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+            "ellipse;whiteSpace=wrap;html=1;shadow=1;",
+            "rhombus;whiteSpace=wrap;html=1;shadow=1;",
+        ])),
+        ("paint-shadow-variants", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;fillColor=none;strokeWidth=4;",
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;fillColor=#1ba1e2;strokeColor=#006eaf;opacity=50;",
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;rotation=90;",
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;shadowOffsetX=6;shadowOffsetY=-4;shadowBlur=4;shadowColor=#b85450;shadowOpacity=60;",
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;shadowBlur=0;strokeColor=none;fillColor=#fff2cc;",
+        ])),
+        // The shadow falls from the shape as turned, not turned with it.
+        ("paint-shadow-rotated", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;shadow=1;rotation=20;",
+            "ellipse;whiteSpace=wrap;html=1;shadow=1;rotation=45;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+        ])),
+        ("paint-shadow-edge", {
+            let mut f = File::new();
+            let a = f.shape("", "rounded=0;whiteSpace=wrap;html=1;shadow=1;", 40.0, 40.0, 120.0, 60.0);
+            let b = f.shape("", "rounded=0;whiteSpace=wrap;html=1;", 280.0, 40.0, 120.0, 60.0);
+            f.edge("", "html=1;rounded=0;shadow=1;strokeWidth=2;", &a, &b, &[]);
+            f.free_edge("html=1;rounded=0;shadow=1;endArrow=none;", (40.0, 140.0), (200.0, 140.0), &[]);
+            f.free_edge(
+                "html=1;rounded=0;shadow=1;endArrow=none;strokeWidth=3;dashed=1;",
+                (240.0, 140.0),
+                (400.0, 180.0),
+                &[(240.0, 180.0)],
+            );
+            f.finish()
+        }),
+        ("paint-rounded-polygons", row(&[
+            "rhombus;whiteSpace=wrap;html=1;rounded=1;",
+            "triangle;whiteSpace=wrap;html=1;rounded=1;",
+            &with(hexagon, "rounded=1;"),
+            &with(parallelogram, "rounded=1;"),
+        ])),
+        ("paint-rounded-polygons-arc", row(&[
+            "rhombus;whiteSpace=wrap;html=1;rounded=1;arcSize=40;",
+            "triangle;whiteSpace=wrap;html=1;rounded=1;arcSize=6;",
+            &with(hexagon, "rounded=1;arcSize=60;"),
+            &with(parallelogram, "rounded=1;arcSize=30;dashed=1;"),
+            "triangle;whiteSpace=wrap;html=1;rounded=1;rotation=90;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+        ])),
+        ("paint-glass", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;glass=1;fillColor=#1ba1e2;strokeColor=#006eaf;",
+            "rounded=1;whiteSpace=wrap;html=1;glass=1;fillColor=#60a917;strokeColor=#2d7600;strokeWidth=3;",
+            "ellipse;whiteSpace=wrap;html=1;glass=1;fillColor=#d80073;strokeColor=#a50040;",
+            "rhombus;whiteSpace=wrap;html=1;glass=1;fillColor=#6a00ff;strokeColor=#3700cc;",
+            "rounded=0;whiteSpace=wrap;html=1;glass=1;fillColor=#e51400;strokeColor=#b20000;opacity=60;shadow=1;",
+        ])),
+        ("paint-stroke-width-small", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;strokeWidth=0;",
+            "rounded=0;whiteSpace=wrap;html=1;strokeWidth=0.3;",
+            "rounded=0;whiteSpace=wrap;html=1;strokeWidth=0.5;",
+            "rounded=0;whiteSpace=wrap;html=1;strokeWidth=1.5;",
+            "rounded=0;whiteSpace=wrap;html=1;strokeWidth=2.5;",
+        ])),
+        ("paint-dash-scaled", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeWidth=0.5;",
+            "rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeWidth=3;",
+            "rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeWidth=2;dashPattern=1 2;",
+            "rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeWidth=3;fixDash=1;",
+            "rounded=1;whiteSpace=wrap;html=1;dashed=1;strokeWidth=2;dashPattern=4 2 1 2;",
+        ])),
+        // Joins apply to outlines drawn as paths: lines, and every shape but the
+        // plain rectangle and the ellipse, which keep their mitred corners.
+        ("paint-line-joins", {
+            let mut f = File::new();
+            let line = "html=1;rounded=0;endArrow=none;strokeWidth=8;";
+            for (i, join) in ["", "linejoin=round;", "linejoin=bevel;"].iter().enumerate() {
+                let x = 40.0 + 160.0 * i as f64;
+                f.free_edge(
+                    &with(line, join),
+                    (x, 40.0),
+                    (x + 120.0, 100.0),
+                    &[(x + 120.0, 40.0)],
+                );
+            }
+            let rect = "rounded=0;whiteSpace=wrap;html=1;strokeWidth=8;";
+            f.shape("", &with(rect, "linejoin=round;"), 40.0, 140.0, 120.0, 60.0);
+            f.shape("", &with(rect, "linejoin=bevel;"), 200.0, 140.0, 120.0, 60.0);
+            f.shape("", &with(rect, "linejoin=round;rounded=1;"), 360.0, 140.0, 120.0, 60.0);
+            f.finish()
+        }),
+        // Slanted thick outlines: where the two differ from the reference at the
+        // outline's edge (see known-failures).
+        ("paint-line-joins-slanted", row(&[
+            "triangle;whiteSpace=wrap;html=1;strokeWidth=6;",
+            "triangle;whiteSpace=wrap;html=1;strokeWidth=6;linejoin=round;",
+            "triangle;whiteSpace=wrap;html=1;strokeWidth=6;linejoin=bevel;",
+            "triangle;whiteSpace=wrap;html=1;strokeWidth=6;miterlimit=1;",
+        ])),
+        ("paint-line-caps", lines(&[
+            "html=1;rounded=0;endArrow=none;strokeWidth=8;",
+            "html=1;rounded=0;endArrow=none;strokeWidth=8;linecap=round;",
+            "html=1;rounded=0;endArrow=none;strokeWidth=8;linecap=square;",
+            "html=1;rounded=0;endArrow=none;strokeWidth=4;linecap=round;dashed=1;",
+        ])),
+        ("paint-opacity-combined", row(&[
+            &with(filled, "rounded=0;opacity=50;strokeWidth=6;"),
+            &with(filled, "rounded=0;fillOpacity=20;strokeOpacity=60;strokeWidth=6;"),
+            &with(filled, "rounded=0;opacity=50;fillOpacity=50;strokeOpacity=50;"),
+            &with(filled, "ellipse;opacity=0;"),
+            &with(filled, "rounded=1;opacity=30;dashed=1;strokeWidth=2;"),
+        ])),
+        ("paint-color-forms", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=tomato;strokeColor=rebeccapurple;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=rgb(10,200,30);strokeColor=default;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=default;strokeColor=#F0A;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#ff0000,#00ff00);strokeColor=light-dark(blue, red);",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=#12345678;strokeColor=RED;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=hsl(120, 50%, 50%);strokeColor=rgba(0,0,255,0.5);strokeWidth=4;",
+        ])),
+        ("paint-color-invalid", row(&[
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=bogus;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=bogus;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=dae8fc;strokeColor=#6c8ebf;",
+            "rounded=0;whiteSpace=wrap;html=1;fillColor=transparent;strokeColor=#b85450;",
+        ])),
+    ]
+}
+
 /// All unit-tier corpus files as `(file stem, contents)`, in a stable order.
 pub fn unit_files() -> Vec<(&'static str, String)> {
     let ellipse = "ellipse;whiteSpace=wrap;html=1;";
@@ -514,6 +683,7 @@ pub fn unit_files() -> Vec<(&'static str, String)> {
         f.finish()
     }));
     out.extend(routing_files());
+    out.extend(paint_files());
     out.extend(edges::files());
     out
 }

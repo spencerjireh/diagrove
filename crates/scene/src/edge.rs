@@ -336,11 +336,13 @@ impl<'a> Builder<'a> {
                             color: fill,
                             width,
                             dash: dash_of(style, width),
+                            ..stroke.clone()
                         },
                         Stroke {
                             color: fill,
                             width,
                             dash: Vec::new(),
+                            ..stroke.clone()
                         },
                     ));
                 }
@@ -358,11 +360,13 @@ impl<'a> Builder<'a> {
                             color: fill,
                             width,
                             dash: dash_of(style, width),
+                            ..stroke.clone()
                         },
                         Stroke {
                             color: fill,
                             width,
                             dash: Vec::new(),
+                            ..stroke.clone()
                         },
                     ));
                 }
@@ -472,6 +476,8 @@ impl<'a> Builder<'a> {
                 fill: None,
                 stroke: Some(line_stroke),
                 element: element.id.clone(),
+                shadow: paint.shadow,
+                ..Item::default()
             });
             if let Some(overlay) = wire_overlay.take() {
                 self.scene.items.push(Item {
@@ -479,6 +485,8 @@ impl<'a> Builder<'a> {
                     fill: None,
                     stroke: Some(overlay),
                     element: element.id.clone(),
+                    shadow: paint.shadow,
+                    ..Item::default()
                 });
             }
             for (m, fill, own_stroke) in markers {
@@ -500,11 +508,18 @@ impl<'a> Builder<'a> {
                         MarkerFill::White => Some(Color::WHITE),
                         MarkerFill::Shape => fill_color,
                     };
+                    let stroke_path = part
+                        .path
+                        .stroke_outline()
+                        .map(|outline| outline.transformed(&offset));
                     self.scene.items.push(Item {
                         path,
                         fill,
                         stroke: Some(stroke.clone()),
                         element: element.id.clone(),
+                        stroke_path,
+                        shadow: paint.shadow,
+                        ..Item::default()
                     });
                 }
             }
@@ -515,6 +530,10 @@ impl<'a> Builder<'a> {
         // (mxConnector.updateBoundingBox, mxShape.getSvgBoundingBox).
         let svg_box =
             painted.filter(|b| style.flag("curved", false) && b.width > 0.0 && b.height > 0.0);
+        // The shadow's reach is added before the stroke and the markers
+        // (mxShape.augmentBoundingBox), but not to a box measured from what was
+        // painted: the shadow is a filter and not part of that measure.
+        let shadowed = |b: Rect| paint.shadow_extent.map_or(b, |extent| extent.augment(b));
         let bounds = match svg_box {
             Some(b) => b.grow(sw / 2.0),
             None => {
@@ -529,7 +548,7 @@ impl<'a> Builder<'a> {
                 if has_marker(style, "endArrow", "classic") {
                     allowance = allowance.max(style.f64_or("endSize", 6.0)) + 1.0;
                 }
-                points_box(route).grow(allowance).grow(sw / 2.0)
+                shadowed(points_box(route)).grow(allowance).grow(sw / 2.0)
             }
         };
         self.grow_bounds(element, bounds, stroke_offset);
@@ -592,6 +611,8 @@ impl<'a> Builder<'a> {
                 fill,
                 stroke: paint.stroke.clone(),
                 element: element.id.clone(),
+                shadow: paint.shadow,
+                ..Item::default()
             });
         }
         if let Some(stroke) = &paint.stroke {
@@ -605,11 +626,14 @@ impl<'a> Builder<'a> {
                     fill: None,
                     stroke: Some(stroke.clone()),
                     element: element.id.clone(),
+                    shadow: paint.shadow,
+                    ..Item::default()
                 });
             }
         }
         let has_stroke = paint.stroke.is_some();
         let grow = if has_stroke { sw / 2.0 } else { 0.0 };
+        let shadowed = |b: Rect| paint.shadow_extent.map_or(b, |extent| extent.augment(b));
         let bounds = match painted.filter(|b| b.width > 0.0 && b.height > 0.0) {
             Some(b) => b.grow(grow),
             None => {
@@ -620,7 +644,7 @@ impl<'a> Builder<'a> {
                 if measures.marker_end {
                     w = w.max(end_width);
                 }
-                points_box(points).grow(grow).grow(w / 2.0 + sw)
+                shadowed(points_box(points)).grow(grow).grow(w / 2.0 + sw)
             }
         };
         let stroke_offset = if has_stroke && sw > 0.0 {
@@ -651,6 +675,8 @@ impl<'a> Builder<'a> {
                 fill: paint.fill,
                 stroke: paint.stroke.clone(),
                 element: element.id.clone(),
+                shadow: paint.shadow,
+                ..Item::default()
             });
         }
         let has_stroke = paint.stroke.is_some();
@@ -663,7 +689,13 @@ impl<'a> Builder<'a> {
         };
         self.grow_bounds(
             element,
-            points_box(route).grow(grow).grow(w / 2.0 + sw),
+            paint
+                .shadow_extent
+                .map_or(points_box(route), |extent| {
+                    extent.augment(points_box(route))
+                })
+                .grow(grow)
+                .grow(w / 2.0 + sw),
             stroke_offset,
         );
     }
