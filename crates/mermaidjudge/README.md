@@ -15,9 +15,9 @@ sizes from `diagrove-text`.
 
 ## Running it
 
-The integrator runs this. The judge's author never has: when it was written the
-flowchart and sequence parsers did not exist, so the suite has only met its own
-reference stub.
+Against the product at integration (2026-12-24): 3268 of 3312 on first contact, 3312 of
+3312 after the fixes. When the suite was written the parsers did not exist, so its
+author had only run it against the reference stub.
 
 ```bash
 cargo build --release -p diagrove-cli -p diagrove-mermaidjudge
