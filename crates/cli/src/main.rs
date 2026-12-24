@@ -7,6 +7,7 @@ mod interact;
 mod interactions;
 mod layout;
 mod measure;
+mod mermaid;
 mod roundtrip;
 mod scorecard;
 
@@ -285,6 +286,10 @@ enum Command {
     },
     /// Print a JSON Schema for the operations file read by `apply`
     OpsSchema,
+    /// Read a Mermaid source: print its structure, write it as a .drawio file, or
+    /// both (docs/specs/06-mermaid.md, "Contract (M5)"). Exit status 2 when the
+    /// source is refused
+    Mermaid(mermaid::Args),
     /// List the built-in shape catalogue as tab-separated text (id, category,
     /// name, kind, width, height, style), or the entries a search finds, best first
     Shapes {
@@ -657,6 +662,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             node,
             rank,
         }),
+        Command::Mermaid(args) => mermaid::run(&args),
         Command::OpsSchema => {
             println!("{}", apply::schema());
             Ok(ExitCode::SUCCESS)

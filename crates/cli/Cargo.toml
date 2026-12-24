@@ -22,10 +22,12 @@ diagrove-text.workspace = true
 clap.workspace = true
 diagrove-replica = { workspace = true, features = ["schema"] }
 serde_json.workspace = true
+serde.workspace = true
 schemars.workspace = true
 diagrove-library.workspace = true
 diagrove-export.workspace = true
 diagrove-layout.workspace = true
+diagrove-mermaid.workspace = true
 
 [dev-dependencies]
 image.workspace = true
