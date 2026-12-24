@@ -229,10 +229,7 @@ fn v2_keys_and_types() {
             LoroValue::from(vec![LoroValue::from(f64::NAN), LoroValue::from(1.0)]),
         ),
         ("pos", LoroValue::from(vec![LoroValue::from(1.0)])),
-        (
-            "size",
-            LoroValue::from(vec![LoroValue::from(-1.0), LoroValue::from(1.0)]),
-        ),
+        ("size", LoroValue::from(vec![LoroValue::from(1.0); 3])),
         ("pts", LoroValue::from(vec![LoroValue::from(1.0)])),
         ("alt", LoroValue::from(vec![LoroValue::from(1.0); 3])),
         ("vis", LoroValue::from("no")),
