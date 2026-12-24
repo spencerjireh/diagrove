@@ -7,6 +7,8 @@
 
 use std::fmt;
 
+mod css;
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Style {
     /// Raw segments between `;` separators. May contain empty strings (for a trailing
@@ -166,42 +168,10 @@ impl Color {
         Self { a, ..self }
     }
 
+    /// Parses a CSS colour: hexadecimal, `rgb()`, `hsl()`, a named colour or
+    /// `light-dark(a, b)` (the light value).
     pub fn parse(s: &str) -> Option<Color> {
-        let s = s.trim();
-        if let Some(hex) = s.strip_prefix('#') {
-            let v = |i: usize, n: usize| u8::from_str_radix(hex.get(i..i + n)?, 16).ok();
-            return match hex.len() {
-                3 => Some(Color::rgb(v(0, 1)? * 17, v(1, 1)? * 17, v(2, 1)? * 17)),
-                6 => Some(Color::rgb(v(0, 2)?, v(2, 2)?, v(4, 2)?)),
-                8 => Some(Color {
-                    r: v(0, 2)?,
-                    g: v(2, 2)?,
-                    b: v(4, 2)?,
-                    a: v(6, 2)?,
-                }),
-                _ => None,
-            };
-        }
-        // `light-dark(a, b)`: draw.io's adaptive colours. The light value is used.
-        if let Some(inner) = s
-            .strip_prefix("light-dark(")
-            .and_then(|r| r.strip_suffix(')'))
-        {
-            return Color::parse(inner.split(',').next()?);
-        }
-        let named = match s.to_ascii_lowercase().as_str() {
-            "black" => (0, 0, 0),
-            "white" => (255, 255, 255),
-            "red" => (255, 0, 0),
-            "green" => (0, 128, 0),
-            "blue" => (0, 0, 255),
-            "yellow" => (255, 255, 0),
-            "gray" | "grey" => (128, 128, 128),
-            "orange" => (255, 165, 0),
-            "purple" => (128, 0, 128),
-            _ => return None,
-        };
-        Some(Color::rgb(named.0, named.1, named.2))
+        css::parse(s)
     }
 }
 
@@ -212,7 +182,9 @@ pub enum ColorValue {
     /// `default`: use the theme default for this property.
     Default,
     Color(Color),
-    /// Present but not understood; callers fall back to their default.
+    /// Present but not a colour the browser reads. draw.io passes it to the SVG as
+    /// written, where an invalid fill paints black and an invalid stroke nothing;
+    /// see [`ColorValue::resolve_fill`] and [`ColorValue::resolve_stroke`].
     Unknown,
 }
 
@@ -220,8 +192,28 @@ impl ColorValue {
     pub fn parse(s: &str) -> ColorValue {
         match s.trim() {
             "none" => ColorValue::None,
-            "default" => ColorValue::Default,
+            // `inherit` takes the colour of the parent cell in draw.io; the default
+            // stands in for it.
+            "default" | "inherit" => ColorValue::Default,
             other => Color::parse(other).map_or(ColorValue::Unknown, ColorValue::Color),
+        }
+    }
+
+    /// The fill this value paints: `default` for `default`, black for a value that
+    /// is not a colour (the SVG fallback for an invalid fill).
+    pub fn resolve_fill(self, default: Option<Color>) -> Option<Color> {
+        match self {
+            ColorValue::Unknown => Some(Color::BLACK),
+            other => other.resolve(default),
+        }
+    }
+
+    /// The stroke this value paints: `default` for `default`, nothing for a value
+    /// that is not a colour (the SVG fallback for an invalid stroke).
+    pub fn resolve_stroke(self, default: Option<Color>) -> Option<Color> {
+        match self {
+            ColorValue::Unknown => None,
+            other => other.resolve(default),
         }
     }
 

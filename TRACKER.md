@@ -57,6 +57,7 @@ Pages passing over pages total, per corpus tier (see [11-testing-and-parity](doc
 | 2026-12-14 | `9d42d1c` (images pinned by digest) | 61 / 61 | 3 / 8 | 1 / 18 | Real tier added: 15 files, 18 pages. Known gaps on the 17 failing pages, by pages affected: HTML label formatting 12, orthogonal routing 11, swimlane shape 6, rounded edge corners 6, note shape 5, document shape 4, curved edges 3, edge label cells 3. The one pass (`org-chart-company`) is not a true match: bold text, font sizes and gradients are missing and fall under the diff thresholds (TP1). |
 | 2026-12-15 | `9d42d1c` (images pinned by digest) | 148 / 148 | 4 / 8 | 1 / 18 | After merging the edge router, text engine swap, real corpus and viewer. The router is no longer a reported gap. The one real pass is not a faithful match (see the row above). External tier (other projects' diagrams, local only): 0 / 21 pages. Largest remaining gaps on both: HTML label formatting, then swimlane, table and note shapes, curved edges, edge labels. |
 | 2026-12-16 | `9d42d1c` (images pinned by digest) | 142 / 148 | 4 / 8 | 0 / 18 | Strict diff from here on (earlier rows used the tolerant diff). After HTML labels. Judge tier 198 / 299 (labels 123 / 149, edges 56 / 89, shapes 19 / 61). External tier 41 / 364 pages from 300 files. Feature coverage 48 of 731 (54.9% weighted by use). Mean graded scores: unit 0.997, real 0.935, judge 0.952, external 0.880. |
+| 2026-12-24 | `9d42d1c` (images pinned by digest) | 159 / 167 | 6 / 8 | 0 / 18 | Strict diff. After the paint features (gradients, shadows, rounded polygons, glass, caps and joins, colour forms): 19 unit files added, 16 pass. Judge tier 204 / 299 (shapes 22 / 61, edges 58 / 89, labels 124 / 149). What still fails on paint is the outline of turned shapes and thick slanted strokes, a difference between rasterisers (05-rendering-and-text, "Paint"). |
 
 ## M0 Foundations
 
@@ -140,7 +141,7 @@ Delivery
 State of the partly done items:
 - M1-3: style strings parse and print losslessly; the typed property set is getters only.
 - M1-4: wrappers and custom properties are read; placeholders (`%name%`) are not substituted.
-- M1-9: fills, strokes, dashes, opacity, rotation, flips, rounded rectangles. No gradients, shadows or rounded polygons.
+- M1-9: fills, strokes, dashes, opacity, rotation, flips, rounded rectangles and polygons, gradients, shadows, glass, caps and joins, CSS colour forms. No sketch style; the outlines of turned shapes and thick slanted strokes differ from the reference at the edge (05-rendering-and-text, "Paint").
 - M1-10: rectangle, ellipse, rhombus, triangle, hexagon, cylinder, parallelogram. `direction` is not applied.
 - M1-17: rectangle, ellipse and rhombus perimeters; fixed and floating points. Others fall back to the rectangle.
 - M1-18: classic, block, open, oval, diamond and thin variants.
@@ -360,6 +361,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | M1-9 paint (part of EV-17): gradient fills (linear in four directions, radial), cell shadows with draw.io's offset, blur, colour and bounding box, rounded polygon corners, glass, `linecap` / `linejoin` / `miterlimit`, stroke width and dash scaling rules, CSS colour forms, in the PNG and SVG backends. New modules `scene/paint.rs`, `render/raster.rs`, `render/svg_paint.rs`, `shapes/rounding.rs`, `style/css.rs`; `Item` and `Stroke` gained fields and `Default`. Ellipses and rounded corners are cut as the reference rasteriser cuts them. Unit 159 / 167 (was 142 / 148), feature 6 / 8 (was 4), judge shapes 22 / 61 (was 19). An exact-coverage rasteriser was tried and dropped: it scored worse than supersampling. |
 | 2026-12-24 | v0.4.0 released to production: live co-editing, presence, version history and images under sync (migrations 0004 to 0006). M3-25 decided and built (a peer's retirement is committed before its `reject` is sent). M3-26 fixed (a renamed bare `<mxGraphModel>` file is written as an `mxfile`). The first production build failed when two image stages unpacked one crate into the shared cargo cache at once; a redeploy of the same commit went through, and the cache mounts are now locked. Owner's decision: backups (M3-14, R11) wait until the core product is done. |
 | 2026-12-21 | EV-19 row C13 (12-evals): 08 "Images (M3-10)" judged by `diagrove-syncjudge`, 15 cases on image sets, thinning, deletion, access, uploads and quota; ten more seeded faults; four cases not judged where 08 is silent |
 | 2026-12-21 | EV-19 protocol judge built (`crates/syncjudge`, 12-evals C1 to C11): black-box over HTTP and the WebSocket, randomised runs through a fault proxy per client with kills and restarts, scripted merge pairs, the handshake, V1 to V7, roles, presence, limits, saves and history; a reference stub with 46 seeded faults; four cases not judged where 08 is silent; not yet run against the server |

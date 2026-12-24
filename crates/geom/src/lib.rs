@@ -34,9 +34,12 @@ impl Point {
         let (sin, cos) = degrees.to_radians().sin_cos();
         let dx = self.x - center.x;
         let dy = self.y - center.y;
+        // The turned offset is summed before the centre is added, as the reference
+        // does (mxUtils.getRotatedPoint): for a quarter turn the stray 1e-17 of the
+        // cosine then vanishes instead of pulling a whole coordinate just under it.
         Point::new(
-            center.x + dx * cos - dy * sin,
-            center.y + dx * sin + dy * cos,
+            (dx * cos - dy * sin) + center.x,
+            (dx * sin + dy * cos) + center.y,
         )
     }
 }
@@ -232,6 +235,12 @@ pub enum PathEl {
     Close,
 }
 
+/// How far, in pixels, the pieces of a conic may be from it when it is cut up for
+/// filling: the reference rasteriser's tolerance.
+const RASTER_TOLERANCE: f64 = 0.25;
+/// The same for an outline that is to be stroked wide.
+const PRECISE_TOLERANCE: f64 = 0.25 / 16.0;
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Path {
     pub els: Vec<PathEl>,
@@ -286,71 +295,235 @@ impl Path {
         p
     }
 
+    /// Appends the conic section (rational quadratic) from the current point `from`
+    /// through control point `c` to `p` with weight `w`, as quadratic curves.
+    ///
+    /// The reference browser's rasteriser draws circular and elliptical arcs as
+    /// conics and turns each into `2^n` quadratics before painting, with the
+    /// smallest `n` (at most 5) that keeps them within a quarter of a pixel of the
+    /// arc; the same is done here so that arcs land on the same pixels. The error
+    /// bound is from M. Floater, "High order approximation of conic sections by
+    /// quadratic splines" (1993); the pieces come from halving the conic.
+    pub fn conic_to(&mut self, from: Point, c: Point, p: Point, w: f64) -> &mut Self {
+        self.conic_within(from, c, p, w, RASTER_TOLERANCE, 5)
+    }
+
+    fn conic_within(
+        &mut self,
+        from: Point,
+        c: Point,
+        p: Point,
+        w: f64,
+        tolerance: f64,
+        max_halvings: u32,
+    ) -> &mut Self {
+        let a = w - 1.0;
+        let k = a / (4.0 * (2.0 + a));
+        let x = k * (from.x - 2.0 * c.x + p.x);
+        let y = k * (from.y - 2.0 * c.y + p.y);
+        let mut error = x.hypot(y);
+        let mut halvings = 0;
+        while halvings < max_halvings && error > tolerance {
+            error *= 0.25;
+            halvings += 1;
+        }
+        if !(w.is_finite() && error.is_finite()) {
+            // Not a usable conic: keep the corner.
+            self.line_to(c.x, c.y);
+            self.line_to(p.x, p.y);
+            return self;
+        }
+        self.conic_pieces(from, c, p, w, halvings);
+        self
+    }
+
+    fn conic_pieces(&mut self, from: Point, c: Point, p: Point, w: f64, halvings: u32) {
+        if halvings == 0 {
+            self.quad_to(c.x, c.y, p.x, p.y);
+            return;
+        }
+        // Halving a conic at its middle parameter.
+        let scale = 1.0 / (1.0 + w);
+        let wc = c * w;
+        let mid = (from + wc * 2.0 + p) * (scale * 0.5);
+        let half_w = (0.5 + w * 0.5).sqrt();
+        // The new points lie within the box of the old ones; rounding must not
+        // put them a hair outside it, or a rounded rectangle would outgrow its
+        // rectangle.
+        let within = |q: Point| {
+            Point::new(
+                q.x.clamp(from.x.min(c.x).min(p.x), from.x.max(c.x).max(p.x)),
+                q.y.clamp(from.y.min(c.y).min(p.y), from.y.max(c.y).max(p.y)),
+            )
+        };
+        let mid = within(mid);
+        self.conic_pieces(from, within((from + wc) * scale), mid, half_w, halvings - 1);
+        self.conic_pieces(mid, within((wc + p) * scale), p, half_w, halvings - 1);
+    }
+
     /// Rectangle with circular corners of radius `radius`, clamped to half the sides.
+    /// Drawn as SVG draws a `rect` element with `rx`: from the left end of the top
+    /// side clockwise, each corner a quarter-circle conic.
     pub fn rounded_rect(r: Rect, radius: f64) -> Path {
+        Path::rounded_rect_within(r, radius, RASTER_TOLERANCE, 5)
+    }
+
+    fn rounded_rect_within(r: Rect, radius: f64, tolerance: f64, halvings: u32) -> Path {
         let rad = radius.min(r.width / 2.0).min(r.height / 2.0).max(0.0);
         if rad <= 0.0 {
             return Path::rect(r);
         }
-        let k = rad * (1.0 - KAPPA);
+        let w = std::f64::consts::FRAC_1_SQRT_2;
         let (x0, y0, x1, y1) = (r.x, r.y, r.right(), r.bottom());
+        let at = Point::new;
         let mut p = Path::new();
         p.move_to(x0 + rad, y0).line_to(x1 - rad, y0);
-        p.cubic_to(
-            Point::new(x1 - k, y0),
-            Point::new(x1, y0 + k),
-            Point::new(x1, y0 + rad),
+        p.conic_within(
+            at(x1 - rad, y0),
+            at(x1, y0),
+            at(x1, y0 + rad),
+            w,
+            tolerance,
+            halvings,
         );
         p.line_to(x1, y1 - rad);
-        p.cubic_to(
-            Point::new(x1, y1 - k),
-            Point::new(x1 - k, y1),
-            Point::new(x1 - rad, y1),
+        p.conic_within(
+            at(x1, y1 - rad),
+            at(x1, y1),
+            at(x1 - rad, y1),
+            w,
+            tolerance,
+            halvings,
         );
         p.line_to(x0 + rad, y1);
-        p.cubic_to(
-            Point::new(x0 + k, y1),
-            Point::new(x0, y1 - k),
-            Point::new(x0, y1 - rad),
+        p.conic_within(
+            at(x0 + rad, y1),
+            at(x0, y1),
+            at(x0, y1 - rad),
+            w,
+            tolerance,
+            halvings,
         );
         p.line_to(x0, y0 + rad);
-        p.cubic_to(
-            Point::new(x0, y0 + k),
-            Point::new(x0 + k, y0),
-            Point::new(x0 + rad, y0),
+        p.conic_within(
+            at(x0, y0 + rad),
+            at(x0, y0),
+            at(x0 + rad, y0),
+            w,
+            tolerance,
+            halvings,
         );
         p.close();
         p
     }
 
+    /// An ellipse inscribed in `r`, drawn as SVG draws an `ellipse` element: from
+    /// its rightmost point clockwise (down first), each quarter a conic. Where the
+    /// outline starts decides where the dashes of a dashed ellipse fall.
     pub fn ellipse(r: Rect) -> Path {
+        Path::ellipse_within(r, RASTER_TOLERANCE, 5)
+    }
+
+    /// The ellipse inscribed in `r` to within a small fraction of a pixel: the
+    /// outline a wide stroke follows (see [`Path::stroke_outline`]).
+    pub fn ellipse_precise(r: Rect) -> Path {
+        Path::ellipse_within(r, PRECISE_TOLERANCE, 8)
+    }
+
+    fn ellipse_within(r: Rect, tolerance: f64, halvings: u32) -> Path {
+        let w = std::f64::consts::FRAC_1_SQRT_2;
+        let c = r.center();
+        let (x0, y0, x1, y1) = (r.x, r.y, r.right(), r.bottom());
+        let at = Point::new;
+        let (right, bottom, left, top) = (at(x1, c.y), at(c.x, y1), at(x0, c.y), at(c.x, y0));
+        let mut p = Path::new();
+        p.move_to(right.x, right.y);
+        p.conic_within(right, at(x1, y1), bottom, w, tolerance, halvings);
+        p.conic_within(bottom, at(x0, y1), left, w, tolerance, halvings);
+        p.conic_within(left, at(x0, y0), top, w, tolerance, halvings);
+        p.conic_within(top, at(x1, y0), right, w, tolerance, halvings);
+        p.close();
+        p
+    }
+
+    /// An ellipse inscribed in `r` as four cubic arcs, from its leftmost point over
+    /// the top. Label painting uses it for list markers, which were measured against
+    /// the reference browser with this form.
+    pub fn ellipse_arcs(r: Rect) -> Path {
         let c = r.center();
         let (rx, ry) = (r.width / 2.0, r.height / 2.0);
         let (kx, ky) = (rx * KAPPA, ry * KAPPA);
+        let at = Point::new;
         let mut p = Path::new();
         p.move_to(c.x - rx, c.y);
         p.cubic_to(
-            Point::new(c.x - rx, c.y - ky),
-            Point::new(c.x - kx, c.y - ry),
-            Point::new(c.x, c.y - ry),
+            at(c.x - rx, c.y - ky),
+            at(c.x - kx, c.y - ry),
+            at(c.x, c.y - ry),
         );
         p.cubic_to(
-            Point::new(c.x + kx, c.y - ry),
-            Point::new(c.x + rx, c.y - ky),
-            Point::new(c.x + rx, c.y),
+            at(c.x + kx, c.y - ry),
+            at(c.x + rx, c.y - ky),
+            at(c.x + rx, c.y),
         );
         p.cubic_to(
-            Point::new(c.x + rx, c.y + ky),
-            Point::new(c.x + kx, c.y + ry),
-            Point::new(c.x, c.y + ry),
+            at(c.x + rx, c.y + ky),
+            at(c.x + kx, c.y + ry),
+            at(c.x, c.y + ry),
         );
         p.cubic_to(
-            Point::new(c.x - kx, c.y + ry),
-            Point::new(c.x - rx, c.y + ky),
-            Point::new(c.x - rx, c.y),
+            at(c.x - kx, c.y + ry),
+            at(c.x - rx, c.y + ky),
+            at(c.x - rx, c.y),
         );
         p.close();
         p
+    }
+
+    /// The outline a wide stroke of this path follows, when that is not the path
+    /// itself. The reference rasteriser cuts the arcs of an ellipse or a rounded
+    /// rectangle into the coarse pieces of [`Path::conic_to`] to fill them and to
+    /// draw them as hairlines, but strokes wider than a pixel along the arcs
+    /// themselves. A small path made by [`Path::ellipse`] or [`Path::rounded_rect`]
+    /// is recognised by its elements and answered with its precise form; any
+    /// other path is its own stroke outline and gives `None`.
+    pub fn stroke_outline(&self) -> Option<Path> {
+        let b = self.bounds()?;
+        let same = |other: &Path| {
+            let near = |a: Point, b: Point| (a.x - b.x).abs() < 1e-9 && (a.y - b.y).abs() < 1e-9;
+            self.els.len() == other.els.len()
+                && self.els.iter().zip(&other.els).all(|pair| match pair {
+                    (PathEl::MoveTo(a), PathEl::MoveTo(b))
+                    | (PathEl::LineTo(a), PathEl::LineTo(b)) => near(*a, *b),
+                    (PathEl::QuadTo(a1, a2), PathEl::QuadTo(b1, b2)) => {
+                        near(*a1, *b1) && near(*a2, *b2)
+                    }
+                    (PathEl::Close, PathEl::Close) => true,
+                    _ => false,
+                })
+        };
+        // Only where the coarse form has one or two pieces to a quarter turn: a
+        // wide stroke offsets each piece, and so few pieces of so tight a curve
+        // are visibly not an arc. Larger outlines measured closer to the
+        // reference stroked along the coarse form.
+        let pieces = self
+            .els
+            .iter()
+            .filter(|el| matches!(el, PathEl::QuadTo(..)))
+            .count();
+        if pieces == 0 || pieces > 8 {
+            return None;
+        }
+        if same(&Path::ellipse(b)) {
+            return Some(Path::ellipse_precise(b));
+        }
+        if let Some(PathEl::MoveTo(start)) = self.els.first() {
+            let radius = start.x - b.x;
+            if radius > 0.0 && same(&Path::rounded_rect(b, radius)) {
+                return Some(Path::rounded_rect_within(b, radius, PRECISE_TOLERANCE, 8));
+            }
+        }
+        None
     }
 
     pub fn polygon(points: &[Point], closed: bool) -> Path {
@@ -443,6 +616,32 @@ mod tests {
     fn affine_then_applies_in_order() {
         let t = Affine::translate(10.0, 0.0).then(&Affine::scale(2.0, 2.0));
         assert_eq!(t.apply(Point::new(1.0, 1.0)), Point::new(22.0, 2.0));
+    }
+
+    #[test]
+    fn stroke_outline_recognises_ellipses_and_rounded_rectangles() {
+        let r = Rect::new(10.5, 20.5, 12.0, 12.0);
+        let precise = Path::ellipse(r).stroke_outline().unwrap();
+        assert!(precise.els.len() > Path::ellipse(r).els.len());
+        assert_eq!(precise.bounds(), Some(r));
+        // Every point of the precise outline is on the circle.
+        for el in &precise.els {
+            if let PathEl::QuadTo(_, p) = el {
+                let d = ((p.x - 16.5).powi(2) + (p.y - 26.5).powi(2)).sqrt();
+                assert!((d - 6.0).abs() < 1e-9, "{d}");
+            }
+        }
+        let rr = Path::rounded_rect(Rect::new(0.0, 0.0, 120.0, 60.0), 9.0);
+        let precise = rr.stroke_outline().unwrap();
+        assert!(precise.els.len() > rr.els.len());
+        assert_eq!(precise.bounds(), rr.bounds());
+        // A large outline is stroked as it is filled.
+        let large = Path::ellipse(Rect::new(0.0, 0.0, 120.0, 80.0));
+        assert_eq!(large.stroke_outline(), None);
+        assert_eq!(Path::rect(r).stroke_outline(), None);
+        let mut other = Path::ellipse(r);
+        other.line_to(0.0, 0.0);
+        assert_eq!(other.stroke_outline(), None);
     }
 
     #[test]

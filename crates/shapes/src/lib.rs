@@ -15,6 +15,8 @@
 use diagrove_geom::{Path, Point, Rect, KAPPA};
 use diagrove_style::Style;
 
+pub mod rounding;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ShapeKind {
     Rectangle,
@@ -81,7 +83,14 @@ impl ShapeKind {
 
     /// True when `rounded=1` is honoured for this shape in this version.
     pub fn supports_rounding(&self) -> bool {
-        matches!(self, ShapeKind::Rectangle)
+        matches!(
+            self,
+            ShapeKind::Rectangle
+                | ShapeKind::Rhombus
+                | ShapeKind::Triangle
+                | ShapeKind::Hexagon
+                | ShapeKind::Parallelogram
+        )
     }
 }
 
@@ -114,18 +123,18 @@ pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
             }
         }
         ShapeKind::Ellipse => solid(Path::ellipse(r)),
-        ShapeKind::Rhombus => solid(Path::polygon(
+        ShapeKind::Rhombus => solid(rounding::polygon(
             &[
                 at(w / 2.0, 0.0),
                 at(w, h / 2.0),
                 at(w / 2.0, h),
                 at(0.0, h / 2.0),
             ],
-            true,
+            style,
         )),
-        ShapeKind::Triangle => solid(Path::polygon(
+        ShapeKind::Triangle => solid(rounding::polygon(
             &[at(0.0, 0.0), at(w, h / 2.0), at(0.0, h)],
-            true,
+            style,
         )),
         ShapeKind::Hexagon => {
             let s = if style.flag("fixedSize", false) {
@@ -133,7 +142,7 @@ pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
             } else {
                 w * style.f64_or("size", 0.25).clamp(0.0, 1.0)
             };
-            solid(Path::polygon(
+            solid(rounding::polygon(
                 &[
                     at(s, 0.0),
                     at(w - s, 0.0),
@@ -142,7 +151,7 @@ pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
                     at(s, h),
                     at(0.0, h / 2.0),
                 ],
-                true,
+                style,
             ))
         }
         ShapeKind::Parallelogram => {
@@ -151,9 +160,9 @@ pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
             } else {
                 w * style.f64_or("size", 0.2).clamp(0.0, 1.0)
             };
-            solid(Path::polygon(
+            solid(rounding::polygon(
                 &[at(0.0, h), at(dx, 0.0), at(w, 0.0), at(w - dx, h)],
-                true,
+                style,
             ))
         }
         ShapeKind::Cylinder => cylinder(r, style),

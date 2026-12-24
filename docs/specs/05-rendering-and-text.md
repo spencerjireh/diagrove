@@ -169,6 +169,77 @@ are not:
 Shadows, gradients (linear, radial), glass, opacity, dashed patterns, sketch (rough)
 style with a seeded generator so renders are stable across clients.
 
+### Paint
+
+What the reference does, from its source at the pinned commit and from measured
+renders, and what `crates/scene/src/paint.rs`, `crates/shapes/src/rounding.rs` and
+`crates/render` do to match. Sketch is not done.
+
+- Colours (`crates/style/src/css.rs`): `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`,
+  `rgb()`, `rgba()`, `hsl()`, `hsla()`, the 148 CSS names, `transparent`, all without
+  regard to case; `light-dark(a, b)` is `a`. `default` and `inherit` are the
+  defaults (white fill, black stroke). A value that is not a colour (hex without
+  `#` included) gives a black fill and no stroke.
+- Stroke width: the style value rounded to two decimals and at least 0.1, so
+  `strokeWidth=0` is a faint line, not none. Dash patterns are multiplied by the
+  style's stroke width as written (by 1 with `fixDash=1`) and rounded to two
+  decimals; the default pattern is `3 3`.
+- `linecap`, `linejoin`, `miterlimit` apply to outlines the reference draws as
+  `path` elements: lines and every shape except the plain rectangle and the ellipse
+  (`rect` and `ellipse` elements, which keep mitred joins and butt caps).
+- Opacity: fill alpha is `opacity * fillOpacity`, stroke alpha `opacity *
+  strokeOpacity`, each applied to its own paint, so a translucent stroke shows the
+  fill under its inner half.
+- Gradient (`gradientColor`, `gradientDirection` north, south, east, west, radial):
+  from `fillColor` to `gradientColor` across the bounding box of the painted outline,
+  taken before flips and rotation, so the gradient turns with the shape. Radial runs
+  from the centre to the ellipse inscribed in that box. Both stops carry the fill
+  alpha. `Item::gradient` holds the two colours and the map from the unit square to
+  the page. The PNG backend computes each pixel's colour from its place on the page
+  in double precision, so a tile and the whole image agree; the SVG backend writes a
+  `userSpaceOnUse` gradient with that map as `gradientTransform`.
+- Shadow (`shadow=1`; `shadowOffsetX` 2, `shadowOffsetY` 3, `shadowBlur` 2,
+  `shadowColor` black, `shadowOpacity` 25): the reference puts CSS `drop-shadow` on
+  the group of everything the cell paints except its label, so the shadow is the
+  blurred coverage of fill and stroke together, including a translucent or unfilled
+  shape's, and is not turned with the shape. The browser takes the blur length as the
+  standard deviation; from 2 pixels up it blurs with three box passes of the width
+  the filter specification gives, below that with a Gaussian. `Item::shadow` is set
+  on every item of the cell; consecutive items of one element with the same shadow
+  cast it together. The cell's bounding box grows by twice the blur on every side
+  and by the offset, rounded up, on the side the shadow falls to, before the stroke
+  and the rotation are added, whether or not anything is painted. The SVG backend
+  writes a group with an `feDropShadow` filter.
+- Rounded polygons (`rounded=1` on rhombus, triangle, hexagon, parallelogram): each
+  corner is cut back by `arcSize / 2` (default 20, so 10), at most half the side, and
+  joined with a quadratic curve through the corner (`mxShape.addPoints`). Cylinder
+  has no rounded form.
+- Glass (`glass=1` on a filled rectangle, rounded rectangle, ellipse or rhombus): a
+  white gradient from 90% to 10% alpha over the upper part of the shape, drawn on top
+  (`paintGlassEffect`).
+- Ellipses and the corners of rounded rectangles are conic sections cut into the
+  quadratic pieces the reference rasteriser cuts them into, starting where an SVG
+  `ellipse` or `rect` starts; where a dashed outline's dashes fall depends on it.
+  That is how the reference fills them and draws them as hairlines. A wider,
+  undashed stroke on a small one (one or two pieces to the quarter turn, as an oval
+  arrowhead has) follows a precise form instead (`Item::stroke_path`,
+  `Path::stroke_outline`); larger ones measured closer to the reference stroked
+  along the coarse form. List markers in labels keep the four cubic arcs they were
+  measured with (`Path::ellipse_arcs`).
+- Thin strokes: the reference rasteriser draws a stroke of at most one pixel as a
+  hairline, measuring the width through the shape's rotation (longer component plus
+  half the shorter), so a 1 pixel stroke on a turned shape is a real stroke
+  (`Stroke::hairline_factor`).
+
+Not matched: the outline of turned shapes and thick slanted or curved strokes still
+differs from the reference along the edge by a fraction of a pixel's coverage. The
+reference rasteriser snaps edges to a sub-pixel grid and computes coverage
+analytically; `tiny-skia` supersamples. Every pixel is within the edge tolerance,
+but the differences along one long edge share a sign, which the strict diff's
+imbalance rule fails. An exact area-coverage rasteriser was tried and scored worse
+(unit 141 against 142, judging tier 192 against 198), because the reference is not
+exact either. Closing this needs the reference's own scan converter.
+
 ## Backends
 
 - CPU raster (PNG) and SVG first; these serve the CLI and parity runner.

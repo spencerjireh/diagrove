@@ -14,7 +14,12 @@
 //! recorded as a [`Note`] so parity reports can separate "wrong" from "not built yet".
 
 mod label;
+mod paint;
 mod placeholders;
+
+pub use paint::{Gradient, GradientKind, LineCap, LineJoin, Shadow};
+
+use paint::Paint;
 
 use std::collections::HashMap;
 
@@ -34,15 +39,49 @@ pub struct Stroke {
     pub width: f64,
     /// Dash lengths in user units; empty for a solid line.
     pub dash: Vec<f64>,
+    pub cap: LineCap,
+    pub join: LineJoin,
+    pub miter_limit: f64,
+    /// How much longer the reference rasteriser measures this stroke's width than
+    /// it is, because the shape is drawn under a rotation: 1 for an unturned shape
+    /// and for edges, up to about 1.12 (see [`hairline_factor`]). It decides
+    /// whether a stroke of about a pixel is drawn as a hairline.
+    pub hairline_factor: f64,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+impl Default for Stroke {
+    /// A solid black line one unit wide with draw.io's defaults: butt caps, miter
+    /// joins, miter limit 10.
+    fn default() -> Self {
+        Self {
+            color: Color::BLACK,
+            width: 1.0,
+            dash: Vec::new(),
+            cap: LineCap::Butt,
+            join: LineJoin::Miter,
+            miter_limit: 10.0,
+            hairline_factor: 1.0,
+        }
+    }
+}
+
+/// One paint operation. Build with `..Item::default()` so that new paint
+/// attributes do not break the caller.
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Item {
     pub path: Path,
     pub fill: Option<Color>,
     pub stroke: Option<Stroke>,
     /// ID of the element this item belongs to.
     pub element: String,
+    /// A gradient that replaces the plain `fill`.
+    pub gradient: Option<Gradient>,
+    /// The outline a stroke wider than a hairline follows, when it is not `path`
+    /// (`diagrove_geom::Path::stroke_outline`). Backends that do not rasterise
+    /// may ignore it.
+    pub stroke_path: Option<Path>,
+    /// The drop shadow this item casts together with its neighbours.
+    pub shadow: Option<Shadow>,
 }
 
 /// draw.io's bounding box of one painted cell part (its shape or its label), in page
@@ -175,12 +214,6 @@ struct Builder<'a> {
     graph_bounds: Option<Rect>,
 }
 
-/// Shared paint attributes of a cell.
-struct Paint {
-    fill: Option<Color>,
-    stroke: Option<Stroke>,
-}
-
 impl<'a> Builder<'a> {
     fn note(&mut self, element: &Element, message: impl Into<String>) {
         self.scene.notes.push(Note {
@@ -264,61 +297,11 @@ impl<'a> Builder<'a> {
         default_stroke: Option<Color>,
     ) -> Paint {
         let style = &element.style;
-        let opacity = style.f64_or("opacity", 100.0) / 100.0;
-        let fill_opacity = opacity * style.f64_or("fillOpacity", 100.0) / 100.0;
-        let stroke_opacity = opacity * style.f64_or("strokeOpacity", 100.0) / 100.0;
-
-        let fill = style
-            .color("fillColor")
-            .map_or(default_fill, |c| c.resolve(default_fill))
-            .map(|c| c.with_opacity(fill_opacity));
-        let stroke_color = style
-            .color("strokeColor")
-            .map_or(default_stroke, |c| c.resolve(default_stroke))
-            .map(|c| c.with_opacity(stroke_opacity));
-
-        let width = style.f64_or("strokeWidth", 1.0).max(0.0);
-        let dash = if style.flag("dashed", false) {
-            let factor = if style.flag("fixDash", false) {
-                1.0
-            } else {
-                width.max(1.0)
-            };
-            let pattern: Vec<f64> = style
-                .get("dashPattern")
-                .unwrap_or("3 3")
-                .split_whitespace()
-                .filter_map(|v| v.parse::<f64>().ok())
-                .map(|v| v * factor)
-                .collect();
-            if pattern.is_empty() || pattern.iter().all(|v| *v <= 0.0) {
-                Vec::new()
-            } else {
-                pattern
-            }
-        } else {
-            Vec::new()
-        };
-
-        for (key, what) in [
-            ("gradientColor", "gradient fill"),
-            ("shadow", "shadow"),
-            ("sketch", "sketch style"),
-            ("glass", "glass effect"),
-        ] {
-            let active = match style.get(key) {
-                Some(v) => v != "0" && v != "none",
-                None => false,
-            };
-            if active {
-                self.note(element, format!("{what} is not rendered yet"));
-            }
+        let sketch = style.get("sketch").is_some_and(|v| v != "0" && v != "none");
+        if sketch {
+            self.note(element, "sketch style is not rendered yet");
         }
-
-        Paint {
-            fill,
-            stroke: stroke_color.map(|color| Stroke { color, width, dash }),
-        }
+        Paint::resolve(style, default_fill, default_stroke)
     }
 
     fn shape(&mut self, element: &'a Element) {
@@ -354,20 +337,14 @@ impl<'a> Builder<'a> {
                 format!("shape {name:?} is not implemented; drew a placeholder"),
             );
             paint.fill = Some(Color::rgb(0xf5, 0xf5, 0xf5));
+            paint.gradient = None;
+            paint.glass = false;
             paint.stroke = Some(Stroke {
                 color: Color::rgb(0x99, 0x99, 0x99),
                 width: 1.0,
                 dash: vec![4.0, 4.0],
+                ..Stroke::default()
             });
-        }
-        if style.flag("rounded", false)
-            && !kind.supports_rounding()
-            && !matches!(kind, ShapeKind::Ellipse | ShapeKind::None)
-        {
-            self.note(
-                element,
-                "rounded corners are not rendered for this shape yet",
-            );
         }
         if style.get("direction").is_some_and(|d| d != "east") {
             self.note(element, "shape direction is not applied yet");
@@ -393,10 +370,26 @@ impl<'a> Builder<'a> {
         let sw = style.f64_or("strokeWidth", 1.0).max(0.0);
         let offset = screen_offset(sw);
         transform = transform.then(&Affine::translate(offset, offset));
+        if let Some(stroke) = &mut paint.stroke {
+            stroke.hairline_factor = paint::hairline_factor(rotation);
+            // The reference draws these two as `rect` and `ellipse` elements, and
+            // gives caps, joins and the miter limit to `path` elements only
+            // (mxSvgCanvas2D.updateStroke).
+            if matches!(kind, ShapeKind::Rectangle | ShapeKind::Ellipse) {
+                let plain = Stroke::default();
+                stroke.cap = plain.cap;
+                stroke.join = plain.join;
+                stroke.miter_limit = plain.miter_limit;
+            }
+        }
         let identity = transform == Affine::IDENTITY;
 
         for part in diagrove_shapes::build(&kind, rect, style) {
-            let fill = if part.fill { paint.fill } else { None };
+            let (fill, gradient) = if part.fill {
+                paint.fill_of(&part.path, &transform)
+            } else {
+                (None, None)
+            };
             let stroke = if part.stroke {
                 paint.stroke.clone()
             } else {
@@ -405,6 +398,10 @@ impl<'a> Builder<'a> {
             if fill.is_none() && stroke.is_none() {
                 continue;
             }
+            let stroke_path = stroke
+                .as_ref()
+                .and_then(|_| part.path.stroke_outline())
+                .map(|outline| outline.transformed(&transform));
             let path = if identity {
                 part.path
             } else {
@@ -415,7 +412,28 @@ impl<'a> Builder<'a> {
                 fill,
                 stroke,
                 element: element.id.clone(),
+                gradient,
+                stroke_path,
+                shadow: paint.shadow,
             });
+        }
+        // The highlight of `glass=1`, over a filled shape.
+        if paint.glass && paint.fill.is_some() {
+            let glass = diagrove_shapes::rounding::glass(&kind, rect, style);
+            let fill = glass
+                .as_ref()
+                .and_then(|outline| paint.glass_fill(outline, &transform));
+            if let (Some(outline), Some(gradient)) = (glass, fill) {
+                self.scene.items.push(Item {
+                    path: outline.transformed(&transform),
+                    fill: Some(gradient.start),
+                    stroke: None,
+                    element: element.id.clone(),
+                    gradient: Some(gradient),
+                    shadow: paint.shadow,
+                    ..Item::default()
+                });
+            }
         }
 
         // draw.io's bounding box of a cell: its bounds grown by half the stroke width
@@ -430,9 +448,12 @@ impl<'a> Builder<'a> {
         } else {
             0.0
         };
+        let shadowed = paint
+            .shadow_extent
+            .map_or(rect, |extent| extent.augment(rect));
         self.grow_bounds(
             element,
-            rect.grow(grow).rotated_bounds(rotation),
+            shadowed.grow(grow).rotated_bounds(rotation),
             stroke_offset,
         );
 
@@ -472,6 +493,7 @@ impl<'a> Builder<'a> {
                 fill: Some(color),
                 stroke: None,
                 element: element.id.clone(),
+                ..Item::default()
             });
         }
     }
@@ -656,7 +678,9 @@ impl<'a> Builder<'a> {
         }
 
         let paint = self.paint(element, None, Some(Color::BLACK));
-        let Some(stroke) = paint.stroke else { return };
+        let Some(stroke) = paint.stroke.clone() else {
+            return;
+        };
         let sw = stroke.width;
 
         // Markers shorten the line; the label is placed on the unshortened route.
@@ -713,9 +737,12 @@ impl<'a> Builder<'a> {
             allowance = allowance.max(style.f64_or("endSize", 6.0)) + 1.0;
         }
         let stroke_offset = if sw > 0.0 { screen_offset(sw) } else { 0.0 };
+        let shadowed = paint
+            .shadow_extent
+            .map_or(edge_bounds, |extent| extent.augment(edge_bounds));
         self.grow_bounds(
             element,
-            edge_bounds.grow(allowance).grow(sw / 2.0),
+            shadowed.grow(allowance).grow(sw / 2.0),
             stroke_offset,
         );
 
@@ -729,6 +756,8 @@ impl<'a> Builder<'a> {
             fill: None,
             stroke: Some(stroke.clone()),
             element: element.id.clone(),
+            shadow: paint.shadow,
+            ..Item::default()
         });
         let marker_stroke = Stroke {
             dash: Vec::new(),
@@ -740,6 +769,12 @@ impl<'a> Builder<'a> {
                 fill: m.fill.then_some(stroke.color),
                 stroke: Some(marker_stroke.clone()),
                 element: element.id.clone(),
+                stroke_path: m
+                    .path
+                    .stroke_outline()
+                    .map(|outline| outline.transformed(&offset)),
+                shadow: paint.shadow,
+                ..Item::default()
             });
         }
 
@@ -856,7 +891,7 @@ mod tests {
         e.target = Some("b".into());
         let scene = build(
             &page_with(vec![
-                boxed("a", 0.0, 0.0, "shape=mxgraph.aws4.lambda;shadow=1;"),
+                boxed("a", 0.0, 0.0, "shape=mxgraph.aws4.lambda;sketch=1;"),
                 boxed("b", 300.0, 200.0, "triangle;"),
                 e,
             ]),
@@ -864,7 +899,7 @@ mod tests {
         );
         let messages: Vec<_> = scene.notes.iter().map(|n| n.message.as_str()).collect();
         assert!(messages.iter().any(|m| m.contains("placeholder")));
-        assert!(messages.iter().any(|m| m.contains("shadow")));
+        assert!(messages.iter().any(|m| m.contains("sketch")));
         assert!(messages.iter().any(|m| m.contains("router")));
         assert!(messages.iter().any(|m| m.contains("arrowhead")));
         assert!(messages.iter().any(|m| m.contains("perimeter")));
