@@ -178,8 +178,9 @@ Flowchart:
   `TB` the target's top is below the source's bottom, and likewise for the others. A
   subgraph with its own `direction` whose members have no edge to anything outside it
   lays its members out in that direction; otherwise the diagram's direction governs.
-- A longer link is at least as long: the gap between the ends of an edge of `length` n
-  is not smaller than that of an edge of length 1 in the same diagram.
+- A longer link is at least as long: an edge of `length` n spans at least n rank gaps,
+  so its ends are no closer than those of the closest length-1 edge in the same
+  direction.
 - A node is at least as large as its label needs; a `circle` and a `double_circle` are
   as wide as tall.
 - Shapes map to draw.io styles so the file reads the same in draw.io: `diamond` is
@@ -212,6 +213,42 @@ Sequence diagram:
 
 No source makes the parser panic, loop or use memory out of proportion (a source of
 1 MB is answered within 5 s). An error names the line of the first thing that is wrong.
+
+### Settled at integration (2026-12-24)
+
+Readings fixed when the two builders and the judge first met; their pull requests list
+the questions.
+
+- **The contract over upstream.** Where upstream 13.0.0 lists things differently, the
+  wording above stands and the expected structures follow it: subgraphs in keyword
+  order (upstream: in the order they end), a node only in the innermost subgraph of its
+  first appearance in the whole source (upstream: in every subgraph that mentions it),
+  members in source order (upstream: the last group of a statement first),
+  `subGraph<n>` counting only the generated ids, an edge to a subgraph adding no node,
+  text with `\n` and decoded entities, no `clickable` class, and `style` holding only
+  what the source wrote. A quoted one-word subgraph title is also the id.
+- **Refusals beyond grammar** are `parse` errors: `deactivate` of a participant that is
+  not active, `linkStyle` with an index past the last edge, an unknown direction, a
+  `click` with nothing after it. An unclosed block or front matter may name the line
+  that opens it or the last line.
+- **Not built yet**, refused as `unsupported` besides the list above: edge ids, the
+  `(-text-)` ellipse, `par_over`, `details`, a participant's `@{ ... }` settings. A
+  source that expands to more than 500,000 edges or nests deeper than 64 (blocks) or
+  100 (subgraphs) is refused too; the 5 s rule is for sources that stay under those.
+- **Other types.** The types refused as `unsupported` are those upstream 13.0.0
+  detects; the list is in `crates/mermaid/src/source.rs`.
+- **Flowchart file.** An edge that ends at a subgraph is ranked against the subgraph's
+  whole box and may run against the direction when other edges cross the subgraph. An
+  invisible edge is an element with `strokeColor=none`, or absent. An arrow end is
+  `classic` or `block`.
+- **Sequence file.** Messages and lifelines are unconnected edges with their own end
+  points. An actor's `participant:<id>` is a borderless box holding the name, with the
+  figure as a `part:` inside it. With autonumber the number is a `part:` of the
+  message and the message's label stays the text; numbers count from 1 (a start or step
+  given to `autonumber` is read and not yet used). `title` is read and not drawn. Text
+  is not wrapped. A note takes its place between the message before it and the one
+  after.
+- **Labels** are written as plain text, or as HTML that reads as that text.
 
 ## Live blocks
 
