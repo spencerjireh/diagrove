@@ -31,6 +31,12 @@ are built and merged, and the judge passes 119 of 119 cases against the server
 (2026-12-24). Not released to production. Left in M4: evaluating the outline with real
 agents (M4-8, EV-20), which needs a model API key and the owner's go-ahead on cost.
 
+**M5 Mermaid, first round.** The contract is in 06 ("Contract (M5, first round)"):
+flowcharts and sequence diagrams from source to native shapes, by `diagrove mermaid`
+and the crate `mermaid`. A flowchart builder (with the compound layered layout), a
+sequence builder and an independent judge work from it. Live blocks in the editor are
+the next round.
+
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
 and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
 pages (265 before). Still open: stencil libraries (M1-12 to M1-14), sketch style,
@@ -242,7 +248,7 @@ one agent batch from the editor (AG4).
 Exit: flowchart and sequence diagrams render from source as live blocks, edit
 collaboratively, and detach to shapes.
 
-- [ ] M5-1 Decide parser approach and layout crate (MM1, MM2)
+- [x] M5-1 Decide parser approach and layout crate (MM1, MM2): hand-written parsers, our own compound layered layout, upstream 13.0.0 as the evals' oracle only (2026-12-24; contract in 06, skeleton crate `mermaid`, `diagrove mermaid`)
 - [ ] M5-2 Layered graph layout with compound graphs
 - [ ] M5-3 Flowchart parser and layout
 - [ ] M5-4 Sequence diagram parser and layout
@@ -251,6 +257,7 @@ collaboratively, and detach to shapes.
 - [ ] M5-7 `.drawio` export of live blocks with restorable source
 - [ ] M5-8 Class, state, ER
 - [ ] M5-9 Structure-only Mermaid export from native shapes
+- [ ] M5-10 Independent judge `mermaidjudge` (12-evals M1 to M3)
 
 ## M6 Excalidraw
 
@@ -376,6 +383,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | M4 sessions archived; development runs main with the agent API (`85a5b07`), production stays on v0.4.0. M5 started: 06 gains "Contract (M5, first round)" (structure JSON for flowcharts and sequence diagrams, roles on generated elements, layout rules, bad-source rules; MM1 and MM2 closed, MM3 and MM4 answered for now, MM5 opened), crate `mermaid` as a skeleton (shared types, source reader, both diagram types refusing) and `diagrove mermaid`. 12-evals: the Mermaid stage is being built, judged by `mermaidjudge`. |
 | 2026-12-24 | M4 integration: #23 layout, #24 server and MCP, #25 judge combined. The judge against the real server: 107 of 119 on first contact, the 11 failures all one disagreement (the server counted strokes and label overflow in a page's `bounds`, the judge the element boxes); ruled for element boxes of visible elements, server changed, 119 of 119. The batch route now finds the page for `Layout` by key (`plan_page`), since `plan` misses imported pages with an empty or repeated id. 09 gains "Settled at integration" (boxes, pictures, query values, order of checks and limits on a batch, layout readings, presence, audit, MCP arguments) and AG5 (long edges after a layout are straight and may cross a shape). Follow-ups: `diagrove ops-schema` does not yet include `Layout` (the server's schema does); the quadratic text diff remains for long labels written by a whole-document save or a restore (`crates/replica/src/diff.rs`); the judge does not exercise `quota_exceeded` on a batch or a token's own rate bucket. |
 | 2026-12-24 | M4-2, M4-3, M4-4, M4-6, M4-7: the server side of the agent API (09 "Agent API contract"), in `crates/server/src/agent` and the document task. Live reads without sealing (pages, `outline 1`, elements, PNG and SVG pictures, export) with `X-Diagrove-State`; `POST /api/documents/{id}/ops` applies a batch atomically as one update from a peer issued to the caller, validated, stored before the answer and broadcast; refusal codes, `if_state`, limits, the save bucket and an audit row (`ops_applied`); a token that writes is listed in presence as an agent until 30 s after its last batch, and the sealed version names it; `/mcp` (streamable HTTP, revision 2025-06-18, stateless, bearer token only) offers the eight tools. `Layout` operations call `diagrove_layout`. Found on the way: `SetLabel` searches for the smallest text edit in time quadratic in the difference, so a megabyte label held the document's task for minutes; the batch route now writes a long label as one splice of the part that differs (the same fix is owed where a whole-document save or a restore writes a long label, `crates/replica/src/diff.rs`). Points the contract leaves open are listed in the pull request. |
 | 2026-12-24 | Viewer round merged (#16 judging files: 247 new pages in five folders; #17 edges; #18 paint; #20 shapes, perimeters, containers, images). Owner's merge check on each PR combined with main: no judging page regressed, known failures only, round trip 150 / 150, edits 286 / 286. Found on the way and fixed in #19: the sync validator refused an honest update that wrote a negative width or height, which a `.drawio` file may carry (08 V2, eighth amendment). M4 contract written (09). Follow-ups: `scripts/reference/render.sh` names its compose project `diagrove-reference` while the running containers are `tessera-reference-*`, so sessions bypassed the script; the server test `export_streams_and_is_rate_limited` failed once under load and passed alone (timing); the tile test in `crates/app` was loosened at scale 1 (thin curves differ slightly by tile offset, a renderer fix is owed); two copies of the rounded-polygon port (`shapes/rounding.rs`, `shapes/canvas.rs`) should be folded into one. |

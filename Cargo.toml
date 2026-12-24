@@ -15,6 +15,7 @@ publish = false
 diagrove-geom = { path = "crates/geom" }
 diagrove-style = { path = "crates/style" }
 diagrove-layout = { path = "crates/layout" }
+diagrove-mermaid = { path = "crates/mermaid" }
 diagrove-model = { path = "crates/model" }
 diagrove-compat-drawio = { path = "crates/compat-drawio" }
 diagrove-shapes = { path = "crates/shapes" }

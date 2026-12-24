@@ -1675,13 +1675,22 @@ G5 12, G6 12, G7 11, G8 13): `diagrove-agentjudge run --seeded-faults` prints th
 table, and `cargo test -p diagrove-agentjudge` runs the control on every case and each
 fault on its group. Against the server (2026-12-24): 119 of 119.
 
-## Mermaid (specified only)
+## Mermaid (being built)
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
 | M1 | Sources parse as upstream parses them | Upstream parser test cases, and the examples in `eval/fixtures/mermaid/`, as structural tests | The node, edge and label structure upstream Mermaid extracts from the same source | Sources whose structure matches | Threshold to be set after baseline, per diagram type |
 | M2 | Layout reads as the same diagram | Structural comparison of rendered output | Upstream Mermaid's SVG for the same source. Not pixel parity: rank order, containment, edge endpoints and label placement relative to nodes | Diagrams matching on each relation | Threshold to be set after baseline |
 | M3 | Bad source fails cleanly | Fuzzing of the parsers | None. Invariants: no panic; an error names a line; a live block with bad source keeps its last good geometry | Crashes | Zero open |
+
+M1 to M3 are judged by `mermaidjudge`, written from 06 "Contract (M5, first round)"
+alone by a session that does not read the parsers or the layout (D18). It drives
+`diagrove mermaid` only. Its sources are written for this project (`corpus/judge/mermaid`,
+licensing rule R4); for M1 each has the structure upstream Mermaid 13.0.0 extracts from
+it, produced once by a script that runs upstream in a container and kept in the
+repository, so a run needs neither a network nor upstream. M2 is judged in this round by
+the layout rules of the contract on the written file, not against upstream's SVG. M3
+runs generated and mutated sources.
 
 ## Excalidraw import (specified only)
 

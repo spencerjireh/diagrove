@@ -1050,6 +1050,7 @@ dependencies = [
  "diagrove-geom",
  "diagrove-layout",
  "diagrove-library",
+ "diagrove-mermaid",
  "diagrove-model",
  "diagrove-parity",
  "diagrove-render",
@@ -1060,6 +1061,7 @@ dependencies = [
  "image",
  "proptest",
  "schemars",
+ "serde",
  "serde_json",
 ]
 
@@ -1156,6 +1158,17 @@ dependencies = [
  "diagrove-shapes",
  "diagrove-style",
  "diagrove-text",
+]
+
+[[package]]
+name = "diagrove-mermaid"
+version = "0.1.0"
+dependencies = [
+ "diagrove-model",
+ "diagrove-text",
+ "proptest",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
