@@ -88,7 +88,7 @@ pub async fn pages(state: &AppState, p: &Principal, id: &str) -> ApiResult<Value
                     "name": page.name,
                     "index": index,
                     "elements": elements::count(page),
-                    "bounds": image::page_bounds(page).map(elements::rect),
+                    "bounds": elements::page_bounds(page).map(elements::rect),
                 })
             })
             .collect();
@@ -109,7 +109,7 @@ pub async fn read_outline(
     let name = page.to_owned();
     let text = blocking(move || {
         let (_, key, page) = find_page(&pages, &name)?;
-        Ok(outline::outline(page, key, image::page_bounds(page)))
+        Ok(outline::outline(page, key, elements::page_bounds(page)))
     })
     .await?;
     Ok((text, live.state))

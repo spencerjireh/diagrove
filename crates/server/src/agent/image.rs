@@ -47,11 +47,6 @@ pub fn fonts() -> &'static Fonts {
     FONTS.get_or_init(Fonts::bundled)
 }
 
-/// The box of everything drawn on the page; `None` for an empty page.
-pub fn page_bounds(page: &Page) -> Option<Rect> {
-    diagrove_scene::build(page, fonts()).graph_bounds
-}
-
 /// `scale` of the image and export routes: 0.1 to 4, default 1.
 pub fn parse_scale(s: Option<&str>) -> ApiResult<f64> {
     let Some(s) = s else {

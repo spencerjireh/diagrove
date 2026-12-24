@@ -317,11 +317,17 @@ async fn image_and_export() {
     assert_eq!(r.headers()["content-type"], "image/png");
     assert!(r.headers().contains_key("x-diagrove-state"));
     let whole = png_size(&r.bytes().await.unwrap());
-    assert_eq!(whole, (bw.ceil() as u32, bh.ceil() as u32));
+    // The whole picture covers what is painted: at least the page's `bounds`, more
+    // by strokes and labels outside the element boxes (09, "Settled at integration").
+    assert!(
+        whole.0 >= bw.ceil() as u32 && whole.1 >= bh.ceil() as u32,
+        "{whole:?}"
+    );
     let r = get(&s, &t, &format!("{base}?scale=2")).await;
-    assert_eq!(
-        png_size(&r.bytes().await.unwrap()),
-        ((bw * 2.0).ceil() as u32, (bh * 2.0).ceil() as u32)
+    let double = png_size(&r.bytes().await.unwrap());
+    assert!(
+        double.0.abs_diff(whole.0 * 2) <= 1 && double.1.abs_diff(whole.1 * 2) <= 1,
+        "{double:?} against {whole:?}"
     );
     let r = get(&s, &t, &format!("{base}?region=0,0,200,100&scale=0.5")).await;
     assert_eq!(png_size(&r.bytes().await.unwrap()), (100, 50));
@@ -827,9 +833,8 @@ async fn refusal_codes_and_malformed_batches() {
     assert_eq!(v["created"].as_array().unwrap().len(), 500);
 }
 
-/// A real layout, once `diagrove_layout::plan` is built (M4-5).
+/// A real layout through the batch.
 #[tokio::test]
-#[ignore = "the layout algorithms are M4-5; run with --ignored once they land"]
 async fn layout_arranges_shapes() {
     let db = require_db!();
     let s = TestServer::start(&db).await;

@@ -326,8 +326,11 @@ fn run_grouped(replica: &mut Replica, ops: Vec<BatchOp>) -> Result<Applied, ApiE
                     .ok_or_else(|| no_page(&l.page))?
                     .to_owned();
                 // Planned against the document as it stands at this point of the batch.
-                let planned = diagrove_layout::plan(replica.document(), &l)
-                    .map_err(|e| layout_refusal(index, &e))?;
+                // By key, not by id: an imported page with an empty or repeated id has
+                // a generated key that `plan` would not find.
+                let page = replica.page(&l.page).ok_or_else(|| no_page(&l.page))?;
+                let planned =
+                    diagrove_layout::plan_page(page, &l).map_err(|e| layout_refusal(index, &e))?;
                 for op in planned {
                     let changes = replica.apply(op).map_err(|e| match op_refusal(index, &e) {
                         // The plan's own operations failing is a layout that cannot run.

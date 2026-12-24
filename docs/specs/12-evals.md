@@ -1673,7 +1673,7 @@ its own small layout and a renderer of coloured boxes) and 90 seeded faults, eac
 bending one rule and caught by a case of its own group (G1 9, G2 9, G3 11, G4 13,
 G5 12, G6 12, G7 11, G8 13): `diagrove-agentjudge run --seeded-faults` prints the
 table, and `cargo test -p diagrove-agentjudge` runs the control on every case and each
-fault on its group. It has not been run against the server.
+fault on its group. Against the server (2026-12-24): 119 of 119.
 
 ## Mermaid (specified only)
 

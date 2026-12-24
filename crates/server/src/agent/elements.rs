@@ -116,6 +116,17 @@ pub fn element(page: &Page, e: &Element) -> Value {
     })
 }
 
+/// A page's `bounds`: the union of the `bounds` of its visible shapes and edges
+/// (09, "Pages"). Strokes and labels that reach outside an element's box do not
+/// count; `None` when nothing visible has a box.
+pub fn page_bounds(page: &Page) -> Option<Rect> {
+    page.elements()
+        .iter()
+        .filter(|e| e.kind != ElementKind::Structural && page.is_effectively_visible(e))
+        .filter_map(|e| bounds(page, e))
+        .reduce(|a, b| a.union(&b))
+}
+
 /// Shapes and edges on the page.
 pub fn count(page: &Page) -> usize {
     page.elements()
