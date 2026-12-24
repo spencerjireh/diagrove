@@ -1,0 +1,410 @@
+//! The cases and how they run. A case is one area (a rule of the contract, with the
+//! sentence it checks) on one source.
+
+pub mod flow;
+pub mod m1;
+pub mod m3;
+pub mod robust;
+pub mod seq;
+
+use crate::corpus::{Accepted, Corpus, Kind};
+use crate::drawn::Drawn;
+use crate::drive::Driver;
+use crate::structure::{Diagram, ErrorKind};
+use crate::stub::fault::On;
+use diagrove_text::Fonts;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+#[derive(Debug)]
+pub struct Area {
+    pub key: &'static str,
+    /// `M1`, `M2` or `M3` (docs/specs/12-evals.md, "Mermaid").
+    pub group: &'static str,
+    pub title: &'static str,
+    /// The sentence of 06 the area checks.
+    pub cite: &'static str,
+}
+
+const fn area(
+    key: &'static str,
+    group: &'static str,
+    title: &'static str,
+    cite: &'static str,
+) -> Area {
+    Area {
+        key,
+        group,
+        title,
+        cite,
+    }
+}
+
+pub const AREAS: &[Area] = &[
+    area("m1-flowchart", "M1", "Flowchart structure", "06 Structure: flowchart: the whole section; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
+    area("m1-sequence", "M1", "Sequence diagram structure", "06 Structure: sequence diagram: the whole section; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
+    area("f-file", "M2", "Flowchart: the file", "06 Command line: \"writes the diagram as a `.drawio` file of one page (a root, one layer, the generated elements)\"; Roles: \"Every generated element carries the property `mermaid` (a draw.io `object` attribute) with its role\""),
+    area("f-roles", "M2", "Flowchart: one element per role", "06 Roles: \"`node:<id>` the shape of a flowchart node\", \"`edge:<index>` the edge at that index of `edges`\", \"`subgraph:<id>` the container of a subgraph\""),
+    area("f-labels", "M2", "Flowchart: labels", "06 Roles: \"its label is the node's `label`\", \"its label is the edge's `label`\", \"its label is the title\""),
+    area("f-connect", "M2", "Flowchart: edges are connected", "06 Roles: \"the edge at that index of `edges`, connected to the shapes of its ends\""),
+    area("f-children", "M2", "Flowchart: subgraphs hold their children", "06 Roles: \"the container of a subgraph; its nodes and subgraphs are its children\""),
+    area("f-overlap", "M2", "Flowchart: no overlap", "06 Layout: \"No two node shapes overlap, and a node does not overlap a subgraph it is not in.\""),
+    area("f-contain", "M2", "Flowchart: containment", "06 Layout: \"A subgraph's box contains the boxes of everything inside it, and two subgraphs overlap only when one is inside the other.\""),
+    area("f-direction", "M2", "Flowchart: edges point in the direction", "06 Layout: \"An edge whose ends are not on a common cycle points in the diagram's direction: for `TB` the target's top is below the source's bottom, and likewise for the others.\""),
+    area("f-own-direction", "M2", "Flowchart: a subgraph's own direction", "06 Layout: \"A subgraph with its own `direction` whose members have no edge to anything outside it lays its members out in that direction; otherwise the diagram's direction governs.\""),
+    area("f-length", "M2", "Flowchart: link length", "06 Layout: \"A longer link is at least as long: the gap between the ends of an edge of `length` n is not smaller than that of an edge of length 1 in the same diagram.\""),
+    area("f-size", "M2", "Flowchart: nodes fit their labels", "06 Layout: \"A node is at least as large as its label needs\""),
+    area("f-circle", "M2", "Flowchart: circles are round", "06 Layout: \"a `circle` and a `double_circle` are as wide as tall.\""),
+    area("f-shapes", "M2", "Flowchart: shapes as draw.io styles", "06 Layout: \"`diamond` is `rhombus`, `circle` `ellipse`, `double_circle` `ellipse;shape=doubleEllipse`, `cylinder` `shape=cylinder3`, `hexagon` `shape=hexagon`, `lean_right` `shape=parallelogram`, `trapezoid` `shape=trapezoid`, `subroutine` `shape=process`, `round` `rounded=1`, `stadium` `rounded=1` with `arcSize=50`\""),
+    area("f-lines", "M2", "Flowchart: dotted, thick and invisible edges", "06 Layout: \"A dotted edge has `dashed=1`, a thick one a larger `strokeWidth` than a normal one, an invisible one is not drawn\""),
+    area("f-ends", "M2", "Flowchart: edge ends", "06 Layout: \"ends are `endArrow` and `startArrow` of `classic` (or `block`), `oval`, `cross` or `none`.\""),
+    area("f-styles", "M2", "Flowchart: style properties", "06 Layout: \"`fill`, `stroke`, `stroke-width`, `color` and `stroke-dasharray` in `style` set `fillColor`, `strokeColor`, `strokeWidth`, `fontColor` and `dashed`.\""),
+    area("f-same", "M2", "Flowchart: the same file twice", "06 Command line: \"The result depends only on the source and the bundled fonts: the same source gives a byte-identical file.\""),
+    area("s-file", "M2", "Sequence: the file", "06 Command line: \"writes the diagram as a `.drawio` file of one page (a root, one layer, the generated elements)\"; Roles: \"Every generated element carries the property `mermaid` (a draw.io `object` attribute) with its role\""),
+    area("s-roles", "M2", "Sequence: one element per role", "06 Roles: the rows `participant:<id>`, `participant-end:<id>`, `lifeline:<id>`, `message:<index>` \"counted from 0 in document order through the blocks\", `note:<index>` \"counted the same way\", `block:<index>` \"counted in order of their opening\", `box:<index>`, `activation:<index>` \"in order of activation\""),
+    area("s-labels", "M2", "Sequence: labels", "06 Roles: \"a message ...; its label is the text (with autonumber, how the number is shown is not fixed)\"; \"the participant's box (or figure) at the top\", \"its copy at the bottom\"; Structure: \"`label` is the alias after `as`, else the id.\""),
+    area("s-participants", "M2", "Sequence: participants in a row", "06 Layout: \"Participant boxes stand in the order of `participants` from left to right with their tops aligned, and do not overlap\""),
+    area("s-lifelines", "M2", "Sequence: lifelines", "06 Layout: \"each lifeline is vertical, centred under its box, and reaches from the box to its `participant-end`.\""),
+    area("s-order", "M2", "Sequence: messages top to bottom", "06 Layout: \"Messages run top to bottom in document order: each is strictly below the one before.\""),
+    area("s-messages", "M2", "Sequence: messages between lifelines", "06 Layout: \"A message is horizontal and runs from the sender's lifeline to the receiver's (within 12 of each, for activation bars)\""),
+    area("s-self", "M2", "Sequence: a message to oneself", "06 Layout: \"a message to oneself stays on the right of its lifeline.\""),
+    area("s-notes", "M2", "Sequence: notes", "06 Layout: \"A note `over` spans the lifelines of its participants; `left` and `right` notes lie wholly on that side of the lifeline. Notes take their place in the vertical order with the messages.\""),
+    area("s-frames", "M2", "Sequence: block frames", "06 Layout: \"A block's frame contains every message and note inside it and the frames of blocks nested in it\""),
+    area("s-boxes", "M2", "Sequence: boxes", "06 Layout: \"a box contains its participants' boxes.\""),
+    area("s-same", "M2", "Sequence: the same file twice", "06 Command line: \"The result depends only on the source and the bundled fonts: the same source gives a byte-identical file.\""),
+    area("m3-parse", "M3", "Refused: invalid source", "06 Command line: \"For a refused source it prints `{\"error\":{\"kind\",\"line\",\"message\"}}`, writes `<file>: line <n>: <message>` to standard error and exits 2.\", \"A refused source writes nothing.\"; Source: \"anything else with kind `parse`. Line numbers in errors count from 1 in the source as given.\"; Bad source: \"An error names the line of the first thing that is wrong.\""),
+    area("m3-type", "M3", "Refused: another diagram type", "06 Source: \"Any other type upstream has is refused with kind `unsupported`\"; Command line: the refusal sentences as for invalid source"),
+    area("m3-syntax", "M3", "Refused: syntax not built yet", "06 Source: \"Syntax of a built type that Diagrove does not handle yet is refused with `unsupported` and the line, never drawn wrongly. In this round that is: Markdown strings, the `@{ shape: ... }` form, ..., icons (`fa:`), and in sequence diagrams `create`, `destroy`, `link`, `links` and `properties`.\""),
+    area("m3-large", "M3", "Bad source: 1 MB", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion (a source of 1 MB is answered within 5 s).\""),
+    area("m3-fragments", "M3", "Bad source: fragments", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion\"; Command line: exit status 0 with the structure, or 2 with the error"),
+    area("m3-generated", "M3", "Bad source: generated lines", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion\"; Command line: exit status 0 with the structure, or 2 with the error"),
+    area("m3-mutated", "M3", "Bad source: mutated sources", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion\"; Command line: exit status 0 with the structure, or 2 with the error"),
+];
+
+pub fn area_of(key: &str) -> &'static Area {
+    AREAS
+        .iter()
+        .find(|a| a.key == key)
+        .unwrap_or_else(|| panic!("no area {key}"))
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    Pass,
+    Fail(String),
+}
+
+#[derive(Clone, Debug)]
+pub struct CaseResult {
+    pub area: &'static Area,
+    /// The source the case is about.
+    pub source: String,
+    pub outcome: Outcome,
+    /// The written file, when the case judged one.
+    pub file: Option<PathBuf>,
+    /// The picture in the report, relative to the output directory.
+    pub picture: Option<String>,
+}
+
+impl CaseResult {
+    pub fn name(&self) -> String {
+        format!("{}/{}", self.area.key, self.source)
+    }
+
+    pub fn failed(&self) -> bool {
+        matches!(self.outcome, Outcome::Fail(_))
+    }
+}
+
+pub struct Options {
+    pub corpus: PathBuf,
+    pub driver: Driver,
+    /// Where the written files and reports go.
+    pub out: PathBuf,
+    /// Cases whose name contains the text, or whose group or area is the text.
+    pub only: Option<String>,
+    /// Sources a seeded fault can show on.
+    pub on: On,
+    /// Stop when a case has failed (seeded runs in `cargo test`).
+    pub stop_at_failure: bool,
+    pub jobs: usize,
+}
+
+impl Options {
+    fn wants(&self, area: &Area, source: &str) -> bool {
+        match &self.only {
+            None => true,
+            Some(t) => {
+                area.group == t
+                    || area.key == t
+                    || format!("{}/{source}", area.key).contains(t.as_str())
+            }
+        }
+    }
+}
+
+enum Unit<'a> {
+    Accepted(&'a Accepted),
+    Refused(&'a crate::corpus::Refused),
+    Robust(robust::Robust),
+}
+
+fn refusal_area(r: &crate::corpus::Refused) -> &'static Area {
+    area_of(match r.expect.kind {
+        ErrorKind::Parse => "m3-parse",
+        ErrorKind::Unsupported if r.name.starts_with("un-type-") => "m3-type",
+        ErrorKind::Unsupported => "m3-syntax",
+    })
+}
+
+/// The areas of M2 that say something about a source, from the structure upstream
+/// gives it.
+fn layout_areas(a: &Accepted) -> Vec<&'static Area> {
+    let keys = match &a.structure {
+        Diagram::Flowchart(f) => flow::applicable(f),
+        Diagram::Sequence(s) => seq::applicable(s),
+    };
+    AREAS.iter().filter(|x| keys.contains(&x.key)).collect()
+}
+
+fn m1_area(a: &Accepted) -> &'static Area {
+    area_of(match a.kind {
+        Kind::Flowchart => "m1-flowchart",
+        Kind::Sequence => "m1-sequence",
+    })
+}
+
+/// Every case as (area, source), in the order they run.
+pub fn cases(corpus: &Corpus) -> Vec<(&'static Area, String)> {
+    let mut out = Vec::new();
+    for a in &corpus.accepted {
+        out.push((m1_area(a), a.name.clone()));
+        out.extend(layout_areas(a).into_iter().map(|x| (x, a.name.clone())));
+    }
+    for r in &corpus.refused {
+        out.push((refusal_area(r), r.name.clone()));
+    }
+    for r in robust::cases(corpus) {
+        out.push((area_of(r.area), r.name));
+    }
+    out
+}
+
+pub struct Run {
+    pub results: Vec<CaseResult>,
+    /// False when the run stopped at its first failure.
+    pub complete: bool,
+}
+
+pub fn run(opts: &Options) -> Result<Run, String> {
+    let corpus = Corpus::load(&opts.corpus)?;
+    let work = opts.out.join("work");
+    std::fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
+    let flow_like = |name: &str| name.contains("-fc-");
+    let seq_like = |name: &str| name.contains("-sq-");
+    let mut units: Vec<Unit> = Vec::new();
+    for a in &corpus.accepted {
+        let fits = match opts.on {
+            On::Any => true,
+            On::Flowchart => a.kind == Kind::Flowchart,
+            On::Sequence => a.kind == Kind::Sequence,
+        };
+        if fits {
+            units.push(Unit::Accepted(a));
+        }
+    }
+    for r in &corpus.refused {
+        let fits = match opts.on {
+            On::Any => true,
+            On::Flowchart => !seq_like(&r.name),
+            On::Sequence => !flow_like(&r.name),
+        };
+        if fits {
+            units.push(Unit::Refused(r));
+        }
+    }
+    units.extend(robust::cases(&corpus).into_iter().map(Unit::Robust));
+
+    let next = AtomicUsize::new(0);
+    let stop = AtomicBool::new(false);
+    let done: Mutex<Vec<(usize, Vec<CaseResult>)>> = Mutex::new(Vec::new());
+    let failure: Mutex<Option<String>> = Mutex::new(None);
+    std::thread::scope(|scope| {
+        for _ in 0..opts.jobs.max(1) {
+            scope.spawn(|| {
+                let fonts = Fonts::bundled();
+                loop {
+                    if stop.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    let i = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(unit) = units.get(i) else { return };
+                    match run_unit(opts, unit, &work, &fonts) {
+                        Ok(results) => {
+                            if opts.stop_at_failure && results.iter().any(CaseResult::failed) {
+                                stop.store(true, Ordering::Relaxed);
+                            }
+                            if let Ok(mut d) = done.lock() {
+                                d.push((i, results));
+                            }
+                        }
+                        Err(e) => {
+                            stop.store(true, Ordering::Relaxed);
+                            if let Ok(mut f) = failure.lock() {
+                                f.get_or_insert(e);
+                            }
+                            return;
+                        }
+                    }
+                }
+            });
+        }
+    });
+    if let Some(e) = failure.into_inner().ok().flatten() {
+        return Err(e);
+    }
+    let mut done = done.into_inner().unwrap_or_default();
+    done.sort_by_key(|(i, _)| *i);
+    Ok(Run {
+        complete: !stop.load(Ordering::Relaxed),
+        results: done.into_iter().flat_map(|(_, r)| r).collect(),
+    })
+}
+
+/// Runs the cases of one source. `Err` is a failure of the judge itself (the binary
+/// cannot be run, a file cannot be written), not of a case.
+fn run_unit(
+    opts: &Options,
+    unit: &Unit,
+    work: &std::path::Path,
+    fonts: &Fonts,
+) -> Result<Vec<CaseResult>, String> {
+    let result = |area: &'static Area,
+                  source: &str,
+                  r: Result<(), String>,
+                  file: Option<PathBuf>| CaseResult {
+        area,
+        source: source.to_owned(),
+        outcome: match r {
+            Ok(()) => Outcome::Pass,
+            Err(e) => Outcome::Fail(e),
+        },
+        file,
+        picture: None,
+    };
+    match unit {
+        Unit::Accepted(a) => {
+            let mut out = Vec::new();
+            let m1 = m1_area(a);
+            if opts.wants(m1, &a.name) {
+                let ran = opts.driver.mermaid(&a.path, true, None, m3::LIMIT)?;
+                out.push(result(m1, &a.name, m1::check(&a.expected, &ran), None));
+            }
+            let areas: Vec<&'static Area> = layout_areas(a)
+                .into_iter()
+                .filter(|x| opts.wants(x, &a.name))
+                .collect();
+            if areas.is_empty() {
+                return Ok(out);
+            }
+            let file = work.join(format!("{}.drawio", a.name));
+            let again = work.join(format!("{}.again.drawio", a.name));
+            let _ = std::fs::remove_file(&file);
+            let _ = std::fs::remove_file(&again);
+            // The file is judged against the structure the same run printed: M1 holds
+            // that structure to upstream's, M2 holds the file to the structure.
+            let drawn = (|| {
+                let ran = opts.driver.mermaid(&a.path, true, Some(&file), m3::LIMIT)?;
+                if ran.timed_out || ran.status != Some(0) {
+                    return Ok(Err(format!("--structure -o: {}", ran.describe())));
+                }
+                let structure: Diagram = match serde_json::from_slice(&ran.stdout) {
+                    Ok(s) => s,
+                    Err(e) => return Ok(Err(format!("standard output is not a structure: {e}"))),
+                };
+                let bytes = match std::fs::read(&file) {
+                    Ok(b) => b,
+                    Err(_) => return Ok(Err("-o wrote no file".to_owned())),
+                };
+                Ok::<_, String>(Drawn::read(&bytes).map(|d| (structure, d, bytes)))
+            })()?;
+            let same = (|| {
+                let ran = opts
+                    .driver
+                    .mermaid(&a.path, false, Some(&again), m3::LIMIT)?;
+                if ran.timed_out || ran.status != Some(0) {
+                    return Ok(Err(format!("the second run: {}", ran.describe())));
+                }
+                Ok::<_, String>(
+                    std::fs::read(&again).map_err(|_| "the second run wrote no file".to_owned()),
+                )
+            })()?;
+            for x in areas {
+                let r = match &drawn {
+                    Err(e) => Err(e.clone()),
+                    Ok((structure, d, bytes)) => {
+                        if x.key.ends_with("-same") {
+                            match &same {
+                                Err(e) => Err(e.clone()),
+                                Ok(second) if second == bytes => Ok(()),
+                                Ok(second) => Err(format!(
+                                    "the second run wrote a different file ({} and {} bytes; the first difference is at byte {})",
+                                    bytes.len(),
+                                    second.len(),
+                                    bytes.iter().zip(second).position(|(p, q)| p != q).unwrap_or(bytes.len().min(second.len()))
+                                )),
+                            }
+                        } else {
+                            match structure {
+                                Diagram::Flowchart(f) if a.kind == Kind::Flowchart => {
+                                    flow::check(x.key, f, d, fonts)
+                                }
+                                Diagram::Sequence(s) if a.kind == Kind::Sequence => {
+                                    seq::check(x.key, s, d)
+                                }
+                                _ => Err("the structure is of the other diagram type".to_owned()),
+                            }
+                        }
+                    }
+                };
+                out.push(result(x, &a.name, r, Some(file.clone())));
+            }
+            let _ = std::fs::remove_file(&again);
+            Ok(out)
+        }
+        Unit::Refused(r) => {
+            let x = refusal_area(r);
+            if !opts.wants(x, &r.name) {
+                return Ok(Vec::new());
+            }
+            // A failure to run the binary at all is the judge's, not the case's.
+            let checked = m3::refused(&opts.driver, r, work);
+            if let Err(e) = &checked {
+                if e.starts_with("cannot run ") {
+                    return Err(e.clone());
+                }
+            }
+            Ok(vec![result(x, &r.name, checked, None)])
+        }
+        Unit::Robust(r) => {
+            let x = area_of(r.area);
+            if !opts.wants(x, &r.name) {
+                return Ok(Vec::new());
+            }
+            let mut verdict = Ok(());
+            for (k, (label, text)) in (r.make)().into_iter().enumerate() {
+                let stem = format!("{}-{}-{k}", r.area, r.name);
+                let one = m3::answered(&opts.driver, &label, &text, r.write, work, &stem);
+                if let Err(e) = one {
+                    if e.contains("cannot run ") {
+                        return Err(e);
+                    }
+                    verdict = Err(e);
+                    break;
+                }
+            }
+            Ok(vec![result(x, &r.name, verdict, None)])
+        }
+    }
+}

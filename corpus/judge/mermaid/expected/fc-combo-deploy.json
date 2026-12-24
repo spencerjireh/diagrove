@@ -1,0 +1,118 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "build",
+   "label": "Build",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "test",
+   "label": "Tests pass?",
+   "shape": "diamond",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "pack",
+   "label": "Package",
+   "shape": "subroutine",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "stop",
+   "label": "Stop",
+   "shape": "circle",
+   "classes": [],
+   "style": {
+    "fill": "#ffcccc",
+    "stroke": "#cc0000",
+    "stroke-width": "2px"
+   }
+  },
+  {
+   "id": "stage1",
+   "label": "Staging",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "prod",
+   "label": "Production",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "build",
+   "to": "test",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "test",
+   "to": "pack",
+   "label": "yes",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "test",
+   "to": "stop",
+   "label": "no",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {
+    "stroke": "#cc0000"
+   }
+  },
+  {
+   "from": "stage1",
+   "to": "prod",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "pack",
+   "to": "ship",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "ship",
+   "title": "Ship",
+   "direction": "LR",
+   "nodes": [
+    "stage1",
+    "prod"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

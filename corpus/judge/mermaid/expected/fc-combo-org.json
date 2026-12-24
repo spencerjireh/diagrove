@@ -1,0 +1,135 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "lead1",
+   "label": "Lead",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "dev1",
+   "label": "Developer",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "dev2",
+   "label": "Developer two",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "lead2",
+   "label": "Lead",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "admin",
+   "label": "Admin",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "ceo",
+   "label": "Chief",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "lead1",
+   "to": "dev1",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "lead1",
+   "to": "dev2",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "lead2",
+   "to": "admin",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "ceo",
+   "to": "lead1",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "ceo",
+   "to": "lead2",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "company",
+   "title": "Company",
+   "direction": null,
+   "nodes": [
+    "ceo"
+   ],
+   "subgraphs": [
+    "eng",
+    "ops"
+   ]
+  },
+  {
+   "id": "eng",
+   "title": "Engineering",
+   "direction": null,
+   "nodes": [
+    "lead1",
+    "dev1",
+    "dev2"
+   ],
+   "subgraphs": []
+  },
+  {
+   "id": "ops",
+   "title": "Operations",
+   "direction": null,
+   "nodes": [
+    "lead2",
+    "admin"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

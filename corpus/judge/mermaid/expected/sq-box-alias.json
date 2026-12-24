@@ -1,0 +1,39 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "Alpha",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "Beta",
+   "kind": "actor"
+  }
+ ],
+ "boxes": [
+  {
+   "label": "Named",
+   "color": "Orange",
+   "participants": [
+    "A",
+    "B"
+   ]
+  }
+ ],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "hi",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

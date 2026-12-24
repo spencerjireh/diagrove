@@ -1,0 +1,5 @@
+flowchart LR
+  subgraph store [Storage]
+    db[(Main)] --> cache([Cache])
+  end
+  api{{API}} --> db

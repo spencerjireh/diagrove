@@ -1,0 +1,22 @@
+sequenceDiagram
+  loop l
+    A->>B: 0
+  end
+  alt a
+    A->>B: 1
+  end
+  opt o
+    A->>B: 2
+  end
+  par p
+    A->>B: 3
+  end
+  critical c
+    A->>B: 4
+  end
+  break b
+    A->>B: 5
+  end
+  rect rgb(1, 2, 3)
+    A->>B: 6
+  end

@@ -1,0 +1,8 @@
+sequenceDiagram
+  critical connect
+    A->>B: open
+  option timeout
+    A->>A: log timeout
+  option refused
+    A->>A: log refusal
+  end

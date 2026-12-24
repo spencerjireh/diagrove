@@ -1,0 +1,145 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "O",
+   "label": "Orchestrator",
+   "kind": "participant"
+  },
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  },
+  {
+   "id": "C",
+   "label": "C",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "block": {
+    "kind": "par",
+    "sections": [
+     {
+      "label": "fan out",
+      "items": [
+       {
+        "message": {
+         "from": "O",
+         "to": "A",
+         "text": "task",
+         "line": "solid",
+         "head": "open",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     },
+     {
+      "label": "",
+      "items": [
+       {
+        "message": {
+         "from": "O",
+         "to": "B",
+         "text": "task",
+         "line": "solid",
+         "head": "open",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     },
+     {
+      "label": "",
+      "items": [
+       {
+        "message": {
+         "from": "O",
+         "to": "C",
+         "text": "task",
+         "line": "solid",
+         "head": "open",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "block": {
+    "kind": "critical",
+    "sections": [
+     {
+      "label": "gather",
+      "items": [
+       {
+        "message": {
+         "from": "A",
+         "to": "O",
+         "text": "done",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "B",
+         "to": "O",
+         "text": "done",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       },
+       {
+        "message": {
+         "from": "C",
+         "to": "O",
+         "text": "done",
+         "line": "dotted",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     },
+     {
+      "label": "one missing",
+      "items": [
+       {
+        "message": {
+         "from": "O",
+         "to": "O",
+         "text": "mark partial",
+         "line": "solid",
+         "head": "arrow",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

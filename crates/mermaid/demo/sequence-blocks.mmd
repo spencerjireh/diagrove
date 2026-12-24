@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor R as Reader
+    participant S as Site
+    participant C as Cache
+    participant D as Database
+    R->>S: GET /article/7
+    alt cached
+        S->>C: get article:7
+        C-->>S: hit
+    else not cached
+        S->>C: get article:7
+        C-->>S: miss
+        critical read with a lock
+            S->>D: select
+            D-->>S: row
+        option lock timeout
+            S->>S: back off
+        end
+        opt cacheable
+            S-)C: set article:7
+        end
+    end
+    par page
+        S-->>R: 200 html
+    and metrics
+        S-)D: count view
+    end

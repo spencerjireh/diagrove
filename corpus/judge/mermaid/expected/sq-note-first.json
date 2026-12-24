@@ -1,0 +1,39 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "note": {
+    "placement": "over",
+    "participants": [
+     "A"
+    ],
+    "text": "before anything"
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "B",
+    "text": "then a message",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

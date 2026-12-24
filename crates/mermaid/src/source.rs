@@ -51,6 +51,20 @@ const LATER: &[&str] = &[
     "architecture-beta",
     "flowchart-elk",
     "zenuml",
+    "info",
+    "radar-beta",
+    "treemap-beta",
+    "treeView-beta",
+    "usecase",
+    "venn-beta",
+    "wardley-beta",
+    "railroad-beta",
+    "ishikawa-beta",
+    "cynefin-beta",
+    "eventmodeling",
+    "agentflow",
+    "json",
+    "swimlane",
 ];
 
 impl<'a> Source<'a> {

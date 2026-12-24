@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant A
+  participant B
+  Note over A,B: handshake
+  A->>+B: syn
+  B-->>A: syn ack
+  A->>B: ack
+  deactivate B
+  Note right of B: connected
+  rect rgb(245, 245, 220)
+    A->>B: data
+    B-->>A: data
+  end
+  A-xB: close

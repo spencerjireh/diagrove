@@ -1,0 +1,12 @@
+sequenceDiagram
+  box Purple Clients
+    actor U
+    participant App
+  end
+  box Gray Servers
+    participant Api
+    participant Db
+  end
+  U->>App: tap
+  App->>Api: call
+  Api->>Db: read

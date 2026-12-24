@@ -1,0 +1,30 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "U",
+   "label": "U",
+   "kind": "actor"
+  },
+  {
+   "id": "S",
+   "label": "S",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "U",
+    "to": "S",
+    "text": "request",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

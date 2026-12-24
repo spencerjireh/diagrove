@@ -1,0 +1,8 @@
+sequenceDiagram
+  alt batch
+    loop each item
+      A->>B: item
+    end
+  else single
+    A->>B: one
+  end

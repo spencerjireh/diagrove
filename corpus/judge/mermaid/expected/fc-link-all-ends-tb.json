@@ -1,0 +1,121 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "a",
+   "label": "a",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "d",
+   "label": "d",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "e",
+   "label": "e",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "f",
+   "label": "f",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "a",
+   "to": "c",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "none",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "a",
+   "to": "d",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "circle",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "a",
+   "to": "e",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "cross",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "b",
+   "to": "f",
+   "label": null,
+   "line": "normal",
+   "start": "arrow",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "c",
+   "to": "f",
+   "label": null,
+   "line": "normal",
+   "start": "circle",
+   "end": "circle",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "d",
+   "to": "f",
+   "label": null,
+   "line": "normal",
+   "start": "cross",
+   "end": "cross",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": []
+}

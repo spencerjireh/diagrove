@@ -1,0 +1,157 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "U",
+   "label": "User",
+   "kind": "actor"
+  },
+  {
+   "id": "S",
+   "label": "Service",
+   "kind": "participant"
+  },
+  {
+   "id": "D",
+   "label": "Store",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [
+  {
+   "label": "Left",
+   "color": "Teal",
+   "participants": [
+    "U"
+   ]
+  },
+  {
+   "label": "Right",
+   "color": "rgb(250, 240, 230)",
+   "participants": [
+    "S",
+    "D"
+   ]
+  }
+ ],
+ "autonumber": true,
+ "items": [
+  {
+   "message": {
+    "from": "U",
+    "to": "S",
+    "text": "start",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "note": {
+    "placement": "left",
+    "participants": [
+     "U"
+    ],
+    "text": "waits"
+   }
+  },
+  {
+   "block": {
+    "kind": "loop",
+    "sections": [
+     {
+      "label": "each record",
+      "items": [
+       {
+        "message": {
+         "from": "S",
+         "to": "D",
+         "text": "save",
+         "line": "solid",
+         "head": "arrow",
+         "activate": true,
+         "deactivate": false
+        }
+       },
+       {
+        "block": {
+         "kind": "alt",
+         "sections": [
+          {
+           "label": "stored",
+           "items": [
+            {
+             "message": {
+              "from": "D",
+              "to": "S",
+              "text": "ok",
+              "line": "dotted",
+              "head": "arrow",
+              "activate": false,
+              "deactivate": false
+             }
+            }
+           ]
+          },
+          {
+           "label": "conflict",
+           "items": [
+            {
+             "message": {
+              "from": "D",
+              "to": "S",
+              "text": "refused",
+              "line": "dotted",
+              "head": "cross",
+              "activate": false,
+              "deactivate": false
+             }
+            },
+            {
+             "message": {
+              "from": "S",
+              "to": "S",
+              "text": "merge",
+              "line": "solid",
+              "head": "arrow",
+              "activate": false,
+              "deactivate": false
+             }
+            }
+           ]
+          }
+         ]
+        }
+       },
+       {
+        "deactivate": "D"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "message": {
+    "from": "S",
+    "to": "U",
+    "text": "finished",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  },
+  {
+   "note": {
+    "placement": "over",
+    "participants": [
+     "S",
+     "D"
+    ],
+    "text": "idle"
+   }
+  }
+ ]
+}

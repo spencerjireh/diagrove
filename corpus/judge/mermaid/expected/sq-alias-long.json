@@ -1,0 +1,30 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "GW",
+   "label": "The public gateway service",
+   "kind": "participant"
+  },
+  {
+   "id": "DB",
+   "label": "Main database",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "GW",
+    "to": "DB",
+    "text": "query",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}

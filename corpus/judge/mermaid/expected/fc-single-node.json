@@ -1,0 +1,15 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "lonely",
+   "label": "lonely",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [],
+ "subgraphs": []
+}

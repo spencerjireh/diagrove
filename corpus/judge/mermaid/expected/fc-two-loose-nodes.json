@@ -1,0 +1,22 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "first",
+   "label": "first",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "second",
+   "label": "second",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [],
+ "subgraphs": []
+}

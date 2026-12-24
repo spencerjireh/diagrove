@@ -1,0 +1,9 @@
+{
+  "name": "diagrove-mermaid-oracle",
+  "private": true,
+  "type": "module",
+  "description": "Upstream Mermaid as the M1 oracle of the evals. Never shipped or run by Diagrove.",
+  "dependencies": {
+    "mermaid": "13.0.0"
+  }
+}

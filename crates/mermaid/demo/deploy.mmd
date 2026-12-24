@@ -1,0 +1,20 @@
+flowchart LR
+    dev[Developer] -->|push| repo[(Git)]
+    subgraph ci [Build]
+        direction TB
+        lint[Lint] --> test[Test] --> image[Image]
+    end
+    subgraph cloud [Cloud]
+        subgraph staging [Staging]
+            s1[api] --> s2[(db)]
+        end
+        subgraph prod [Production]
+            p1[api] --> p2[(db)]
+            p1 --> p3{{cache}}
+        end
+    end
+    repo --> ci
+    ci -->|deploy| s1
+    s1 -. smoke tests .-> gate{Approve?}
+    gate ==>|yes| p1
+    gate -->|no| dev

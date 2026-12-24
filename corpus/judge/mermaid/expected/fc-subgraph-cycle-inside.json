@@ -1,0 +1,89 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "a",
+   "label": "a",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "in",
+   "label": "in",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "b",
+   "to": "c",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "c",
+   "to": "a",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "in",
+   "to": "a",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "ring",
+   "title": "ring",
+   "direction": null,
+   "nodes": [
+    "a",
+    "b",
+    "c"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

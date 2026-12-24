@@ -1,0 +1,36 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "A",
+   "label": "A",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "A",
+    "to": "A",
+    "text": "reflect",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "A",
+    "to": "A",
+    "text": "settled",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  }
+ ]
+}

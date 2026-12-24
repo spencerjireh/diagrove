@@ -1,0 +1,109 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "Cart",
+   "label": "Cart",
+   "kind": "participant"
+  },
+  {
+   "id": "Pay",
+   "label": "Payments",
+   "kind": "participant"
+  },
+  {
+   "id": "Bank",
+   "label": "Bank",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [
+  {
+   "label": "Shop",
+   "color": "LightBlue",
+   "participants": [
+    "Cart",
+    "Pay"
+   ]
+  }
+ ],
+ "autonumber": true,
+ "items": [
+  {
+   "message": {
+    "from": "Cart",
+    "to": "Pay",
+    "text": "charge",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "Pay",
+    "to": "Bank",
+    "text": "authorise",
+    "line": "solid",
+    "head": "arrow",
+    "activate": true,
+    "deactivate": false
+   }
+  },
+  {
+   "note": {
+    "placement": "right",
+    "participants": [
+     "Bank"
+    ],
+    "text": "checks funds"
+   }
+  },
+  {
+   "message": {
+    "from": "Bank",
+    "to": "Pay",
+    "text": "approved",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  },
+  {
+   "message": {
+    "from": "Pay",
+    "to": "Cart",
+    "text": "paid",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": true
+   }
+  },
+  {
+   "block": {
+    "kind": "opt",
+    "sections": [
+     {
+      "label": "receipt wanted",
+      "items": [
+       {
+        "message": {
+         "from": "Cart",
+         "to": "Cart",
+         "text": "print receipt",
+         "line": "solid",
+         "head": "open",
+         "activate": false,
+         "deactivate": false
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

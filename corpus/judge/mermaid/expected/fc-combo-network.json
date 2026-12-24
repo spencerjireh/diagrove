@@ -1,0 +1,128 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "user",
+   "label": "User",
+   "shape": "circle",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "lb",
+   "label": "Balancer",
+   "shape": "hexagon",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "web1",
+   "label": "Web one",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "web2",
+   "label": "Web two",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "db",
+   "label": "Database",
+   "shape": "cylinder",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "replica",
+   "label": "Replica",
+   "shape": "cylinder",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "cache",
+   "label": "Cache",
+   "shape": "stadium",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "user",
+   "to": "lb",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "lb",
+   "to": "web1",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "lb",
+   "to": "web2",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "web1",
+   "to": "db",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "web2",
+   "to": "db",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "db",
+   "to": "replica",
+   "label": null,
+   "line": "dotted",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "web1",
+   "to": "cache",
+   "label": null,
+   "line": "normal",
+   "start": "arrow",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": []
+}

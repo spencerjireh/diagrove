@@ -1,0 +1,99 @@
+{
+ "type": "flowchart",
+ "direction": "TB",
+ "nodes": [
+  {
+   "id": "deep",
+   "label": "deep",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "mid",
+   "label": "mid",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "top",
+   "label": "top",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "out",
+   "label": "out",
+   "shape": "rect",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "mid",
+   "to": "deep",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "top",
+   "to": "mid",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "out",
+   "to": "top",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "l1",
+   "title": "Level one",
+   "direction": null,
+   "nodes": [
+    "top"
+   ],
+   "subgraphs": [
+    "l2"
+   ]
+  },
+  {
+   "id": "l2",
+   "title": "Level two",
+   "direction": null,
+   "nodes": [
+    "mid"
+   ],
+   "subgraphs": [
+    "l3"
+   ]
+  },
+  {
+   "id": "l3",
+   "title": "Level three",
+   "direction": null,
+   "nodes": [
+    "deep"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

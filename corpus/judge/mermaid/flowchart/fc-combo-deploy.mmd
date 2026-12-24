@@ -1,0 +1,15 @@
+---
+title: Deploy
+---
+flowchart TB
+  %% build then ship
+  build[Build] --> test{Tests pass?}
+  test -->|yes| pack[[Package]]
+  test -->|no| stop((Stop))
+  subgraph ship [Ship]
+    direction LR
+    stage1[Staging] --> prod[Production]
+  end
+  pack --> ship
+  style stop fill:#ffcccc,stroke:#cc0000,stroke-width:2px
+  linkStyle 2 stroke:#cc0000

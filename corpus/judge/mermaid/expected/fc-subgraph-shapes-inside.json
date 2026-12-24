@@ -1,0 +1,61 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "db",
+   "label": "Main",
+   "shape": "cylinder",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "cache",
+   "label": "Cache",
+   "shape": "stadium",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "api",
+   "label": "API",
+   "shape": "hexagon",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "db",
+   "to": "cache",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "api",
+   "to": "db",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": [
+  {
+   "id": "store",
+   "title": "Storage",
+   "direction": null,
+   "nodes": [
+    "db",
+    "cache"
+   ],
+   "subgraphs": []
+  }
+ ]
+}

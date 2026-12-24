@@ -1,0 +1,12 @@
+flowchart LR
+    classDef hot fill:#fde2e2,stroke:#c0392b,color:#7b241c
+    classDef cool fill:#e2f0fd,stroke:#2e86c1
+    a[Rect] --> b(Round) --> c([Stadium]) --> d[[Subroutine]]
+    d --> e[(Cylinder)] --> f((Circle)) --> g>Asymmetric]
+    a --- h{Diamond} -.- i{{Hexagon}} === j[/Lean right/]
+    j --o k[\Lean left\] --x l[/Trapezoid\] <--> m[\Inverse/]
+    m ----> n(((Double)))
+    class b,c hot
+    class e,f cool
+    style n fill:#fff3cd,stroke:#b7950b,stroke-width:3px,stroke-dasharray: 6 3
+    linkStyle 0 stroke:#c0392b,stroke-width:2px

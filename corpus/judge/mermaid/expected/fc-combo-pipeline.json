@@ -1,0 +1,111 @@
+{
+ "type": "flowchart",
+ "direction": "LR",
+ "nodes": [
+  {
+   "id": "src",
+   "label": "Source",
+   "shape": "cylinder",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "stage",
+   "label": "Staging",
+   "shape": "subroutine",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "clean",
+   "label": "Clean?",
+   "shape": "diamond",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "load",
+   "label": "Load",
+   "shape": "stadium",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "fix",
+   "label": "Fix by hand",
+   "shape": "lean_right",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "wh",
+   "label": "Warehouse",
+   "shape": "cylinder",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "edges": [
+  {
+   "from": "src",
+   "to": "stage",
+   "label": "extract",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "stage",
+   "to": "clean",
+   "label": "transform",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "clean",
+   "to": "load",
+   "label": "yes",
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "clean",
+   "to": "fix",
+   "label": "no",
+   "line": "dotted",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "fix",
+   "to": "stage",
+   "label": null,
+   "line": "normal",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  },
+  {
+   "from": "load",
+   "to": "wh",
+   "label": null,
+   "line": "thick",
+   "start": "none",
+   "end": "arrow",
+   "length": 1,
+   "style": {}
+  }
+ ],
+ "subgraphs": []
+}

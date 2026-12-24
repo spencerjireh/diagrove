@@ -1,0 +1,46 @@
+{
+ "type": "sequence",
+ "participants": [
+  {
+   "id": "svc_1",
+   "label": "svc_1",
+   "kind": "participant"
+  },
+  {
+   "id": "svc_2",
+   "label": "svc_2",
+   "kind": "participant"
+  },
+  {
+   "id": "db9",
+   "label": "db9",
+   "kind": "participant"
+  }
+ ],
+ "boxes": [],
+ "autonumber": false,
+ "items": [
+  {
+   "message": {
+    "from": "svc_1",
+    "to": "svc_2",
+    "text": "call",
+    "line": "solid",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  },
+  {
+   "message": {
+    "from": "svc_2",
+    "to": "db9",
+    "text": "write",
+    "line": "dotted",
+    "head": "arrow",
+    "activate": false,
+    "deactivate": false
+   }
+  }
+ ]
+}
