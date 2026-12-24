@@ -63,8 +63,11 @@ pub fn export_with(document: &Document, options: &ExportOptions) -> String {
     let doc = DocFields::from_model(document);
     let src = &doc.source;
 
-    let body = if src.has("#bare") && doc.pages.len() == 1 {
-        // A bare <mxGraphModel> file has no container to hold an encoding.
+    // A bare <mxGraphModel> file has no container to hold an encoding or a page name,
+    // so it stays bare only while its one page keeps the name the reader gave it.
+    let bare =
+        src.has("#bare") && doc.pages.len() == 1 && doc.pages[0].name == default_page_name(0);
+    let body = if bare {
         model_xml(&doc.pages[0], &[])
     } else {
         let mut shell = shell(src.get("#open"), src.get("#close"), "mxfile");

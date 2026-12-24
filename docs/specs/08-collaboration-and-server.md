@@ -731,7 +731,9 @@ Tables (a new migration):
 Rules:
 
 - Durable before acknowledged: the log row is committed before the `ack` and the
-  broadcast. A server killed at any moment loses no acknowledged update.
+  broadcast. A server killed at any moment loses no acknowledged update. The same
+  holds for a refusal: the peer's retirement is committed before the `reject` is sent,
+  so a peer that was told it is retired stays retired across a restart.
 - Loading a document's live state: its snapshot, then its log rows after the snapshot's
   `log_seq` in order. A snapshot with an older schema is migrated (`migrate`, 03 DM4)
   by the server under the document's lock before any client sees it.

@@ -770,15 +770,17 @@ impl Actor {
         let Some(conn) = self.take_conn(sid) else {
             return;
         };
-        conn.out.json(&json!({
-            "type": "reject", "seq": seq, "code": code, "message": message,
-        }));
-        conn.out.close(4409, "reset");
+        // Retired before the `reject` leaves (08 "Durable before acknowledged"): a
+        // server killed right after the frame still refuses the peer on restart.
         if let Some(peer) = conn.peer {
             if let Err(e) = self.state.store.retire_peer(&self.id, peer).await {
                 tracing::error!(error = %e, "retiring a peer");
             }
         }
+        conn.out.json(&json!({
+            "type": "reject", "seq": seq, "code": code, "message": message,
+        }));
+        conn.out.close(4409, "reset");
         self.after_leave().await;
     }
 
