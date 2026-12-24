@@ -227,7 +227,7 @@ in a document a person has open.
 - [ ] M4-2 HTTP API: pages, export; documents and import of `.drawio` are the 08 routes
 - [ ] M4-3 Read forms: outline 1, elements, image
 - [ ] M4-4 Edit operations and atomic batch on the live document
-- [ ] M4-5 Auto-layout operation: crate `layout` (layered, tree, grid) (AG2)
+- [x] M4-5 Auto-layout operation: crate `layout` (layered, tree, grid) (AG2): `diagrove_layout::plan` returns `Move` and `SetWaypoints` operations; `diagrove layout` tries it on a file; examples in `crates/layout/demo`
 - [ ] M4-6 MCP server over the same operations (`/mcp`, streamable HTTP)
 - [ ] M4-7 Agent presence and attribution in history
 - [ ] M4-8 Evaluate the outline format with real agents (AG3); needs a model API key

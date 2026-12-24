@@ -5,6 +5,7 @@ mod edits;
 mod export;
 mod interact;
 mod interactions;
+mod layout;
 mod measure;
 mod roundtrip;
 mod scorecard;
@@ -254,6 +255,33 @@ enum Command {
         /// The ID of the page to run on; the first page without it
         #[arg(long)]
         page: Option<String>,
+    },
+    /// Arrange the shapes of a page and write the result
+    /// (docs/specs/09-agent-api.md, "Batch", the `Layout` operation). If the layout
+    /// is refused nothing is written and the exit status is 2
+    Layout {
+        input: PathBuf,
+        #[arg(short, long)]
+        output: PathBuf,
+        /// layered, tree or grid
+        #[arg(long)]
+        algorithm: String,
+        /// down, right, up or left
+        #[arg(long, default_value = "down")]
+        direction: String,
+        /// Page number, starting at 1
+        #[arg(long, default_value_t = 1)]
+        page: usize,
+        /// The IDs of the shapes to arrange, separated by commas; they must share
+        /// one parent. Without it, every top-level shape of the visible layers
+        #[arg(long, value_delimiter = ',')]
+        ids: Option<Vec<String>>,
+        /// Least distance between shapes of one rank
+        #[arg(long, default_value_t = 40.0)]
+        node: f64,
+        /// Least distance between ranks
+        #[arg(long, default_value_t = 60.0)]
+        rank: f64,
     },
     /// Print a JSON Schema for the operations file read by `apply`
     OpsSchema,
@@ -610,6 +638,25 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             output,
             page,
         } => interact::run(&input, &script, &output, page.as_deref()),
+        Command::Layout {
+            input,
+            output,
+            algorithm,
+            direction,
+            page,
+            ids,
+            node,
+            rank,
+        } => layout::run(&layout::Args {
+            input: &input,
+            output: &output,
+            algorithm: &algorithm,
+            direction: &direction,
+            page,
+            ids,
+            node,
+            rank,
+        }),
         Command::OpsSchema => {
             println!("{}", apply::schema());
             Ok(ExitCode::SUCCESS)

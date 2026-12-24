@@ -1028,6 +1028,7 @@ dependencies = [
  "diagrove-compat-drawio",
  "diagrove-export",
  "diagrove-geom",
+ "diagrove-layout",
  "diagrove-library",
  "diagrove-model",
  "diagrove-parity",
@@ -1113,10 +1114,13 @@ dependencies = [
 name = "diagrove-layout"
 version = "0.1.0"
 dependencies = [
+ "diagrove-geom",
  "diagrove-model",
  "diagrove-replica",
+ "proptest",
  "schemars",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

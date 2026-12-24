@@ -10,7 +10,12 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+diagrove-geom.workspace = true
 diagrove-model.workspace = true
 diagrove-replica = { workspace = true, features = ["schema"] }
 serde.workspace = true
 schemars.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+serde_json.workspace = true
