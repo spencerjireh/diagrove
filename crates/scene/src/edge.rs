@@ -302,6 +302,15 @@ impl<'a> Builder<'a> {
     ) {
         let style = &element.style;
         let Some(stroke) = paint.stroke.clone() else {
+            // Nothing is painted without a stroke, but the edge keeps its box.
+            let mut allowance = 0.0_f64;
+            if has_marker(style, "startArrow", "none") {
+                allowance = style.f64_or("startSize", 6.0) + 1.0;
+            }
+            if has_marker(style, "endArrow", "classic") {
+                allowance = allowance.max(style.f64_or("endSize", 6.0)) + 1.0;
+            }
+            self.grow_bounds(element, points_box(route).grow(allowance), 0.0);
             return;
         };
         let sw = stroke.width;
