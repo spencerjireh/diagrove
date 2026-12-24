@@ -149,14 +149,14 @@
   "lines": [
    2,
    3,
-   6
+   5
   ]
  },
  "no-fc-subgraph-unclosed": {
   "kind": "parse",
   "lines": [
    2,
-   4
+   3
   ]
  },
  "no-fc-text-after-shape": {
@@ -487,19 +487,19 @@
  "un-sq-link": {
   "kind": "unsupported",
   "lines": [
-   3
+   4
   ]
  },
  "un-sq-links": {
   "kind": "unsupported",
   "lines": [
-   3
+   4
   ]
  },
  "un-sq-properties": {
   "kind": "unsupported",
   "lines": [
-   3
+   4
   ]
  },
  "un-type-agentflow": {

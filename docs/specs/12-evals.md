@@ -1692,6 +1692,20 @@ repository, so a run needs neither a network nor upstream. M2 is judged in this 
 the layout rules of the contract on the written file, not against upstream's SVG. M3
 runs generated and mutated sources.
 
+The judge has 3312 cases: M1 290 (186 flowcharts, 104 sequence diagrams, each compared
+with upstream's structure and failing with the first difference by path), M2 2685 (one
+per layout or role rule of the contract per source the rule applies to, and a second
+run that must give the same bytes), M3 337 (122 refusals: 68 invalid sources that
+upstream refuses at the same line, 40 other diagram types, 14 uses of syntax left for
+later; 215 robustness sources: 29 of 1 MB, 60 fragments, 12 generated, 114 mutated).
+It is proven on a reference implementation inside the crate (`src/stub`: a second
+parser for both types and a small layout, run as a child process like the product) and
+120 seeded faults, each bending one rule and caught by a case of its own group (M1 45,
+M2 54, M3 21): `diagrove-mermaidjudge run --seeded-faults` prints the table, and
+`cargo test -p diagrove-mermaidjudge` runs the control on every case and each fault on
+its group. Against `diagrove mermaid`: not yet run; the parsers did not exist when the
+judge was written, and the integrator runs it at merge.
+
 ## Excalidraw import (specified only)
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
