@@ -1,9 +1,10 @@
-//! The flowchart parser (06, "Structure: flowchart"): written by hand against the
-//! behaviour of upstream Mermaid 13.0.0 (decision MM1), with no grammar or code taken
-//! from it. It reads the text as upstream's lexer does, character by character with
-//! the same precedence (a link before an id, a keyword before an id, the closing
-//! bracket by what follows it), so that the same source gives the same structure,
-//! and stops at the first thing that is wrong.
+//! The flowchart parser (06, "Structure: flowchart"), written by hand. The contract
+//! says what the structure is: membership of subgraphs, their ids and titles, link
+//! ends and lengths follow its wording. Where it is silent, the text is read as
+//! upstream Mermaid 13.0.0's lexer reads it, character by character with the same
+//! precedence (a link before an id, a keyword before an id, the closing bracket by
+//! what follows it); no grammar or code is taken from upstream. It stops at the first
+//! thing that is wrong.
 
 use std::collections::{HashMap, HashSet};
 
@@ -16,8 +17,6 @@ use crate::structure::{
 /// More edges than this is refused: `a & b & ... --> c & d & ...` multiplies, so a
 /// short source can ask for any number.
 const MAX_EDGES: usize = 500_000;
-/// Upstream keeps a link no longer than this.
-const MAX_LENGTH: u32 = 10;
 
 struct Vertex {
     id: String,
@@ -31,22 +30,20 @@ struct Sub {
     id: String,
     title: String,
     direction: Option<Direction>,
-    members: Vec<String>,
+    /// The nodes first seen inside it and the subgraphs opened directly inside it,
+    /// in source order.
+    nodes: Vec<usize>,
+    inner: Vec<String>,
     /// The place of its `subgraph` keyword among all of them.
     order: usize,
 }
 
-enum Listed {
-    Node(usize),
-    Sub(String),
-    Dir(Direction),
-}
-
 struct Frame {
-    /// The text after `subgraph`, and whether a `[title]` followed it.
-    id: Option<String>,
-    title: Option<String>,
-    list: Vec<Listed>,
+    id: String,
+    title: String,
+    direction: Option<Direction>,
+    nodes: Vec<usize>,
+    inner: Vec<String>,
     line: usize,
     order: usize,
 }
@@ -70,7 +67,7 @@ enum Head {
 struct Link {
     stroke: Stroke,
     head: Head,
-    double: bool,
+    tail: Head,
     length: u32,
     label: Option<String>,
 }
@@ -124,9 +121,12 @@ struct Parser<'a> {
     class_at: HashMap<String, usize>,
     subs: Vec<Sub>,
     sub_at: HashMap<String, usize>,
-    /// Every member with a subgraph that keeps it.
-    kept: HashSet<String>,
-    sub_count: usize,
+    /// Every subgraph id that has its place: where its first keyword stood.
+    placed: HashSet<String>,
+    /// How many subgraphs got a made-up id.
+    generated: usize,
+    /// A line without a `direction` statement: where it ends.
+    plain_until: usize,
     frames: Vec<Frame>,
     opened: usize,
 }
@@ -183,8 +183,9 @@ pub(super) fn parse(src: &Source<'_>) -> Result<Flowchart, Error> {
         class_at: HashMap::new(),
         subs: Vec::new(),
         sub_at: HashMap::new(),
-        kept: HashSet::new(),
-        sub_count: 0,
+        placed: HashSet::new(),
+        generated: 0,
+        plain_until: 0,
         frames: Vec::new(),
         opened: 0,
     };
@@ -385,7 +386,11 @@ impl Parser<'_> {
             return self.class();
         }
         if self.starts_with(p, "click") && is_space(self.at(p + 5)) {
-            // Read and ignored (06, "Source").
+            // Read and ignored (06, "Source"), when it names something.
+            let q = self.skip_blanks(p + 5);
+            if self.ends(q) {
+                return self.fail(p, "expected a node id after `click`");
+            }
             self.pos = self.line_end(p);
             return Ok(());
         }
@@ -405,7 +410,7 @@ impl Parser<'_> {
         }
         if let Some(direction) = self.direction_line(p) {
             if let Some(frame) = self.frames.last_mut() {
-                frame.list.push(Listed::Dir(direction));
+                frame.direction = Some(direction);
             }
             self.pos = self.line_end(p);
             return Ok(());
@@ -413,37 +418,38 @@ impl Parser<'_> {
         if self.starts_with(p, "@{") {
             return self.unsupported(p, "shape data `@{ ... }` is not supported yet");
         }
-        let names = self.chain()?;
-        if let Some(frame) = self.frames.last_mut() {
-            frame.list.extend(names.into_iter().map(Listed::Node));
-        }
-        Ok(())
+        self.chain()
     }
 
     /// A line that holds `direction` and then a direction is that statement, whatever
-    /// stands before it on the line (upstream's lexer rule).
-    fn direction_line(&self, p: usize) -> Option<Direction> {
-        let line = &self.s[p..self.line_end(p)];
-        if !line.contains("direction") {
+    /// stands before it on the line (upstream's lexer rule). The last one counts.
+    fn direction_line(&mut self, p: usize) -> Option<Direction> {
+        if p < self.plain_until {
             return None;
         }
-        for (word, direction) in [
-            ("TB", Direction::TB),
-            ("BT", Direction::BT),
-            ("RL", Direction::RL),
-            ("LR", Direction::LR),
-            ("TD", Direction::TB),
-        ] {
-            let mut from = 0;
-            while let Some(found) = line[from..].find("direction") {
-                let after = &line[from + found + 9..];
-                let trimmed = after.trim_start();
-                if trimmed.len() < after.len() && trimmed.starts_with(word) {
-                    return Some(direction);
+        let end = self.line_end(p);
+        let line = &self.s[p..end];
+        let mut upto = line.len();
+        while let Some(found) = line[..upto].rfind("direction") {
+            let after = &line[found + 9..];
+            let word = after.trim_start();
+            if word.len() < after.len() {
+                for (name, direction) in [
+                    ("TB", Direction::TB),
+                    ("BT", Direction::BT),
+                    ("RL", Direction::RL),
+                    ("LR", Direction::LR),
+                    ("TD", Direction::TB),
+                ] {
+                    if word.starts_with(name) {
+                        return Some(direction);
+                    }
                 }
-                from += found + 9;
             }
+            upto = found;
         }
+        // Nothing on the rest of this line: later statements on it need not look.
+        self.plain_until = end;
         None
     }
 
@@ -510,10 +516,37 @@ impl Parser<'_> {
             }
         }
         self.pos = p;
+        // A name with a blank in it is a title; the id is then made up, counting
+        // the made-up ones.
+        let given = id
+            .as_deref()
+            .map(str::trim)
+            .filter(|t| title.is_some() || !t.contains(char::is_whitespace))
+            .map(str::to_owned);
+        let name = match given {
+            Some(name) => name,
+            None => {
+                self.generated += 1;
+                format!("subGraph{}", self.generated - 1)
+            }
+        };
+        let title = match (title, &id) {
+            (Some(t), _) => t.trim().to_owned(),
+            (None, Some(text)) => decode(text.trim()),
+            (None, None) => name.clone(),
+        };
+        // Its place is where its first keyword stands.
+        if self.placed.insert(name.clone()) {
+            if let Some(outer) = self.frames.last_mut() {
+                outer.inner.push(name.clone());
+            }
+        }
         self.frames.push(Frame {
-            id,
+            id: name,
             title,
-            list: Vec::new(),
+            direction: None,
+            nodes: Vec::new(),
+            inner: Vec::new(),
             line,
             order,
         });
@@ -521,68 +554,33 @@ impl Parser<'_> {
     }
 
     fn close_subgraph(&mut self, frame: Frame) {
-        // What the body lists, each once; the last `direction` counts.
-        let mut seen: HashSet<String> = HashSet::new();
-        let mut listed: Vec<String> = Vec::new();
-        let mut direction = None;
-        for item in frame.list {
-            let name = match item {
-                Listed::Dir(d) => {
-                    direction = Some(d);
-                    continue;
+        match self.sub_at.get(&frame.id) {
+            // The same id again: one subgraph.
+            Some(&at) => {
+                let sub = &mut self.subs[at];
+                sub.nodes.extend(frame.nodes);
+                sub.inner.extend(frame.inner);
+                if frame.direction.is_some() {
+                    sub.direction = frame.direction;
                 }
-                Listed::Node(n) => self.nodes[n].id.clone(),
-                Listed::Sub(id) => id,
-            };
-            if !name.trim().is_empty() && seen.insert(name.clone()) {
-                listed.push(name);
             }
-        }
-        // A name with a blank in it is a title; the id is then made up.
-        let named = frame
-            .id
-            .as_deref()
-            .filter(|t| frame.title.is_some() || !t.trim().contains(char::is_whitespace))
-            .map(|t| t.trim().to_owned());
-        let id = named.unwrap_or_else(|| format!("subGraph{}", self.sub_count));
-        self.sub_count += 1;
-        let title = match (&frame.title, &frame.id) {
-            (Some(t), _) => t.trim().to_owned(),
-            (None, Some(text)) => decode(text.trim()),
-            (None, None) => String::new(),
-        };
-        // A member stays with the first subgraph that lists it.
-        let members: Vec<String> = listed
-            .into_iter()
-            .filter(|name| *name != id && !self.kept.contains(name))
-            .collect();
-        for name in &members {
-            self.kept.insert(name.clone());
-        }
-        match self.sub_at.get(&id) {
-            Some(&at) => self.subs[at].members.extend(members),
             None => {
-                self.sub_at.insert(id.clone(), self.subs.len());
+                self.sub_at.insert(frame.id.clone(), self.subs.len());
                 self.subs.push(Sub {
-                    id: id.clone(),
-                    title,
-                    direction,
-                    members,
+                    id: frame.id,
+                    title: frame.title,
+                    direction: frame.direction,
+                    nodes: frame.nodes,
+                    inner: frame.inner,
                     order: frame.order,
                 });
             }
         }
-        if let Some(outer) = self.frames.last_mut() {
-            outer.list.push(Listed::Sub(id));
-        }
     }
 
-    /// `a`, `a --> b`, `a & b -- text --> c --> d`: what the statement names, in the
-    /// order upstream lists it for a subgraph (the last group first).
-    fn chain(&mut self) -> Result<Vec<usize>, Error> {
-        let first = self.group()?;
-        let mut later: Vec<Vec<usize>> = Vec::new();
-        let mut from = first.clone();
+    /// `a`, `a --> b`, `a & b -- text --> c --> d`.
+    fn chain(&mut self) -> Result<(), Error> {
+        let mut from = self.group()?;
         loop {
             let link_at = self.pos;
             let Some(link) = self.link()? else {
@@ -590,13 +588,9 @@ impl Parser<'_> {
             };
             let to = self.group()?;
             self.add_links(&from, &to, &link, link_at)?;
-            later.push(to.clone());
             from = to;
         }
-        self.separator()?;
-        let mut names: Vec<usize> = later.into_iter().rev().flatten().collect();
-        names.extend(first);
-        Ok(names)
+        self.separator()
     }
 
     /// One node, or several joined by ` & `.
@@ -648,6 +642,10 @@ impl Parser<'_> {
             classes: Vec::new(),
             styles: Vec::new(),
         });
+        // It belongs to the innermost subgraph open where it first appears.
+        if let Some(frame) = self.frames.last_mut() {
+            frame.nodes.push(n);
+        }
         n
     }
 
@@ -1255,46 +1253,42 @@ impl Parser<'_> {
         }
     }
 
-    /// What a link's characters say, as upstream reads them: the last character is
-    /// the head, the same one at the start doubles it, the rest counts as length.
+    /// What a link's characters say: a leading `<`, `o` or `x` is the start, a
+    /// trailing `>`, `o` or `x` the end, and the line between them counts as length.
     fn read_link(&self, end: &str, start: Option<&str>, at: usize) -> Result<Link, Error> {
-        let text = end.trim();
-        let mut line = &text[..text.len() - 1];
-        let (mut head, mut double) = (Head::Open, false);
-        let twin = match text.as_bytes()[text.len() - 1] {
-            b'x' => Some(('x', Head::Cross)),
-            b'>' => Some(('<', Head::Point)),
-            b'o' => Some(('o', Head::Circle)),
-            _ => None,
+        let head = |c: Option<&u8>, arrow: u8| match c {
+            Some(&c) if c == arrow => Head::Point,
+            Some(b'x') => Head::Cross,
+            Some(b'o') => Head::Circle,
+            _ => Head::Open,
         };
-        if let Some((first, kind)) = twin {
-            head = kind;
-            if text.starts_with(first) {
-                double = true;
-                line = &line[1..];
-            }
+        let mut line = end.trim();
+        let mut tail = head(line.as_bytes().first(), b'<');
+        if tail != Head::Open {
+            line = &line[1..];
         }
-        let mut stroke = Stroke::Normal;
-        let mut length = line.len().saturating_sub(1);
-        if line.starts_with('=') {
-            stroke = Stroke::Thick;
+        let point = head(line.as_bytes().last(), b'>');
+        if point != Head::Open {
+            line = &line[..line.len() - 1];
         }
-        if line.starts_with('~') {
-            stroke = Stroke::Invisible;
-        }
-        let dots = line.bytes().filter(|&c| c == b'.').count();
-        if dots > 0 {
-            stroke = Stroke::Dotted;
-            length = dots;
-        }
+        let stroke = if line.contains('.') {
+            Stroke::Dotted
+        } else if line.starts_with('=') {
+            Stroke::Thick
+        } else if line.starts_with('~') {
+            Stroke::Invisible
+        } else {
+            Stroke::Normal
+        };
+        // The shortest forms: `-->` and `---`, `==>` and `===`, `-.->` and `-.-`, `~~~`.
+        let length = match stroke {
+            Stroke::Dotted => line.bytes().filter(|&c| c == b'.').count(),
+            _ if point != Head::Open => line.len().saturating_sub(1),
+            _ => line.len().saturating_sub(2),
+        };
         if let Some(start) = start {
             let mut s = start.trim();
-            let begun = match s.as_bytes().first() {
-                Some(b'<') => Head::Point,
-                Some(b'x') => Head::Cross,
-                Some(b'o') => Head::Circle,
-                _ => Head::Open,
-            };
+            let begun = head(s.as_bytes().first(), b'<');
             if begun != Head::Open {
                 s = &s[1..];
             }
@@ -1305,18 +1299,18 @@ impl Parser<'_> {
             } else {
                 Stroke::Normal
             };
-            if begun_stroke != stroke || (begun != Head::Open && (begun != head || double)) {
+            if begun_stroke != stroke || (begun != Head::Open && tail != Head::Open) {
                 return self.fail(at, "the two ends of this link do not go together");
             }
             if begun != Head::Open {
-                double = true;
+                tail = begun;
             }
         }
         Ok(Link {
             stroke,
-            head,
-            double,
-            length: (length.max(1) as u32).min(MAX_LENGTH),
+            head: point,
+            tail,
+            length: u32::try_from(length.max(1)).unwrap_or(u32::MAX),
             label: None,
         })
     }
@@ -1340,12 +1334,13 @@ impl Parser<'_> {
                 ),
             );
         }
-        let end = match link.head {
+        let end_of = |head: Head| match head {
             Head::Open => EdgeEnd::None,
             Head::Point => EdgeEnd::Arrow,
             Head::Cross => EdgeEnd::Cross,
             Head::Circle => EdgeEnd::Circle,
         };
+        let (start, end) = (end_of(link.tail), end_of(link.head));
         let line = match link.stroke {
             Stroke::Normal => EdgeLine::Normal,
             Stroke::Thick => EdgeLine::Thick,
@@ -1359,7 +1354,7 @@ impl Parser<'_> {
                     to: self.nodes[b].id.clone(),
                     label: link.label.clone().filter(|t| !t.is_empty()),
                     line,
-                    start: if link.double { end } else { EdgeEnd::None },
+                    start,
                     end,
                     length: link.length,
                     style: Styles::new(),
@@ -1623,16 +1618,18 @@ impl Parser<'_> {
         let subgraphs = self
             .subs
             .iter()
-            .map(|s| {
-                let (inner, plain): (Vec<&String>, Vec<&String>) =
-                    s.members.iter().partition(|m| self.sub_at.contains_key(*m));
-                Subgraph {
-                    id: s.id.clone(),
-                    title: s.title.clone(),
-                    direction: s.direction,
-                    nodes: plain.into_iter().cloned().collect(),
-                    subgraphs: inner.into_iter().cloned().collect(),
-                }
+            .map(|s| Subgraph {
+                id: s.id.clone(),
+                title: s.title.clone(),
+                direction: s.direction,
+                nodes: s
+                    .nodes
+                    .iter()
+                    .map(|&n| &self.nodes[n].id)
+                    .filter(|id| !self.sub_at.contains_key(*id))
+                    .cloned()
+                    .collect(),
+                subgraphs: s.inner.clone(),
             })
             .collect();
         Flowchart {
