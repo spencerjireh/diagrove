@@ -7,6 +7,8 @@ use std::fmt::Write as _;
 #[path = "corpus_edges.rs"]
 mod edges;
 
+mod shapes;
+
 /// The default style draw.io gives a new rectangle.
 const BOX: &str = "rounded=0;whiteSpace=wrap;html=1;";
 
@@ -685,6 +687,7 @@ pub fn unit_files() -> Vec<(&'static str, String)> {
     out.extend(routing_files());
     out.extend(paint_files());
     out.extend(edges::files());
+    out.extend(shapes::files());
     out
 }
 

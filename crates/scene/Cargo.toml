@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 diagrove-geom.workspace = true
+diagrove-image.workspace = true
 diagrove-style.workspace = true
 diagrove-model.workspace = true
 diagrove-shapes.workspace = true

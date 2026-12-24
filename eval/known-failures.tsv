@@ -1,23 +1,9 @@
 tier	case	reason
-feature	swimlane	a region of 20506 differing pixels outside text
-real	architecture-web-service	a region of 20454 differing pixels outside text
-real	data-pipeline-multipage.p1	a region of 22859 differing pixels outside text
-real	data-pipeline-multipage.p2	a region of 9008 differing pixels outside text
-real	data-pipeline-multipage.p3	a region of 52013 differing pixels outside text
-real	er-diagram-bookshop	a region of 31080 differing pixels outside text
-real	flowchart-incident-triage	a region of 9461 differing pixels outside text
-real	flowchart-order-fulfilment	a region of 6732 differing pixels outside text
-real	kanban-board-compressed	a region of 59789 differing pixels outside text
-real	mind-map-product-launch	a region of 4247 differing pixels outside text
-real	network-office-lan	a region of 17604 differing pixels outside text
+real	mind-map-product-launch	a region of 74 differing pixels outside text
 real	org-chart-company	2 of 21 text region(s) differ (worst: mismatch 0.07, ink ratio 1.07, background differs)
-real	state-machine-document-review	a region of 65579 differing pixels outside text
-real	swimlane-purchase-approval	a region of 430812 differing pixels outside text
-real	timeline-platform-roadmap	a region of 49 differing pixels outside text
-real	uml-class-library	a region of 27591 differing pixels outside text
-real	uml-sequence-checkout	size differs: reference 923x568, ours 923x578
-real	wireframe-web-app.p1	a region of 7931 differing pixels outside text
-real	wireframe-web-app.p2	a region of 55587 differing pixels outside text
+real	swimlane-purchase-approval	3 of 21 text region(s) differ (worst: mismatch 0.08, ink ratio 1.02)
+real	uml-class-library	2 of 43 text region(s) differ (worst: mismatch 0.30, ink ratio 1.87)
+real	uml-sequence-checkout	a region of 259 differing pixels outside text
 unit	arrow-large	a region of 98 differing pixels outside text
 unit	arrow-thick-stroke	a region of 40 differing pixels outside text
 unit	edge-label-background-color	1 of 2 text region(s) differ (worst: mismatch 0.33, ink ratio 0.90, background differs)

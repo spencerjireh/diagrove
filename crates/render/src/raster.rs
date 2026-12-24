@@ -68,7 +68,7 @@ impl View {
         (y - self.origin.1) * self.scale - f64::from(self.pixel.1)
     }
 
-    fn transform(&self) -> tiny_skia::Transform {
+    pub(crate) fn transform(&self) -> tiny_skia::Transform {
         let s = self.scale as f32;
         let t = tiny_skia::Transform::from_translate(-self.origin.0 as f32, -self.origin.1 as f32)
             .post_scale(s, s);

@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 diagrove-geom.workspace = true
+diagrove-image.workspace = true
 diagrove-scene.workspace = true
 tiny-skia.workspace = true
 diagrove-style.workspace = true

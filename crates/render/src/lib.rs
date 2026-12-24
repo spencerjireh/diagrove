@@ -7,8 +7,9 @@
 use std::fmt::Write as _;
 
 use diagrove_geom::{Path, PathEl};
-use diagrove_scene::{Item, LineCap, LineJoin, Scene};
+use diagrove_scene::{ImageItem, Item, LineCap, LineJoin, Scene};
 
+mod images;
 mod raster;
 mod svg_paint;
 
@@ -104,7 +105,7 @@ pub fn to_png(scene: &Scene, options: PngOptions) -> Result<Vec<u8>, RenderError
     }
 
     let limits = Limits::new(scene, options.scale);
-    let items: Vec<&Item> = scene.items.iter().collect();
+    let entries: Vec<(usize, &Item)> = scene.items.iter().enumerate().collect();
     let mut frame = Frame {
         image: whole(&pixmap),
         pixmap: &mut pixmap,
@@ -115,11 +116,58 @@ pub fn to_png(scene: &Scene, options: PngOptions) -> Result<Vec<u8>, RenderError
         },
         limits: &limits,
     };
-    raster::draw_items(&mut frame, &items);
+    steps(scene, &entries, &|_| true, |step| match step {
+        Step::Items(items) => raster::draw_items(&mut frame, items),
+        Step::Image(image) => images::draw(frame.pixmap, image, frame.view.transform()),
+    });
 
     pixmap
         .encode_png()
         .map_err(|e| RenderError::Encode(e.to_string()))
+}
+
+/// One step of painting a scene: a run of path items, or an embedded image.
+enum Step<'a, 'b> {
+    Items(&'b [&'a Item]),
+    Image(&'a ImageItem),
+}
+
+/// Walks `entries` (indices into `scene.items` with their items, in paint order)
+/// and the images of the scene that `image_ok` accepts, each image before the item
+/// it precedes. A run of items is not cut where no image falls into it.
+fn steps<'a>(
+    scene: &'a Scene,
+    entries: &[(usize, &'a Item)],
+    image_ok: &dyn Fn(&ImageItem) -> bool,
+    mut step: impl FnMut(Step<'a, '_>),
+) {
+    let mut run: Vec<&'a Item> = Vec::new();
+    let mut next = 0;
+    for &(index, item) in entries {
+        for image in images::due(scene, &mut next, index) {
+            if image_ok(image) {
+                if !run.is_empty() {
+                    step(Step::Items(&run));
+                    run.clear();
+                }
+                step(Step::Image(image));
+            }
+        }
+        run.push(item);
+    }
+    if !run.is_empty() {
+        step(Step::Items(&run));
+    }
+    for image in images::due(scene, &mut next, usize::MAX) {
+        if image_ok(image) {
+            step(Step::Image(image));
+        }
+    }
+}
+
+/// The area an image of a scene can cover, in scene coordinates.
+pub fn image_bounds(image: &ImageItem) -> diagrove_geom::Rect {
+    images::bounds(image)
 }
 
 /// The pixels of `pixmap` as a rectangle.
@@ -147,7 +195,12 @@ pub fn paint_into(
         return Err(RenderError::BadScale);
     }
     let limits = Limits::new(scene, scale);
-    let items: Vec<&Item> = scene.items.iter().filter(|item| keep(item)).collect();
+    let entries: Vec<(usize, &Item)> = scene
+        .items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| keep(item))
+        .collect();
     let mut frame = Frame {
         image: whole(pixmap),
         pixmap,
@@ -158,7 +211,12 @@ pub fn paint_into(
         },
         limits: &limits,
     };
-    raster::draw_items(&mut frame, &items);
+    // An image is kept when the filter keeps a path standing for it.
+    let image_ok = |image: &ImageItem| keep(&images::probe(image));
+    steps(scene, &entries, &image_ok, |step| match step {
+        Step::Items(items) => raster::draw_items(&mut frame, items),
+        Step::Image(image) => images::draw(frame.pixmap, image, frame.view.transform()),
+    });
     Ok(())
 }
 
@@ -252,14 +310,14 @@ pub fn rasterize_region(
         Err(_) => whole(&pixmap),
     };
     let all: Vec<&Item> = scene.items.iter().collect();
-    let mut wanted: Vec<&Item> = Vec::with_capacity(items.len());
+    let mut wanted: Vec<(usize, &Item)> = Vec::with_capacity(items.len());
     let mut done = 0usize;
     for &index in items {
         if index >= all.len() || index < done {
             continue;
         }
         if all[index].shadow.is_none() {
-            wanted.push(all[index]);
+            wanted.push((index, all[index]));
             done = index + 1;
             continue;
         }
@@ -272,7 +330,7 @@ pub fn rasterize_region(
             start -= 1;
         }
         let end = raster::group_end(&all, start);
-        wanted.extend_from_slice(&all[start..end]);
+        wanted.extend((start..end).map(|i| (i, all[i])));
         done = end;
     }
     let mut frame = Frame {
@@ -285,7 +343,26 @@ pub fn rasterize_region(
         image,
         limits: &limits,
     };
-    raster::draw_items(&mut frame, &wanted);
+    // Images that reach the region are painted whether or not their neighbours in
+    // paint order were passed.
+    let region = diagrove_geom::Rect::new(
+        scene.bounds.x + f64::from(origin.0) / scale,
+        scene.bounds.y + f64::from(origin.1) / scale,
+        f64::from(size.0) / scale,
+        f64::from(size.1) / scale,
+    )
+    .grow(1.0);
+    let reaches = |image: &ImageItem| {
+        let b = images::bounds(image);
+        !(b.right() < region.x
+            || region.right() < b.x
+            || b.bottom() < region.y
+            || region.bottom() < b.y)
+    };
+    steps(scene, &wanted, &reaches, |step| match step {
+        Step::Items(items) => raster::draw_items(&mut frame, items),
+        Step::Image(image) => images::draw(frame.pixmap, image, frame.view.transform()),
+    });
     Some(Raster {
         width: size.0,
         height: size.1,
@@ -499,8 +576,20 @@ fn svg_run(out: &mut String, items: &[&Item], defs: &mut svg_paint::Defs) {
 /// bring a `<defs>` line of their own, and a shadow a `<g>` around what casts it.
 /// Export wraps them in a frame of its own.
 pub fn svg_items(out: &mut String, scene: &Scene, keep: &dyn Fn(&Item) -> bool) {
-    let items: Vec<&Item> = scene.items.iter().filter(|item| keep(item)).collect();
-    svg_run(out, &items, &mut svg_paint::Defs::default());
+    let entries: Vec<(usize, &Item)> = scene
+        .items
+        .iter()
+        .enumerate()
+        .filter(|(_, item)| keep(item))
+        .collect();
+    let mut defs = svg_paint::Defs::default();
+    let mut text = String::new();
+    let image_ok = |image: &ImageItem| keep(&images::probe(image));
+    steps(scene, &entries, &image_ok, |step| match step {
+        Step::Items(items) => svg_run(&mut text, items, &mut defs),
+        Step::Image(image) => images::svg(&mut text, image),
+    });
+    out.push_str(&text);
 }
 
 /// A number as the SVG writer prints it: shortest form, no trailing zeros.
@@ -520,8 +609,7 @@ pub fn to_svg(scene: &Scene) -> String {
         w = num(b.width),
         h = num(b.height),
     );
-    let items: Vec<&Item> = scene.items.iter().collect();
-    svg_run(&mut out, &items, &mut svg_paint::Defs::default());
+    svg_items(&mut out, scene, &|_| true);
     out.push_str("</svg>\n");
     out
 }

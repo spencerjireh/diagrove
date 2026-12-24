@@ -155,6 +155,8 @@ impl Terminal {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+// Kept `Copy`: ends are passed around by value throughout the routers.
+#[allow(clippy::large_enum_variant)]
 pub enum End {
     Terminal(Terminal),
     /// An unconnected end at an absolute position.
