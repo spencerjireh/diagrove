@@ -13,8 +13,15 @@ path = "src/main.rs"
 
 [dependencies]
 diagrove-store = { workspace = true }
-diagrove-replica = { workspace = true }
-diagrove-model = { workspace = true }
+diagrove-replica = { workspace = true, features = ["schema"] }
+diagrove-model = { workspace = true, features = ["serde"] }
+diagrove-layout = { workspace = true }
+diagrove-geom = { workspace = true }
+diagrove-style = { workspace = true }
+diagrove-scene = { workspace = true }
+diagrove-render = { workspace = true }
+diagrove-text = { workspace = true }
+schemars = { workspace = true }
 diagrove-compat-drawio = { workspace = true }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "form", "tokio", "matched-path", "original-uri", "ws"] }
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "time", "fs", "sync"] }
@@ -41,7 +48,6 @@ redis = { version = "1.2.2", default-features = false, features = ["tokio-comp",
 
 [dev-dependencies]
 tokio-tungstenite = "0.29"
-diagrove-geom.workspace = true
 proptest.workspace = true
 sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
 
