@@ -976,6 +976,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagrove-agentjudge"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "clap",
+ "diagrove-authjudge",
+ "diagrove-compat-drawio",
+ "diagrove-geom",
+ "diagrove-model",
+ "diagrove-replica",
+ "diagrove-syncjudge",
+ "image",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tungstenite 0.30.0",
+]
+
+[[package]]
 name = "diagrove-app"
 version = "0.1.0"
 dependencies = [
@@ -1028,6 +1048,7 @@ dependencies = [
  "diagrove-compat-drawio",
  "diagrove-export",
  "diagrove-geom",
+ "diagrove-layout",
  "diagrove-library",
  "diagrove-model",
  "diagrove-parity",
@@ -1113,10 +1134,13 @@ dependencies = [
 name = "diagrove-layout"
 version = "0.1.0"
 dependencies = [
+ "diagrove-geom",
  "diagrove-model",
  "diagrove-replica",
+ "proptest",
  "schemars",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1233,9 +1257,14 @@ dependencies = [
  "base64 0.23.1",
  "diagrove-compat-drawio",
  "diagrove-geom",
+ "diagrove-layout",
  "diagrove-model",
+ "diagrove-render",
  "diagrove-replica",
+ "diagrove-scene",
  "diagrove-store",
+ "diagrove-style",
+ "diagrove-text",
  "futures-util",
  "ipnet",
  "percent-encoding",
@@ -1245,6 +1274,7 @@ dependencies = [
  "ring",
  "roxmltree",
  "rustls",
+ "schemars",
  "serde",
  "serde_json",
  "sha2",

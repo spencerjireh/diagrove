@@ -203,6 +203,18 @@ pub async fn resolve(parts: &Parts, state: &AppState) -> Result<Option<Principal
     resolve_session(parts, state).await
 }
 
+/// The caller by bearer token alone, for a route that does not accept the session
+/// cookie (09 "MCP"). `Ok(None)` when no `Authorization: Bearer` header was sent.
+pub async fn resolve_bearer(
+    parts: &Parts,
+    state: &AppState,
+) -> Result<Option<Principal>, ApiError> {
+    match bearer(&parts.headers) {
+        Some(raw) => resolve_token(parts, state, raw).await.map(Some),
+        None => Ok(None),
+    }
+}
+
 /// A bearer token's principal, or 401 for a revoked, expired or unknown token and 403
 /// for a disabled user.
 async fn resolve_token(parts: &Parts, state: &AppState, raw: &str) -> Result<Principal, ApiError> {

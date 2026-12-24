@@ -242,7 +242,7 @@ fn document_response(text: String, version: i64, title: &str, role: &str) -> Res
     r
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 pub struct ListQuery {
     scope: Option<String>,
 }

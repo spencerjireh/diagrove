@@ -99,7 +99,7 @@ sealed version that results lists the token's user in `authors` with the token (
 
 | Method and path | Who | Result |
 |---|---|---|
-| `GET /api/documents/{id}/pages` | viewer and up | 200 `[{"key","name","index","elements","bounds":{"x","y","width","height"}\|null}]` in page order; `index` counts from 0; `elements` counts shapes and edges; `bounds` is the box of everything drawn, null for an empty page |
+| `GET /api/documents/{id}/pages` | viewer and up | 200 `[{"key","name","index","elements","bounds":{"x","y","width","height"}\|null}]` in page order; `index` counts from 0; `elements` counts shapes and edges; `bounds` is the union of the `bounds` of the page's visible shapes and edges, null when there is none |
 | `GET /api/documents/{id}/pages/{page}/outline` | viewer and up | 200 `text/plain; charset=utf-8`, the outline (below); header `X-Diagrove-State: <state>` |
 | `GET /api/documents/{id}/pages/{page}/elements?ids=a,b` | viewer and up | 200 `{"page":{"key","name","settings"},"elements":[<element>]}` in paint order (back to front, parents before children); with `ids`, only those (an unknown id is 404 `not_found`); header `X-Diagrove-State` |
 | `GET /api/documents/{id}/pages/{page}/image?format=png\|svg&scale=<n>&ids=a,b&region=x,y,w,h` | viewer and up | 200 `image/png` or `image/svg+xml`, the page as the viewer draws it; `format` defaults to `png`; `scale` 0.1 to 4, default 1 (PNG only); `ids` limits the picture to the box of those elements, `region` to that box in page coordinates (at most one of the two; both is 400 `invalid`); a picture over 16,000,000 pixels is 413 `too_large`; an empty page or box is a 1 by 1 transparent picture |
@@ -135,13 +135,13 @@ each followed by its descendants, depth-first in paint order, indented two space
 level below the layer:
 
 ```text
-outline 1 page p1 "Overview" 640x380
+outline 1 page p1 "Overview" 460x200
 layer 1
   shape a "Receive order" rect @40,40 120x60
   shape g1 "" group @200,40 300x200
-    shape b "Valid?" rhombus @20,20 100x80
+    shape b "Valid?" rhombus @220,60 100x80
   edge e1 a -> b "yes"
-  edge e2 b -> (410,300)
+  edge e2 b -> (410,200)
 layer notes "Notes" hidden
   shape n1 "Check with\nfinance" note @600,40 120x80
 ```
@@ -157,7 +157,7 @@ layer notes "Notes" hidden
   whole numbers; `(?)` when it has no point). A label cell on an edge is a `shape`
   line indented under the edge.
 - Strings are double-quoted with `\\`, `\"` and `\n` escaped and are cut to 200
-  characters followed by `…`. Ids are written bare; an id that contains a space, a
+  characters (counted before escaping) followed by `…` inside the quotes. Ids are written bare; an id that contains a space, a
   quote or a parenthesis is written as a quoted string.
 - Nothing else is written: no style, no waypoints, no properties. An agent that needs
   them asks for `elements`.
@@ -268,6 +268,53 @@ Every tool has a JSON Schema for its arguments; `apply_operations` uses the sche
 outline format and the operation form briefly enough that an agent needs no other
 document.
 
+### Settled at integration (2026-12-24)
+
+Readings fixed when the server, the layout and the judge first met; the builders'
+and the judge's pull requests list the questions.
+
+- **Boxes.** A shape's `bounds` is its rectangle; an edge's is the box of its drawn
+  route without its label, of its own points when it is not drawn, null without any. A
+  page's `bounds` counts visible elements only (not hidden ones, nor those of hidden
+  layers) and no stroke or label that reaches outside an element's box. The picture of
+  a whole page covers everything painted, so it may be larger than `bounds` by strokes
+  and labels; with `ids` it is the union of those elements' `bounds`.
+- **Pictures.** A PNG has the page's background colour, white without one; an SVG has
+  none; only the empty picture is transparent. `scale` is ignored for SVG. A side over
+  16,384 pixels is 413 like the pixel cap.
+- **Query values.** A bad value (`scale` out of range, an unknown `format`, a malformed
+  `region`, `page` with `format=drawio`, `export` without `format`) is 400 `invalid`;
+  an unknown id in `ids` or an unknown page is 404 `not_found`.
+- **Batch, order of checks:** authentication and CSRF, access (404), role or scope
+  (403), shape of the body (400), rate (429), read-only document (403), `if_state`
+  (409, the body also carries the current `state`), operations (422), limits (413).
+  A malformed batch does not count in the rate bucket, which is the user's save bucket
+  shared by the user's session and tokens. The request body is at most 4 MiB.
+- **Batch, limits.** A result whose `.drawio` text is over 10 MB is 413 `too_large`,
+  one that takes the owner over the byte quota 413 `quota_exceeded`, and a label,
+  style, id, property or page name over its limit (08 V6) 413 `too_large`; all are
+  measured at the batch, not at the next seal.
+- **Batch, details.** `@N` counts the pages as earlier operations of the batch left
+  them. `AddPage` gives one `created` entry, the page key. A terminal that does not
+  exist is `no_element`; `bad_terminal` is a terminal that cannot be one (an edge
+  connected to itself). In `Layout`, a spacing out of range is 422 `invalid_value`, an
+  unknown `algorithm` or `direction` 400.
+- **Layout.** `ids` null takes every shape directly under a visible layer, hidden
+  shapes included, and leaves out shapes with relative geometry; a named shape with
+  relative geometry is `invalid_value`, an unknown id `no_element`, an edge
+  `wrong_kind`. An empty set is no error and changes nothing. A rank is a row for
+  `down` and `up`, a column for `right` and `left`. `tree` reads the edges as directed:
+  a shape with two incoming edges, a cycle or a self-loop is refused. `grid` ignores
+  `direction`. Rotation is ignored, and a container named by `ids` is not resized.
+- **Presence.** The 30 s run on the server's clock (the test clock moves them). The
+  `join` of a first batch carries the selection; its `page` is that of the batch's last
+  change. A batch that changes nothing does not list the agent.
+- **Audit.** The action is `ops_applied`, the target the document, the detail
+  `{"ops":<n>}`; only applied batches are recorded.
+- **MCP arguments.** `ids` is an array of strings, `region` an object
+  `{"x","y","width","height"}`, `scale` a number. `list_documents` lists the caller's
+  own documents; `create_document` without `content` makes one empty page.
+
 ## Open questions
 
 - AG1 (deferred past M4): whether agents get a "propose" mode, where changes land as a
@@ -275,5 +322,7 @@ document.
 - AG2 (closed for M4): auto-layout is Diagrove's own `layout` crate.
 - AG3 (open until M4-8): the outline format is `outline 1`; real agents measure its
   token cost and edit accuracy.
+- AG5: `Layout` clears waypoints, so an edge that spans several ranks is drawn straight
+  and may cross a shape; writing the layout's lanes as waypoints would avoid it.
 - AG4: undo of one agent batch by a person from the editor (history restore covers it
   until then).

@@ -25,6 +25,7 @@ serde_json.workspace = true
 schemars.workspace = true
 diagrove-library.workspace = true
 diagrove-export.workspace = true
+diagrove-layout.workspace = true
 
 [dev-dependencies]
 image.workspace = true

@@ -102,14 +102,22 @@ impl From<diagrove_store::Error> for ApiError {
     }
 }
 
-impl IntoResponse for ApiError {
-    fn into_response(self) -> Response {
+impl ApiError {
+    /// The JSON error body.
+    pub fn body(&self) -> Value {
         let mut body = json!({"error": self.code, "message": self.message});
-        if let (Some(Value::Object(extra)), Value::Object(b)) = (self.extra, &mut body) {
+        if let (Some(Value::Object(extra)), Value::Object(b)) = (&self.extra, &mut body) {
             for (k, v) in extra {
-                b.insert(k, v);
+                b.insert(k.clone(), v.clone());
             }
         }
+        body
+    }
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        let body = self.body();
         let mut resp = (self.status, axum::Json(body)).into_response();
         if let Some(s) = self.retry_after {
             resp.headers_mut()

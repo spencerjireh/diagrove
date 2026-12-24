@@ -1642,8 +1642,38 @@ case (`judge.mjs --all-faults`): `no-subprotocol`, `hello-keeps-vv-null`,
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
 | A1 | An agent can do real tasks | Agent task evals: each task in `eval/fixtures/agent-tasks.tsv` is given to an agent with the API or MCP tools and a starting diagram | The task's acceptance criteria, checked by a program against the resulting document; rendered before and after for review | Tasks passing; tool calls and tokens per task | Threshold to be set after baseline |
-| A2 | The API does what it documents | Black-box suite `agentjudge` against a running server, written from 09 "Agent API contract" alone by a session that does not read the server (D18): G1 pages and elements, G2 outline (format, escaping, order), G3 image and export (size, region, type; content compared with `diagrove export` of the same state), G4 batch (every operation, atomicity, ids created in the batch, `if_state`, every refusal code), G5 layout invariants (no overlap, spacing, direction, determinism, forest refusal), G6 live effects (a socket sees the batch as one update; agent presence join and leave; attribution in the sealed version), G7 MCP (tool list and schemas, each tool against its route, errors as `isError`) | The contract | Checks passing, per group | Zero failing; seeded faulty servers prove each group catches its fault |
-| A3 | An agent cannot exceed its grant | In `agentjudge`, G8: every agent route and MCP tool by owner, editor, viewer, stranger, `read` and `edit` tokens (all documents and listed ones), revoked and expired tokens, a disabled user, a read-only document; rate limits per token | None. Invariants: a token acts only within its documents and role; an agent's edits pass the same validation as a person's (08 V1 to V7) | Violations | Zero |
+| A2 | The API does what it documents | Black-box suite `agentjudge` against a running server, written from 09 "Agent API contract" alone by a session that does not read the server (D18): G1 pages and elements, G2 outline (format, escaping, order), G3 image and export (type, size for `scale`, `ids` and `region`, the pixel cap, the empty picture; that the picture changes when the document does; pixels are not compared with a renderer, which the Viewer rows judge), G4 batch (every operation, atomicity, ids created in the batch, `if_state`, every refusal code, malformed bodies, limits), G5 layout invariants (no overlap, spacing, direction, determinism, forest refusal), G6 live effects (a socket sees the batch as one update; agent presence join, selection and leave; attribution in the sealed version; the audit row), G7 MCP (handshake, tool list and schemas, each tool against its route, errors as `isError`, bearer-only authentication) | The contract | Checks passing, per group | Zero failing; seeded faulty servers prove each group catches its fault |
+| A3 | An agent cannot exceed its grant | In `agentjudge`, G8: every agent route and MCP tool by owner, editor, viewer, commenter, stranger and signed out, `read` and `edit` tokens (all documents and listed ones), revoked, expired and unknown tokens, a disabled user, a document that is read-only for its size; CSRF for sessions; the save rate per user | None. Invariants: a token acts only within its documents and role; an agent's edits pass the same validation as a person's (08 V1 to V7) | Violations | Zero |
+
+### The agent judge (A2, A3)
+
+`crates/agentjudge`, binary `diagrove-agentjudge`: 119 cases in the groups G1 to G8
+(11, 12, 12, 39, 12, 10, 10 and 13), each citing the sentence of 09 or 08 it checks. It
+is launched as the auth and sync judges are, and shares their fake identity provider,
+test clock and test routes:
+
+```bash
+cargo build --release -p diagrove-agentjudge -p diagrove-server
+target/release/diagrove-agentjudge env --public-url http://127.0.0.1:8090 --out judge.env
+# add the database, data and static directories and the session secret, start the
+# server with the file, then:
+target/release/diagrove-agentjudge run --env judge.env
+```
+
+`env` writes the auth judge's settings with `DIAGROVE_RATE_SAVE=120/60`,
+`DIAGROVE_RATE_CREATE=60/60`, `DIAGROVE_RATE_TOKEN=600/60`, `DIAGROVE_RATE_SYNC=120/60`
+and `DIAGROVE_QUOTA_DOCUMENTS=50`. The run needs `GET` and `POST /api/test/clock`,
+`GET /api/test/audit` and `GET /api/test/documents/{id}/storage`. Reports go to
+`parity-out/agent`; `--fast` leaves out the one real-time case (the 30 s of an agent's
+presence). The crate's README has the options, what each group checks and what is not
+judged.
+
+The judge is proven on a reference stub inside the crate (`src/stub`, in memory, with
+its own small layout and a renderer of coloured boxes) and 90 seeded faults, each
+bending one rule and caught by a case of its own group (G1 9, G2 9, G3 11, G4 13,
+G5 12, G6 12, G7 11, G8 13): `diagrove-agentjudge run --seeded-faults` prints the
+table, and `cargo test -p diagrove-agentjudge` runs the control on every case and each
+fault on its group. Against the server (2026-12-24): 119 of 119.
 
 ## Mermaid (specified only)
 
