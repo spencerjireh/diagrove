@@ -1,0 +1,19 @@
+sequenceDiagram
+    box PaleGreen Field
+        actor T as Technician
+        participant H as Handheld
+    end
+    box rgb(245, 235, 255) Depot
+        participant Q as Queue
+        participant P as Planner
+    end
+    Note over T,H: Starts a shift
+    T->>H: scan badge
+    Note right of H: Works offline<br/>until it syncs
+    H->>+Q: upload 12 jobs
+    Note over Q: Keeps order
+    Q->>+P: plan
+    Note left of T: Waits
+    P-->>-Q: route
+    Q-->>-H: route for today
+    Note over H,P: One round trip per shift

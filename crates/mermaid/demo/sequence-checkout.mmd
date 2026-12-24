@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor U as End user
+    participant W as Web app
+    box LightYellow Back office
+        participant O as Orders
+        participant L as Ledger<br/>service
+    end
+    U->>+W: open cart
+    rect rgb(230, 245, 255)
+        W->>+O: list items
+        O->>O: price each item
+        O-->>-W: 3 items
+    end
+    Note left of U: Signed in<br>since 09:00
+    loop until the stock is confirmed
+        W-)O: reserve
+        break out of stock
+            O--xW: none left
+        end
+        O<<->>L: reconcile
+    end
+    Note over O,L: Posted at night
+    W-->>-U: cart page
