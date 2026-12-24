@@ -68,6 +68,10 @@ pub struct Layout {
     pub line_height: f64,
     /// Distance from the top of a line box to its baseline.
     pub baseline: f64,
+    /// The font's ascent and descent at this size, rounded to whole pixels as
+    /// browsers do.
+    pub ascent: f64,
+    pub descent: f64,
     size: f64,
     face: usize,
 }
@@ -111,6 +115,8 @@ impl Fonts {
             width,
             line_height,
             baseline,
+            ascent,
+            descent,
             size: style.size,
             face: face_idx,
         }

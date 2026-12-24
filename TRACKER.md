@@ -57,7 +57,7 @@ Pages passing over pages total, per corpus tier (see [11-testing-and-parity](doc
 | 2026-12-14 | `9d42d1c` (images pinned by digest) | 61 / 61 | 3 / 8 | 1 / 18 | Real tier added: 15 files, 18 pages. Known gaps on the 17 failing pages, by pages affected: HTML label formatting 12, orthogonal routing 11, swimlane shape 6, rounded edge corners 6, note shape 5, document shape 4, curved edges 3, edge label cells 3. The one pass (`org-chart-company`) is not a true match: bold text, font sizes and gradients are missing and fall under the diff thresholds (TP1). |
 | 2026-12-15 | `9d42d1c` (images pinned by digest) | 148 / 148 | 4 / 8 | 1 / 18 | After merging the edge router, text engine swap, real corpus and viewer. The router is no longer a reported gap. The one real pass is not a faithful match (see the row above). External tier (other projects' diagrams, local only): 0 / 21 pages. Largest remaining gaps on both: HTML label formatting, then swimlane, table and note shapes, curved edges, edge labels. |
 | 2026-12-16 | `9d42d1c` (images pinned by digest) | 142 / 148 | 4 / 8 | 0 / 18 | Strict diff from here on (earlier rows used the tolerant diff). After HTML labels. Judge tier 198 / 299 (labels 123 / 149, edges 56 / 89, shapes 19 / 61). External tier 41 / 364 pages from 300 files. Feature coverage 48 of 731 (54.9% weighted by use). Mean graded scores: unit 0.997, real 0.935, judge 0.952, external 0.880. |
-| 2026-12-24 | `9d42d1c` (images pinned by digest) | 159 / 167 | 6 / 8 | 0 / 18 | Strict diff. After the paint features (gradients, shadows, rounded polygons, glass, caps and joins, colour forms): 19 unit files added, 16 pass. Judge tier 204 / 299 (shapes 22 / 61, edges 58 / 89, labels 124 / 149). What still fails on paint is the outline of turned shapes and thick slanted strokes, a difference between rasterisers (05-rendering-and-text, "Paint"). |
+| 2026-12-24 | `9d42d1c` (images pinned by digest) | 260 / 271 | 7 / 8 | 0 / 18 | Strict diff. After the edge work and the paint features (gradients, shadows, rounded polygons, glass, caps and joins, colour forms): 19 paint unit files added, 16 pass. Judge folders: shapes 23 / 61, edges 72 / 89, labels 127 / 149, containers 2 / 49, shapes2 1 / 80, images 0 / 21, edges2 45 / 54, paint 8 / 43. What still fails on paint is the outline of turned shapes and thick slanted strokes, a difference between rasterisers (05-rendering-and-text, "Paint"). |
 
 ## M0 Foundations
 
@@ -116,10 +116,10 @@ Shapes
 
 Edges
 - [~] M1-17 Perimeters and connection points per shape
-- [~] M1-18 Straight and waypoint edges, arrowhead set
+- [x] M1-18 Straight and waypoint edges, arrowhead set
 - [x] M1-19 Orthogonal, elbow, entity-relation, isometric routing (ported)
 - [~] M1-20 Curved and rounded edges, line jumps, loops, parallel edges
-- [ ] M1-21 Edge labels and their positioning
+- [x] M1-21 Edge labels and their positioning
 
 Text
 - [~] M1-22 Font loading, shaping, plain text layout with wrap, alignment, overflow
@@ -135,7 +135,7 @@ Delivery
 - [~] M1-30 Corpus growth: feature and real tiers
 - [~] M1-31 Fuzzing of the `.drawio`, style and HTML parsers (`fuzz/` targets and property tests in `crates/robust` cover import, style strings and the whole pipeline; the HTML label parser gets a target once M1-23 lands)
 - [x] M1-32 Replace `rustybuzz` (flagged unmaintained, RUSTSEC-2026-0206) with `harfrust` + `skrifa`; remove the ignore in `deny.toml`
-- [ ] M1-33 Edge labels: child label cells, perpendicular offset, default background
+- [x] M1-33 Edge labels: child label cells, perpendicular offset, default background
 - [x] M1-34 Tighten the diff: separate text scoring, smaller region limit (11-testing TP1). Done as EV-2
 
 State of the partly done items:
@@ -144,9 +144,9 @@ State of the partly done items:
 - M1-9: fills, strokes, dashes, opacity, rotation, flips, rounded rectangles and polygons, gradients, shadows, glass, caps and joins, CSS colour forms. No sketch style; the outlines of turned shapes and thick slanted strokes differ from the reference at the edge (05-rendering-and-text, "Paint").
 - M1-10: rectangle, ellipse, rhombus, triangle, hexagon, cylinder, parallelogram. `direction` is not applied.
 - M1-17: rectangle, ellipse and rhombus perimeters; fixed and floating points. Others fall back to the rectangle.
-- M1-18: classic, block, open, oval, diamond and thin variants.
+- M1-18: every arrowhead draw.io registers (`mxMarker`, `Shapes.js`, the ER and SysML sets), with fill, size, own fill and stroke colours. An unknown arrow name draws none, as in draw.io.
 - M1-19: also segment, side-to-side, top-to-bottom and loop styles, port constraints, jetty sizes and perimeter spacing. Not ported: `sourcePort`/`targetPort`, `sequenceEdgeStyle`, ties, `snapToPoint`.
-- M1-20: rounded edge corners (draw.io's default for edges) and self-loops. No curved edges, line jumps or parallel edge spreading.
+- M1-20: rounded edge corners, self-loops, curved and bezier edges, line jumps (arc, gap, sharp, line) on straight edges, the edge shapes `flexArrow`, `link`, `arrow`, `arrowConnector`, `filledEdge`, `pipe`, `wire`, and edges that end on edges. Open: `trimCurve`, line jumps on curved edges (`curveGeometry=1`), `labelPlacement=auto`, `taperedArrow`, the miter limit and round joins of `flexArrow` and `link` at sharp bends. draw.io does not spread parallel edges when it paints, so there is nothing to do for them.
 - M1-22: plain text with wrap and alignment in Liberation Sans. No underline, vertical text or other families.
 
 ## M2 Editor
@@ -361,7 +361,8 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
-| 2026-12-24 | M1-9 paint (part of EV-17): gradient fills (linear in four directions, radial), cell shadows with draw.io's offset, blur, colour and bounding box, rounded polygon corners, glass, `linecap` / `linejoin` / `miterlimit`, stroke width and dash scaling rules, CSS colour forms, in the PNG and SVG backends. New modules `scene/paint.rs`, `render/raster.rs`, `render/svg_paint.rs`, `shapes/rounding.rs`, `style/css.rs`; `Item` and `Stroke` gained fields and `Default`. Ellipses and rounded corners are cut as the reference rasteriser cuts them. Unit 159 / 167 (was 142 / 148), feature 6 / 8 (was 4), judge shapes 22 / 61 (was 19). An exact-coverage rasteriser was tried and dropped: it scored worse than supersampling. |
+| 2026-12-24 | M1-9 paint (part of EV-17): gradient fills (linear in four directions, radial), cell shadows with draw.io's offset, blur, colour and bounding box, rounded polygon corners, glass, `linecap` / `linejoin` / `miterlimit`, stroke width and dash scaling rules, CSS colour forms, in the PNG and SVG backends. New modules `scene/paint.rs`, `render/raster.rs`, `render/svg_paint.rs`, `shapes/rounding.rs`, `style/css.rs`; `Item` and `Stroke` gained fields and `Default`. Ellipses and rounded corners are cut as the reference rasteriser cuts them. On main at 7387c04: unit 260 / 271 (was 243 / 252), feature 7 / 8 (was 5), judge shapes 23 / 61 (was 19), judge paint 8 / 43 (was 3). An exact-coverage rasteriser was tried and dropped: it scored worse than supersampling. |
+| 2026-12-24 | Viewer edges (M1-18, M1-20, M1-21, M1-33): the full arrowhead set, curved and bezier edges, line jumps, the edge shapes other than the connector, edge label position along and across the route, label cells attached to edges, plain-text edge labels placed as draw.io's SVG text, edges that end on edges. 104 unit corpus files added. |
 | 2026-12-24 | v0.4.0 released to production: live co-editing, presence, version history and images under sync (migrations 0004 to 0006). M3-25 decided and built (a peer's retirement is committed before its `reject` is sent). M3-26 fixed (a renamed bare `<mxGraphModel>` file is written as an `mxfile`). The first production build failed when two image stages unpacked one crate into the shared cargo cache at once; a redeploy of the same commit went through, and the cache mounts are now locked. Owner's decision: backups (M3-14, R11) wait until the core product is done. |
 | 2026-12-21 | EV-19 row C13 (12-evals): 08 "Images (M3-10)" judged by `diagrove-syncjudge`, 15 cases on image sets, thinning, deletion, access, uploads and quota; ten more seeded faults; four cases not judged where 08 is silent |
 | 2026-12-21 | EV-19 protocol judge built (`crates/syncjudge`, 12-evals C1 to C11): black-box over HTTP and the WebSocket, randomised runs through a fault proxy per client with kills and restarts, scripted merge pairs, the handshake, V1 to V7, roles, presence, limits, saves and history; a reference stub with 46 seeded faults; four cases not judged where 08 is silent; not yet run against the server |

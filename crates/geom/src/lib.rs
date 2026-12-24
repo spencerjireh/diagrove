@@ -238,8 +238,6 @@ pub enum PathEl {
 /// How far, in pixels, the pieces of a conic may be from it when it is cut up for
 /// filling: the reference rasteriser's tolerance.
 const RASTER_TOLERANCE: f64 = 0.25;
-/// The same for an outline that is to be stroked wide.
-const PRECISE_TOLERANCE: f64 = 0.25 / 16.0;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Path {
@@ -424,12 +422,6 @@ impl Path {
         Path::ellipse_within(r, RASTER_TOLERANCE, 5)
     }
 
-    /// The ellipse inscribed in `r` to within a small fraction of a pixel: the
-    /// outline a wide stroke follows (see [`Path::stroke_outline`]).
-    pub fn ellipse_precise(r: Rect) -> Path {
-        Path::ellipse_within(r, PRECISE_TOLERANCE, 8)
-    }
-
     fn ellipse_within(r: Rect, tolerance: f64, halvings: u32) -> Path {
         let w = std::f64::consts::FRAC_1_SQRT_2;
         let c = r.center();
@@ -446,9 +438,33 @@ impl Path {
         p
     }
 
+    /// Rectangle with circular corners as cubic arcs: the outline a wide stroke of
+    /// [`Path::rounded_rect`] follows (see [`Path::stroke_outline`]).
+    pub fn rounded_rect_arcs(r: Rect, radius: f64) -> Path {
+        let rad = radius.min(r.width / 2.0).min(r.height / 2.0).max(0.0);
+        if rad <= 0.0 {
+            return Path::rect(r);
+        }
+        let k = rad * (1.0 - KAPPA);
+        let (x0, y0, x1, y1) = (r.x, r.y, r.right(), r.bottom());
+        let at = Point::new;
+        let mut p = Path::new();
+        p.move_to(x0 + rad, y0).line_to(x1 - rad, y0);
+        p.cubic_to(at(x1 - k, y0), at(x1, y0 + k), at(x1, y0 + rad));
+        p.line_to(x1, y1 - rad);
+        p.cubic_to(at(x1, y1 - k), at(x1 - k, y1), at(x1 - rad, y1));
+        p.line_to(x0 + rad, y1);
+        p.cubic_to(at(x0 + k, y1), at(x0, y1 - k), at(x0, y1 - rad));
+        p.line_to(x0, y0 + rad);
+        p.cubic_to(at(x0, y0 + k), at(x0 + k, y0), at(x0 + rad, y0));
+        p.close();
+        p
+    }
+
     /// An ellipse inscribed in `r` as four cubic arcs, from its leftmost point over
-    /// the top. Label painting uses it for list markers, which were measured against
-    /// the reference browser with this form.
+    /// the top: the outline a wide stroke of [`Path::ellipse`] follows (see
+    /// [`Path::stroke_outline`]). Label painting uses it for list markers, which
+    /// were measured against the reference browser with this form.
     pub fn ellipse_arcs(r: Rect) -> Path {
         let c = r.center();
         let (rx, ry) = (r.width / 2.0, r.height / 2.0);
@@ -484,8 +500,8 @@ impl Path {
     /// itself. The reference rasteriser cuts the arcs of an ellipse or a rounded
     /// rectangle into the coarse pieces of [`Path::conic_to`] to fill them and to
     /// draw them as hairlines, but strokes wider than a pixel along the arcs
-    /// themselves. A small path made by [`Path::ellipse`] or [`Path::rounded_rect`]
-    /// is recognised by its elements and answered with its precise form; any
+    /// themselves. A path made by [`Path::ellipse`] or [`Path::rounded_rect`] is
+    /// recognised by its elements and answered with its form in cubic arcs; any
     /// other path is its own stroke outline and gives `None`.
     pub fn stroke_outline(&self) -> Option<Path> {
         let b = self.bounds()?;
@@ -502,25 +518,16 @@ impl Path {
                     _ => false,
                 })
         };
-        // Only where the coarse form has one or two pieces to a quarter turn: a
-        // wide stroke offsets each piece, and so few pieces of so tight a curve
-        // are visibly not an arc. Larger outlines measured closer to the
-        // reference stroked along the coarse form.
-        let pieces = self
-            .els
-            .iter()
-            .filter(|el| matches!(el, PathEl::QuadTo(..)))
-            .count();
-        if pieces == 0 || pieces > 8 {
+        if !self.els.iter().any(|el| matches!(el, PathEl::QuadTo(..))) {
             return None;
         }
         if same(&Path::ellipse(b)) {
-            return Some(Path::ellipse_precise(b));
+            return Some(Path::ellipse_arcs(b));
         }
         if let Some(PathEl::MoveTo(start)) = self.els.first() {
             let radius = start.x - b.x;
             if radius > 0.0 && same(&Path::rounded_rect(b, radius)) {
-                return Some(Path::rounded_rect_within(b, radius, PRECISE_TOLERANCE, 8));
+                return Some(Path::rounded_rect_arcs(b, radius));
             }
         }
         None
@@ -621,27 +628,26 @@ mod tests {
     #[test]
     fn stroke_outline_recognises_ellipses_and_rounded_rectangles() {
         let r = Rect::new(10.5, 20.5, 12.0, 12.0);
-        let precise = Path::ellipse(r).stroke_outline().unwrap();
-        assert!(precise.els.len() > Path::ellipse(r).els.len());
-        assert_eq!(precise.bounds(), Some(r));
-        // Every point of the precise outline is on the circle.
-        for el in &precise.els {
-            if let PathEl::QuadTo(_, p) = el {
-                let d = ((p.x - 16.5).powi(2) + (p.y - 26.5).powi(2)).sqrt();
-                assert!((d - 6.0).abs() < 1e-9, "{d}");
-            }
-        }
-        let rr = Path::rounded_rect(Rect::new(0.0, 0.0, 120.0, 60.0), 9.0);
-        let precise = rr.stroke_outline().unwrap();
-        assert!(precise.els.len() > rr.els.len());
-        assert_eq!(precise.bounds(), rr.bounds());
-        // A large outline is stroked as it is filled.
-        let large = Path::ellipse(Rect::new(0.0, 0.0, 120.0, 80.0));
-        assert_eq!(large.stroke_outline(), None);
+        assert_eq!(
+            Path::ellipse(r).stroke_outline(),
+            Some(Path::ellipse_arcs(r))
+        );
+        let rect = Rect::new(0.0, 0.0, 20.0, 12.0);
+        let rr = Path::rounded_rect(rect, 3.0);
+        assert_eq!(
+            rr.stroke_outline(),
+            Some(Path::rounded_rect_arcs(rect, 3.0))
+        );
+        assert_eq!(Path::rounded_rect_arcs(rect, 3.0).bounds(), rr.bounds());
         assert_eq!(Path::rect(r).stroke_outline(), None);
         let mut other = Path::ellipse(r);
         other.line_to(0.0, 0.0);
         assert_eq!(other.stroke_outline(), None);
+        let large = Rect::new(0.0, 0.0, 120.0, 80.0);
+        assert_eq!(
+            Path::ellipse(large).stroke_outline(),
+            Some(Path::ellipse_arcs(large))
+        );
     }
 
     #[test]

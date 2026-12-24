@@ -209,25 +209,50 @@ fn plain_edge(
     style: &Style,
 ) -> Plain {
     let layout = fonts.layout(&text.text, &text.style, None);
-    // Relative position along the route: -1 is the source, 0 the middle, 1 the target.
-    let fraction = ((geometry.x + 1.0) / 2.0).clamp(0.0, 1.0);
-    let mut at = point_along(route, fraction);
-    if let Some(offset) = geometry.offset {
-        at = at + offset;
-    }
-    let top = at.y - layout.height / 2.0;
-    let background = style
-        .color("labelBackgroundColor")
-        .and_then(|c| c.resolve(Some(Color::WHITE)))
+    let look = Look { style, edge: true };
+    let at = crate::edge::label_anchor(route, geometry, style);
+    // The label box of an edge is a point; the alignment says which side of it
+    // the text is on, moved by the spacing (mxText.getSpacing).
+    let (dx, dy) = Spacing::of(&look).offset(look.halign(), look.valign(), false);
+    let (x, y) = (at.x + dx, at.y + dy);
+    let (align, left) = match look.halign() {
+        HAlign::Left => (Align::Left, x),
+        HAlign::Right => (Align::Right, x - layout.width),
+        HAlign::Center => (Align::Center, x - layout.width / 2.0),
+    };
+    // mxSvgCanvas2D.plainText: the baseline of the first line sits one pixel above
+    // the font size below the anchor, moved up by half or all of the text height.
+    let size = text.style.size;
+    let extra_lines = layout.lines.len().saturating_sub(1) as f64;
+    let text_height = size + extra_lines * (size * 1.2).round();
+    let baseline = y + size
+        - 1.0
+        - match look.valign() {
+            VAlign::Top => 0.0,
+            VAlign::Bottom => text_height + 1.0,
+            VAlign::Middle => text_height / 2.0,
+        };
+    let top = baseline - layout.baseline;
+    // The background covers the box of the text element, widened by a pixel on
+    // each side and snapped to whole pixels (getTextBackgroundBounds).
+    let background = look
+        .color("labelBackgroundColor", Some(Color::WHITE))
         .map(|c| {
+            let box_top = baseline - layout.ascent;
+            let box_height = layout.ascent + layout.descent + extra_lines * layout.line_height;
             (
-                Rect::new(at.x - layout.width / 2.0, top, layout.width, layout.height),
+                Rect::new(
+                    (left - 1.0).floor(),
+                    box_top.floor(),
+                    (layout.width + 2.0).ceil(),
+                    box_height.ceil(),
+                ),
                 c,
             )
         });
     Plain {
-        path: fonts.outline(&layout, at.x, top, Align::Center),
-        bounds: measured_box(&layout, at.x, top, Align::Center),
+        path: fonts.outline(&layout, x, top, align),
+        bounds: measured_box(&layout, x, top, align),
         background,
     }
 }
@@ -242,25 +267,6 @@ fn measured_box(layout: &diagrove_text::Layout, anchor_x: f64, top: f64, align: 
         Align::Right => anchor_x - width,
     };
     Rect::new(x, top, width, height)
-}
-
-fn point_along(route: &[Point], fraction: f64) -> Point {
-    let total: f64 = route.windows(2).map(|w| w[0].distance(w[1])).sum();
-    if route.is_empty() {
-        return Point::ZERO;
-    }
-    if total == 0.0 {
-        return route[0];
-    }
-    let mut remaining = total * fraction;
-    for w in route.windows(2) {
-        let len = w[0].distance(w[1]);
-        if remaining <= len && len > 0.0 {
-            return w[0] + (w[1] - w[0]) * (remaining / len);
-        }
-        remaining -= len;
-    }
-    route[route.len() - 1]
 }
 
 /// Label-related defaults of draw.io's named styles (`styles/default.xml`). Tokens
@@ -540,12 +546,7 @@ fn rich_edge(
         style: &element.style,
         edge: true,
     };
-    // Relative position along the route: -1 is the source, 0 the middle, 1 the target.
-    let fraction = ((geometry.x + 1.0) / 2.0).clamp(0.0, 1.0);
-    let mut at = point_along(route, fraction);
-    if let Some(offset) = geometry.offset {
-        at = at + offset;
-    }
+    let at = crate::edge::label_anchor(route, geometry, look.style);
     let (dx, dy) = Spacing::of(&look).offset(look.halign(), look.valign(), false);
     let place = Placement {
         x: at.x + dx,
@@ -756,14 +757,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn point_along_route() {
+    fn edge_label_anchor_follows_the_route() {
         let route = [
             Point::new(0.0, 0.0),
             Point::new(10.0, 0.0),
             Point::new(10.0, 10.0),
         ];
-        assert_eq!(point_along(&route, 0.5), Point::new(10.0, 0.0));
-        assert_eq!(point_along(&route, 0.25), Point::new(5.0, 0.0));
-        assert_eq!(point_along(&route, 1.0), Point::new(10.0, 10.0));
+        let at = |x: f64, y: f64| {
+            let g = Geometry {
+                x,
+                y,
+                relative: true,
+                ..Geometry::default()
+            };
+            crate::edge::label_anchor(&route, &g, &Style::parse(""))
+        };
+        assert_eq!(at(0.0, 0.0), Point::new(10.0, 0.0));
+        assert_eq!(at(-0.5, 0.0), Point::new(5.0, 0.0));
+        assert_eq!(at(1.0, 0.0), Point::new(10.0, 10.0));
+        assert_eq!(at(-0.5, 4.0), Point::new(5.0, -4.0));
     }
 }

@@ -13,6 +13,7 @@
 //! Building it is deterministic. Anything the builder cannot draw faithfully yet is
 //! recorded as a [`Note`] so parity reports can separate "wrong" from "not built yet".
 
+mod edge;
 mod label;
 mod paint;
 mod placeholders;
@@ -26,8 +27,8 @@ use std::collections::HashMap;
 use diagrove_geom::{Affine, Path, Point, Rect};
 use diagrove_model::{Element, ElementKind, Page};
 use diagrove_routing::{
-    edge_style, marker, polyline, port_constraint_mask, route, Direction, Edge, EdgeStyle, End,
-    FixedPoint, Perimeter, Terminal,
+    edge_style, port_constraint_mask, route, Direction, Edge, EdgeStyle, End, FixedPoint,
+    Perimeter, Terminal,
 };
 use diagrove_shapes::ShapeKind;
 use diagrove_style::{Color, Style};
@@ -146,6 +147,7 @@ pub fn build(page: &Page, fonts: &Fonts) -> Scene {
         scene: Scene::default(),
         children: HashMap::new(),
         graph_bounds: None,
+        edges: edge::Edges::default(),
     };
     for element in page.elements() {
         if let Some(parent) = element.parent.as_deref() {
@@ -175,6 +177,7 @@ pub fn edge_route(page: &Page, id: &str) -> Option<Vec<Point>> {
         scene: Scene::default(),
         children: HashMap::new(),
         graph_bounds: None,
+        edges: edge::Edges::default(),
     };
     builder.route_of(element)
 }
@@ -212,6 +215,8 @@ struct Builder<'a> {
     scene: Scene,
     children: HashMap<&'a str, Vec<&'a Element>>,
     graph_bounds: Option<Rect>,
+    /// Painted edges, see [`edge`].
+    edges: edge::Edges,
 }
 
 impl<'a> Builder<'a> {
@@ -270,6 +275,11 @@ impl<'a> Builder<'a> {
             Some(p) if p.kind == ElementKind::Shape => self.absolute_rect_depth(p, depth + 1),
             _ => None,
         };
+        if let Some(edge) = parent.filter(|p| p.kind == ElementKind::Edge) {
+            // A cell attached to an edge, such as a label cell, sits on its route.
+            let origin = self.origin_on_edge(edge, g);
+            return Some(Rect::new(origin.x, origin.y, g.width, g.height));
+        }
         let origin = parent_rect.map_or(Point::ZERO, |r| r.origin());
         let offset = g.offset.unwrap_or(Point::ZERO);
         let (x, y) = match (g.relative, parent_rect) {
@@ -309,20 +319,6 @@ impl<'a> Builder<'a> {
             return;
         };
         let style = &element.style;
-
-        // Children of edges (edge labels) are positioned along the edge path.
-        let parent_is_edge = element
-            .parent
-            .as_deref()
-            .and_then(|id| self.page.get(id))
-            .is_some_and(|p| p.kind == ElementKind::Edge);
-        if parent_is_edge {
-            self.note(
-                element,
-                "label cell attached to an edge is not rendered yet",
-            );
-            return;
-        }
 
         let kind = ShapeKind::from_style(style);
         let (default_fill, default_stroke) = match kind {
@@ -501,7 +497,7 @@ impl<'a> Builder<'a> {
     fn terminal(&mut self, edge: &Element, id: Option<&str>) -> Option<Terminal> {
         let target = self.page.get(id?)?;
         if target.kind != ElementKind::Shape {
-            self.note(edge, "edge connected to another edge is not supported yet");
+            // An edge as terminal is built by `edge_terminal`.
             return None;
         }
         let bounds = self.absolute_rect(target)?;
@@ -542,6 +538,7 @@ impl<'a> Builder<'a> {
             ),
             relative_x: target.geometry.as_ref().filter(|g| g.relative).map(|g| g.x),
             center_perimeter,
+            anchor: None,
         })
     }
 
@@ -623,8 +620,14 @@ impl<'a> Builder<'a> {
         let geometry = element.geometry.clone().unwrap_or_default();
         let shift = |p: Point| p + origin;
 
-        let source_terminal = self.terminal(element, element.source.as_deref());
-        let target_terminal = self.terminal(element, element.target.as_deref());
+        let mut source_terminal = self.terminal(element, element.source.as_deref());
+        if source_terminal.is_none() {
+            source_terminal = self.edge_terminal(element, element.source.as_deref());
+        }
+        let mut target_terminal = self.terminal(element, element.target.as_deref());
+        if target_terminal.is_none() {
+            target_terminal = self.edge_terminal(element, element.target.as_deref());
+        }
         let is_loop = source_terminal.is_some()
             && target_terminal.is_some()
             && element.source == element.target;
@@ -639,149 +642,6 @@ impl<'a> Builder<'a> {
         let waypoints: Vec<Point> = geometry.points.iter().map(|p| shift(*p)).collect();
         let options = self.edge_options(element, is_loop);
         Some(route(&options, &source, &target, &waypoints))
-    }
-
-    fn edge(&mut self, element: &'a Element) {
-        let style = &element.style;
-        let geometry = element.geometry.clone().unwrap_or_default();
-        // The label and the bounds use the route as computed; the line and the
-        // markers use it without points that coincide with their predecessor.
-        let Some(route) = self.route_of(element) else {
-            return;
-        };
-
-        if let Some(router) = style.get("edgeStyle").filter(|v| *v != "none") {
-            if EdgeStyle::from_style(router).is_none() {
-                self.note(
-                    element,
-                    format!("edge router {router:?} is not implemented; drew straight segments"),
-                );
-            }
-        }
-        let curved = style.flag("curved", false);
-        if curved {
-            self.note(element, "curved edges are not rendered yet");
-        }
-        if style.get("shape").is_some_and(|s| s != "connector") {
-            self.note(
-                element,
-                "edge shapes other than the plain connector are not rendered yet",
-            );
-        }
-        if style.get("sourcePort").is_some() || style.get("targetPort").is_some() {
-            self.note(element, "source and target ports are not supported yet");
-        }
-
-        let mut points = polyline::waypoints(&route);
-        if points.len() < 2 {
-            return;
-        }
-
-        let paint = self.paint(element, None, Some(Color::BLACK));
-        let Some(stroke) = paint.stroke.clone() else {
-            return;
-        };
-        let sw = stroke.width;
-
-        // Markers shorten the line; the label is placed on the unshortened route.
-        let mut markers = Vec::new();
-        for is_source in [true, false] {
-            let (key, default_kind, fill_key, size_key) = if is_source {
-                ("startArrow", "none", "startFill", "startSize")
-            } else {
-                ("endArrow", "classic", "endFill", "endSize")
-            };
-            let kind = style.get(key).unwrap_or(default_kind);
-            if kind == "none" || kind.is_empty() {
-                continue;
-            }
-            let n = points.len();
-            let (p0, pe_index) = if is_source {
-                (points[1], 0)
-            } else {
-                (points[n - 2], n - 1)
-            };
-            let mut pe = points[pe_index];
-            let dist = p0.distance(pe);
-            if dist == 0.0 {
-                continue;
-            }
-            let (ux, uy) = ((pe.x - p0.x) / dist, (pe.y - p0.y) / dist);
-            let size = style.f64_or(size_key, 6.0);
-            let filled = style.get(fill_key) != Some("0");
-            match marker::create(kind, &mut pe, ux, uy, size, sw, filled) {
-                Some(m) => {
-                    points[pe_index] = pe;
-                    markers.push(m);
-                }
-                None => self.note(element, format!("arrowhead {kind:?} is not implemented")),
-            }
-        }
-
-        // draw.io's bounding box of an edge: its route points, each counted as a
-        // 1x1 box, grown by the marker allowance and half the stroke width
-        // (mxShape.updateBoundsFromPoints, mxConnector.augmentBoundingBox).
-        let mut edge_bounds = Rect::new(route[0].x, route[0].y, 1.0, 1.0);
-        for p in &route[1..] {
-            edge_bounds = edge_bounds.union(&Rect::new(p.x, p.y, 1.0, 1.0));
-        }
-        let has = |key: &str, default: &str| {
-            let v = style.get(key).unwrap_or(default);
-            v != "none" && !v.is_empty()
-        };
-        let mut allowance = 0.0_f64;
-        if has("startArrow", "none") {
-            allowance = style.f64_or("startSize", 6.0) + 1.0;
-        }
-        if has("endArrow", "classic") {
-            allowance = allowance.max(style.f64_or("endSize", 6.0)) + 1.0;
-        }
-        let stroke_offset = if sw > 0.0 { screen_offset(sw) } else { 0.0 };
-        let shadowed = paint
-            .shadow_extent
-            .map_or(edge_bounds, |extent| extent.augment(edge_bounds));
-        self.grow_bounds(
-            element,
-            shadowed.grow(allowance).grow(sw / 2.0),
-            stroke_offset,
-        );
-
-        let offset = Affine::translate(screen_offset(sw), screen_offset(sw));
-        let arc_size = style.f64_or("arcSize", polyline::LINE_ARC_SIZE) / 2.0;
-        // draw.io's default edge style (styles/default.xml) has rounded=1.
-        let rounded = style.flag("rounded", true) && !curved;
-        let line = polyline::line_path(&points, rounded, arc_size).transformed(&offset);
-        self.scene.items.push(Item {
-            path: line,
-            fill: None,
-            stroke: Some(stroke.clone()),
-            element: element.id.clone(),
-            shadow: paint.shadow,
-            ..Item::default()
-        });
-        let marker_stroke = Stroke {
-            dash: Vec::new(),
-            ..stroke.clone()
-        };
-        for m in markers {
-            self.scene.items.push(Item {
-                path: m.path.transformed(&offset),
-                fill: m.fill.then_some(stroke.color),
-                stroke: Some(marker_stroke.clone()),
-                element: element.id.clone(),
-                stroke_path: m
-                    .path
-                    .stroke_outline()
-                    .map(|outline| outline.transformed(&offset)),
-                shadow: paint.shadow,
-                ..Item::default()
-            });
-        }
-
-        let shown = self.displayed(element);
-        if let Some(outcome) = label::edge(self, &shown, &route, &geometry) {
-            self.push_label(element, outcome);
-        }
     }
 }
 
@@ -901,7 +761,8 @@ mod tests {
         assert!(messages.iter().any(|m| m.contains("placeholder")));
         assert!(messages.iter().any(|m| m.contains("sketch")));
         assert!(messages.iter().any(|m| m.contains("router")));
-        assert!(messages.iter().any(|m| m.contains("arrowhead")));
+        // Every arrowhead draw.io has a painter for is drawn.
+        assert!(!messages.iter().any(|m| m.contains("arrowhead")));
         assert!(messages.iter().any(|m| m.contains("perimeter")));
     }
 

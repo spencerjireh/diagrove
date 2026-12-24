@@ -61,7 +61,7 @@ impl ShapeKind {
                 "ellipse" => return ShapeKind::Ellipse,
                 "rhombus" => return ShapeKind::Rhombus,
                 "triangle" => return ShapeKind::Triangle,
-                "text" | "group" => return ShapeKind::None,
+                "text" | "group" | "edgeLabel" => return ShapeKind::None,
                 "swimlane" | "image" | "line" | "icon" | "label" => {
                     return ShapeKind::Unknown(token.to_owned())
                 }

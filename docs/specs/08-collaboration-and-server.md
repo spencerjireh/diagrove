@@ -577,11 +577,12 @@ update that breaks any rule is rejected whole.
 - V2 Keys and types: only the keys of schema 1 at each level, each with its type:
   strings where the layout has strings, finite numbers where it has numbers (no NaN or
   infinity), the lists of the given lengths (`pos`, `size`, `off`, `sp`, `tp` two
-  numbers; `alt` four; `pts` an even count), non-negative `size` and `alt` width and
-  height, booleans for flags, `k` one of 0, 1, 2, style map entries a string, `true`,
+  numbers; `alt` four; `pts` an even count), booleans for flags, `k` one of 0, 1, 2, style map entries a string, `true`,
   null or `[value, ord, append]`, page settings with the types of `PageSettings`. A
   style key or value that could not be printed in a style string (`;` anywhere, `=` in
-  a key) is refused, as `SetStyle` refuses it.
+  a key) is refused, as `SetStyle` refuses it. A negative width or height in `size`
+  or `alt` is accepted (eighth amendment): a `.drawio` file may carry one, and a
+  client that undoes or scales such a shape writes it back.
 - V3 Schema: `meta.schema` is never written by a client. Only the server's migration
   writes it.
 - V4 Write once: a node's `id`, `k` and `pt`, and a page map's `pt` and `root`, once

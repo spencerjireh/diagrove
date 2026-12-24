@@ -26,6 +26,28 @@ depends on reproducing its exact choices. Includes perimeter intersection per sh
 connection point constraints, orthogonal routing, loop edges, parallel edge handling,
 arc and curve rounding, line jumps.
 
+Painting an edge is ported the same way (`crates/scene/src/edge.rs` and the `marker`,
+`curve`, `jumps`, `arrow` and `along` modules of `crates/routing`):
+
+- The connector draws its line through the route without points that coincide with
+  their predecessor, shortened at each end by its arrowhead. `curved=1` joins
+  quadratic curves at the midpoints between the inner points; `bezier=1` reads the
+  points as cubic control points when their number fits.
+- An edge with `jumpStyle` hops over the non-curved edges painted before it (`noJump`,
+  `jumpLayers` and `jumpSize` apply). Curved edges take no part.
+- `flexArrow`, `link` and `arrowConnector` are outlines around the route; `arrow` is a
+  fixed block arrow between the ends; `filledEdge`, `pipe` and `wire` paint the
+  connector twice. An edge shape draw.io does not know is a connector.
+- Bounding boxes: the box of the route points grown by the marker allowance, except
+  for curved connectors and the outlined shapes, which take the box of what was
+  painted, with coordinates rounded to two decimals as in draw.io's SVG.
+- The label is anchored at the point of the edge geometry: `x` along the route (the
+  distance rounded to whole units), `y` across it, plus the offset. Cells whose parent
+  is an edge take that point as their origin. `curveGeometry=1` measures along the
+  painted curve. A plain-text label is placed as an SVG text element is, with its
+  background on the text box snapped to whole pixels.
+- An edge that ends on another edge ends at the middle of that edge's route.
+
 ## Text
 
 No browser layout engine is used. The `text` crate owns:
@@ -221,10 +243,9 @@ renders, and what `crates/scene/src/paint.rs`, `crates/shapes/src/rounding.rs` a
   quadratic pieces the reference rasteriser cuts them into, starting where an SVG
   `ellipse` or `rect` starts; where a dashed outline's dashes fall depends on it.
   That is how the reference fills them and draws them as hairlines. A wider,
-  undashed stroke on a small one (one or two pieces to the quarter turn, as an oval
-  arrowhead has) follows a precise form instead (`Item::stroke_path`,
-  `Path::stroke_outline`); larger ones measured closer to the reference stroked
-  along the coarse form. List markers in labels keep the four cubic arcs they were
+  undashed stroke follows the arcs themselves, drawn as four cubic arcs
+  (`Item::stroke_path`, `Path::stroke_outline`); dashes are measured along the
+  coarse form. List markers in labels are drawn with the cubic arcs they were
   measured with (`Path::ellipse_arcs`).
 - Thin strokes: the reference rasteriser draws a stroke of at most one pixel as a
   hairline, measuring the width through the shape's rotation (longer component plus

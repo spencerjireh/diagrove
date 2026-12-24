@@ -4,9 +4,14 @@
 //! fixed connection points first, then the edge style (orthogonal, segment, elbow,
 //! entity relation, loop, isometric), then floating ends on the terminals'
 //! perimeters. [`polyline::line_path`] turns the points into the painted line,
-//! optionally with rounded corners. Curved edges and line jumps are not implemented.
+//! optionally with rounded corners; [`curve`] paints curved edges, [`jumps`] line
+//! jumps, [`arrow`] the edges drawn as outlines, and [`along`] places labels.
 
+pub mod along;
+pub mod arrow;
+pub mod curve;
 pub mod edge_style;
+pub mod jumps;
 pub mod marker;
 pub mod perimeter;
 pub mod polyline;
@@ -106,6 +111,9 @@ pub struct Terminal {
     pub relative_x: Option<f64>,
     /// `perimeter=centerPerimeter`: every end is the centre.
     pub center_perimeter: bool,
+    /// Where a floating end sits when there is no perimeter, instead of the centre
+    /// of the bounds: the middle of the route when the terminal is itself an edge.
+    pub anchor: Option<Point>,
 }
 
 impl Terminal {
@@ -124,6 +132,7 @@ impl Terminal {
             routing_center: Point::ZERO,
             relative_x: None,
             center_perimeter: false,
+            anchor: None,
         }
     }
 

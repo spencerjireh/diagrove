@@ -93,9 +93,14 @@ published under MPL-2.0. BSL-1.0 (permissive) is added to the allow list for
 | Diagrove path | Upstream path | Upstream commit | Notes |
 |---|---|---|---|
 | `crates/routing/src/perimeter.rs` | `mxgraph/src/view/mxPerimeter.js` | `9d42d1c` | Rectangle, ellipse, rhombus perimeters |
-| `crates/routing/src/marker.rs` | `mxgraph/src/shape/mxMarker.js` | `9d42d1c` | classic, block, open, oval, diamond and thin variants |
+| `crates/routing/src/marker.rs` | `mxgraph/src/shape/mxMarker.js`; `js/grapheditor/Shapes.js`; `shapes/er/mxER.js`; `shapes/mxSysML.js` | `9d42d1c` | Every registered arrowhead: the mxMarker set, dash, box, cross, circle, circlePlus, halfCircle, async, openAsync, the mermaid markers, the ER and SysML markers (marker code only, no stencils) |
 | `crates/routing/src/edge_style.rs` | `mxgraph/src/view/mxEdgeStyle.js`; `js/grapheditor/Graph.js`, `Shapes.js`; `mxgraph/src/util/mxUtils.js` | `9d42d1c` | Orthogonal, segment, elbow, side-to-side, top-to-bottom, entity-relation, loop and isometric edge styles; port constraint masks |
 | `crates/routing/src/view.rs` | `mxgraph/src/view/mxGraphView.js`, `mxGraph.js`; `js/grapheditor/Graph.js` | `9d42d1c` | Edge state update: fixed and floating terminal points, perimeter spacing, legacy anchor points. Scale 1 only; no ports |
+| `crates/routing/src/curve.rs` | `mxgraph/src/shape/mxPolyline.js`; `js/grapheditor/Graph.js` | `9d42d1c` | Curved and bezier lines, the fine polyline along a curve |
+| `crates/routing/src/along.rs` | `mxgraph/src/view/mxGraphView.js` | `9d42d1c` | Point of a relative geometry on an edge (`getPoint`) |
+| `crates/routing/src/jumps.rs` | `js/grapheditor/Graph.js`; `mxgraph/src/util/mxUtils.js` | `9d42d1c` | Line jumps on straight edges: crossings and the painted line. Not ported: jumps on curves, the test budget and the bucket index |
+| `crates/routing/src/arrow.rs` | `mxgraph/src/shape/mxArrowConnector.js`, `mxArrow.js`; `js/grapheditor/Shapes.js`; `mxgraph/src/util/mxUtils.js` | `9d42d1c` | Outline of flexArrow, link and arrowConnector edges, the block arrow |
+| `crates/scene/src/edge.rs` | `mxgraph/src/shape/mxConnector.js`, `mxPolyline.js`, `mxShape.js`; `mxgraph/src/view/mxGraphView.js`; `js/grapheditor/Shapes.js`, `Graph.js` | `9d42d1c` | Connector painting with markers, the filledEdge, wire and pipe passes, bounding boxes (points box or painted box), label anchor, cells attached to edges, edges as terminals |
 | `crates/routing/src/polyline.rs` | `mxgraph/src/shape/mxShape.js`, `mxPolyline.js` | `9d42d1c` | Waypoint filter and line path with rounded corners |
 | `crates/shapes/src/lib.rs` | `mxgraph/src/shape/mxRectangleShape.js`, `mxRhombus.js`, `mxTriangle.js`; `js/grapheditor/Shapes.js` | `9d42d1c` | Outline geometry for the eight built-in shapes |
 | `crates/shapes/src/rounding.rs` | `mxgraph/src/shape/mxShape.js`; `js/grapheditor/Shapes.js` | `9d42d1c` | Rounded corners of polygon outlines (`addPoints`, `getArcSize`), the glass highlight (`paintGlassEffect`, `paintGlassEffectPath`) |
