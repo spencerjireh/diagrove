@@ -24,12 +24,18 @@ EV-31) and a two-person browser run against the real server; production has it s
 v0.4.0 (2026-12-24). M3 is complete except backup and restore (M3-14), which the owner
 deferred on 2026-12-24 until the core product is done (R11: no backups meanwhile).
 
-**M2 Editor, with M1 gaps continuing.** The eval track's first round is in: strict
-graded diff, judging corpus, 300-file external corpus, census, inventory, fuzzing,
-performance baseline and determinism checks. HTML labels are rendered without a browser.
-The viewer is not finished: real-tier pages still fail on shapes (swimlane, table, note,
-document), curved edges, shadows and gradients, and edge label cells; those continue as
-M1 work alongside M2. Readiness thresholds are still to be set (EV-16).
+**M4 Agent API.** The contract is in 09 ("Agent API contract"): live reads of a page
+as outline, elements or image, an atomic batch of operations, auto-layout, agent
+presence and an MCP endpoint. A server builder, an MCP and layout builder and an
+independent judge work from it. Evaluating the outline with real agents (M4-8, EV-20)
+needs a model API key and the owner's go-ahead on cost.
+
+**M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
+and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
+pages (265 before). Still open: stencil libraries (M1-12 to M1-14), sketch style,
+`.drawio.svg` and `.drawio.png` input, the smoothing of turned outlines, and the gaps
+listed under "State of the partly done items". Readiness thresholds are still to be set
+(EV-16).
 
 ## Milestones
 
@@ -58,6 +64,7 @@ Pages passing over pages total, per corpus tier (see [11-testing-and-parity](doc
 | 2026-12-15 | `9d42d1c` (images pinned by digest) | 148 / 148 | 4 / 8 | 1 / 18 | After merging the edge router, text engine swap, real corpus and viewer. The router is no longer a reported gap. The one real pass is not a faithful match (see the row above). External tier (other projects' diagrams, local only): 0 / 21 pages. Largest remaining gaps on both: HTML label formatting, then swimlane, table and note shapes, curved edges, edge labels. |
 | 2026-12-16 | `9d42d1c` (images pinned by digest) | 142 / 148 | 4 / 8 | 0 / 18 | Strict diff from here on (earlier rows used the tolerant diff). After HTML labels. Judge tier 198 / 299 (labels 123 / 149, edges 56 / 89, shapes 19 / 61). External tier 41 / 364 pages from 300 files. Feature coverage 48 of 731 (54.9% weighted by use). Mean graded scores: unit 0.997, real 0.935, judge 0.952, external 0.880. |
 | 2026-12-24 | `9d42d1c` (images pinned by digest) | 260 / 271 | 7 / 8 | 0 / 18 | Strict diff. After the edge work and the paint features (gradients, shadows, rounded polygons, glass, caps and joins, colour forms): 19 paint unit files added, 16 pass. Judge folders: shapes 23 / 61, edges 72 / 89, labels 127 / 149, containers 2 / 49, shapes2 1 / 80, images 0 / 21, edges2 45 / 54, paint 8 / 43. What still fails on paint is the outline of turned shapes and thick slanted strokes, a difference between rasterisers (05-rendering-and-text, "Paint"). |
+| 2026-12-24 | `9d42d1c` (images pinned by digest) | 357 / 368 | 8 / 8 | 13 / 18 | Strict diff. After the viewer round (#16 to #20): shapes, perimeters, containers, images, edges, paint. Tolerant diff: 368, 8, 17. Judge tier 390 / 546 strict, 501 tolerant, on files written without sight of the renderer: containers 29 / 49, shapes 34 / 61, shapes2 37 / 80, images 8 / 21, edges 80 / 89, edges2 45 / 54, paint 25 / 43, labels 132 / 149. Before the round the same 546 pages scored 265. The 11 unit failures are outlines of turned shapes and thick slanted strokes (rasteriser smoothing, not geometry). Stencil libraries (M1-12 to M1-14) are not started. |
 
 ## M0 Foundations
 
@@ -215,14 +222,19 @@ folders); M3-12 Postgres backend (now the only backend, M3-2).
 Exit: an agent can create a diagram from a description, inspect it, and revise it, live
 in a document a person has open.
 
-- [ ] M4-1 API tokens and scopes
-- [ ] M4-2 HTTP API: documents, import, export
-- [ ] M4-3 Read forms: outline, full, image
-- [ ] M4-4 Edit operations and atomic batch
-- [ ] M4-5 Auto-layout operation (AG2)
-- [ ] M4-6 MCP server over the same operations
+- [x] M4-1 API tokens and scopes (built with accounts, M3-16)
+- [x] M4-0 Contract: 09 "Agent API contract" (2026-12-24)
+- [ ] M4-2 HTTP API: pages, export; documents and import of `.drawio` are the 08 routes
+- [ ] M4-3 Read forms: outline 1, elements, image
+- [ ] M4-4 Edit operations and atomic batch on the live document
+- [ ] M4-5 Auto-layout operation: crate `layout` (layered, tree, grid) (AG2)
+- [ ] M4-6 MCP server over the same operations (`/mcp`, streamable HTTP)
 - [ ] M4-7 Agent presence and attribution in history
-- [ ] M4-8 Evaluate the outline format with real agents (AG3)
+- [ ] M4-8 Evaluate the outline format with real agents (AG3); needs a model API key
+- [ ] M4-9 Independent judge `agentjudge` (12-evals A2, A3)
+
+Not in M4: a "propose" mode (AG1), Excalidraw and Mermaid import, PDF export, undo of
+one agent batch from the editor (AG4).
 
 ## M5 Mermaid
 
@@ -363,6 +375,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Viewer round merged (#16 judging files: 247 new pages in five folders; #17 edges; #18 paint; #20 shapes, perimeters, containers, images). Owner's merge check on each PR combined with main: no judging page regressed, known failures only, round trip 150 / 150, edits 286 / 286. Found on the way and fixed in #19: the sync validator refused an honest update that wrote a negative width or height, which a `.drawio` file may carry (08 V2, eighth amendment). M4 contract written (09). Follow-ups: `scripts/reference/render.sh` names its compose project `diagrove-reference` while the running containers are `tessera-reference-*`, so sessions bypassed the script; the server test `export_streams_and_is_rate_limited` failed once under load and passed alone (timing); the tile test in `crates/app` was loosened at scale 1 (thin curves differ slightly by tile offset, a renderer fix is owed); two copies of the rounded-polygon port (`shapes/rounding.rs`, `shapes/canvas.rs`) should be folded into one. |
 | 2026-12-24 | M1-9 paint (part of EV-17): gradient fills (linear in four directions, radial), cell shadows with draw.io's offset, blur, colour and bounding box, rounded polygon corners, glass, `linecap` / `linejoin` / `miterlimit`, stroke width and dash scaling rules, CSS colour forms, in the PNG and SVG backends. New modules `scene/paint.rs`, `render/raster.rs`, `render/svg_paint.rs`, `shapes/rounding.rs`, `style/css.rs`; `Item` and `Stroke` gained fields and `Default`. Ellipses and rounded corners are cut as the reference rasteriser cuts them. On main at 7387c04: unit 260 / 271 (was 243 / 252), feature 7 / 8 (was 5), judge shapes 23 / 61 (was 19), judge paint 8 / 43 (was 3). An exact-coverage rasteriser was tried and dropped: it scored worse than supersampling. |
 | 2026-12-24 | Viewer edges (M1-18, M1-20, M1-21, M1-33): the full arrowhead set, curved and bezier edges, line jumps, the edge shapes other than the connector, edge label position along and across the route, label cells attached to edges, plain-text edge labels placed as draw.io's SVG text, edges that end on edges. 104 unit corpus files added. |
 | 2026-12-24 | v0.4.0 released to production: live co-editing, presence, version history and images under sync (migrations 0004 to 0006). M3-25 decided and built (a peer's retirement is committed before its `reject` is sent). M3-26 fixed (a renamed bare `<mxGraphModel>` file is written as an `mxfile`). The first production build failed when two image stages unpacked one crate into the shared cargo cache at once; a redeploy of the same commit went through, and the cache mounts are now locked. Owner's decision: backups (M3-14, R11) wait until the core product is done. |

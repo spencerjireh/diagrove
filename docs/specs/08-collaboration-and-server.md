@@ -715,6 +715,9 @@ The HTTP routes stay as they are; the CRDT is behind them.
   the export holds for `auto` and `restore` versions, and for a `save` whose body
   round-trips exactly (DC5).
 
+The agent routes of 09 ("Agent API contract") are the exception: they read and write
+the live state and do not seal.
+
 ### Persistence (closes CS2)
 
 Tables (a new migration):
