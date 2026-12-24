@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant A as Sender
+    participant B as Receiver
+    A->B: solid, no head
+    A-->B: dotted, no head
+    A->>B: solid arrow
+    A-->>B: dotted arrow
+    A-xB: solid cross
+    A--xB: dotted cross
+    A-)B: solid open
+    A--)B: dotted open
+    A<<->>B: both ends
+    B<<-->>A: both ends, dotted
+    A->>+B: activate
+    B->>+B: nested call
+    B-->>-B: nested return
+    B-->>-A: deactivate
+    A->>A: note to self,<br>on two lines
