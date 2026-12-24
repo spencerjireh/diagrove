@@ -12,7 +12,10 @@
 //! js/grapheditor/Shapes.js at the pinned commit) so outlines land on the same
 //! coordinates. Stencils and the larger shape libraries are not implemented yet.
 
-use diagrove_geom::{Path, Point, Rect, KAPPA};
+mod basic;
+mod cylinder;
+
+use diagrove_geom::{Path, Rect};
 use diagrove_style::Style;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -87,133 +90,34 @@ impl ShapeKind {
 
 /// Builds the paint parts for `kind` inside `r`, in unrotated coordinates.
 pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
-    let (x, y, w, h) = (r.x, r.y, r.width, r.height);
-    let at = |px: f64, py: f64| Point::new(x + px, y + py);
-    let solid = |path: Path| {
-        vec![Part {
-            path,
-            fill: true,
-            stroke: true,
-        }]
-    };
-
     match kind {
-        ShapeKind::Rectangle => {
-            if style.flag("rounded", false) {
-                let radius = if style.flag("absoluteArcSize", false) {
-                    (style.f64_or("arcSize", 20.0) / 2.0)
-                        .min(w / 2.0)
-                        .min(h / 2.0)
-                } else {
-                    let f = style.f64_or("arcSize", 15.0) / 100.0;
-                    (w * f).min(h * f)
-                };
-                solid(Path::rounded_rect(r, radius))
-            } else {
-                solid(Path::rect(r))
-            }
-        }
+        ShapeKind::Rectangle => basic::rectangle(r, style),
         ShapeKind::Ellipse => solid(Path::ellipse(r)),
-        ShapeKind::Rhombus => solid(Path::polygon(
-            &[
-                at(w / 2.0, 0.0),
-                at(w, h / 2.0),
-                at(w / 2.0, h),
-                at(0.0, h / 2.0),
-            ],
-            true,
-        )),
-        ShapeKind::Triangle => solid(Path::polygon(
-            &[at(0.0, 0.0), at(w, h / 2.0), at(0.0, h)],
-            true,
-        )),
-        ShapeKind::Hexagon => {
-            let s = if style.flag("fixedSize", false) {
-                limit(style.f64_or("size", 20.0), w * 0.5)
-            } else {
-                w * style.f64_or("size", 0.25).clamp(0.0, 1.0)
-            };
-            solid(Path::polygon(
-                &[
-                    at(s, 0.0),
-                    at(w - s, 0.0),
-                    at(w, h / 2.0),
-                    at(w - s, h),
-                    at(s, h),
-                    at(0.0, h / 2.0),
-                ],
-                true,
-            ))
-        }
-        ShapeKind::Parallelogram => {
-            let dx = if style.flag("fixedSize", false) {
-                limit(style.f64_or("size", 20.0), w)
-            } else {
-                w * style.f64_or("size", 0.2).clamp(0.0, 1.0)
-            };
-            solid(Path::polygon(
-                &[at(0.0, h), at(dx, 0.0), at(w, 0.0), at(w - dx, h)],
-                true,
-            ))
-        }
-        ShapeKind::Cylinder => cylinder(r, style),
+        ShapeKind::Rhombus => basic::rhombus(r),
+        ShapeKind::Triangle => basic::triangle(r),
+        ShapeKind::Hexagon => basic::hexagon(r, style),
+        ShapeKind::Parallelogram => basic::parallelogram(r, style),
+        ShapeKind::Cylinder => cylinder::cylinder3(r, style),
         ShapeKind::None => Vec::new(),
         ShapeKind::Unknown(_) => solid(Path::rect(r)),
     }
 }
 
+/// One part that is both filled and stroked.
+pub(crate) fn solid(path: Path) -> Vec<Part> {
+    vec![Part {
+        path,
+        fill: true,
+        stroke: true,
+    }]
+}
+
 /// `value` limited to `0.0..=max`. Unlike `f64::clamp` this does not panic when
 /// `max` is negative or NaN, which a cell with a negative or overflowing size gives;
 /// the result is then zero.
-fn limit(value: f64, max: f64) -> f64 {
+pub(crate) fn limit(value: f64, max: f64) -> f64 {
     value.max(0.0).min(max.max(0.0))
 }
-
-fn cylinder(r: Rect, style: &Style) -> Vec<Part> {
-    let (x, y, w, h) = (r.x, r.y, r.width, r.height);
-    let size = limit(style.f64_or("size", 15.0), h * 0.5);
-    if size == 0.0 {
-        return vec![Part {
-            path: Path::rect(r),
-            fill: true,
-            stroke: true,
-        }];
-    }
-    let at = |px: f64, py: f64| Point::new(x + px, y + py);
-    let (hw, kx, ky) = (w / 2.0, w / 2.0 * KAPPA, size * KAPPA);
-
-    let mut body = Path::new();
-    body.move_to(x, y + size);
-    body.cubic_to(at(0.0, size - ky), at(hw - kx, 0.0), at(hw, 0.0));
-    body.cubic_to(at(hw + kx, 0.0), at(w, size - ky), at(w, size));
-    body.line_to(x + w, y + h - size);
-    body.cubic_to(at(w, h - size + ky), at(hw + kx, h), at(hw, h));
-    body.cubic_to(at(hw - kx, h), at(0.0, h - size + ky), at(0.0, h - size));
-    body.close();
-
-    let mut lid = Path::new();
-    lid.move_to(x + w, y + size);
-    lid.cubic_to(
-        at(w, size + ky),
-        at(hw + kx, 2.0 * size),
-        at(hw, 2.0 * size),
-    );
-    lid.cubic_to(at(hw - kx, 2.0 * size), at(0.0, size + ky), at(0.0, size));
-
-    vec![
-        Part {
-            path: body,
-            fill: true,
-            stroke: true,
-        },
-        Part {
-            path: lid,
-            fill: false,
-            stroke: true,
-        },
-    ]
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -304,7 +208,7 @@ mod tests {
         // Radius is min(w, h) * 0.5 = 30: the path starts 30 in from the left.
         assert_eq!(
             parts[0].path.els[0],
-            diagrove_geom::PathEl::MoveTo(Point::new(40.0, 20.0))
+            diagrove_geom::PathEl::MoveTo(diagrove_geom::Point::new(40.0, 20.0))
         );
     }
 }
