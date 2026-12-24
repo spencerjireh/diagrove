@@ -38,12 +38,29 @@ pub fn waypoints(pts: &[Point]) -> Vec<Point> {
 /// shorter, and joined with a quadratic curve through the corner.
 pub fn line_path(pts: &[Point], rounded: bool, arc_size: f64) -> Path {
     let mut path = Path::new();
+    add_points(&mut path, pts, rounded, arc_size, true);
+    path
+}
+
+/// Appends the line through `pts` to `path` as [`line_path`] builds it, starting
+/// with a move to the first point, or with a line to it when `initial_move` is off.
+pub fn add_points(
+    path: &mut Path,
+    pts: &[Point],
+    rounded: bool,
+    arc_size: f64,
+    initial_move: bool,
+) {
     let Some((&first, _)) = pts.split_first() else {
-        return path;
+        return;
     };
     let pe = pts[pts.len() - 1];
     let mut pt = first;
-    path.move_to(pt.x, pt.y);
+    if initial_move {
+        path.move_to(pt.x, pt.y);
+    } else {
+        path.line_to(pt.x, pt.y);
+    }
 
     let mut i = 1;
     while i + 1 < pts.len() {
@@ -82,7 +99,6 @@ pub fn line_path(pts: &[Point], rounded: bool, arc_size: f64) -> Path {
         i += 1;
     }
     path.line_to(pe.x, pe.y);
-    path
 }
 
 #[cfg(test)]
