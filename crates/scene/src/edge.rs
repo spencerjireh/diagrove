@@ -14,9 +14,9 @@
 use std::collections::HashMap;
 
 use diagrove_geom::{Affine, Point, Rect};
-use diagrove_model::{Element, Geometry};
+use diagrove_model::{Element, ElementKind, Geometry};
 use diagrove_routing::marker::{self, MarkerFill};
-use diagrove_routing::{along, arrow, curve, jumps, polyline, EdgeStyle};
+use diagrove_routing::{along, arrow, curve, jumps, polyline, EdgeStyle, Terminal};
 use diagrove_style::{Color, ColorValue, Style};
 
 use crate::{label, screen_offset, Builder, Item, Stroke};
@@ -28,6 +28,8 @@ pub(crate) struct Edges {
     routes: HashMap<String, Vec<Point>>,
     /// The edges later edges can jump over, in painting order.
     crossable: Vec<Crossable>,
+    /// Edges whose route is being worked out for an edge that ends on them.
+    resolving: Vec<String>,
 }
 
 struct Crossable {
@@ -122,6 +124,35 @@ impl<'a> Builder<'a> {
         }
     }
 
+    /// The terminal an end of `edge` gets when the cell `id` it is connected to is
+    /// itself an edge: the box of that edge's route, no perimeter, and the middle of
+    /// the route as the point a floating end takes (mxGraphView.getPerimeterPoint
+    /// falls back to mxGraphView.getPoint).
+    pub(crate) fn edge_terminal(&mut self, edge: &Element, id: Option<&str>) -> Option<Terminal> {
+        let other = self.page.get(id?).filter(|e| e.kind == ElementKind::Edge)?;
+        let route = match self.edges.routes.get(&other.id) {
+            Some(route) => route.clone(),
+            None => {
+                if other.id == edge.id
+                    || self.edges.resolving.len() > 32
+                    || self.edges.resolving.contains(&other.id)
+                {
+                    return None;
+                }
+                self.edges.resolving.push(edge.id.clone());
+                let route = self.route_of(other);
+                self.edges.resolving.pop();
+                route?
+            }
+        };
+        let bounds = jumps::state_bounds(&route).filter(|_| route.len() >= 2)?;
+        Some(Terminal {
+            perimeter: None,
+            anchor: Some(along::point_at(&route, 0.0, 0.0, Point::ZERO)),
+            ..Terminal::new(bounds)
+        })
+    }
+
     fn layer_of(&self, element: &Element) -> Option<String> {
         let root = self.page.root.as_deref();
         let mut current = element;
@@ -203,7 +234,7 @@ impl<'a> Builder<'a> {
                 }
                 "arrow" => self.block_arrow(element, &route, &points, &paint),
                 _ => {
-                    if shape.starts_with("mxgraph.") {
+                    if shape.starts_with("mxgraph.") || shape == "taperedArrow" {
                         self.note(
                             element,
                             format!("edge shape {shape:?} is not implemented; drew a connector"),
@@ -341,7 +372,14 @@ impl<'a> Builder<'a> {
         let arc_size = style.f64_or("arcSize", polyline::LINE_ARC_SIZE) / 2.0;
         // draw.io's default edge style (styles/default.xml) has rounded=1.
         let rounded = style.flag("rounded", true);
-        let stroke_color = stroke.color;
+        // Markers are filled with the stroke colour at the fill opacity.
+        let marker_fill = match style.color("strokeColor") {
+            Some(ColorValue::Color(c)) => c,
+            _ => Color::BLACK,
+        }
+        .with_opacity(
+            style.f64_or("opacity", 100.0) / 100.0 * style.f64_or("fillOpacity", 100.0) / 100.0,
+        );
         let mut painted: Option<Rect> = None;
 
         for (pass, (line_stroke, marker_stroke)) in passes.into_iter().enumerate() {
@@ -394,7 +432,7 @@ impl<'a> Builder<'a> {
                     pts[pe_index] = pe;
                     let fill = self
                         .edge_color(style, fill_color_key, "fillOpacity")
-                        .unwrap_or(stroke_color);
+                        .unwrap_or(marker_fill);
                     let own_stroke = self.edge_color(style, stroke_color_key, "strokeOpacity");
                     markers.push((m, fill, own_stroke));
                 }
@@ -449,7 +487,7 @@ impl<'a> Builder<'a> {
                     let fill = match part.fill {
                         MarkerFill::None => None,
                         MarkerFill::Marker => Some(fill),
-                        MarkerFill::Stroke => Some(stroke_color),
+                        MarkerFill::Stroke => Some(marker_fill),
                         MarkerFill::White => Some(Color::WHITE),
                         MarkerFill::Shape => fill_color,
                     };
@@ -630,4 +668,162 @@ fn points_box(points: &[Point]) -> Rect {
         bounds = bounds.union(&Rect::new(p.x, p.y, 1.0, 1.0));
     }
     bounds
+}
+
+#[cfg(test)]
+mod tests {
+    use diagrove_geom::{PathEl, Point};
+    use diagrove_model::{Element, ElementKind, Geometry, Page};
+    use diagrove_style::Style;
+    use diagrove_text::Fonts;
+
+    use crate::{build, Scene};
+
+    fn element(id: &str, parent: &str, kind: ElementKind, style: &str) -> Element {
+        Element {
+            id: id.to_owned(),
+            parent: Some(parent.to_owned()),
+            kind,
+            label: String::new(),
+            style: Style::parse(style),
+            geometry: None,
+            source: None,
+            target: None,
+            visible: true,
+            connectable: true,
+            collapsed: false,
+            metadata: Vec::new(),
+            passthrough: Vec::new(),
+        }
+    }
+
+    fn free_edge(id: &str, style: &str, from: (f64, f64), to: (f64, f64)) -> Element {
+        let mut e = element(id, "1", ElementKind::Edge, style);
+        e.geometry = Some(Geometry {
+            relative: true,
+            source_point: Some(Point::new(from.0, from.1)),
+            target_point: Some(Point::new(to.0, to.1)),
+            ..Geometry::default()
+        });
+        e
+    }
+
+    fn scene(elements: Vec<Element>) -> Scene {
+        let mut page = Page::new("p".into(), "P".into());
+        page.root = Some("0".into());
+        let mut root = element("0", "", ElementKind::Structural, "");
+        root.parent = None;
+        page.push(root);
+        page.push(element("1", "0", ElementKind::Structural, ""));
+        for e in elements {
+            page.push(e);
+        }
+        build(&page, &Fonts::bundled())
+    }
+
+    fn line(scene: &Scene, id: &str) -> Vec<PathEl> {
+        scene
+            .items
+            .iter()
+            .find(|i| i.element == id)
+            .unwrap()
+            .path
+            .els
+            .clone()
+    }
+
+    #[test]
+    fn curved_edge_is_drawn_with_curves_and_no_note() {
+        let mut e = free_edge("e", "curved=1;endArrow=none;", (0.0, 0.0), (100.0, 100.0));
+        e.geometry.as_mut().unwrap().points = vec![Point::new(100.0, 0.0)];
+        let s = scene(vec![e]);
+        assert!(s.notes.is_empty());
+        let els = line(&s, "e");
+        assert_eq!(els.len(), 2);
+        assert!(matches!(els[1], PathEl::QuadTo(..)));
+    }
+
+    #[test]
+    fn later_edge_jumps_over_earlier_edge_only() {
+        let a = free_edge(
+            "a",
+            "endArrow=none;jumpStyle=arc;",
+            (0.0, 50.0),
+            (100.0, 50.0),
+        );
+        let b = free_edge(
+            "b",
+            "endArrow=none;jumpStyle=arc;",
+            (50.0, 0.0),
+            (50.0, 100.0),
+        );
+        let s = scene(vec![a, b]);
+        let cubic = |id: &str| {
+            line(&s, id)
+                .iter()
+                .any(|e| matches!(e, PathEl::CubicTo(..)))
+        };
+        assert!(!cubic("a"));
+        assert!(cubic("b"));
+    }
+
+    #[test]
+    fn every_known_arrow_and_edge_shape_renders_without_notes() {
+        let mut edges = Vec::new();
+        for (i, style) in [
+            "endArrow=ERzeroToMany;startArrow=ERmandOne;",
+            "endArrow=circlePlus;startArrow=halfCircle;",
+            "shape=flexArrow;",
+            "shape=link;",
+            "shape=arrow;",
+            "shape=filledEdge;strokeWidth=4;fillColor=#ffffff;",
+            "shape=pipe;fillColor=#ffffff;",
+            "shape=wire;dashed=1;fillColor=#ffffff;",
+            "shape=someUnknownShape;endArrow=someUnknownArrow;",
+            "edgeStyle=someUnknownStyle;",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let y = 40.0 * i as f64;
+            edges.push(free_edge(&format!("e{i}"), style, (0.0, y), (200.0, y)));
+        }
+        let s = scene(edges);
+        assert!(s.notes.is_empty(), "{:?}", s.notes);
+        for i in 0..10 {
+            assert!(s.items.iter().any(|item| item.element == format!("e{i}")));
+        }
+    }
+
+    #[test]
+    fn label_cell_sits_on_its_edge() {
+        let e = free_edge("e", "endArrow=none;", (0.0, 0.0), (200.0, 0.0));
+        let mut cell = element("l", "e", ElementKind::Shape, "fillColor=#000000;");
+        cell.geometry = Some(Geometry {
+            x: 0.5,
+            y: 10.0,
+            width: 20.0,
+            height: 10.0,
+            relative: true,
+            ..Geometry::default()
+        });
+        let s = scene(vec![e, cell]);
+        assert!(s.notes.is_empty());
+        let bounds = s.cells.iter().find(|c| c.element == "l").unwrap().rect;
+        // Three quarters along, ten units above the rightward edge.
+        assert!((bounds.x + 0.5 - 150.0).abs() < 1e-9 && (bounds.y + 0.5 + 10.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn edge_can_end_on_another_edge() {
+        let a = free_edge("a", "endArrow=none;", (0.0, 0.0), (200.0, 0.0));
+        let mut b = free_edge("b", "endArrow=none;", (100.0, 100.0), (0.0, 0.0));
+        b.target = Some("a".into());
+        let s = scene(vec![a, b]);
+        assert!(s.notes.is_empty());
+        assert_eq!(
+            line(&s, "b").last(),
+            Some(&PathEl::LineTo(Point::new(100.5, 0.5)))
+        );
+    }
 }

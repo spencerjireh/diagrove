@@ -111,6 +111,9 @@ pub struct Terminal {
     pub relative_x: Option<f64>,
     /// `perimeter=centerPerimeter`: every end is the centre.
     pub center_perimeter: bool,
+    /// Where a floating end sits when there is no perimeter, instead of the centre
+    /// of the bounds: the middle of the route when the terminal is itself an edge.
+    pub anchor: Option<Point>,
 }
 
 impl Terminal {
@@ -129,6 +132,7 @@ impl Terminal {
             routing_center: Point::ZERO,
             relative_x: None,
             center_perimeter: false,
+            anchor: None,
         }
     }
 

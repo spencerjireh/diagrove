@@ -475,7 +475,7 @@ impl<'a> Builder<'a> {
     fn terminal(&mut self, edge: &Element, id: Option<&str>) -> Option<Terminal> {
         let target = self.page.get(id?)?;
         if target.kind != ElementKind::Shape {
-            self.note(edge, "edge connected to another edge is not supported yet");
+            // An edge as terminal is built by `edge_terminal`.
             return None;
         }
         let bounds = self.absolute_rect(target)?;
@@ -516,6 +516,7 @@ impl<'a> Builder<'a> {
             ),
             relative_x: target.geometry.as_ref().filter(|g| g.relative).map(|g| g.x),
             center_perimeter,
+            anchor: None,
         })
     }
 
@@ -597,8 +598,14 @@ impl<'a> Builder<'a> {
         let geometry = element.geometry.clone().unwrap_or_default();
         let shift = |p: Point| p + origin;
 
-        let source_terminal = self.terminal(element, element.source.as_deref());
-        let target_terminal = self.terminal(element, element.target.as_deref());
+        let mut source_terminal = self.terminal(element, element.source.as_deref());
+        if source_terminal.is_none() {
+            source_terminal = self.edge_terminal(element, element.source.as_deref());
+        }
+        let mut target_terminal = self.terminal(element, element.target.as_deref());
+        if target_terminal.is_none() {
+            target_terminal = self.edge_terminal(element, element.target.as_deref());
+        }
         let is_loop = source_terminal.is_some()
             && target_terminal.is_some()
             && element.source == element.target;

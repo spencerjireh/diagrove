@@ -72,6 +72,47 @@ impl File {
     }
 }
 
+impl File {
+    /// An edge between two cells that returns its id, so that other cells can be
+    /// attached or connected to it.
+    fn connect(
+        &mut self,
+        label: &str,
+        style: &str,
+        source: &str,
+        target: &str,
+        points: &[(f64, f64)],
+    ) -> String {
+        let id = self.id();
+        let _ = write!(
+            self.cells,
+            "<mxCell id=\"{id}\" value=\"{}\" style=\"{}\" edge=\"1\" parent=\"1\" source=\"{source}\" target=\"{target}\"><mxGeometry relative=\"1\" as=\"geometry\">{}</mxGeometry></mxCell>",
+            escape(label),
+            escape(style),
+            waypoints(points)
+        );
+        id
+    }
+}
+
+/// Two boxes joined by an edge with the given label and style, plus label cells
+/// `(text, x, y)` attached to the edge.
+fn labelled_between(
+    label: &str,
+    style: &str,
+    target: (f64, f64),
+    cells: &[(&str, f64, f64)],
+) -> String {
+    let mut f = File::new();
+    let a = f.shape("A", BOX, 40.0, 40.0, 120.0, 60.0);
+    let b = f.shape("B", BOX, target.0, target.1, 120.0, 60.0);
+    let e = f.connect(label, style, &a, &b, &[]);
+    for (text, x, y) in cells {
+        f.label_cell(&e, text, EDGE_LABEL, (*x, *y), None, (0.0, 0.0));
+    }
+    f.finish()
+}
+
 /// Horizontal edges one below the other, each with the given style.
 fn stack(styles: &[String]) -> String {
     let mut f = File::new();
@@ -286,7 +327,7 @@ pub(super) fn files() -> Vec<(&'static str, String)> {
         ("link-straight", curved(link, (40.0, 60.0), (240.0, 60.0), &[])),
         ("link-waypoint", curved(link, (40.0, 60.0), (240.0, 200.0), &[(240.0, 60.0)])),
         ("link-rounded", curved("shape=link;html=1;rounded=1;", (40.0, 60.0), (280.0, 220.0), &[(160.0, 60.0), (160.0, 220.0)])),
-        ("link-width", curved(&with(link, "width=10;strokeWidth=2;"), (40.0, 60.0), (240.0, 140.0), &[])),
+        ("link-width", curved(&with(link, "width=10;strokeWidth=2;"), (40.0, 60.0), (240.0, 140.0), &[(240.0, 60.0)])),
         ("edge-shape-arrow", curved("shape=arrow;html=1;fillColor=#dae8fc;", (40.0, 80.0), (260.0, 80.0), &[])),
         ("edge-shape-arrow-slanted", curved("shape=arrow;html=1;", (40.0, 60.0), (220.0, 180.0), &[])),
         ("edge-shape-filled", curved("shape=filledEdge;html=1;rounded=0;strokeWidth=6;fillColor=#fff2cc;strokeColor=#d6b656;", (40.0, 60.0), (260.0, 160.0), &[(260.0, 60.0)])),
@@ -316,6 +357,115 @@ pub(super) fn files() -> Vec<(&'static str, String)> {
             let d = f.shape("", BOX, 40.0, 200.0, 100.0, 50.0);
             f.edge("", ORTH, &a, &b, &[]);
             f.edge("", &with(ORTH, "jumpStyle=arc;"), &c, &d, &[]);
+            f.finish()
+        }),
+        // Labels on connected edges
+        ("edge-label-between-boxes", labelled_between("uses", "html=1;rounded=0;", (360.0, 40.0), &[])),
+        ("edge-label-orthogonal", labelled_between("calls", ORTH, (360.0, 200.0), &[])),
+        ("edge-label-orthogonal-cells", labelled_between("", ORTH, (360.0, 200.0), &[("1", -0.8, 10.0), ("n", 0.8, 10.0), ("owns", 0.0, 0.0)])),
+        ("edge-label-two-lines", labelled_between("first line<br>second", "html=1;rounded=0;", (360.0, 40.0), &[])),
+        ("edge-label-bold-colored", labelled_between("<b>bold</b>", "html=1;rounded=0;fontColor=#b85450;fontSize=14;", (360.0, 40.0), &[])),
+        ("edge-label-border", labelled_between("framed", "html=1;rounded=0;labelBorderColor=#6c8ebf;", (360.0, 40.0), &[])),
+        ("edge-label-entity-relation", labelled_between("", "edgeStyle=entityRelationEdgeStyle;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;", (360.0, 160.0), &[("has", 0.0, 0.0)])),
+        ("edge-label-in-container", {
+            let mut f = File::new();
+            let c = f.shape("", "rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;", 20.0, 20.0, 460.0, 200.0);
+            let a = f.shape_in(&c, "A", BOX, 20.0, 20.0, 100.0, 50.0);
+            let b = f.shape_in(&c, "B", BOX, 320.0, 120.0, 100.0, 50.0);
+            let id = f.id();
+            let _ = write!(
+                f.cells,
+                "<mxCell id=\"{id}\" value=\"inside\" style=\"{}\" edge=\"1\" parent=\"{c}\" source=\"{a}\" target=\"{b}\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell>",
+                escape(ORTH)
+            );
+            f.label_cell(&id, "end", EDGE_LABEL, (0.7, 0.0), None, (0.0, 0.0));
+            f.finish()
+        }),
+        ("edge-label-self-loop", {
+            let mut f = File::new();
+            let a = f.shape("A", BOX, 120.0, 100.0, 120.0, 60.0);
+            f.edge("retry", "html=1;rounded=0;", &a, &a, &[]);
+            f.finish()
+        }),
+        // Edges that end on edges
+        ("edge-on-edge", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 40.0, 40.0, 100.0, 50.0);
+            let b = f.shape("", BOX, 340.0, 40.0, 100.0, 50.0);
+            let c = f.shape("", BOX, 190.0, 180.0, 100.0, 50.0);
+            let e = f.connect("", "html=1;rounded=0;endArrow=none;", &a, &b, &[]);
+            f.edge("", "html=1;rounded=0;dashed=1;endArrow=none;", &c, &e, &[]);
+            f.finish()
+        }),
+        ("edge-on-edge-bent", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 40.0, 40.0, 100.0, 50.0);
+            let b = f.shape("", BOX, 340.0, 200.0, 100.0, 50.0);
+            let c = f.shape("", BOX, 40.0, 200.0, 100.0, 50.0);
+            let e = f.connect("", ORTH, &a, &b, &[]);
+            f.edge("", "html=1;rounded=0;", &e, &c, &[]);
+            f.finish()
+        }),
+        // Rounded corners and markers on routed edges
+        ("edge-rounded-markers-both", between_boxes("edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=oval;startFill=0;endArrow=block;", (320.0, 200.0), &[])),
+        ("edge-rounded-large-arc", between_boxes("edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;arcSize=60;", (320.0, 200.0), &[])),
+        ("edge-rounded-diagonal-waypoints", curved("html=1;rounded=1;", (40.0, 40.0), (360.0, 60.0), &[(120.0, 160.0), (200.0, 40.0), (280.0, 180.0)])),
+        ("edge-rounded-thick-dashed", between_boxes("edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=3;dashed=1;", (320.0, 200.0), &[(260.0, 70.0)])),
+        ("edge-rounded-loop", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 120.0, 100.0, 120.0, 60.0);
+            f.edge("", "edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;", &a, &a, &[(300.0, 130.0), (300.0, 40.0), (180.0, 40.0)]);
+            f.finish()
+        }),
+        ("edge-short-with-arrows", {
+            let mut f = File::new();
+            f.free_edge("html=1;rounded=0;startArrow=classic;", (40.0, 40.0), (52.0, 40.0), &[]);
+            f.free_edge("html=1;rounded=0;endArrow=block;", (40.0, 70.0), (46.0, 70.0), &[]);
+            f.free_edge("html=1;rounded=0;endArrow=open;endSize=12;", (40.0, 100.0), (60.0, 110.0), &[]);
+            f.finish()
+        }),
+        ("edge-opacity", {
+            let mut f = File::new();
+            f.shape("", "rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;", 100.0, 20.0, 80.0, 100.0);
+            f.free_edge("html=1;rounded=0;strokeWidth=4;opacity=40;endArrow=block;", (40.0, 50.0), (260.0, 50.0), &[]);
+            f.free_edge("html=1;rounded=0;strokeWidth=4;strokeOpacity=50;strokeColor=#b85450;", (40.0, 90.0), (260.0, 90.0), &[]);
+            f.finish()
+        }),
+        // Loops and parallel edges
+        ("edge-parallel-pair", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 40.0, 40.0, 120.0, 60.0);
+            let b = f.shape("", BOX, 320.0, 160.0, 120.0, 60.0);
+            f.edge("", ORTH, &a, &b, &[]);
+            f.edge("", ORTH, &b, &a, &[]);
+            f.edge("", "html=1;rounded=0;", &a, &b, &[]);
+            f.edge("", "html=1;rounded=0;dashed=1;", &a, &b, &[]);
+            f.finish()
+        }),
+        ("edge-parallel-fixed-points", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 40.0, 40.0, 120.0, 60.0);
+            let b = f.shape("", BOX, 320.0, 40.0, 120.0, 60.0);
+            f.edge("", "html=1;rounded=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;", &a, &b, &[]);
+            f.edge("", "html=1;rounded=0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;", &b, &a, &[]);
+            f.finish()
+        }),
+        ("edge-loop-orthogonal", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 120.0, 100.0, 120.0, 60.0);
+            f.edge("", "edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;html=1;rounded=0;", &a, &a, &[]);
+            f.finish()
+        }),
+        ("edge-loop-rounded-arrows", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 120.0, 100.0, 120.0, 60.0);
+            f.edge("", "html=1;rounded=1;startArrow=oval;endArrow=block;", &a, &a, &[]);
+            f.finish()
+        }),
+        ("edge-loop-fixed-points", {
+            let mut f = File::new();
+            let a = f.shape("", BOX, 120.0, 100.0, 120.0, 60.0);
+            f.edge("", "edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;", &a, &a, &[]);
             f.finish()
         }),
         // Fallbacks

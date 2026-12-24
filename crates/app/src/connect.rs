@@ -301,6 +301,7 @@ pub fn terminal(m: &Model, d: &Draft, id: &str) -> Option<Terminal> {
         ),
         relative_x: e.geometry.as_ref().filter(|g| g.relative).map(|g| g.x),
         center_perimeter,
+        anchor: None,
     })
 }
 
