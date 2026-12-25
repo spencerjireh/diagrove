@@ -251,7 +251,7 @@ fn the_spec_shows_every_operation_exactly_as_serialised() {
         }
     }
     let all: std::collections::BTreeSet<String> = examples().iter().map(variant).collect();
-    assert_eq!(all.len(), 25, "the example list covers every operation");
+    assert_eq!(all.len(), 26, "the example list covers every operation");
     assert_eq!(seen, all, "the spec has an example of every operation");
     // The full examples in the spec are the serialised form of the list above.
     for op in examples() {
