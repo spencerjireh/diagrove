@@ -249,6 +249,15 @@ pub enum Op {
         page: PageKey,
         id: String,
     },
+    /// Turns a live Mermaid block (docs/specs/06-mermaid.md, "Detach") into ordinary
+    /// elements: the block stays, its label empty and its `mermaid` property removed,
+    /// and the generated elements of its expansion become real children of it.
+    /// Refused (`Invalid`) when the element is not a live block or its source is
+    /// refused.
+    Detach {
+        page: PageKey,
+        id: String,
+    },
     SetFlag {
         page: PageKey,
         id: String,

@@ -697,6 +697,10 @@ impl Replica {
                 let pi = self.page_index(&page)?;
                 self.ungroup(pi, &id)
             }
+            Op::Detach { page, id } => {
+                let pi = self.page_index(&page)?;
+                self.detach(pi, &id)
+            }
             Op::SetFlag {
                 page,
                 id,
@@ -1072,6 +1076,15 @@ impl Replica {
         let mut graph = Graph::new(page);
         graph.ungroup(id);
         self.write_graph(pi, &graph)
+    }
+
+    /// `Detach` (06-mermaid, "Detach").
+    fn detach(&self, pi: usize, id: &str) -> Result<(), OpError> {
+        let e = self.elem(pi, id)?;
+        if !diagrove_mermaid::live::is_block(e) {
+            return Err(OpError::Invalid("the element is not a live Mermaid block"));
+        }
+        Err(OpError::Invalid("detach is not built yet"))
     }
 
     /// `CreateElement` of a shape or an edge: draw.io's `addCell`.

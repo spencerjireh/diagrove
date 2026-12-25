@@ -1238,6 +1238,7 @@ version = "0.1.0"
 dependencies = [
  "diagrove-compat-drawio",
  "diagrove-geom",
+ "diagrove-mermaid",
  "diagrove-model",
  "diagrove-render",
  "diagrove-scene",
