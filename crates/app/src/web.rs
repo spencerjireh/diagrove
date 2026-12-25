@@ -412,6 +412,7 @@ impl WebApp {
                     editor.apply(Command::OpenSource);
                 }
                 ("close", _) => editor.apply(Command::CloseSource),
+                ("detach", _) => editor.apply(Command::Detach),
                 _ => {}
             },
             // Live editing, for the browser checks.
@@ -1000,6 +1001,13 @@ impl WebHandle {
         let outline = view.hit.outline(&id)?;
         let (r, degrees) = outline.frame.unwrap_or((outline.bounds, 0.0));
         Some(vec![r.x, r.y, r.width, r.height, degrees])
+    }
+
+    /// The label of an element of the current page, as the document holds it (for
+    /// a live Mermaid block, its source).
+    pub fn label(&self, id: String) -> Option<String> {
+        let app = self.runner.app_mut::<WebApp>()?;
+        Some(app.shell.editor.page()?.get(&id)?.label.clone())
     }
 
     /// The shapes and edges of the current page as JSON, for the page's script to

@@ -443,7 +443,9 @@ impl Canvas {
         // selects what it is on before its menu opens.
         if !panning && !space {
             if let Some(pos) = response.interact_pointer_pos() {
-                if response.double_clicked() {
+                // A double click that follows another click closely counts as
+                // a triple click; it opens the source all the same.
+                if response.double_clicked() || response.triple_clicked() {
                     editor.apply(Command::DoubleClickAt {
                         point: page_at(pos),
                     });

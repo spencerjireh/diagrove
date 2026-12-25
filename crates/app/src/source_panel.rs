@@ -55,8 +55,10 @@ impl SourcePanel {
         self.block.is_some() && ctx.memory(|m| m.has_focus(text_id()))
     }
 
-    /// Moves the caret and selection of the text field through `splice`.
-    fn move_caret(ctx: &egui::Context, splice: &mermaid::Splice) {
+    /// Moves the caret and selection of the text field through `splice`: with the
+    /// text around them for someone else's change, to the end of the change for
+    /// the person's own undo or redo.
+    fn move_caret(ctx: &egui::Context, splice: &mermaid::Splice, own: bool) {
         let Some(mut state) = egui::TextEdit::load_state(ctx, text_id()) else {
             return;
         };
@@ -67,11 +69,17 @@ impl SourcePanel {
             index: CharIndex(mermaid::moved_caret(c.index.0, splice)),
             ..c
         };
-        state.cursor.set_char_range(Some(CCursorRange {
-            primary: moved(range.primary),
-            secondary: moved(range.secondary),
-            h_pos: None,
-        }));
+        let range = if own {
+            let end = splice.at + splice.insert.chars().count();
+            CCursorRange::one(CCursor::new(CharIndex(end)))
+        } else {
+            CCursorRange {
+                primary: moved(range.primary),
+                secondary: moved(range.secondary),
+                h_pos: None,
+            }
+        };
+        state.cursor.set_char_range(Some(range));
         state.store(ctx, text_id());
     }
 
@@ -101,6 +109,9 @@ impl SourcePanel {
     pub fn show(&mut self, ui: &mut egui::Ui, editor: &mut Editor, palette: &Palette) -> Asked {
         let mut asked = Asked::default();
         self.places = Places::default();
+        // Asked every frame, so that an undo made while the panel was closed is
+        // not taken for the cause of a later change.
+        let undone = editor.take_undone();
         let Some(view) = editor.source_panel() else {
             self.block = None;
             self.buffer.clear();
@@ -122,9 +133,9 @@ impl SourcePanel {
             self.focus = true;
         } else if self.buffer != source {
             // Changed by someone else, or by undo: the caret keeps its place in
-            // the text around it.
+            // the text around it, or goes to where the undone step ends.
             if let Some(splice) = mermaid::diff(&self.buffer, &source) {
-                Self::move_caret(&ctx, &splice);
+                Self::move_caret(&ctx, &splice, undone);
             }
             self.buffer.clone_from(&source);
         }

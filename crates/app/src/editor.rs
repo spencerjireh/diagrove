@@ -206,6 +206,10 @@ pub enum Command {
     ContextAt {
         point: Point,
     },
+    /// Turns every selected live block into ordinary shapes, as one undo step;
+    /// the former blocks stay selected. Nothing happens while the source of one
+    /// of them is refused.
+    Detach,
     /// Opens the source panel of the selected block.
     OpenSource,
     CloseSource,
@@ -326,6 +330,8 @@ pub struct Editor {
     source_panel: Option<String>,
     /// The open undo group (`nudge_until`) is one of typing in the source panel.
     typing_group: bool,
+    /// Undo or redo ran since the source panel last asked.
+    undone: bool,
 }
 
 /// Commands that change the document, refused while it is read-only.
@@ -346,6 +352,7 @@ fn changes_document(command: &Command) -> bool {
             | Command::DragTo { .. }
             | Command::InsertMermaid
             | Command::SpliceSource { .. }
+            | Command::Detach
     )
 }
 
@@ -410,6 +417,7 @@ impl Editor {
             blocks: Blocks::default(),
             source_panel: None,
             typing_group: false,
+            undone: false,
         }
     }
 
@@ -591,6 +599,13 @@ impl Editor {
         })
     }
 
+    /// True once after an undo or redo: the source panel then puts the caret at
+    /// the end of what the step changed, as a text editor does, instead of moving
+    /// it as for someone else's change.
+    pub fn take_undone(&mut self) -> bool {
+        std::mem::take(&mut self.undone)
+    }
+
     /// The blocks of the current page that show their last good diagram because
     /// their source is refused.
     pub fn stale_blocks(&self) -> Vec<String> {
@@ -660,6 +675,34 @@ impl Editor {
             self.cancel_gesture();
             self.selection = vec![id.clone()];
             self.source_panel = Some(id);
+        }
+    }
+
+    /// True when "Detach to shapes" applies: a live block is selected, the source
+    /// of no selected block is refused, and the document can be edited.
+    pub fn can_detach(&self) -> bool {
+        let blocks = self.selected_blocks();
+        !self.read_only
+            && !blocks.is_empty()
+            && blocks.iter().all(|b| self.block_error(&b.id).is_none())
+    }
+
+    fn detach(&mut self) {
+        if !self.can_detach() {
+            return;
+        }
+        let Some(key) = self.page_key() else { return };
+        let ops: Vec<Op> = self
+            .selected_blocks()
+            .iter()
+            .map(|b| Op::Detach {
+                page: key.clone(),
+                id: b.id.clone(),
+            })
+            .collect();
+        self.cancel_gesture();
+        if self.run(ops) {
+            self.note_edit();
         }
     }
 
@@ -964,6 +1007,7 @@ impl Editor {
                     None => self.selection.clear(),
                 }
             }
+            Command::Detach => self.detach(),
             Command::OpenSource => self.open_source(),
             Command::CloseSource => self.source_panel = None,
             Command::SpliceSource {
@@ -1126,6 +1170,7 @@ impl Editor {
         } else {
             loaded.replica.redo()
         };
+        self.undone = true;
         match result {
             Ok(changes) => {
                 self.position += if undo { -1 } else { 1 };

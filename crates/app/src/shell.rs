@@ -776,6 +776,11 @@ impl Shell {
             ui.separator();
             let single = blocks == 1 && self.editor.selection().len() == 1;
             self.menu_item(ui, t::MERMAID_EDIT_SOURCE, run(Command::OpenSource), single);
+            // A read-only document has no detach.
+            if editable {
+                let able = self.editor.can_detach();
+                self.menu_item(ui, t::MERMAID_DETACH, run(Command::Detach), able);
+            }
         }
     }
 
@@ -823,14 +828,19 @@ impl Shell {
                 self.menu_item(ui, t::SELECT_SHAPES, run(Command::SelectShapes), open);
                 self.menu_item(ui, t::SELECT_EDGES, run(Command::SelectEdges), open);
             });
-            ui.menu_button(t::MENU_ARRANGE, |ui| {
+            let arrange = ui.menu_button(t::MENU_ARRANGE, |ui| {
                 self.menu_item(ui, t::TO_FRONT, run(Command::ToFront), any);
                 self.menu_item(ui, t::TO_BACK, run(Command::ToBack), any);
                 ui.separator();
                 self.menu_item(ui, t::GROUP, run(Command::Group), any);
                 self.menu_item(ui, t::UNGROUP, run(Command::Ungroup), any);
+                if !self.editor.is_read_only() {
+                    ui.separator();
+                    let able = self.editor.can_detach();
+                    self.menu_item(ui, t::MERMAID_DETACH, run(Command::Detach), able);
+                }
             });
-            ui.menu_button(t::MENU_INSERT, |ui| {
+            let insert = ui.menu_button(t::MENU_INSERT, |ui| {
                 let editable = open && !self.editor.is_read_only();
                 self.menu_item(
                     ui,
@@ -839,6 +849,10 @@ impl Shell {
                     editable,
                 );
             });
+            for (label, menu) in [(t::MENU_ARRANGE, arrange), (t::MENU_INSERT, insert)] {
+                self.targets
+                    .push((format!("menu:{label}"), menu.response.rect));
+            }
             ui.menu_button(t::MENU_VIEW, |ui| {
                 for (on, label, action) in [
                     (
