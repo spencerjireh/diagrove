@@ -257,9 +257,9 @@ collaboratively, and detach to shapes.
 - [x] M5-2 Layered graph layout with compound graphs
 - [x] M5-3 Flowchart parser and layout
 - [x] M5-4 Sequence diagram parser and layout (2026-12-24: `crates/mermaid/src/sequence`, first round of the contract)
-- [~] M5-5 Live block element, source editor panel, error display (contract 2026-12-25; skeleton `diagrove_mermaid::live`, hooks in `scene` and `compat-drawio`)
-- [~] M5-6 Detach to shapes (the `Detach` operation)
-- [~] M5-7 `.drawio` export of live blocks with restorable source (06, "File form")
+- [~] M5-5 Live block element, source editor panel, error display (contract 2026-12-25; core built 2026-12-25: `diagrove_mermaid::live` expands a block to its fitted, scaled diagram or its error element, memoised by source, drawn by `scene`; the source panel and canvas behaviour are the editor's part)
+- [~] M5-6 Detach to shapes (the `Detach` operation: built 2026-12-25 in the replica, `diagrove apply`, `ops-schema` and the agent batch; the menu entries are the editor's part)
+- [~] M5-7 `.drawio` export of live blocks with restorable source (06, "File form"; built 2026-12-25: the writer writes the file form, the reader gives the block back, files Diagrove wrote round-trip byte for byte in every layout; `diagrove mermaid --block`; awaiting the judge, M5-11)
 - [ ] M5-8 Class, state, ER
 - [ ] M5-9 Structure-only Mermaid export from native shapes
 - [x] M5-10 Independent judge `mermaidjudge` (12-evals M1 to M3)
