@@ -164,7 +164,46 @@ pub fn resolve(seed: &Seed, r: &Replica, tag: &str, counter: &mut usize) -> Op {
     *counter += 1;
     let new_id = format!("{tag}{counter}");
     let p = page_key.clone();
+    // Live Mermaid blocks (06): some new shapes are blocks, and `Detach` names one
+    // when the page has any.
+    let blocks: Vec<&str> = page
+        .elements()
+        .iter()
+        .filter(|e| {
+            e.kind == ElementKind::Shape
+                && e.metadata
+                    .iter()
+                    .any(|(k, v)| k == "mermaid" && v == "block")
+        })
+        .map(|e| e.id.as_str())
+        .collect();
+    let block = if blocks.is_empty() {
+        shape.clone()
+    } else {
+        pick(&blocks, seed.a).to_owned()
+    };
     match seed.kind {
+        0..=2 if seed.b % 5 == 0 => {
+            let source = [
+                "flowchart TD\n    A[Start] --> B[End]",
+                "sequenceDiagram\n    Alice->>Bob: hi",
+                "flowchart LR\n    subgraph s\n    a --> b\n    end\n    b --> c",
+                "not a diagram",
+            ][seed.a % 4];
+            let mut init = ElementInit::shape(
+                "fillColor=none;strokeColor=none;",
+                source,
+                Rect::new(point.x, point.y, 160.0, 120.0),
+            );
+            init.properties = vec![("mermaid".to_owned(), "block".to_owned())];
+            Op::CreateElement {
+                page: p,
+                id: Some(new_id),
+                parent: container,
+                place,
+                init: Box::new(init),
+            }
+        }
         0..=2 => Op::CreateElement {
             page: p,
             id: Some(new_id),
@@ -279,6 +318,7 @@ pub fn resolve(seed: &Seed, r: &Replica, tag: &str, counter: &mut usize) -> Op {
             group_id: Some(new_id),
             style: "group".into(),
         },
+        25 if seed.b % 2 == 1 => Op::Detach { page: p, id: block },
         25 => Op::Ungroup { page: p, id: shape },
         26 => Op::SetFlag {
             page: p,

@@ -35,6 +35,12 @@ pub const SOURCE: &str = "mermaid-source";
 /// The longest source a live block renders, in bytes; a longer one is refused.
 pub const MAX_SOURCE: usize = 100_000;
 
+/// The most generated elements a live block has; a source that asks for more is
+/// refused (kind `unsupported`, `diagram too large`). Twice what the longest source
+/// can name line by line; it bounds what `a & b --> c & d` can multiply to, so that a
+/// page of blocks stays within the time limit and in memory.
+pub const MAX_ELEMENTS: usize = 50_000;
+
 /// The passthrough key under which a block that was read from a file keeps the
 /// source text of its generated cells (`#lead` and `#raw` of each, by ID), so that a
 /// file written with another layout is written back as it was. `to_file` hands the
@@ -156,7 +162,22 @@ fn lay_out(source: &str) -> Laid {
     if source.len() > MAX_SOURCE {
         return Err(Error::unsupported(1, "source too long"));
     }
-    let page = crate::render(source, fonts())?.page;
+    let too_large = || Error::unsupported(1, "diagram too large");
+    let structure = crate::structure(source)?;
+    let page = match &structure {
+        crate::Diagram::Flowchart(f) => {
+            // `a & b --> c & d` multiplies: a short source can ask for a diagram
+            // that no page can hold.
+            if f.nodes.len() + f.edges.len() + f.subgraphs.len() > MAX_ELEMENTS {
+                return Err(too_large());
+            }
+            crate::flowchart::layout(f, fonts())?
+        }
+        crate::Diagram::Sequence(q) => crate::sequence::layout(q, fonts())?,
+    };
+    if page.elements().len() > MAX_ELEMENTS {
+        return Err(too_large());
+    }
     let mut elements = Vec::new();
     for e in page.elements() {
         if e.kind == ElementKind::Structural {

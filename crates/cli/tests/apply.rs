@@ -394,6 +394,25 @@ fn every_operation(replica: &Replica) -> Option<Vec<Op>> {
                 math: false,
             },
         },
+        // A live Mermaid block, then its shapes made real (06, "Detach").
+        Op::CreateElement {
+            page: k(),
+            id: Some(s("t-block")),
+            parent: layer.clone(),
+            place: Place::Top,
+            init: Box::new(ElementInit {
+                properties: vec![(s("mermaid"), s("block"))],
+                ..ElementInit::shape(
+                    "fillColor=none;strokeColor=none;",
+                    "flowchart LR\n    subgraph g [Group]\n    a[One] --> b{Two}\n    end\n    b -->|go| c((Three))",
+                    Rect::new(0.0, -700.0, 300.0, 240.0),
+                )
+            }),
+        },
+        Op::Detach {
+            page: k(),
+            id: s("t-block"),
+        },
     ])
 }
 
@@ -421,7 +440,7 @@ fn every_operation_on_corpus_files() {
         files += 1;
         total += ops.len();
     }
-    assert_eq!(seen.len(), 25, "every operation is used: {seen:?}");
+    assert_eq!(seen.len(), 26, "every operation is used: {seen:?}");
     assert!(files >= 60, "only {files} corpus files were edited");
     println!("{total} operations applied through the command on {files} files");
 }
@@ -571,8 +590,8 @@ fn the_schema_names_every_operation() {
         .iter()
         .map(|v| v["required"][0].as_str().unwrap())
         .collect();
-    assert_eq!(names.len(), 25);
-    for name in ["CreateElement", "SetPageSettings", "SpliceLabel"] {
+    assert_eq!(names.len(), 26);
+    for name in ["CreateElement", "SetPageSettings", "SpliceLabel", "Detach"] {
         assert!(names.contains(name));
     }
     // Field names are the Rust ones.

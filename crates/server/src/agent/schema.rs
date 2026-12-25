@@ -60,10 +60,16 @@ mod tests {
             .flat_map(|v| v["required"].as_array().cloned().unwrap_or_default())
             .filter_map(|v| v.as_str().map(str::to_owned))
             .collect();
-        for name in ["CreateElement", "Move", "SetPageSettings", "Layout"] {
+        for name in [
+            "CreateElement",
+            "Move",
+            "SetPageSettings",
+            "Detach",
+            "Layout",
+        ] {
             assert!(names.iter().any(|n| n == name), "{name} in {names:?}");
         }
-        assert_eq!(names.len(), 26, "{names:?}");
+        assert_eq!(names.len(), 27, "{names:?}");
         let layout = &s["$defs"]["Layout"];
         assert!(layout["properties"]["algorithm"].is_object());
         // Every reference resolves.
