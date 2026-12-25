@@ -1,0 +1,14 @@
+flowchart TB
+    start[Order placed] --> check{In stock?}
+    subgraph warehouse [Warehouse]
+        direction LR
+        pick[Pick] --> pack[Pack]
+        subgraph dock [Loading dock]
+            load[Load van]
+        end
+        pack --> load
+    end
+    check -->|yes| pick
+    check -->|no| wait[Back order]
+    load --> road[On the road]
+    wait --> warehouse

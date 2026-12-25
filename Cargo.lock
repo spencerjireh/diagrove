@@ -1195,6 +1195,8 @@ dependencies = [
  "diagrove-scene",
  "diagrove-style",
  "diagrove-text",
+ "image",
+ "roxmltree",
  "serde",
  "serde_json",
 ]

@@ -2,6 +2,7 @@
 //! sentence it checks) on one source.
 
 pub mod flow;
+pub mod live;
 pub mod m1;
 pub mod m3;
 pub mod robust;
@@ -20,7 +21,7 @@ use std::sync::Mutex;
 #[derive(Debug)]
 pub struct Area {
     pub key: &'static str,
-    /// `M1`, `M2` or `M3` (docs/specs/12-evals.md, "Mermaid").
+    /// `M1` to `M4` (docs/specs/12-evals.md, "Mermaid").
     pub group: &'static str,
     pub title: &'static str,
     /// The sentence of 06 the area checks.
@@ -80,6 +81,31 @@ pub const AREAS: &[Area] = &[
     area("m3-fragments", "M3", "Bad source: fragments", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion\"; Command line: exit status 0 with the structure, or 2 with the error"),
     area("m3-generated", "M3", "Bad source: generated lines", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion\"; Command line: exit status 0 with the structure, or 2 with the error"),
     area("m3-mutated", "M3", "Bad source: mutated sources", "06 Bad source: \"No source makes the parser panic, loop or use memory out of proportion\"; Command line: exit status 0 with the structure, or 2 with the error"),
+    area("l-tree", "M4", "Live: the tree of generated elements", "06 Expansion, Tree: \"the generated elements that are at the top of the natural diagram are children of the block; the others keep their natural parents (a subgraph's nodes under its container). Geometry is relative to the parent as in any `.drawio` file. Generated children come before the block's ordinary children, in the natural diagram's order.\""),
+    area("l-roles", "M4", "Live: roles", "06 Expansion, Roles: \"each generated element carries the property `mermaid` with its role, as in \"Roles\".\""),
+    area("l-scale", "M4", "Live: one scale", "06 Expansion, Fit: \"the scale is `s = min(w / nw, h / nh)`, or 1 when any of the four is not positive. Each generated element's geometry (box, waypoints, free ends, label offsets) is its natural geometry scaled by `s`\""),
+    area("l-centre", "M4", "Live: centred in the block's box", "06 Expansion, Fit: \"placed so that the scaled natural box is centred in the block's box\"; Natural diagram: \"Its natural box is the union of the `bounds` (09) of its generated elements.\""),
+    area("l-font", "M4", "Live: font sizes", "06 Expansion, Fit: \"every generated element's `fontSize` is its natural font size times `s`.\""),
+    area("l-unscaled", "M4", "Live: nothing else is scaled", "06 Expansion, Fit: \"Nothing else is scaled.\""),
+    area("l-form", "M4", "Live: the file form", "06 File form: \"The file form is the expansion, with the source moved out of the label: the block's label is empty and it carries the attribute `mermaid-source` with the source, immediately after its `mermaid` attribute.\"; The block: \"Its label is the Mermaid source, always plain text whatever its style says.\", \"Elements a writer puts under it are ordinary children\""),
+    area("l-ids", "M4", "Live: IDs are unique", "06 Expansion, IDs: \"unique in the page and the same for the same page; otherwise not fixed.\""),
+    area("l-same", "M4", "Live: the same file twice", "06 Expansion: \"It depends only on the page and the bundled fonts.\"; IDs: \"the same for the same page\""),
+    area("l-hidden", "M4", "Live: blocks that are not shown", "06 Expansion: \"A block that is not visible, or inside a collapsed container, expands as any other.\""),
+    area("l-error", "M4", "Live: a refused source", "06 Expansion, Refused source: \"a source that `render` refuses ... gives one generated element of role `error`: a shape filling the block's box whose label is plain text and begins `line <n>: <message>` followed by a line break and the source's first 2,000 characters\""),
+    area("l-limit", "M4", "Live: the 100,000 byte limit", "06 Expansion, Refused source: \"or that is longer than 100,000 bytes (refused with the kind `unsupported` and the message `source too long`)\", \"(for a source that is too long, line 1)\""),
+    area("l-read", "M4", "Live: reading the file form", "06 File form, Reading: \"an element whose `mermaid` is `block` and that has a `mermaid-source` attribute becomes the block: its label is that attribute's value, the attribute is removed, and every descendant that carries a `mermaid` property is dropped with everything below it.\", \"A block without `mermaid-source` is already a block and is read as it is.\""),
+    area("l-repoint", "M4", "Live: edges to dropped elements", "06 File form, Reading: \"An edge outside the block whose end was a dropped element is connected to the block instead.\""),
+    area("l-not-kept", "M4", "Live: changes to generated shapes", "06 File form: \"Changes made to the generated shapes in another editor are not kept\""),
+    area("l-roundtrip", "M4", "Live: round trips", "06 File form: \"So `import(export(d))` is `d`, and `export(import(f))` is `f` for a file Diagrove wrote.\""),
+    area("l-block", "M4", "Live: mermaid --block", "06 File form: \"`diagrove mermaid <file> --block -o <out.drawio>` writes instead a page with a root, one layer and one live block at 0,0 with its natural size, the editor's style and the ID `block`.\", \"The first round's `diagrove mermaid <file> -o` is unchanged: its page holds the generated elements without a block.\""),
+    area("l-ops", "M4", "Live: the ordinary operations", "06 The block: \"It is created, moved, resized, restyled, connected to and deleted with the ordinary operations, and its source is edited with `SetLabel` and `SpliceLabel`. No operation checks the source.\", \"A live block is a shape whose property `mermaid` is `block`.\", \"Edges connect to the block as to any shape.\""),
+    area("l-detach-block", "M4", "Live: Detach, the block", "06 Detach: \"the block stays, with the same ID, geometry, style and edges, its label empty and its `mermaid` property removed\""),
+    area("l-detach-children", "M4", "Live: Detach, the children", "06 Detach: \"its expansion's generated elements become real children of it, with the IDs, geometry, styles, labels and roles the expansion gives.\", \"the file differs from the block's file form only in the block's two attributes.\""),
+    area("l-detach-refused", "M4", "Live: Detach refused", "06 Detach: \"is refused (`Invalid`) when the element is not a live block or its source is refused.\"; 03 `diagrove apply`: \"If an operation is refused, nothing is written, the `OpError` is printed on standard error as `error: operation <index> (<name>) refused: <message>` ... and the exit status is 2.\""),
+    area("l-picture", "M4", "Live: pictures show the diagram", "06 Expansion: \"every picture of a page (editor, viewer, image export, the agent API's image routes) shows the diagram.\"; Detach: \"After a detach, exporting the page gives the same pictures as before it\"; The block: \"The block's own shape is drawn from its style as any shape is, without a label.\""),
+    area("l-odd", "M4", "Live: odd files", "06 Expansion: \"Expansion never fails and never panics\"; Detach: \"refused (`Invalid`) when the element is not a live block or its source is refused\""),
+    area("l-robust", "M4", "Live: bad sources in blocks", "06 Expansion: \"Expansion never fails and never panics\"; Refused source: \"gives one generated element of role `error`\""),
+    area("l-time", "M4", "Live: a hundred large blocks", "06 Expansion: \"a page with 100 blocks of 100,000 bytes each expands within 30 s\""),
 ];
 
 pub fn area_of(key: &str) -> &'static Area {
@@ -148,6 +174,7 @@ enum Unit<'a> {
     Accepted(&'a Accepted),
     Refused(&'a crate::corpus::Refused),
     Robust(robust::Robust),
+    Live(usize, live::Unit),
 }
 
 fn refusal_area(r: &crate::corpus::Refused) -> &'static Area {
@@ -188,6 +215,9 @@ pub fn cases(corpus: &Corpus) -> Vec<(&'static Area, String)> {
     for r in robust::cases(corpus) {
         out.push((area_of(r.area), r.name));
     }
+    for u in live::units(corpus) {
+        out.extend(u.cases.into_iter().map(|(a, name)| (area_of(a), name)));
+    }
     out
 }
 
@@ -209,6 +239,7 @@ pub fn run(opts: &Options) -> Result<Run, String> {
             On::Any => true,
             On::Flowchart => a.kind == Kind::Flowchart,
             On::Sequence => a.kind == Kind::Sequence,
+            On::Live(_) => false,
         };
         if fits {
             units.push(Unit::Accepted(a));
@@ -219,12 +250,24 @@ pub fn run(opts: &Options) -> Result<Run, String> {
             On::Any => true,
             On::Flowchart => !seq_like(&r.name),
             On::Sequence => !flow_like(&r.name),
+            On::Live(_) => false,
         };
         if fits {
             units.push(Unit::Refused(r));
         }
     }
-    units.extend(robust::cases(&corpus).into_iter().map(Unit::Robust));
+    if !matches!(opts.on, On::Live(_)) {
+        units.extend(robust::cases(&corpus).into_iter().map(Unit::Robust));
+    }
+    for (i, u) in live::units(&corpus).into_iter().enumerate() {
+        let fits = match opts.on {
+            On::Live(key) => u.cases.iter().any(|(a, _)| *a == key),
+            _ => true,
+        };
+        if fits {
+            units.push(Unit::Live(i, u));
+        }
+    }
 
     let next = AtomicUsize::new(0);
     let stop = AtomicBool::new(false);
@@ -405,6 +448,52 @@ fn run_unit(
                 }
             }
             Ok(vec![result(x, &r.name, verdict, None)])
+        }
+        Unit::Live(index, u) => {
+            let wanted: Vec<bool> = u
+                .cases
+                .iter()
+                .map(|(a, name)| opts.wants(area_of(a), name))
+                .collect();
+            if !wanted.contains(&true) {
+                return Ok(Vec::new());
+            }
+            let stem: String = u.cases[0]
+                .1
+                .chars()
+                .map(|c| {
+                    if c.is_ascii_alphanumeric() || c == '-' {
+                        c
+                    } else {
+                        '_'
+                    }
+                })
+                .collect();
+            let dir = work.join("live").join(format!("{index}-{stem}"));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+            let verdicts = (u.run)(&live::Ctx {
+                driver: &opts.driver,
+                dir: dir.clone(),
+            });
+            if let Some(e) = verdicts
+                .iter()
+                .filter_map(|v| v.as_ref().err())
+                .find(|e| e.contains("cannot run"))
+            {
+                return Err(e.clone());
+            }
+            // What a case wrote is kept only when one of the unit's cases failed.
+            if verdicts.iter().all(Result::is_ok) {
+                let _ = std::fs::remove_dir_all(&dir);
+            }
+            Ok(u.cases
+                .iter()
+                .zip(verdicts)
+                .zip(wanted)
+                .filter(|(_, w)| *w)
+                .map(|(((a, name), v), _)| result(area_of(a), name, v, None))
+                .collect())
         }
     }
 }

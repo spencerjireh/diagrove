@@ -127,7 +127,7 @@ pub fn table(results: &[CaseResult]) -> String {
         "{:<6}{:<48}{:>6}{:>7}",
         "Group", "Area", "Pass", "Cases"
     );
-    for group in ["M1", "M2", "M3"] {
+    for group in ["M1", "M2", "M3", "M4"] {
         let (mut p, mut t) = (0, 0);
         for a in AREAS.iter().filter(|a| a.group == group) {
             let (_, passed, total) = s
@@ -173,7 +173,7 @@ pub fn write(results: &[CaseResult], out: &Path, corpus: &Path, about: &str) -> 
         "cases": s.total,
         "passed": s.passed,
         "failed": s.total - s.passed,
-        "groups": {"M1": group("M1"), "M2": group("M2"), "M3": group("M3")},
+        "groups": {"M1": group("M1"), "M2": group("M2"), "M3": group("M3"), "M4": group("M4")},
         "areas": AREAS.iter().zip(&s.areas).map(|(a, (_, p, t))| serde_json::json!({
             "area": a.key, "group": a.group, "title": a.title, "cites": a.cite, "passed": p, "cases": t,
         })).collect::<Vec<_>>(),
@@ -228,10 +228,11 @@ pub fn write(results: &[CaseResult], out: &Path, corpus: &Path, about: &str) -> 
             escape(why),
             escape(r.area.cite)
         );
-        let source = ["flowchart", "sequence", "invalid", "unsupported"]
+        let named = r.source.split('@').next().unwrap_or_default();
+        let source = ["flowchart", "sequence", "invalid", "unsupported", "live"]
             .iter()
             .find_map(|d| {
-                std::fs::read_to_string(corpus.join(d).join(format!("{}.mmd", r.source))).ok()
+                std::fs::read_to_string(corpus.join(d).join(format!("{named}.mmd"))).ok()
             });
         if let Some(text) = source {
             let _ = write!(html, "<pre>{}</pre>", escape(&text));

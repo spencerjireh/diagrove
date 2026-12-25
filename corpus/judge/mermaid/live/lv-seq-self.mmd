@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant T as Timer
+    participant L as Log
+    T->>T: tick
+    par write
+        T->>L: tick written
+    and count
+        T->>T: add one
+    end
+    opt overflow
+        T-xL: reset
+    end

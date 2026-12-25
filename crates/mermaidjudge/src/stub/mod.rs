@@ -1,7 +1,7 @@
 //! A reference implementation of `diagrove mermaid`, inside the judge and for the
-//! judge only: enough of 06 ("Contract (M5, first round)") to pass the judge's own
-//! cases, and the seeded faults that each bend one rule (`fault.rs`). It was written
-//! from the contract; it shares no code with the product's parsers or layout.
+//! judge only: enough of 06 ("Contract (M5, first round)", and in `live` the second
+//! round's live blocks) to pass the judge's own cases, and the seeded faults that
+//! each bend one rule (`fault.rs`). It was written from the contract; it shares no code with the product's parsers or layout.
 //!
 //! `diagrove-mermaidjudge mermaid <file> [--structure] [-o out.drawio]` runs it; the
 //! fault comes from the environment variable `DIAGROVE_MERMAIDJUDGE_FAULT`.
@@ -9,6 +9,7 @@
 pub mod fault;
 pub mod flow;
 pub mod flowlayout;
+pub mod live;
 pub mod page;
 pub mod seq;
 pub mod seqlayout;
@@ -60,7 +61,16 @@ pub fn render(diagram: &Diagram, fault: Faulty) -> String {
 }
 
 /// The command: returns the exit status.
-pub fn run(input: &Path, want_structure: bool, output: Option<&Path>, fault: Faulty) -> i32 {
+pub fn run(
+    input: &Path,
+    want_structure: bool,
+    output: Option<&Path>,
+    block: bool,
+    fault: Faulty,
+) -> i32 {
+    if block {
+        return run_block(input, output, fault);
+    }
     if !want_structure && output.is_none() {
         eprintln!("nothing to do: give --output, --structure or both");
         return 1;
@@ -130,6 +140,29 @@ pub fn run(input: &Path, want_structure: bool, output: Option<&Path>, fault: Fau
             } else {
                 2
             }
+        }
+    }
+}
+
+/// `mermaid <file> --block -o <out.drawio>`: a page with one live block (06, "File
+/// form").
+fn run_block(input: &Path, output: Option<&Path>, fault: Faulty) -> i32 {
+    let Some(output) = output else {
+        eprintln!("--block needs --output");
+        return 1;
+    };
+    let source = match std::fs::read_to_string(input) {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("cannot read {}: {e}", input.display());
+            return 1;
+        }
+    };
+    match live::block(&source, output, fault) {
+        Ok(status) => status,
+        Err((line, message)) => {
+            eprintln!("{}: line {line}: {message}", input.display());
+            2
         }
     }
 }
