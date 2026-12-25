@@ -697,6 +697,10 @@ impl Replica {
                 let pi = self.page_index(&page)?;
                 self.ungroup(pi, &id)
             }
+            Op::Detach { page, id } => {
+                let pi = self.page_index(&page)?;
+                self.detach(pi, &id)
+            }
             Op::SetFlag {
                 page,
                 id,
@@ -1072,6 +1076,91 @@ impl Replica {
         let mut graph = Graph::new(page);
         graph.ungroup(id);
         self.write_graph(pi, &graph)
+    }
+
+    /// `Detach` (06-mermaid, "Detach"): the generated elements of the block's
+    /// expansion become real children of it, before the children it has; the block
+    /// loses its source and its `mermaid` property.
+    fn detach(&self, pi: usize, id: &str) -> Result<(), OpError> {
+        use diagrove_mermaid::live;
+        let page = &self.document.pages[pi];
+        let block = self.elem(pi, id)?;
+        if !live::is_block(block) {
+            return Err(OpError::Invalid("the element is not a live Mermaid block"));
+        }
+        if live::check(&block.label).is_err() {
+            return Err(OpError::Invalid("the block's source is refused"));
+        }
+        let expanded = live::expand(page);
+        // The file form's elements carry the source text a file gave them.
+        let file = live::to_file(page);
+        let mut pending: Vec<&Element> = file
+            .elements()
+            .iter()
+            .filter(|e| expanded.owner.get(&e.id).is_some_and(|b| b == id))
+            .collect();
+        for e in &pending {
+            if let Some(g) = &e.geometry {
+                finite_geometry(g)?;
+            }
+        }
+        let mut graph = Graph::new(page);
+        let edges: HashSet<String> = pending
+            .iter()
+            .filter(|e| e.kind == ElementKind::Edge)
+            .map(|e| e.id.clone())
+            .collect();
+        // Parents before their children; siblings stay in the diagram's order.
+        let mut ordered: Vec<&Element> = Vec::with_capacity(pending.len());
+        let mut placed: HashSet<&str> = HashSet::from([id]);
+        while !pending.is_empty() {
+            let before = ordered.len();
+            let mut later = Vec::new();
+            for e in pending {
+                if e.parent.as_deref().is_some_and(|p| placed.contains(p)) {
+                    ordered.push(e);
+                } else {
+                    later.push(e);
+                }
+            }
+            for e in &ordered[before..] {
+                placed.insert(e.id.as_str());
+            }
+            pending = later;
+            if ordered.len() == before {
+                return Err(OpError::Storage("a generated element has no parent".into()));
+            }
+        }
+        for e in &ordered {
+            graph.create((*e).clone());
+        }
+        let mut next: HashMap<&str, usize> = HashMap::new();
+        for e in &ordered {
+            let parent = e.parent.as_deref().unwrap_or(id);
+            let index = next.entry(parent).or_insert(0);
+            graph.add(parent, &e.id, *index, &edges);
+            *index += 1;
+        }
+        self.write_graph(pi, &graph)?;
+
+        let m = self.meta(pi, id)?;
+        if !block.label.is_empty() {
+            text_of(&m)?
+                .update("", UpdateOptions::default())
+                .map_err(|e| OpError::Storage(e.to_string()))?;
+        }
+        map_of(&m, key::PROPS)?.delete(diagrove_mermaid::ROLE)?;
+        // The cell stays wrapped as its file form was, and the text kept for the
+        // generated cells went with them.
+        let mut pt = block.passthrough.clone();
+        pt.retain(|(k, _)| k != live::RETAINED);
+        if !pt.iter().any(|(k, _)| k == "#wrapper") {
+            pt.push(("#wrapper".to_owned(), "object".to_owned()));
+        }
+        if pt != block.passthrough {
+            m.insert(key::PASSTHROUGH, schema::passthrough_value(&pt))?;
+        }
+        Ok(())
     }
 
     /// `CreateElement` of a shape or an edge: draw.io's `addCell`.

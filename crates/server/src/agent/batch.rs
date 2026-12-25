@@ -226,6 +226,7 @@ fn page_field(op: &mut Op) -> Option<&mut String> {
         | Op::SetWaypoints { page, .. }
         | Op::Group { page, .. }
         | Op::Ungroup { page, .. }
+        | Op::Detach { page, .. }
         | Op::SetFlag { page, .. }
         | Op::SetProperty { page, .. }
         | Op::AddLayer { page, .. }

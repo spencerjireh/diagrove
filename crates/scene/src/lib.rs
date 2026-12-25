@@ -534,6 +534,10 @@ impl<'a> Builder<'a> {
         };
         self.grow_bounds(element, bounding, stroke_offset);
 
+        // A live block's label is its source, never drawn (06, "The block").
+        if diagrove_mermaid::live::is_block(element) {
+            return;
+        }
         let shown = self.displayed(element);
         let label_rect = vertex::label_rect(&kind, rect, style);
         if let Some(outcome) = label::vertex(self, &shown, label_rect) {

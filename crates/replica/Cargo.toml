@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 diagrove-geom.workspace = true
 diagrove-style.workspace = true
+diagrove-mermaid.workspace = true
 diagrove-model.workspace = true
 diagrove-scene.workspace = true
 diagrove-text.workspace = true
