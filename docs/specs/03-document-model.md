@@ -158,6 +158,7 @@ Every edit is an `Op` value passed to `Replica::apply` (one operation, one undo 
 | `SetTerminal` | Connects an end to an element, or disconnects it to a free point |
 | `SetWaypoints` | Replaces the waypoints of an edge |
 | `Group`, `Ungroup` | As draw.io: the group goes on top of the parent, children become relative to it; ungroup moves children out and removes the group, with the edges attached to it, only if it draws nothing |
+| `Detach` | Turns a live Mermaid block into ordinary elements: its generated shapes become real children of it, its label is emptied and its `mermaid` property removed (06, "Detach"). Refused (`Invalid`) when the element is not a live block or its source is refused |
 | `SetFlag` | Visible, connectable, collapsed |
 | `SetProperty` | Sets or removes one custom property |
 | `AddLayer`, `RemoveLayer` | Layers; the last layer cannot be removed |
@@ -320,6 +321,7 @@ The others, one per line of an array as `diagrove apply` reads them:
 {"SetWaypoints":{"page":"p1","edge":"e1","points":[{"x":100.0,"y":50.0},{"x":100.0,"y":150.0}]}},
 {"Group":{"page":"p1","ids":["a","b"],"group_id":"group1","style":"group"}},
 {"Ungroup":{"page":"p1","id":"group1"}},
+{"Detach":{"page":"p1","id":"block1"}},
 {"SetFlag":{"page":"p1","id":"a","flag":"Visible","value":false}},
 {"SetProperty":{"page":"p1","id":"a","key":"owner","value":"team-a"}},
 {"AddLayer":{"page":"p1","id":"layer2","name":"Notes"}},

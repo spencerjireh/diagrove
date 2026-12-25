@@ -148,6 +148,10 @@ fn examples() -> Vec<Op> {
             page: page(),
             id: "group1".into(),
         },
+        Op::Detach {
+            page: page(),
+            id: "block1".into(),
+        },
         Op::SetFlag {
             page: page(),
             id: "a".into(),

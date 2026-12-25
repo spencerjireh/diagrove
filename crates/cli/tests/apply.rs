@@ -571,8 +571,8 @@ fn the_schema_names_every_operation() {
         .iter()
         .map(|v| v["required"][0].as_str().unwrap())
         .collect();
-    assert_eq!(names.len(), 25);
-    for name in ["CreateElement", "SetPageSettings", "SpliceLabel"] {
+    assert_eq!(names.len(), 26);
+    for name in ["CreateElement", "SetPageSettings", "SpliceLabel", "Detach"] {
         assert!(names.contains(name));
     }
     // Field names are the Rust ones.
