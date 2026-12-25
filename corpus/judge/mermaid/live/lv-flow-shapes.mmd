@@ -1,0 +1,7 @@
+flowchart LR
+    ask{Is it ready?} -->|yes| ship([Ship it])
+    ask -->|no| fix[[Fix it]]
+    fix --> ask
+    ship --> store[(Archive)]
+    ship -.-> tell((Tell))
+    tell ==> done>Done]

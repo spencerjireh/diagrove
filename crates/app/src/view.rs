@@ -13,6 +13,14 @@
 //! drawing when the page was first shown, so that an edit that changes the drawing's
 //! bounds does not move the tile grid and only the tiles under the change are
 //! redrawn.
+//!
+//! A live Mermaid block (docs/specs/06-mermaid.md) is one element of the page whose
+//! picture holds items of elements the page does not have: the shapes it generates.
+//! The view knows which block each belongs to (`owner`), so that hiding, repainting
+//! and previewing a block take its generated shapes along, and it rebuilds the whole
+//! page when a block is among what changed, since the generated shapes of the old
+//! and the new picture need not correspond. While a block's source is refused the
+//! view draws another source in its place (`stand_ins`).
 
 use std::collections::{HashMap, HashSet};
 
@@ -54,6 +62,25 @@ pub struct PageView {
     /// False when some element's items are not contiguous in the display list;
     /// such a page is always rebuilt whole.
     contiguous: bool,
+    /// For every element the picture adds (the generated shapes of live blocks),
+    /// the block it belongs to.
+    owner: HashMap<String, String>,
+    /// Sources drawn in place of the refused sources of these blocks.
+    stand_ins: HashMap<String, String>,
+}
+
+/// The display list of `page` with `stand_ins` drawn for the blocks they name,
+/// and the block of every element the picture adds.
+fn scene_of(
+    page: &Page,
+    fonts: &Fonts,
+    stand_ins: &HashMap<String, String>,
+) -> (Scene, HashMap<String, String>) {
+    let shown = crate::mermaid::display_page(page, stand_ins);
+    (
+        diagrove_scene::build(&shown, fonts),
+        crate::mermaid::owners(&shown),
+    )
 }
 
 /// Longest side of the overview image in pixels.
@@ -99,7 +126,12 @@ fn export_bounds(b: Rect) -> Rect {
 
 impl PageView {
     pub fn build(page: &Page, fonts: &Fonts) -> Self {
-        Self::build_anchored(page, fonts, None, None)
+        Self::build_with(page, fonts, HashMap::new())
+    }
+
+    /// As [`PageView::build`], drawing `stand_ins` for the blocks they name.
+    pub fn build_with(page: &Page, fonts: &Fonts, stand_ins: HashMap<String, String>) -> Self {
+        Self::build_anchored(page, fonts, None, None, stand_ins)
     }
 
     fn build_anchored(
@@ -107,8 +139,9 @@ impl PageView {
         fonts: &Fonts,
         anchor: Option<Point>,
         overview: Option<f64>,
+        stand_ins: HashMap<String, String>,
     ) -> Self {
-        let mut scene = diagrove_scene::build(page, fonts);
+        let (mut scene, owner) = scene_of(page, fonts, &stand_ins);
         let bounds = scene.bounds;
         let anchor = anchor.unwrap_or(bounds.origin());
         scene.bounds = if anchor == bounds.origin() {
@@ -117,7 +150,7 @@ impl PageView {
             frame(anchor, bounds)
         };
         let mut view = Self {
-            hit: HitIndex::build(page, &scene),
+            hit: HitIndex::build(page, &scene, &owner),
             item_bounds: all_item_bounds(&scene),
             index: PageIndex::build(page),
             overview_scale: overview.unwrap_or_else(|| overview_scale(bounds)),
@@ -129,6 +162,8 @@ impl PageView {
             contiguous: true,
             bounds,
             scene,
+            owner,
+            stand_ins,
         };
         view.index_runs();
         view
@@ -168,6 +203,17 @@ impl PageView {
         self.scene.bounds.origin()
     }
 
+    /// The element of the page that the items of `id` belong to: a generated shape
+    /// of a live block belongs to the block.
+    pub fn owner_of<'a>(&'a self, id: &'a str) -> &'a str {
+        self.owner.get(id).map_or(id, String::as_str)
+    }
+
+    /// True when the page has an element the picture expands.
+    fn expands(&self, ids: &HashSet<String>) -> bool {
+        !self.owner.is_empty() && self.owner.values().any(|block| ids.contains(block))
+    }
+
     pub fn is_hidden(&self, item: usize) -> bool {
         self.any_hidden && self.hidden.get(item).copied().unwrap_or(false)
     }
@@ -177,7 +223,7 @@ impl PageView {
     pub fn hide(&mut self, ids: &HashSet<String>) -> Vec<Rect> {
         let mut dirty = Vec::new();
         for run in &self.runs {
-            let hide = ids.contains(&run.id);
+            let hide = ids.contains(self.owner.get(&run.id).unwrap_or(&run.id));
             for i in run.start..run.start + run.len {
                 if self.hidden[i] != hide {
                     self.hidden[i] = hide;
@@ -192,7 +238,12 @@ impl PageView {
     /// Area painted by the items of these elements.
     pub fn painted_area(&self, ids: &HashSet<String>) -> Vec<Rect> {
         let mut out = Vec::new();
-        for id in ids {
+        let owned = self
+            .owner
+            .iter()
+            .filter(|(_, block)| ids.contains(*block))
+            .map(|(id, _)| id);
+        for id in ids.iter().chain(owned) {
             if let Some(run) = self.run_of.get(id).map(|&r| &self.runs[r]) {
                 out.extend(
                     self.item_bounds[run.start..run.start + run.len]
@@ -223,12 +274,33 @@ impl PageView {
         changed: &[String],
         structural: bool,
     ) -> Vec<Rect> {
+        let stand_ins = self.stand_ins.clone();
+        self.refresh_with(page, fonts, changed, structural, stand_ins)
+    }
+
+    /// As [`PageView::refresh`], with the sources to draw for refused blocks as
+    /// they are now.
+    pub fn refresh_with(
+        &mut self,
+        page: &Page,
+        fonts: &Fonts,
+        changed: &[String],
+        structural: bool,
+        stand_ins: HashMap<String, String>,
+    ) -> Vec<Rect> {
         let before = affected(page, &self.index, changed, &|id| {
             self.run_of.contains_key(id)
         });
         let mut dirty = self.painted_area(&before);
         let index = PageIndex::build(page);
         let after = affected(page, &index, changed, &|_| true);
+        // A block among what changed is drawn anew with the page: its generated
+        // shapes are not elements an update in place could find.
+        let blocks = self.expands(&before)
+            || after
+                .iter()
+                .any(|id| page.get(id).is_some_and(crate::mermaid::is_block));
+        let structural = structural || blocks || stand_ins != self.stand_ins;
 
         // Images sit between the items by index, which an update in place would
         // shift: a page with images is built anew.
@@ -238,16 +310,21 @@ impl PageView {
             && self.splice(page, &index, fonts, &after);
         if spliced {
             self.index = index;
-            self.hit = HitIndex::build(page, &self.scene);
+            self.hit = HitIndex::build(page, &self.scene, &self.owner);
         } else {
             let hidden: HashSet<String> = self
                 .runs
                 .iter()
                 .filter(|r| self.any_hidden && self.hidden[r.start])
-                .map(|r| r.id.clone())
+                .map(|r| self.owner_of(&r.id).to_owned())
                 .collect();
-            *self =
-                Self::build_anchored(page, fonts, Some(self.anchor()), Some(self.overview_scale));
+            *self = Self::build_anchored(
+                page,
+                fonts,
+                Some(self.anchor()),
+                Some(self.overview_scale),
+                stand_ins,
+            );
             if !hidden.is_empty() {
                 self.hide(&hidden);
             }
@@ -266,7 +343,7 @@ impl PageView {
         ids: &HashSet<String>,
     ) -> bool {
         let model = Model { page, index };
-        let part = partial_scene(&model, fonts, ids, None);
+        let (part, _) = partial_scene(&model, fonts, ids, None, &self.stand_ins);
         if part
             .images
             .iter()
@@ -413,13 +490,16 @@ pub fn affected(
 /// their ancestors, and the terminals of their edges with their ancestors, in page
 /// order. With a draft, its geometries and rotations replace the page's. The result
 /// also holds items of the context elements; callers take the ones they asked for.
+/// With it comes the block of every element the picture adds: the generated shapes
+/// of the live blocks among `ids`, whose IDs are those of this build alone.
 pub fn partial_scene(
     m: &Model,
     fonts: &Fonts,
     ids: &HashSet<String>,
     draft: Option<&Draft>,
-) -> Scene {
-    diagrove_scene::build(&partial_page(m, ids, draft, true), fonts)
+    stand_ins: &HashMap<String, String>,
+) -> (Scene, HashMap<String, String>) {
+    scene_of(&partial_page(m, ids, draft, true), fonts, stand_ins)
 }
 
 /// The page [`partial_scene`] draws: the elements `ids` with what they need,
@@ -489,8 +569,10 @@ pub fn partial_page(m: &Model, ids: &HashSet<String>, draft: Option<&Draft>, tri
         let mut copy = replaced(&e.id).unwrap_or(e).clone();
         copy.passthrough.clear();
         if trim && !ids.contains(&e.id) {
-            // Context only: its label is not needed and costs the most to lay out.
+            // Context only: its label is not needed and costs the most to lay out,
+            // and neither is the diagram of a live block.
             copy.label.clear();
+            copy.metadata.retain(|(k, _)| k != diagrove_mermaid::ROLE);
         }
         if let Some(d) = draft {
             if let Some(g) = d.changed_geometry(&e.id) {
@@ -523,21 +605,23 @@ impl Preview {
         ids: &HashSet<String>,
         d: &Draft,
     ) -> Self {
-        let mut scene = partial_scene(m, fonts, ids, Some(d));
+        let (mut scene, owner) = partial_scene(m, fonts, ids, Some(d), &view.stand_ins);
+        // The generated shapes of a block are drawn with it.
+        let wanted = |id: &str| ids.contains(owner.get(id).map_or(id, String::as_str));
         // Each image keeps its place among the items that stay.
         let mut kept_before = Vec::with_capacity(scene.items.len() + 1);
         let mut kept = 0;
         for item in &scene.items {
             kept_before.push(kept);
-            kept += usize::from(ids.contains(&item.element));
+            kept += usize::from(wanted(&item.element));
         }
         scene
             .images
-            .retain(|image| ids.contains(image.element.as_ref() as &str));
+            .retain(|image| wanted(image.element.as_ref() as &str));
         for image in &mut scene.images {
             image.before = kept_before.get(image.before).copied().unwrap_or(kept);
         }
-        scene.items.retain(|item| ids.contains(&item.element));
+        scene.items.retain(|item| wanted(&item.element));
         scene.label_items.clear();
         scene.notes.clear();
         scene.bounds = view.scene.bounds;

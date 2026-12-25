@@ -257,8 +257,13 @@ impl<'a> Job<'a> {
             count: document.pages.len(),
         })?;
         let scene = diagrove_scene::build(page, fonts);
+        // A selected live block takes its diagram along: the generated shapes are
+        // its descendants in the expanded page the scene draws (06, "Expansion").
         let painted = match &options.selection {
-            Some(ids) => Some(painted_set(page, ids)?),
+            Some(ids) => Some(painted_set(
+                &diagrove_mermaid::live::expand(page).page,
+                ids,
+            )?),
             None => None,
         };
         let shadow = options.shadow.unwrap_or(page.settings.shadow);

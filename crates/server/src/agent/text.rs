@@ -45,9 +45,16 @@ const BLOCKS: &[&str] = &[
 
 /// The label of `element` as plain text: with `html=1` in the style, markup removed
 /// and entities decoded, `<br>`, block ends and line breaks as `\n`; otherwise the
-/// label as stored.
+/// label as stored. A live Mermaid block's label is always as stored.
 pub fn plain(element: &Element) -> String {
-    if element.style.flag("html", false) {
+    // A live Mermaid block's label is its source: plain text whatever the style
+    // says (06, "The block").
+    let block = element.kind == diagrove_model::ElementKind::Shape
+        && element
+            .metadata
+            .iter()
+            .any(|(k, v)| k == "mermaid" && v == "block");
+    if !block && element.style.flag("html", false) {
         from_html(&element.label)
     } else {
         element.label.clone()

@@ -286,7 +286,13 @@ impl Gesture {
                     .map(|children| (children, Point::new(geo.x, geo.y)));
                 let options = ResizeOptions {
                     grid,
-                    constrained: mods.shift || e.style.get("aspect") == Some("fixed"),
+                    // A live Mermaid block keeps its proportions unless Shift is held
+                    // (docs/specs/06-mermaid.md, "Editor").
+                    constrained: if crate::mermaid::is_block(e) {
+                        !mods.shift
+                    } else {
+                        mods.shift || e.style.get("aspect") == Some("fixed")
+                    },
                     centered: centered != mods.ctrl,
                     rotation: rotation(e),
                     min_bounds,

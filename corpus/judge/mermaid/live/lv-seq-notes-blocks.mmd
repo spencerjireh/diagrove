@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant W as Web
+    participant A as Api
+    participant D as Data
+    W->>+A: search
+    Note right of A: checks the cache
+    alt cached
+        A-->>W: results
+    else not cached
+        A->>+D: query
+        D-->>-A: rows
+        A-->>W: results
+    end
+    deactivate A
+    loop every minute
+        W->>A: ping
+    end
+    Note over W,D: quiet again

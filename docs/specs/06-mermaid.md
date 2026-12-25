@@ -387,6 +387,30 @@ differs from the block's file form only in the block's two attributes.
   `SetLabel` or `SpliceLabel`. The image routes show the diagram.
 - The viewer draws blocks through the scene.
 
+### Settled at integration (2026-12-25)
+
+Readings fixed when the judge first met the builders' work (6371 of 6647, then 6647 of
+6647 after two fixes on each side):
+
+- **Natural font size**: an element whose natural style has no `fontSize` has the size
+  the renderer draws it with: 12 for a shape, 11 for an edge.
+- **Order in a file**: every generated element stands directly before what is under
+  it, siblings in the natural diagram's order, so a detached block's file is the file
+  form without the two attributes.
+- **Error label**: exactly `line <n>: <message>`, a line break and the source's first
+  2,000 characters; nothing follows.
+- `diagrove mermaid --block` writes the file form.
+- A relative geometry's width, height and `offset` are scaled; "nothing else is
+  scaled" means that, apart from `fontSize`, a generated element's style, label, flags
+  and properties are the natural element's.
+- A shape given `mermaid` = `block` by `SetProperty` is a block. A block on a hidden
+  layer expands.
+- A refused `Detach` in `diagrove apply` exits 2, writes nothing and names the
+  operation; so does a `Detach` of an ID that is not in the page.
+- An image export that refuses a picture over its size limit, with a message and a
+  non-zero exit, has not crashed.
+- The 30 s limit is judged on `diagrove convert` of the whole page.
+
 ## Live blocks
 
 - A live block stores source text. Its shapes are derived, never stored in the
@@ -422,5 +446,9 @@ visual review, not image diff.
 - MM4 (first answer): the reference is upstream 13.0.0, used by the evals only. How a
   move to a later version is checked is open.
 - MM5: Markdown strings, the `@{ shape }` form and icons.
+- MM7: a live block, or any element that carries a `mermaid` property, placed under a
+  live block is dropped when the outer block's file form is read (the reading rule
+  cannot tell it from a generated element). Not judged; to be fixed by marking
+  generated elements apart.
 - MM6: a theme for a live block, and scaling of stroke widths and spacing with the
   block (only geometry and font sizes scale now).

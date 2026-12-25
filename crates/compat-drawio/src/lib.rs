@@ -195,7 +195,10 @@ fn import_file(text: &str) -> Result<Import, ImportError> {
     let mut document = doc.into_model();
     // Live blocks are read back from their file form (06, "File form").
     for page in &mut document.pages {
-        diagrove_mermaid::live::from_file(page);
+        if page.elements().iter().any(diagrove_mermaid::live::is_block) {
+            diagrove_mermaid::live::from_file(page);
+            export::forget_plain_generated(page);
+        }
     }
     Ok(Import {
         document,

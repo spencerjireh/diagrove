@@ -353,7 +353,7 @@ fn the_generator_exercises_every_operation() {
     }
     assert_eq!(
         accepted.len(),
-        25,
+        26,
         "an operation kind is missing from the generator"
     );
 }

@@ -1,10 +1,12 @@
 # diagrove-mermaidjudge
 
-The black-box judge for Mermaid support: rows M1 to M3 of `docs/specs/12-evals.md`
-("Mermaid"). It runs `diagrove mermaid <file> --structure` and
+The black-box judge for Mermaid support: rows M1 to M4 of `docs/specs/12-evals.md`
+("Mermaid"). For M1 to M3 it runs `diagrove mermaid <file> --structure` and
 `diagrove mermaid <file> -o out.drawio` and judges what they print, write and exit with
-against `docs/specs/06-mermaid.md` ("Contract (M5, first round)"). Every case names the
-sentence it checks (`run --list-cases` prints them).
+against `docs/specs/06-mermaid.md` ("Contract (M5, first round)"). For M4 (live blocks,
+"Contract (M5, second round): live blocks") it also runs `diagrove mermaid --block`,
+`convert`, `apply` and `export` on files it writes itself. Every case names the sentence
+it checks (`run --list-cases` prints them).
 
 It was written from 06 and 12-evals alone (decision D18). Of the product it read only
 the shared types and the command line (`crates/mermaid/src/structure.rs`, `source.rs`,
@@ -12,6 +14,15 @@ the shared types and the command line (`crates/mermaid/src/structure.rs`, `sourc
 parsers or `crates/layout`. It reads the written file with `diagrove-compat-drawio` and
 `diagrove-model`, takes element bounds and edge routes from `diagrove-scene` and label
 sizes from `diagrove-text`.
+
+The M4 part was written the same way, from the second round's contract and the
+commands' `--help`, without reading `crates/mermaid/src`, `crates/scene`,
+`crates/compat-drawio`, `crates/replica`, `crates/app`, `crates/cli/src` or
+`crates/server`. Files that hold a live block are read and written by the judge's own
+reader and writer (`src/cells.rs`, on `roxmltree`), never through
+`diagrove-compat-drawio`, because what that crate does with a block is what is judged.
+Only the natural diagram's file, which has no block, goes through it and
+`diagrove-scene`, for the `bounds` of 09.
 
 ## Running it
 
@@ -24,12 +35,24 @@ cargo build --release -p diagrove-cli -p diagrove-mermaidjudge
 target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove
 ```
 
+M4 alone:
+
+```bash
+target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove --only M4
+```
+
+Against `main` when M4 was written (2026-12-25), where the live-block functions are
+stubs and there is neither `--block` nor `Detach`: 309 of 3335 M4 cases, which are the
+cases a page without any expansion passes (unique IDs, the same bytes twice, edges
+that must stay where they are). The builders' work had not been merged; the integrator
+runs M4 against it then.
+
 | Option | Default | |
 |---|---|---|
 | `--diagrove <path>` | required | the binary to judge |
 | `--corpus <dir>` | `corpus/judge/mermaid` | the sources and expected structures |
 | `--out <dir>` | `parity-out/mermaid` | reports, and under `work/` what each case wrote |
-| `--only <text>` | all | a group (`M1`), an area (`f-direction`) or part of a case name |
+| `--only <text>` | all | a group (`M1`, `M4`), an area (`f-direction`, `l-scale`) or part of a case name |
 | `--jobs <n>` | 4 | sources judged at once |
 | `--list-cases` | | the cases and, per area, the sentence checked |
 | `--stub` | | judge the reference stub in this crate instead |
@@ -92,6 +115,75 @@ Bounds are those of 09: a shape's box in page coordinates, an edge's route from
   `type`, with 2 an error object naming a line inside the source; a `-o` run that exits
   2 must write nothing. The generators are seeded: every run sees the same sources.
 
+### M4: live blocks (3335 cases)
+
+Every M4 case starts from a file the judge writes: a page with a live block as the
+document holds it (a shape with the property `mermaid` = `block` and the source as its
+label), or a file form made by hand as another editor might leave it. The block's
+expansion is read from what `diagrove convert` (or `apply`) writes, and compared with
+the natural diagram, which is what `diagrove mermaid <source> -o` writes for the same
+source. The natural box is the union of the `bounds` of that file's elements.
+
+The generated elements are paired with the natural diagram's parent by parent, in the
+order of the children. Lengths compare with a tolerance of 0.01.
+
+- The fit, at fifteen boxes for each of 12 sources written for M4
+  (`corpus/judge/mermaid/live/lv-*`): the natural size, twice it, wide, tall, smaller,
+  640 by 480, 16 by 9, no width, no height, neither, a negative width, inside a group
+  with other properties on the block, and three boxes that are not shown. Per box:
+  the tree and the order of the generated children with ordinary children present
+  (`l-tree`), roles (`l-roles`), one scale for sizes, positions, free ends, waypoints
+  and label offsets (`l-scale`), the centring (`l-centre`), font sizes (`l-font`; a
+  style without `fontSize` has the renderer's size, 12 for a shape and 11 for an edge),
+  styles, labels and flags otherwise as the natural ones (`l-unscaled`), the block's
+  own attributes and everything that is not generated left as it was (`l-form`),
+  unique IDs (`l-ids`), the same bytes on a second run (`l-same`). A block that is
+  invisible, inside a collapsed group or on a hidden layer must pass all of them
+  (`l-hidden`). One box for each of the 290 sources of the first round, for
+  `l-tree`, `l-roles`, `l-scale`, `l-centre` and `l-font`, so that every kind of
+  generated element meets the fit rule.
+- Refused sources (`l-error`, 131 cases): 7 sources written for M4 (`live/lr-*`, among
+  them one longer than 2,000 characters and one with characters of several bytes),
+  the first round's refused sources, an empty source and a box without a size. The
+  line and message are those `diagrove mermaid --structure` gives the same source;
+  the one generated element must have the role `error`, fill the block's box, come
+  before the ordinary children, not be HTML, and its label must be
+  `line <n>: <message>`, a line break and the first 2,000 characters. `l-limit`:
+  99,999, 100,000, 100,001 and 200,000 bytes, bytes and not characters, and that
+  `mermaid -o` itself has no such limit.
+- The file form read back (`l-read`, `l-repoint`): a file form whose generated
+  shapes no longer match the source, with shapes drawn into them, a marked shape
+  under an ordinary child, ordinary children, and edges from outside to each. The
+  result must be the true expansion; the edges must end at the block, and those to
+  an ordinary child or to the block stay. That the label is restored is seen through
+  a `SpliceLabel` at the end of the source. `l-not-kept`: a file Diagrove wrote, with
+  a generated shape changed, one deleted and one added, converts back to what it was.
+  `l-roundtrip`: a file form, a detached file and the file of `--block` each convert
+  to the same bytes, and `apply` with no operations writes the same bytes.
+- `mermaid --block` (`l-block`): a root, one layer and the block; the ID `block`, at
+  0,0, the natural size, the editor's style, the file's text as the source, its
+  expansion; and `mermaid -o` without `--block` still writes no block.
+- Operations (`l-ops`): `CreateElement` with the property, `SetLabel`, `SpliceLabel`
+  (counted in characters), `Resize`, `Move`, `SetProperty`, `DeleteElements`, an edge
+  created to the block, and refused sources given to each, which no operation checks.
+- `Detach` (`l-detach-block`, `l-detach-children`, `l-detach-refused`): the block
+  keeps its ID, geometry, style, other properties, edges and ordinary children, has no
+  label and no `mermaid`; the file differs from the file form in those two attributes
+  only, whether the detach starts from the document's form or the file form; twelve
+  refusals (not a block, an edge, a layer, no such element, twice, refused, empty and
+  too long sources), each exit status 2, nothing written and the refusal on standard
+  error.
+- Pictures (`l-picture`): `diagrove export` to PNG, compared pixel by pixel. The page
+  with the block, its file form and the detached page give the same picture; the
+  page with an empty box in the block's place gives another.
+- Robustness: 28 odd files (`l-odd`: blocks in blocks sixty deep, a block that is its
+  own parent, an edge or a layer marked as a block, boxes of 1e300, `NaN` and 1e-300,
+  generated shapes in a ring, 300 blocks) that `convert` must write and a `Detach`
+  must do or refuse; the 215 bad sources of M3 as blocks of one page (`l-robust`),
+  converted and exported, where `export` may refuse a picture over its size limit
+  with a message that names the limit and a status other than 0; and five pages of 100 blocks of 100,000 bytes each within
+  30 s (`l-time`: comments, flowcharts, sequence diagrams, long labels, refused text).
+
 ## What is not judged
 
 - Likeness to upstream's picture (12-evals M2 as first written): this round judges the
@@ -102,8 +194,14 @@ Bounds are those of 09: a shape's box in page coordinates, an edge's route from
 - Memory use ("out of proportion" is judged by time alone).
 - `click`, `title`, `accTitle`, `accDescr`, theme and config: accepted sources use them
   and M1 holds that they change nothing, nothing more.
-- The library API, the editor, live blocks (12-evals M3 "keeps its last good
-  geometry"): the judge drives the command line only.
+- The library API and the editor ("Editor" in the second round's contract, and
+  12-evals M3 "keeps its last good geometry"): the judge drives the command line only.
+- Of live blocks: SVG export and `diagrove render` (pictures are judged as PNG from
+  `export`), the agent API, the replica and saved versions, compressed pages, the
+  wording of a refusal beyond `operation <index> (Detach) refused`, and the points
+  listed as contract questions in the pull request that added M4 (a block under a
+  block, a marked element in a block that has no `mermaid-source`, the relative
+  position of an edge's label, a box with a negative size).
 - The 1 MB cases leave out `a & b & ... --> c & d & ...` lists, whose edge count is
   quadratic in the source by the contract's own rule.
 
@@ -129,13 +227,20 @@ the pull request that added this crate.
 both diagram types, written from the contract, and a small layout that writes a real
 `.drawio` file through `diagrove-compat-drawio`. `diagrove-mermaidjudge mermaid` has
 the command line of `diagrove mermaid` and the judge runs it as a child process, the
-way it runs the product. It passes every case. The environment variable
-`DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 120 seeded faults, each bending one
-rule; each is caught by at least one case of its own group.
+way it runs the product. For M4 the stub also has `mermaid --block`, `convert`,
+`apply` and `export` (`src/stub/live.rs`): it reads a page with the judge's own
+reader, reads the file form back into blocks, applies the operations the judge uses,
+expands each block from the stub's own natural diagram, and writes the page; its
+`export` draws outlines, which is enough to tell two pictures apart. It passes every
+case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 193
+seeded faults (M1 45, M2 54, M3 21, M4 73), each bending one rule; each is caught by
+at least one case of its own group. An M4 fault is run on the cases of the area it is
+seeded for.
 
 `cargo test -p diagrove-mermaidjudge` runs the control on every case, each fault until
 the first case of its group that catches it, and checks the corpus against the
-recorded upstream answers. `run --seeded-faults` runs each fault on every case of its
+recorded upstream answers. The test's stub is a debug build, so the control lets the
+time limits of `m3-large` and `l-time` through and asserts everything else. `run --seeded-faults` runs each fault on every case of its
 group; its table:
 
 | Group | Fault | What it bends | Cases that catch it | First |
@@ -260,6 +365,82 @@ group; its table:
 | M3 | `slow-when-large` | a source over 500 kB takes 8 s | 29 | `m3-large/flowchart-same-edge` |
 | M3 | `exit-three-on-nul` | a NUL character exits with status 3 | 11 | `m3-fragments/nul` |
 | M3 | `line-zero` | an error in the header names line 0 | 26 | `m3-parse/no-fc-bad-direction` |
+| M4 | `fit-largest` | the scale is the larger of w / nw and h / nh | 801 | `l-scale/lv-flow-long-labels@wide` |
+| M4 | `fit-stretch` | the width and the height are scaled each by its own ratio | 538 | `l-scale/lv-flow-long-labels@wide` |
+| M4 | `fit-not-positive` | a box without a width or a height still scales the diagram | 132 | `l-scale/lv-flow-long-labels@zero-width` |
+| M4 | `fit-top-left` | the scaled diagram is put at the block's top left corner | 311 | `l-centre/lv-flow-long-labels@wide` |
+| M4 | `points-not-scaled` | free ends and waypoints keep their natural positions | 306 | `l-scale/lv-seq-actors-boxes@natural` |
+| M4 | `nested-shifted` | elements inside a generated container are moved as the top ones are | 41 | `l-scale/lv-flow-subgraphs@natural` |
+| M4 | `font-not-scaled` | font sizes are not scaled | 291 | `l-font/lv-flow-long-labels@double` |
+| M4 | `font-edges-as-shapes` | an edge without fontSize is scaled from 12, a shape's default, not 11 | 449 | `l-font/lv-flow-long-labels@natural` |
+| M4 | `stroke-scaled` | stroke widths are scaled with the block | 180 | `l-unscaled/lv-flow-long-labels@natural` |
+| M4 | `children-flat` | every generated element is a child of the block | 244 | `l-tree/lv-flow-subgraphs@natural` |
+| M4 | `generated-after-ordinary` | generated children come after the block's ordinary children | 470 | `l-tree/lv-flow-long-labels@natural` |
+| M4 | `generated-reversed` | generated children are in the reverse of the natural order | 1717 | `l-tree/lv-flow-long-labels@natural` |
+| M4 | `edge-ends-not-mapped` | generated edges name the natural diagram's IDs as their ends | 495 | `l-tree/lv-flow-long-labels@natural` |
+| M4 | `roles-missing` | generated elements carry no mermaid property | 2482 | `l-tree/lv-flow-long-labels@natural` |
+| M4 | `role-prefixed` | a role is written with the block's ID in front | 470 | `l-roles/lv-flow-long-labels@natural` |
+| M4 | `ids-clash` | generated IDs are not checked against the page's | 2 | `l-ids/taken-by-ordinary-elements` |
+| M4 | `ids-natural` | generated elements keep the natural diagram's IDs | 3 | `l-ids/two-blocks-one-source` |
+| M4 | `ids-not-the-same` | generated IDs carry the time | 145 | `l-same/lv-flow-long-labels@natural` |
+| M4 | `hidden-not-expanded` | a block that is not visible is not expanded | 12 | `l-hidden/lv-flow-long-labels@invisible` |
+| M4 | `collapsed-not-expanded` | a block inside a collapsed container is not expanded | 12 | `l-hidden/lv-flow-long-labels@collapsed` |
+| M4 | `error-no-element` | a refused source gives no generated element | 131 | `l-error/lr-long` |
+| M4 | `error-label-no-line` | the error element's label does not name the line | 131 | `l-error/lr-long` |
+| M4 | `error-label-one-line` | the error and the source are on one line | 131 | `l-error/lr-long` |
+| M4 | `error-whole-source` | the error element shows the whole source | 2 | `l-error/lr-long` |
+| M4 | `error-2000-bytes` | the source is cut at 2,000 bytes | 1 | `l-error/lr-multibyte` |
+| M4 | `error-html` | the error element's label is HTML | 131 | `l-error/lr-long` |
+| M4 | `error-box-fixed` | the error element is 120 by 60 | 131 | `l-error/lr-long` |
+| M4 | `limit-by-characters` | the limit counts characters | 1 | `l-limit/bytes-not-characters` |
+| M4 | `limit-off-by-one` | a source of exactly 100,000 bytes is too long | 1 | `l-limit/100000-bytes` |
+| M4 | `no-limit` | there is no limit | 3 | `l-limit/100001-bytes` |
+| M4 | `too-long-message` | the message is too long, not source too long | 3 | `l-limit/100001-bytes` |
+| M4 | `label-kept` | the file form keeps the source in the label too | 180 | `l-form/lv-flow-long-labels@natural` |
+| M4 | `source-attribute-last` | mermaid-source is the block's last attribute | 180 | `l-form/lv-flow-long-labels@natural` |
+| M4 | `ordinary-dropped` | the block's ordinary children are not written | 180 | `l-form/lv-flow-long-labels@natural` |
+| M4 | `read-label-not-restored` | reading leaves the block's label empty | 5 | `l-read/stale-shapes-replaced` |
+| M4 | `read-label-wins` | a label beside mermaid-source is taken as the source | 1 | `l-read/label-beside-source` |
+| M4 | `read-generated-kept` | reading keeps the generated shapes of the file | 11 | `l-read/stale-shapes-replaced` |
+| M4 | `read-direct-only` | reading drops only direct children that carry mermaid | 3 | `l-read/marked-under-ordinary-dropped` |
+| M4 | `read-below-kept` | what is below a dropped element moves to the block | 3 | `l-read/drawn-into-generated-dropped` |
+| M4 | `read-ordinary-dropped` | reading drops every child of the block | 2 | `l-read/ordinary-children-kept` |
+| M4 | `edges-not-repointed` | an edge to a dropped element keeps its end | 5 | `l-repoint/to-generated` |
+| M4 | `edge-targets-not-repointed` | only the source end of an edge is connected to the block | 4 | `l-repoint/to-generated` |
+| M4 | `edges-dropped` | an edge to a dropped element is dropped | 5 | `l-repoint/to-generated` |
+| M4 | `changes-kept` | generated shapes found in a file are kept as they are | 12 | `l-not-kept/lv-flow-long-labels` |
+| M4 | `rewrite-adds-line` | converting a file form adds a line break at the end | 26 | `l-roundtrip/lv-flow-long-labels` |
+| M4 | `block-other-id` | --block names the block block-1 | 12 | `l-block/lv-flow-long-labels` |
+| M4 | `block-no-style` | --block gives the block no style | 12 | `l-block/lv-flow-long-labels` |
+| M4 | `block-at-natural-origin` | --block puts the block away from 0,0 | 12 | `l-block/lv-flow-long-labels` |
+| M4 | `block-fixed-size` | --block makes the block 120 by 60 | 12 | `l-block/lv-flow-long-labels` |
+| M4 | `block-second-layer` | --block writes a second layer | 12 | `l-block/lv-flow-long-labels` |
+| M4 | `create-drops-properties` | CreateElement ignores properties | 3 | `l-ops/create-flowchart` |
+| M4 | `operations-check-source` | SetLabel and CreateElement refuse a refused source | 2 | `l-ops/set-label-refused-source` |
+| M4 | `splice-ignored-on-blocks` | SpliceLabel does nothing to a block | 2 | `l-ops/splice-label` |
+| M4 | `detach-new-id` | Detach gives the block another ID | 36 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-keeps-label` | Detach leaves the source in the label | 12 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-keeps-property` | Detach changes the mermaid property instead of removing it | 12 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-drops-properties` | Detach removes the block's other properties | 36 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-resets-style` | Detach clears the block's style | 36 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-natural-size` | Detach resizes the block to the natural size | 36 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-drops-edges` | Detach removes the edges connected to the block | 36 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-drops-ordinary` | Detach removes the block's ordinary children | 36 | `l-detach-block/lv-flow-long-labels` |
+| M4 | `detach-natural-geometry` | Detach gives the children their natural geometry | 24 | `l-detach-children/lv-flow-long-labels` |
+| M4 | `detach-no-roles` | the detached children carry no role | 24 | `l-detach-children/lv-flow-long-labels` |
+| M4 | `detach-new-ids` | the detached children get other IDs than the expansion's | 24 | `l-detach-children/lv-flow-long-labels` |
+| M4 | `detach-any-shape` | Detach of a shape that is not a block does nothing | 4 | `l-detach-refused/ordinary-shape` |
+| M4 | `detach-refused-source` | Detach of a refused source detaches the error element | 5 | `l-detach-refused/refused-source` |
+| M4 | `refused-detach-writes` | a refused Detach writes the file | 12 | `l-detach-refused/ordinary-shape` |
+| M4 | `refused-detach-exits-one` | a refused Detach exits with status 1 | 12 | `l-detach-refused/ordinary-shape` |
+| M4 | `picture-without-diagram` | export draws a block as its own shape only | 25 | `l-picture/lv-flow-long-labels@detached` |
+| M4 | `picture-natural-scale` | export draws the diagram at its natural size | 12 | `l-picture/lv-flow-long-labels@detached` |
+| M4 | `panic-on-zero-box` | a block without a width panics | 216 | `l-tree/lv-flow-long-labels@zero-width` |
+| M4 | `panic-on-nested-block` | a block inside a block panics | 4 | `l-odd/block-in-block` |
+| M4 | `slow-many-blocks` | a page of 100 large blocks takes 45 s | 5 | `l-time/hundred-blocks-comments` |
+
+For an M4 fault the count is over the cases that share runs with the area it is seeded
+for.
 
 Against the skeleton on `main` at the time of writing (both types refuse with "not
 built yet") the run is 249 of 3312: the robustness cases and the refusals the shared

@@ -15,7 +15,7 @@ use std::io::Write;
 
 use base64::Engine;
 use diagrove_geom::Point;
-use diagrove_model::{Document, ElementKind, Geometry};
+use diagrove_model::{Document, ElementKind, Geometry, Page};
 
 use crate::fields::{same_geometry, same_number, same_option, same_point, same_points, same_rect};
 use crate::fields::{Attrs, CellFields, DocFields, PageFields};
@@ -360,6 +360,46 @@ fn model_xml(page: &PageFields, extra_ns: &[(String, String)]) -> String {
     model.wrap(&body)
 }
 
+/// The cells of a page as they are written inside `<root>`.
+fn cells_text(page: &Page) -> String {
+    let mut out = String::new();
+    for e in page.elements() {
+        let cell = CellFields::from_model(e);
+        out.push_str(&cell.text.lead);
+        out.push_str(&cell_xml(&cell));
+    }
+    out
+}
+
+/// A block read from a file keeps the source text of its generated cells
+/// (`live::RETAINED`) so that the file is written back as it was. When that text is
+/// what the writer gives without it, as in a file written with the default layout, it
+/// is dropped: the document then holds nothing of the generated cells.
+pub(crate) fn forget_plain_generated(page: &mut Page) {
+    use diagrove_mermaid::live;
+    let retains = |e: &diagrove_model::Element| {
+        live::is_block(e) && e.passthrough.iter().any(|(k, _)| k == live::RETAINED)
+    };
+    if !page.elements().iter().any(retains) {
+        return;
+    }
+    let mut plain = page.clone();
+    let ids: Vec<String> = page
+        .elements()
+        .iter()
+        .filter(|e| retains(e))
+        .map(|e| e.id.clone())
+        .collect();
+    for id in &ids {
+        if let Some(e) = plain.get_mut(id) {
+            e.passthrough.retain(|(k, _)| k != live::RETAINED);
+        }
+    }
+    if cells_text(&live::to_file(page)) == cells_text(&live::to_file(&plain)) {
+        *page = plain;
+    }
+}
+
 fn flag(on: bool) -> &'static str {
     if on {
         "1"
@@ -455,6 +495,9 @@ fn patch(mut item: raw::Element, want: &CellFields) -> raw::Element {
         }
         if have.metadata != want.metadata {
             set_attr_list(&mut item, |n| n != "id" && n != "label", &want.metadata);
+            // A live block's source stands directly after its `mermaid` attribute
+            // (06, "File form"), also when the cell had other attributes before.
+            item.move_attr_after(diagrove_mermaid::live::SOURCE, diagrove_mermaid::ROLE);
         }
         if have.id != want.id || !el_has_id(&item) {
             item.set_attr("id", &want.id);

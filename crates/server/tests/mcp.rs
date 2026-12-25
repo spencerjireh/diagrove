@@ -306,7 +306,7 @@ async fn tools_are_listed_with_schemas() {
         .iter()
         .filter_map(|v| v["required"][0].as_str())
         .collect();
-    assert_eq!(ops.len(), 26);
+    assert_eq!(ops.len(), 27);
     assert!(ops.contains(&"Layout") && ops.contains(&"CreateElement"));
     assert_eq!(
         schema["$defs"]["Layout"]["properties"]["algorithm"]["$ref"],

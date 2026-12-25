@@ -1,4 +1,5 @@
-//! Runs `diagrove mermaid`: the only way the judge reaches the implementation.
+//! Runs `diagrove`: the only way the judge reaches the implementation. `mermaid` for
+//! M1 to M3; `mermaid --block`, `convert`, `apply` and `export` as well for M4.
 
 use std::ffi::OsString;
 use std::io::Read;
@@ -76,6 +77,56 @@ impl Driver {
             args.push("-o".into());
             args.push(o.into());
         }
+        self.run(&args, timeout)
+    }
+
+    /// `diagrove mermaid <file> --block -o <out.drawio>`.
+    pub fn mermaid_block(
+        &self,
+        input: &Path,
+        output: &Path,
+        timeout: Duration,
+    ) -> Result<Ran, String> {
+        let args: Vec<OsString> = vec![
+            "mermaid".into(),
+            input.into(),
+            "--block".into(),
+            "-o".into(),
+            output.into(),
+        ];
+        self.run(&args, timeout)
+    }
+
+    /// `diagrove convert <in> -o <out>`.
+    pub fn convert(&self, input: &Path, output: &Path, timeout: Duration) -> Result<Ran, String> {
+        let args: Vec<OsString> = vec!["convert".into(), input.into(), "-o".into(), output.into()];
+        self.run(&args, timeout)
+    }
+
+    /// `diagrove apply <in> --ops <ops.json> -o <out> --page 1`.
+    pub fn apply(
+        &self,
+        input: &Path,
+        ops: &Path,
+        output: &Path,
+        timeout: Duration,
+    ) -> Result<Ran, String> {
+        let args: Vec<OsString> = vec![
+            "apply".into(),
+            input.into(),
+            "--ops".into(),
+            ops.into(),
+            "-o".into(),
+            output.into(),
+            "--page".into(),
+            "1".into(),
+        ];
+        self.run(&args, timeout)
+    }
+
+    /// `diagrove export <in> -o <out.png>`.
+    pub fn export(&self, input: &Path, output: &Path, timeout: Duration) -> Result<Ran, String> {
+        let args: Vec<OsString> = vec!["export".into(), input.into(), "-o".into(), output.into()];
         self.run(&args, timeout)
     }
 

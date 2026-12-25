@@ -1,5 +1,5 @@
-//! `diagrove-mermaidjudge run`: the judge. `diagrove-mermaidjudge mermaid`: the
-//! reference stub, with the command line of `diagrove mermaid`.
+//! `diagrove-mermaidjudge run`: the judge. `diagrove-mermaidjudge mermaid`, `convert`,
+//! `apply` and `export`: the reference stub, with the command lines of `diagrove`.
 
 use clap::{Parser, Subcommand};
 use diagrove_mermaidjudge::corpus::Corpus;
@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(about = "Judge for Mermaid support (docs/specs/12-evals.md, M1 to M3)")]
+#[command(about = "Judge for Mermaid support (docs/specs/12-evals.md, M1 to M4)")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -19,7 +19,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Judge `diagrove mermaid`
+    /// Judge `diagrove mermaid` and, for live blocks, `convert`, `apply` and `export`
     Run {
         /// The `diagrove` binary to judge
         #[arg(long, required_unless_present_any = ["stub", "seeded_faults", "list_cases", "list_faults"])]
@@ -30,7 +30,7 @@ enum Command {
         /// Where summary.json, table.txt, report.html and the written files go
         #[arg(long, default_value = "parity-out/mermaid")]
         out: PathBuf,
-        /// Cases whose name contains the text, or whose group (M1, M2, M3) or area is the text
+        /// Cases whose name contains the text, or whose group (M1 to M4) or area is the text
         #[arg(long)]
         only: Option<String>,
         #[arg(long, default_value_t = 4)]
@@ -50,14 +50,55 @@ enum Command {
         #[arg(long)]
         list_faults: bool,
     },
-    /// The reference stub: `mermaid <file> [--structure] [-o out.drawio]`
+    /// The reference stub: `mermaid <file> [--structure] [--block] [-o out.drawio]`
     Mermaid {
         input: PathBuf,
         #[arg(short, long)]
         output: Option<PathBuf>,
         #[arg(long)]
         structure: bool,
+        /// Write a page with one live block instead of the diagram's elements
+        #[arg(long)]
+        block: bool,
     },
+    /// The reference stub: `convert <in.drawio> -o <out.drawio>`
+    Convert {
+        input: PathBuf,
+        #[arg(short, long)]
+        output: PathBuf,
+    },
+    /// The reference stub: `apply <in.drawio> --ops <ops.json> -o <out.drawio>`
+    Apply {
+        input: PathBuf,
+        #[arg(long)]
+        ops: PathBuf,
+        #[arg(short, long)]
+        output: PathBuf,
+        /// Accepted and ignored: the stub's files have one page
+        #[arg(long)]
+        page: Option<usize>,
+    },
+    /// The reference stub: `export <in.drawio> -o <out.png>`
+    Export {
+        input: PathBuf,
+        #[arg(short, long)]
+        output: PathBuf,
+    },
+}
+
+/// The seeded fault the stub runs with, from the environment.
+fn fault() -> Result<Faulty, ExitCode> {
+    match std::env::var(stub::FAULT_ENV) {
+        Ok(name) => Faulty::named(&name).ok_or_else(|| {
+            eprintln!("no seeded fault {name}");
+            ExitCode::from(1)
+        }),
+        Err(_) => Ok(Faulty(None)),
+    }
+}
+
+fn status(code: i32) -> ExitCode {
+    ExitCode::from(code.clamp(0, 255) as u8)
 }
 
 fn main() -> ExitCode {
@@ -66,20 +107,28 @@ fn main() -> ExitCode {
             input,
             output,
             structure,
-        } => {
-            let fault = match std::env::var(stub::FAULT_ENV) {
-                Ok(name) => match Faulty::named(&name) {
-                    Some(f) => f,
-                    None => {
-                        eprintln!("no seeded fault {name}");
-                        return ExitCode::from(1);
-                    }
-                },
-                Err(_) => Faulty(None),
-            };
-            let status = stub::run(&input, structure, output.as_deref(), fault);
-            ExitCode::from(status.clamp(0, 255) as u8)
-        }
+            block,
+        } => match fault() {
+            Ok(f) => status(stub::run(&input, structure, output.as_deref(), block, f)),
+            Err(code) => code,
+        },
+        Command::Convert { input, output } => match fault() {
+            Ok(f) => status(stub::live::convert(&input, &output, f)),
+            Err(code) => code,
+        },
+        Command::Apply {
+            input,
+            ops,
+            output,
+            page: _,
+        } => match fault() {
+            Ok(f) => status(stub::live::apply(&input, &ops, &output, f)),
+            Err(code) => code,
+        },
+        Command::Export { input, output } => match fault() {
+            Ok(f) => status(stub::live::export(&input, &output, f)),
+            Err(code) => code,
+        },
         Command::Run {
             diagrove,
             corpus,
@@ -191,7 +240,7 @@ fn run(
             None => "The reference stub without a fault.".to_owned(),
         }
     } else {
-        format!("{} mermaid", opts.driver.bin.display())
+        format!("{}", opts.driver.bin.display())
     };
     report::write(&ran.results, &out, &corpus, &about)?;
     print!("{}", report::table(&ran.results));
