@@ -503,9 +503,11 @@ pub fn with_style(style: &str, key: &str, value: &str) -> String {
     out
 }
 
-/// The font size a style gives: `fontSize`, or draw.io's default of 12.
-pub fn font_size(style: &str) -> f64 {
+/// The font size a style gives: `fontSize`, or what the renderer uses when the
+/// style has none, which is 12 for a shape and 11 for an edge (draw.io's default
+/// edge style).
+pub fn font_size(style: &str, kind: Kind) -> f64 {
     style_value(style, "fontSize")
         .and_then(|v| v.parse().ok())
-        .unwrap_or(12.0)
+        .unwrap_or(if kind == Kind::Edge { 11.0 } else { 12.0 })
 }

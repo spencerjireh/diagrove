@@ -800,6 +800,12 @@ pub const FAULTS: &[Fault] = &[
         "font sizes are not scaled",
     ),
     f(
+        "font-edges-as-shapes",
+        "M4",
+        On::Live("l-font"),
+        "an edge without fontSize is scaled from 12, a shape's default, not 11",
+    ),
+    f(
         "stroke-scaled",
         "M4",
         On::Live("l-unscaled"),

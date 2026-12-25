@@ -1705,8 +1705,8 @@ to generated shapes not kept and round trips by bytes (66), `mermaid --block` (1
 the ordinary operations (13), `Detach` and its refusals (48), pictures by PNG pixels
 (37), and robustness (248: 28 odd files, the 215 bad sources of M3 as blocks, five
 pages of 100 blocks of 100,000 bytes within 30 s). The reference stub implements this
-part of the contract too, and 72 seeded faults, each caught by a case of the area it
-is seeded for, bring the judge's total to 6647 cases and 192 faults. Against `main`
+part of the contract too, and 73 seeded faults, each caught by a case of the area it
+is seeded for, bring the judge's total to 6647 cases and 193 faults. Against `main`
 when M4 was written, where the live-block functions are stubs: 309 of 3335.
 
 M1 to M3 are judged by `mermaidjudge`, written from 06 "Contract (M5, first round)"

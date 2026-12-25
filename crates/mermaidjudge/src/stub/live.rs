@@ -296,7 +296,16 @@ fn generate(
             c.style = cells::with_style(
                 &c.style,
                 "fontSize",
-                &number(cells::font_size(&n.style) * s),
+                &number(
+                    cells::font_size(
+                        &n.style,
+                        if fault.on("font-edges-as-shapes") {
+                            Kind::Shape
+                        } else {
+                            n.kind
+                        },
+                    ) * s,
+                ),
             );
         }
         if fault.on("stroke-scaled") {

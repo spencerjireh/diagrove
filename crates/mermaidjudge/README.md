@@ -133,7 +133,8 @@ order of the children. Lengths compare with a tolerance of 0.01.
   with other properties on the block, and three boxes that are not shown. Per box:
   the tree and the order of the generated children with ordinary children present
   (`l-tree`), roles (`l-roles`), one scale for sizes, positions, free ends, waypoints
-  and label offsets (`l-scale`), the centring (`l-centre`), font sizes (`l-font`),
+  and label offsets (`l-scale`), the centring (`l-centre`), font sizes (`l-font`; a
+  style without `fontSize` has the renderer's size, 12 for a shape and 11 for an edge),
   styles, labels and flags otherwise as the natural ones (`l-unscaled`), the block's
   own attributes and everything that is not generated left as it was (`l-form`),
   unique IDs (`l-ids`), the same bytes on a second run (`l-same`). A block that is
@@ -179,7 +180,8 @@ order of the children. Lengths compare with a tolerance of 0.01.
   own parent, an edge or a layer marked as a block, boxes of 1e300, `NaN` and 1e-300,
   generated shapes in a ring, 300 blocks) that `convert` must write and a `Detach`
   must do or refuse; the 215 bad sources of M3 as blocks of one page (`l-robust`),
-  converted and exported; and five pages of 100 blocks of 100,000 bytes each within
+  converted and exported, where `export` may refuse a picture over its size limit
+  with a message that names the limit and a status other than 0; and five pages of 100 blocks of 100,000 bytes each within
   30 s (`l-time`: comments, flowcharts, sequence diagrams, long labels, refused text).
 
 ## What is not judged
@@ -230,8 +232,8 @@ way it runs the product. For M4 the stub also has `mermaid --block`, `convert`,
 reader, reads the file form back into blocks, applies the operations the judge uses,
 expands each block from the stub's own natural diagram, and writes the page; its
 `export` draws outlines, which is enough to tell two pictures apart. It passes every
-case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 192
-seeded faults (M1 45, M2 54, M3 21, M4 72), each bending one rule; each is caught by
+case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 193
+seeded faults (M1 45, M2 54, M3 21, M4 73), each bending one rule; each is caught by
 at least one case of its own group. An M4 fault is run on the cases of the area it is
 seeded for.
 
@@ -370,10 +372,11 @@ group; its table:
 | M4 | `points-not-scaled` | free ends and waypoints keep their natural positions | 306 | `l-scale/lv-seq-actors-boxes@natural` |
 | M4 | `nested-shifted` | elements inside a generated container are moved as the top ones are | 41 | `l-scale/lv-flow-subgraphs@natural` |
 | M4 | `font-not-scaled` | font sizes are not scaled | 291 | `l-font/lv-flow-long-labels@double` |
+| M4 | `font-edges-as-shapes` | an edge without fontSize is scaled from 12, a shape's default, not 11 | 449 | `l-font/lv-flow-long-labels@natural` |
 | M4 | `stroke-scaled` | stroke widths are scaled with the block | 180 | `l-unscaled/lv-flow-long-labels@natural` |
 | M4 | `children-flat` | every generated element is a child of the block | 244 | `l-tree/lv-flow-subgraphs@natural` |
 | M4 | `generated-after-ordinary` | generated children come after the block's ordinary children | 470 | `l-tree/lv-flow-long-labels@natural` |
-| M4 | `generated-reversed` | generated children are in the reverse of the natural order | 1344 | `l-tree/lv-flow-long-labels@natural` |
+| M4 | `generated-reversed` | generated children are in the reverse of the natural order | 1717 | `l-tree/lv-flow-long-labels@natural` |
 | M4 | `edge-ends-not-mapped` | generated edges name the natural diagram's IDs as their ends | 495 | `l-tree/lv-flow-long-labels@natural` |
 | M4 | `roles-missing` | generated elements carry no mermaid property | 2482 | `l-tree/lv-flow-long-labels@natural` |
 | M4 | `role-prefixed` | a role is written with the block's ID in front | 470 | `l-roles/lv-flow-long-labels@natural` |
