@@ -95,15 +95,31 @@ struct Diagram {
 type Laid = Result<Diagram, Error>;
 
 struct Memo {
-    entries: HashMap<Arc<str>, (u64, Arc<Laid>)>,
+    /// By source: when it was last used, its weight, the diagram.
+    entries: HashMap<Arc<str>, (u64, usize, Arc<Laid>)>,
     bytes: usize,
     clock: u64,
 }
 
-/// Diagrams kept: at most this many, and at most this many bytes of source. A page
-/// of 100 blocks of the longest source fits several times over.
+/// Diagrams kept: at most this many, and at most this much memory by the estimate of
+/// `weight`. A page of 100 blocks of the longest source fits (about 250 MB); a
+/// browser tab gets less, and lays such a page out again when it draws it.
 const MEMO_ENTRIES: usize = 1_024;
-const MEMO_BYTES: usize = 64 << 20;
+#[cfg(not(target_arch = "wasm32"))]
+const MEMO_BYTES: usize = 512 << 20;
+#[cfg(target_arch = "wasm32")]
+const MEMO_BYTES: usize = 128 << 20;
+
+/// About how much memory a kept diagram takes, in bytes.
+fn weight(source: &str, laid: &Laid) -> usize {
+    let elements = laid.as_ref().map_or(0, |d| {
+        d.elements
+            .iter()
+            .map(|e| 640 + e.label.len() + e.id.len())
+            .sum()
+    });
+    source.len() + elements
+}
 
 fn memo() -> &'static Mutex<Memo> {
     static MEMO: OnceLock<Mutex<Memo>> = OnceLock::new();
@@ -127,7 +143,7 @@ fn natural(source: &str) -> Arc<Laid> {
         let mut memo = memo().lock().unwrap_or_else(|e| e.into_inner());
         memo.clock += 1;
         let now = memo.clock;
-        if let Some((used, laid)) = memo.entries.get_mut(source) {
+        if let Some((used, _, laid)) = memo.entries.get_mut(source) {
             *used = now;
             return Arc::clone(laid);
         }
@@ -138,21 +154,23 @@ fn natural(source: &str) -> Arc<Laid> {
     memo.clock += 1;
     let now = memo.clock;
     if !memo.entries.contains_key(source) {
-        memo.bytes += source.len();
+        let weight = weight(source, &laid);
+        memo.bytes += weight;
         memo.entries
-            .insert(Arc::from(source), (now, Arc::clone(&laid)));
+            .insert(Arc::from(source), (now, weight, Arc::clone(&laid)));
         while memo.entries.len() > MEMO_ENTRIES || memo.bytes > MEMO_BYTES {
-            // The one used longest ago goes; the newest is never the oldest.
+            // The one used longest ago goes: the newest only when it is alone.
             let Some(oldest) = memo
                 .entries
                 .iter()
-                .min_by_key(|(_, (used, _))| *used)
+                .min_by_key(|(_, (used, _, _))| *used)
                 .map(|(k, _)| Arc::clone(k))
             else {
                 break;
             };
-            memo.bytes -= oldest.len();
-            memo.entries.remove(&oldest);
+            if let Some((_, weight, _)) = memo.entries.remove(&oldest) {
+                memo.bytes = memo.bytes.saturating_sub(weight);
+            }
         }
     }
     laid
