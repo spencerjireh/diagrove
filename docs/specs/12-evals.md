@@ -1685,6 +1685,8 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 
 | M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; judge built (M5-11), not yet run against the builders' work |
 
+Against the build (2026-12-25): 6647 of 6647 (M4 3335 of 3335; 6371 on first contact).
+
 M4 is judged by `mermaidjudge` too, from 06 "Contract (M5, second round)" alone and
 through the command line only. The editor's part of that contract (source panel,
 last good diagram, sizes) is checked by the editor's own browser tests and by review.

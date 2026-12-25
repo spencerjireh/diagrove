@@ -37,9 +37,13 @@ flowcharts and sequence diagrams from source to native shapes, by `diagrove merm
 and the crate `mermaid`. Both diagram types, the compound layered layout and the
 independent judge are built and merged; the judge passes 3312 of 3312 cases
 (2026-12-24), 290 of them structures compared with upstream Mermaid 13.0.0. Not
-released to production. Live blocks (M5-5 to M5-7) are being built from the contract of
-2026-12-25 (06, second round): a block is one shape whose label is its source, its
-shapes are derived when drawn and when written to a file, and `Detach` makes them real.
+released to production. Live blocks (M5-5 to M5-7) are built and merged (2026-12-25):
+a block is one shape whose label is its source, its shapes are derived when drawn and
+when written to a file, `Detach` makes them real, and the editor has the source panel.
+The judge passes 6647 of 6647 (M4 3335). Not released to production. Open after this
+round: MM7 (elements with a `mermaid` property under a block), no copy and paste of
+blocks (the editor has none yet), a block resized by keys or inside a group does not
+keep its aspect.
 Then class, state and ER diagrams (M5-8).
 
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
@@ -257,9 +261,9 @@ collaboratively, and detach to shapes.
 - [x] M5-2 Layered graph layout with compound graphs
 - [x] M5-3 Flowchart parser and layout
 - [x] M5-4 Sequence diagram parser and layout (2026-12-24: `crates/mermaid/src/sequence`, first round of the contract)
-- [~] M5-5 Live block element, source editor panel, error display (contract 2026-12-25; core built 2026-12-25: `diagrove_mermaid::live` expands a block to its fitted, scaled diagram or its error element, memoised by source, drawn by `scene`; editor built 2026-12-25 in `crates/app`: Insert > Mermaid diagram and the shape panel entry, the block as one shape on the canvas (hit as its box, generated shapes never selected, aspect kept on resize unless Shift), the source panel with one `SpliceLabel` a change, caret kept under remote changes, bursts of typing as one undo step, the size rule, the last good diagram with an error badge while a source is refused, Save source, read-only; 10-ui "Mermaid blocks (M5-5)"; awaiting the judge, M5-11)
-- [~] M5-6 Detach to shapes (the `Detach` operation: built 2026-12-25 in the replica, `diagrove apply`, `ops-schema` and the agent batch; editor 2026-12-25: "Detach to shapes" in the canvas's context menu and the Arrange menu, every selected block as one undo step, disabled while a selected source is refused; awaiting the judge, M5-11)
-- [~] M5-7 `.drawio` export of live blocks with restorable source (06, "File form"; built 2026-12-25: the writer writes the file form, the reader gives the block back, files Diagrove wrote round-trip byte for byte in every layout; `diagrove mermaid --block`; awaiting the judge, M5-11)
+- [x] M5-5 Live block element, source editor panel, error display (contract 2026-12-25; core built 2026-12-25: `diagrove_mermaid::live` expands a block to its fitted, scaled diagram or its error element, memoised by source, drawn by `scene`; editor built 2026-12-25 in `crates/app`: Insert > Mermaid diagram and the shape panel entry, the block as one shape on the canvas (hit as its box, generated shapes never selected, aspect kept on resize unless Shift), the source panel with one `SpliceLabel` a change, caret kept under remote changes, bursts of typing as one undo step, the size rule, the last good diagram with an error badge while a source is refused, Save source, read-only; 10-ui "Mermaid blocks (M5-5)"; awaiting the judge, M5-11)
+- [x] M5-6 Detach to shapes (the `Detach` operation: built 2026-12-25 in the replica, `diagrove apply`, `ops-schema` and the agent batch; editor 2026-12-25: "Detach to shapes" in the canvas's context menu and the Arrange menu, every selected block as one undo step, disabled while a selected source is refused; awaiting the judge, M5-11)
+- [x] M5-7 `.drawio` export of live blocks with restorable source (06, "File form"; built 2026-12-25: the writer writes the file form, the reader gives the block back, files Diagrove wrote round-trip byte for byte in every layout; `diagrove mermaid --block`; awaiting the judge, M5-11)
 - [ ] M5-8 Class, state, ER
 - [ ] M5-9 Structure-only Mermaid export from native shapes
 - [x] M5-10 Independent judge `mermaidjudge` (12-evals M1 to M3)
@@ -389,6 +393,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-25 | Live blocks integrated (core, editor, judge). Judge 6371 of 6647 on first contact: the source attribute was written last (180 cases) and detached shapes of nested subgraphs were out of order (2), both fixed in the core; the judge took 12 as an edge's default font size (ruled 11) and counted a clean refusal of an oversized picture as a crash, both fixed in the judge. 6647 of 6647 after. Workspace tests 856 passed; scorecard unchanged; editor browser tests 16, 14 and 10 on both renderers. |
 | 2026-12-25 | M5-5 to M5-7, core of live blocks. `diagrove_mermaid::live`: `expand` gives a page with each block's diagram under it, fitted to the block's box (scale `min(w/nw, h/nh)`, centred, font sizes scaled), with roles and page-unique IDs, an error element for a refused source or one over 100,000 bytes, and one scan for a page without blocks; diagrams are memoised by source. `scene::build` draws the expansion and never the source; `compat-drawio` writes the file form and reads it back (generated cells dropped, edges re-pointed to the block), and a file Diagrove wrote round-trips byte for byte in every layout and encoding. `Op::Detach` in the replica, `diagrove apply`, `ops-schema` and the agent batch; `diagrove mermaid --block`. 100 blocks of 100,000 bytes expand in 8 to 10 s cold and under 0.5 s again (release build; limit 30 s). Open: the editor's part (source panel, canvas, menus) and the judge (M5-11); `crates/agentjudge` needs one match arm for `Detach`. |
 | 2026-12-25 | M5-11: the judge for live blocks, M4 of 12-evals, in `mermaidjudge`. 3335 cases in 25 areas, written from 06 "Contract (M5, second round)" and the commands' help alone: the fit rule at fifteen boxes for each of 12 new sources (`corpus/judge/mermaid/live`) and one box for each of the first round's 290, refused sources and the 100,000 byte limit, the file form and its reading, round trips by bytes, `mermaid --block`, the ordinary operations, `Detach` and its refusals, pictures by PNG pixels, odd files, the bad sources of M3 as blocks, and pages of 100 large blocks within 30 s. Files with blocks are read and written by the judge's own reader, not `compat-drawio`. The reference stub gained `--block`, `convert`, `apply` and `export`, and 73 seeded faults, each caught (193 faults and 6647 cases in all; M1 to M3 unchanged). Against `main`, where the live-block functions are stubs: 309 of 3335; the integrator runs it against the builders' work. Contract questions are in the pull request. |
 | 2026-12-24 | M5-2, M5-3: Mermaid flowchart. `diagrove_layout::compound` is a compound layered layout over plain geometry (clusters, direction, minimum edge length, routes through the dummies of long edges); `diagrove-mermaid`'s flowchart parser follows upstream 13.0.0's reading of the source and its layout writes shapes, containers and connected edges with roles. Own code throughout, nothing ported. |
