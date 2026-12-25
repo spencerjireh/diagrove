@@ -320,7 +320,7 @@ impl CellFields {
         }
     }
 
-    fn from_model(e: &Element) -> Self {
+    pub(crate) fn from_model(e: &Element) -> Self {
         let (attrs, source) = split(&e.passthrough);
         Self {
             id: e.id.clone(),
