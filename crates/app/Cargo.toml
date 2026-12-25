@@ -17,6 +17,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 diagrove-compat-drawio.workspace = true
 diagrove-geom.workspace = true
+diagrove-mermaid.workspace = true
 diagrove-model.workspace = true
 diagrove-render.workspace = true
 diagrove-replica = { path = "../replica" }

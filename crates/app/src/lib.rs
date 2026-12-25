@@ -16,7 +16,11 @@ pub mod hit;
 pub mod icons;
 pub mod interact;
 pub mod live;
+pub mod mermaid;
+#[cfg(test)]
+mod mermaid_tests;
 pub mod shell;
+pub mod source_panel;
 pub mod text;
 pub mod theme;
 pub mod tiles;

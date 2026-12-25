@@ -26,6 +26,7 @@ use crate::edges::{self, EdgeDrag, Handles, Hover, Probe};
 use crate::edit::{self, Gesture, Mods, Target};
 use crate::geometry::{rotation_handle, Draft, Handle, Model, GRID};
 use crate::hit;
+use crate::mermaid::{self, Blocks, Splice};
 use crate::view::{affected, PageView, Preview};
 
 /// How close to a handle a press grabs it, in screen points.
@@ -33,6 +34,9 @@ pub const HANDLE_REACH: f64 = 6.0;
 
 /// Arrow-key moves this close together are one undo step, as in draw.io.
 const NUDGE_GROUP_MS: f64 = 400.0;
+
+/// Keystrokes in the source panel this close together are one undo step.
+const TYPING_GROUP_MS: f64 = 1000.0;
 
 /// Smallest and largest zoom the viewport accepts.
 pub const MIN_ZOOM: f64 = 0.02;
@@ -190,6 +194,46 @@ pub enum Command {
     SetReadOnly(bool),
     /// The name the document is shown and downloaded under.
     Rename(String),
+    /// Adds a live Mermaid block with the default source in the middle of the
+    /// view, selects it and opens its source panel.
+    InsertMermaid,
+    /// A double click at `point`: on a live block it opens the source panel.
+    DoubleClickAt {
+        point: Point,
+    },
+    /// The secondary button was clicked at `point`: what is under it is selected
+    /// unless it already is, for the context menu.
+    ContextAt {
+        point: Point,
+    },
+    /// Turns every selected live block into ordinary shapes, as one undo step;
+    /// the former blocks stay selected. Nothing happens while the source of one
+    /// of them is refused.
+    Detach,
+    /// Opens the source panel of the selected block.
+    OpenSource,
+    CloseSource,
+    /// One edit typed in the source panel: `delete` characters of the source at
+    /// character `at` become `insert`. `now_ms` groups quick keystrokes into one
+    /// undo step.
+    SpliceSource {
+        at: usize,
+        delete: usize,
+        insert: String,
+        now_ms: f64,
+    },
+}
+
+/// What the source panel shows.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SourceView<'a> {
+    /// The block.
+    pub id: &'a str,
+    pub source: &'a str,
+    /// Why the source is refused.
+    pub error: Option<&'a str>,
+    /// The name of the diagram type.
+    pub kind: &'static str,
 }
 
 /// The visible part of the page: `screen = (page - origin) * zoom`, in points.
@@ -279,6 +323,15 @@ pub struct Editor {
     marquee: Option<(Point, Point)>,
     /// No command changes the document.
     read_only: bool,
+    /// What is known of the live blocks' sources.
+    blocks: Blocks,
+    /// The block whose source panel is open; it is on the current page and
+    /// selected.
+    source_panel: Option<String>,
+    /// The open undo group (`nudge_until`) is one of typing in the source panel.
+    typing_group: bool,
+    /// Undo or redo ran since the source panel last asked.
+    undone: bool,
 }
 
 /// Commands that change the document, refused while it is read-only.
@@ -297,6 +350,9 @@ fn changes_document(command: &Command) -> bool {
             | Command::ResizeBy { .. }
             | Command::Press { .. }
             | Command::DragTo { .. }
+            | Command::InsertMermaid
+            | Command::SpliceSource { .. }
+            | Command::Detach
     )
 }
 
@@ -358,6 +414,10 @@ impl Editor {
             hover_state: Hover::default(),
             marquee: None,
             read_only: false,
+            blocks: Blocks::default(),
+            source_panel: None,
+            typing_group: false,
+            undone: false,
         }
     }
 
@@ -516,9 +576,186 @@ impl Editor {
         let page = loaded.replica.document().pages.get(self.page)?;
         let slot = loaded.views.get_mut(self.page)?;
         if slot.is_none() {
-            *slot = Some(Rc::new(PageView::build(page, &self.fonts)));
+            let key = loaded.keys.get(self.page)?;
+            self.blocks.track(key, page);
+            let stand_ins = self.blocks.stand_ins(key);
+            *slot = Some(Rc::new(PageView::build_with(page, &self.fonts, stand_ins)));
         }
         slot.clone()
+    }
+
+    // ---- live Mermaid blocks (crate::mermaid) --------------------------------
+
+    /// The source panel, when it is open.
+    pub fn source_panel(&self) -> Option<SourceView<'_>> {
+        let id = self.source_panel.as_deref()?;
+        let element = self.page()?.get(id)?;
+        let key = self.loaded.as_ref()?.keys.get(self.page)?;
+        Some(SourceView {
+            id,
+            source: &element.label,
+            error: self.blocks.error(key, id),
+            kind: mermaid::kind_name(&element.label),
+        })
+    }
+
+    /// True once after an undo or redo: the source panel then puts the caret at
+    /// the end of what the step changed, as a text editor does, instead of moving
+    /// it as for someone else's change.
+    pub fn take_undone(&mut self) -> bool {
+        std::mem::take(&mut self.undone)
+    }
+
+    /// The blocks of the current page that show their last good diagram because
+    /// their source is refused.
+    pub fn stale_blocks(&self) -> Vec<String> {
+        self.loaded
+            .as_ref()
+            .and_then(|l| l.keys.get(self.page))
+            .map(|key| self.blocks.stand_ins(key).into_keys().collect())
+            .unwrap_or_default()
+    }
+
+    /// The selected elements that are live blocks.
+    pub fn selected_blocks(&self) -> Vec<&Element> {
+        self.selected_elements()
+            .into_iter()
+            .filter(|e| mermaid::is_block(e))
+            .collect()
+    }
+
+    /// Why the source of a block of the current page is refused.
+    pub fn block_error(&self, id: &str) -> Option<&str> {
+        let key = self.loaded.as_ref()?.keys.get(self.page)?;
+        self.blocks.error(key, id)
+    }
+
+    /// Closes the source panel when its block is no longer there or selected.
+    fn sync_source_panel(&mut self) {
+        let Some(id) = self.source_panel.as_deref() else {
+            return;
+        };
+        let there = self.is_selected(id)
+            && self
+                .page()
+                .and_then(|p| p.get(id))
+                .is_some_and(mermaid::is_block);
+        if !there {
+            self.source_panel = None;
+        }
+    }
+
+    fn insert_mermaid(&mut self) {
+        self.cancel_gesture();
+        let centre = self.visible_area().center();
+        let (Some(page), Some(key)) = (self.page(), self.page_key()) else {
+            return;
+        };
+        let id = edit::fresh_id(page, &HashSet::new());
+        let Some(op) = mermaid::insert_op(page, &key, &id, centre) else {
+            return;
+        };
+        if self.run(vec![op]) {
+            self.note_edit();
+            self.selection = vec![id.clone()];
+            self.source_panel = Some(id);
+        }
+    }
+
+    fn open_source_at(&mut self, point: Point) {
+        let tolerance = self.hit_tolerance();
+        let Some(id) = self.pick(point, tolerance) else {
+            return;
+        };
+        if self
+            .page()
+            .and_then(|p| p.get(&id))
+            .is_some_and(mermaid::is_block)
+        {
+            self.cancel_gesture();
+            self.selection = vec![id.clone()];
+            self.source_panel = Some(id);
+        }
+    }
+
+    /// True when "Detach to shapes" applies: a live block is selected, the source
+    /// of no selected block is refused, and the document can be edited.
+    pub fn can_detach(&self) -> bool {
+        let blocks = self.selected_blocks();
+        !self.read_only
+            && !blocks.is_empty()
+            && blocks.iter().all(|b| self.block_error(&b.id).is_none())
+    }
+
+    fn detach(&mut self) {
+        if !self.can_detach() {
+            return;
+        }
+        let Some(key) = self.page_key() else { return };
+        let ops: Vec<Op> = self
+            .selected_blocks()
+            .iter()
+            .map(|b| Op::Detach {
+                page: key.clone(),
+                id: b.id.clone(),
+            })
+            .collect();
+        self.cancel_gesture();
+        if self.run(ops) {
+            self.note_edit();
+        }
+    }
+
+    fn open_source(&mut self) {
+        if let [block] = self.selected_blocks().as_slice() {
+            self.source_panel = Some(block.id.clone());
+        }
+    }
+
+    /// One edit of the open source, with the size rule: when the natural size of
+    /// the diagram changes, the block is resized to it at the scale it had, in the
+    /// same undo step.
+    fn splice_source(&mut self, splice: Splice, now_ms: f64) {
+        self.cancel_gesture();
+        let Some(id) = self.source_panel.clone() else {
+            return;
+        };
+        let (Some(page), Some(key)) = (self.page(), self.page_key()) else {
+            return;
+        };
+        let Some(element) = page.get(&id) else { return };
+        let Some(source) = mermaid::spliced(&element.label, &splice) else {
+            return;
+        };
+        let rect = element
+            .geometry
+            .as_ref()
+            .map(diagrove_model::Geometry::rect);
+        let before = self.blocks.natural(&key, &id);
+        let mut ops = vec![Op::SpliceLabel {
+            page: key.clone(),
+            id: id.clone(),
+            at: splice.at,
+            delete: splice.delete,
+            insert: splice.insert,
+        }];
+        if let (Some(rect), Ok(natural)) = (rect, diagrove_mermaid::live::check(&source)) {
+            if let Some(to) = mermaid::resized(rect, before, natural) {
+                ops.push(Op::Resize { page: key, id, to });
+            }
+        }
+        let continuing = self.typing_group && self.nudge_until.is_some_and(|until| now_ms <= until);
+        if !continuing {
+            self.close_nudge();
+            if let Some(loaded) = self.loaded.as_mut() {
+                loaded.replica.begin_group();
+            }
+        }
+        self.typing_group = true;
+        self.nudge_until = Some(now_ms + TYPING_GROUP_MS);
+        if self.run_grouped(ops) && !continuing {
+            self.note_edit();
+        }
     }
 
     pub fn import_warnings(&self) -> Vec<String> {
@@ -570,6 +807,11 @@ impl Editor {
     // ---- the seam ----------------------------------------------------------
 
     pub fn apply(&mut self, command: Command) {
+        self.apply_command(command);
+        self.sync_source_panel();
+    }
+
+    fn apply_command(&mut self, command: Command) {
         if matches!(
             command,
             Command::PanBy { .. }
@@ -754,6 +996,26 @@ impl Editor {
                     loaded.name = name;
                 }
             }
+            Command::InsertMermaid => self.insert_mermaid(),
+            Command::DoubleClickAt { point } => self.open_source_at(point),
+            Command::ContextAt { point } => {
+                self.cancel_gesture();
+                let tolerance = self.hit_tolerance();
+                match self.pick(point, tolerance) {
+                    Some(id) if self.is_selected(&id) => {}
+                    Some(id) => self.selection = vec![id],
+                    None => self.selection.clear(),
+                }
+            }
+            Command::Detach => self.detach(),
+            Command::OpenSource => self.open_source(),
+            Command::CloseSource => self.source_panel = None,
+            Command::SpliceSource {
+                at,
+                delete,
+                insert,
+                now_ms,
+            } => self.splice_source(Splice { at, delete, insert }, now_ms),
         }
     }
 
@@ -785,6 +1047,7 @@ impl Editor {
     // ---- editing -----------------------------------------------------------
 
     fn close_nudge(&mut self) {
+        self.typing_group = false;
         if self.nudge_until.take().is_some() {
             if let Some(loaded) = self.loaded.as_mut() {
                 loaded.replica.end_group();
@@ -873,7 +1136,8 @@ impl Editor {
         if ops.is_empty() {
             return;
         }
-        let continuing = self.nudge_until.is_some_and(|until| now_ms <= until);
+        let continuing =
+            !self.typing_group && self.nudge_until.is_some_and(|until| now_ms <= until);
         if !continuing {
             self.close_nudge();
             if let Some(loaded) = self.loaded.as_mut() {
@@ -906,6 +1170,7 @@ impl Editor {
         } else {
             loaded.replica.redo()
         };
+        self.undone = true;
         match result {
             Ok(changes) => {
                 self.position += if undo { -1 } else { 1 };
@@ -997,9 +1262,12 @@ impl Editor {
         let page = loaded.replica.document().pages.get(self.page);
         let slot = loaded.views.get_mut(self.page);
         if let (Some(page), Some(slot)) = (page, slot) {
+            self.blocks.track(&current, page);
             match slot.as_mut().map(Rc::get_mut) {
                 Some(Some(view)) => {
-                    let dirty = view.refresh(page, &self.fonts, &changed, structural);
+                    let stand_ins = self.blocks.stand_ins(&current);
+                    let dirty =
+                        view.refresh_with(page, &self.fonts, &changed, structural, stand_ins);
                     self.dirty_rects.extend(dirty);
                 }
                 Some(None) => {
@@ -1525,6 +1793,7 @@ impl Editor {
             self.rebuild_views();
         }
         self.keep_selection_that_exists();
+        self.sync_source_panel();
         Ok(())
     }
 
@@ -1637,6 +1906,8 @@ impl Editor {
                 self.position = 0;
                 self.saved = Some(0);
                 self.read_only = false;
+                self.blocks.clear();
+                self.source_panel = None;
                 self.after_scene_change();
             }
             Err(e) => self.error = Some(format!("{name}: {e}")),

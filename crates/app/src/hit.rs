@@ -23,6 +23,8 @@
 //! - A swimlane without a body fill is hit on its title and its border only.
 //! - Hidden cells and layers paint nothing and are never hit; cells of a locked
 //!   layer cannot be selected and are skipped.
+//! - A live Mermaid block (docs/specs/06-mermaid.md) is one shape: it is hit
+//!   anywhere in its box, and the shapes it generates are not hit themselves.
 //!
 //! A click does not always select the cell it hit: a child of a group selects the
 //! group first ([`selection_target`]).
@@ -76,7 +78,9 @@ pub struct HitIndex {
 }
 
 impl HitIndex {
-    pub fn build(page: &Page, scene: &Scene) -> Self {
+    /// `owner` names, for every element of the scene that the page does not have
+    /// (a generated shape of a live block), the block it belongs to.
+    pub fn build(page: &Page, scene: &Scene, owner: &HashMap<String, String>) -> Self {
         let mut index = HitIndex {
             ids: Vec::new(),
             targets: Vec::new(),
@@ -114,14 +118,26 @@ impl HitIndex {
         }
 
         let mut painted: HashMap<&str, Rect> = HashMap::new();
+        let mut blocks: Vec<&str> = Vec::new();
         let mut i = 0;
         while i < scene.items.len() {
             let item = &scene.items[i];
             let id = item.element.as_str();
+            let id = owner.get(id).map_or(id, String::as_str);
             let Some(element) = page.get(id) else {
                 i += 1;
                 continue;
             };
+            if crate::mermaid::is_block(element) {
+                // One target for the whole block, where the first thing it
+                // paints is in the order.
+                if !blocks.contains(&id) {
+                    blocks.push(id);
+                    index.push_block(page, element, &mut slots);
+                }
+                i += 1;
+                continue;
+            }
             let slot = *slots.entry(id).or_insert_with(|| {
                 index.ids.push(id.to_owned());
                 index.ids.len() - 1
@@ -214,7 +230,48 @@ impl HitIndex {
                 outline.bounds = rect;
             }
         }
+        // A block that paints nothing is still there to be picked up.
+        for element in page.elements() {
+            if crate::mermaid::is_block(element) && !blocks.contains(&element.id.as_str()) {
+                index.push_block(page, element, &mut slots);
+            }
+        }
         index
+    }
+
+    /// The target of a live block: its box, turned as the block is.
+    fn push_block<'a>(
+        &mut self,
+        page: &Page,
+        element: &'a Element,
+        slots: &mut HashMap<&'a str, usize>,
+    ) {
+        if in_locked_layer(page, element) {
+            return;
+        }
+        let Some((rect, degrees)) = self.outlines.get(&element.id).and_then(|o| o.frame) else {
+            return;
+        };
+        let slot = *slots.entry(element.id.as_str()).or_insert_with(|| {
+            self.ids.push(element.id.clone());
+            self.ids.len() - 1
+        });
+        let centre = rect.center();
+        let corners = [
+            Point::new(rect.x, rect.y),
+            Point::new(rect.right(), rect.y),
+            Point::new(rect.right(), rect.bottom()),
+            Point::new(rect.x, rect.bottom()),
+        ]
+        .map(|p| p.rotate_around(degrees, centre));
+        self.targets.push(Target {
+            element: slot,
+            bounds: rect.rotated_bounds(degrees),
+            shape: Shape::Area {
+                polys: vec![corners.to_vec()],
+                half_width: 0.0,
+            },
+        });
     }
 
     /// The topmost element at `point`. `tolerance` widens strokes of edges and of
@@ -547,7 +604,11 @@ mod tests {
     }
 
     fn index(page: &Page) -> HitIndex {
-        HitIndex::build(page, &diagrove_scene::build(page, &Fonts::bundled()))
+        HitIndex::build(
+            page,
+            &diagrove_scene::build(page, &Fonts::bundled()),
+            &crate::mermaid::owners(page),
+        )
     }
 
     fn vertex(id: &str, parent: &str, style: &str, x: i32, y: i32, w: i32, h: i32) -> String {

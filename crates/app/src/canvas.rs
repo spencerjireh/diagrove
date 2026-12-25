@@ -55,6 +55,8 @@ pub struct Canvas {
     pub stats: CanvasStats,
     /// Where the canvas was drawn this frame, for what is painted over it.
     pub rect: Option<egui::Rect>,
+    /// The canvas's response this frame, for its context menu.
+    pub response: Option<egui::Response>,
 }
 
 /// The drag preview as a texture.
@@ -84,6 +86,7 @@ impl Canvas {
         let rect = ui.available_rect_before_wrap();
         self.rect = Some(rect);
         let response = ui.allocate_rect(rect, Sense::click_and_drag());
+        self.response = Some(response.clone());
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 0.0, palette.canvas);
         editor.set_canvas_size(f64::from(rect.width()), f64::from(rect.height()));
@@ -243,6 +246,15 @@ impl Canvas {
                         let single = selection.len() == 1;
                         paint_handles(&painter, outline, &to_screen, palette, single, zoom);
                     }
+                }
+            }
+        }
+        if !dragging {
+            for id in editor.stale_blocks() {
+                if let Some((frame, degrees)) = view.hit.outline(&id).and_then(|o| o.frame) {
+                    let corner =
+                        Point::new(frame.right(), frame.y).rotate_around(degrees, frame.center());
+                    paint_error_badge(&painter, to_screen(corner), palette);
                 }
             }
         }
@@ -427,6 +439,24 @@ impl Canvas {
             }
         }
         let _ = (tolerance, mode, shift);
+        // A double click opens the source of a live block; the secondary button
+        // selects what it is on before its menu opens.
+        if !panning && !space {
+            if let Some(pos) = response.interact_pointer_pos() {
+                // A double click that follows another click closely counts as
+                // a triple click; it opens the source all the same.
+                if response.double_clicked() || response.triple_clicked() {
+                    editor.apply(Command::DoubleClickAt {
+                        point: page_at(pos),
+                    });
+                }
+                if response.secondary_clicked() {
+                    editor.apply(Command::ContextAt {
+                        point: page_at(pos),
+                    });
+                }
+            }
+        }
 
         if space || panning {
             ui.ctx().set_cursor_icon(if panning {
@@ -546,6 +576,26 @@ fn device_view(
             zoom: viewport.zoom,
         },
     )
+}
+
+/// The mark on a live block that shows its last good diagram because its source
+/// is refused: a filled disc with an exclamation mark at the block's corner.
+fn paint_error_badge(painter: &egui::Painter, corner: Pos2, palette: &Palette) {
+    const RADIUS: f32 = 9.0;
+    let centre = corner + Vec2::new(-RADIUS, RADIUS);
+    painter.circle(
+        centre,
+        RADIUS,
+        palette.warn,
+        Stroke::new(1.5, palette.panel),
+    );
+    painter.text(
+        centre,
+        egui::Align2::CENTER_CENTER,
+        crate::text::MERMAID_ERROR_BADGE,
+        crate::theme::bold(13.0),
+        palette.panel,
+    );
 }
 
 fn empty_hint(painter: &egui::Painter, rect: Rect, palette: &Palette) {
