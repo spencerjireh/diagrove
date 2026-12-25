@@ -215,6 +215,28 @@ impl Ctx<'_> {
         })
     }
 
+    /// `export` in a robustness case: a picture, or a clean refusal of one over the
+    /// export's size limit (a message that names the limit and a status that is not
+    /// 0). A signal, a panic or no answer in time fails.
+    fn export_or_refusal(&self, input: &Path, tag: &str) -> Verdict {
+        let out = self.path(&format!("{tag}.png"));
+        let _ = std::fs::remove_file(&out);
+        let ran = self.driver.export(input, &out, EXPAND_LIMIT)?;
+        let said = ran.stderr_text();
+        let clean = !ran.timed_out
+            && ran.status.is_some_and(|s| s != 0 && s != 101)
+            && said.contains("limit")
+            && !said.contains("panicked");
+        if clean {
+            return Ok(());
+        }
+        succeeded("export", &ran)?;
+        if !out.exists() {
+            return Err("export wrote no file".to_owned());
+        }
+        Ok(())
+    }
+
     fn block(&self, source: &Path, tag: &str) -> Result<Written, String> {
         let out = self.path(&format!("{tag}.block.drawio"));
         let _ = std::fs::remove_file(&out);
@@ -524,7 +546,10 @@ pub fn compare(nat: &Natural, out: &File, block_id: &str) -> Fit {
                 format!("the properties of {} are not the natural ones", g.id),
             );
         }
-        let (natural_size, given_size) = (cells::font_size(&n.style), cells::font_size(&g.style));
+        let (natural_size, given_size) = (
+            cells::font_size(&n.style, n.kind),
+            cells::font_size(&g.style, g.kind),
+        );
         if !close(given_size, natural_size * s) {
             keep(
                 &mut font,
@@ -2192,7 +2217,7 @@ fn hostile_sources(r: robust::Robust) -> Unit {
         let input = ctx.put_file("page.drawio", &page)?;
         let out = ctx.convert_within(&input, "out", EXPAND_LIMIT)?;
         expanded_somehow(&out.file, &sources)?;
-        ctx.export(&input, "picture").map(|_| ())
+        ctx.export_or_refusal(&input, "picture")
     })
 }
 
