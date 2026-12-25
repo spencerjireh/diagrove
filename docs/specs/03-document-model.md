@@ -52,8 +52,10 @@ Element
 
 Layers are the `Structural` children of a page's root element; groups and containers are
 shapes that have children. There is no separate layer or group record, exactly as in a
-`.drawio` file, so nothing is lost or invented in either direction. Live blocks (M5) and
-sketch shapes (M6) will be further element kinds; the schema version (DM4) is the way in.
+`.drawio` file, so nothing is lost or invented in either direction. A live block (M5) is a shape with the
+property `mermaid` = `block` whose label is its source; its generated shapes are derived
+and not stored (06). Sketch shapes (M6) will be a further element kind; the schema
+version (DM4) is the way in.
 
 ## Style
 

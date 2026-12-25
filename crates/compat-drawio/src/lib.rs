@@ -192,8 +192,13 @@ fn import_file(text: &str) -> Result<Import, ImportError> {
         }
         other => return Err(ImportError::UnexpectedRoot(other.to_owned())),
     }
+    let mut document = doc.into_model();
+    // Live blocks are read back from their file form (06, "File form").
+    for page in &mut document.pages {
+        diagrove_mermaid::live::from_file(page);
+    }
     Ok(Import {
-        document: doc.into_model(),
+        document,
         warnings,
         source: Source::Drawio,
     })

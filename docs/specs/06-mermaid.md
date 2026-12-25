@@ -1,6 +1,6 @@
 # 06 Mermaid
 
-Status: contract for M5, first round (2026-12-24)
+Status: contract for M5, first round (2026-12-24) and second round, live blocks (2026-12-25)
 
 Covers D9, D10, A1, A9.
 
@@ -250,17 +250,156 @@ the questions.
   after.
 - **Labels** are written as plain text, or as HTML that reads as that text.
 
+## Contract (M5, second round): live blocks
+
+The builders (core, editor) and the independent judge (12-evals, M4) work from this
+section. It covers M5-5 to M5-7: the live block, its source editor, detach, and its
+`.drawio` form.
+
+Decisions taken here: a live block is one shape in the document, and its generated
+shapes are derived whenever the page is drawn or written to a file, never stored in
+the document (so the document, the sync protocol and the agent API see one element,
+and two people editing one source cannot leave shapes that disagree with it); the
+source is the block's label, which is already collaborative text; a `.drawio` file
+holds the block with its generated shapes, so draw.io opens it as a group of shapes,
+and reading the file gives the block back; a block is drawn scaled to fit its box.
+
+### The block
+
+- A live block is a shape whose property `mermaid` is `block`. Its label is the
+  Mermaid source, always plain text whatever its style says. It is created, moved,
+  resized, restyled, connected to and deleted with the ordinary operations, and its
+  source is edited with `SetLabel` and `SpliceLabel`. No operation checks the source.
+- A block has no generated elements in the document. Elements a writer puts under it
+  are ordinary children and are drawn above its diagram.
+- The block's own shape is drawn from its style as any shape is, without a label. The
+  editor creates blocks with the style `fillColor=none;strokeColor=none;`.
+- Edges connect to the block as to any shape.
+
+### Expansion
+
+`diagrove_mermaid::live::expand(page)` gives the page with each block's generated
+elements under it. It depends only on the page and the bundled fonts.
+
+- **Natural diagram**: `diagrove_mermaid::render(source)` as in the first round. Its
+  natural box is the union of the `bounds` (09) of its generated elements.
+- **Fit**: with the block's box `w` by `h` and the natural box `nw` by `nh`, the scale
+  is `s = min(w / nw, h / nh)`, or 1 when any of the four is not positive. Each
+  generated element's geometry (box, waypoints, free ends, label offsets) is its
+  natural geometry scaled by `s` and placed so that the scaled natural box is centred
+  in the block's box; every generated element's `fontSize` is its natural font size
+  times `s`. Nothing else is scaled.
+- **Tree**: the generated elements that are at the top of the natural diagram are
+  children of the block; the others keep their natural parents (a subgraph's nodes
+  under its container). Geometry is relative to the parent as in any `.drawio` file.
+  Generated children come before the block's ordinary children, in the natural
+  diagram's order.
+- **Roles**: each generated element carries the property `mermaid` with its role, as
+  in "Roles".
+- **IDs**: unique in the page and the same for the same page; otherwise not fixed.
+- **Refused source**: a source that `render` refuses, or that is longer than 100,000
+  bytes (refused with the kind `unsupported` and the message `source too long`), gives
+  one generated element of role `error`: a shape filling the block's box whose label
+  is plain text and begins `line <n>: <message>` followed by a line break and the
+  source's first 2,000 characters (for a source that is too long, line 1).
+- A block that is not visible, or inside a collapsed container, expands as any other.
+- Expansion never fails and never panics; a page with 100 blocks of 100,000 bytes each
+  expands within 30 s, and a page without blocks costs a scan of its elements.
+
+`diagrove_scene::build` draws `expand(page)`, so every picture of a page (editor,
+viewer, image export, the agent API's image routes) shows the diagram.
+
+### File form
+
+`diagrove_compat_drawio::export` writes every block in its file form, and `import`
+reads the file form back:
+
+- The file form is the expansion, with the source moved out of the label: the block's
+  label is empty and it carries the attribute `mermaid-source` with the source,
+  immediately after its `mermaid` attribute.
+- Reading: an element whose `mermaid` is `block` and that has a `mermaid-source`
+  attribute becomes the block: its label is that attribute's value, the attribute is
+  removed, and every descendant that carries a `mermaid` property is dropped with
+  everything below it. An edge outside the block whose end was a dropped element is
+  connected to the block instead. A block without `mermaid-source` is already a block
+  and is read as it is.
+- So `import(export(d))` is `d`, and `export(import(f))` is `f` for a file Diagrove
+  wrote. Changes made to the generated shapes in another editor are not kept; the
+  amendment to the round-trip rule of 04 is that the generated elements of a live
+  block are outside it.
+- The first round's `diagrove mermaid <file> -o` is unchanged: its page holds the
+  generated elements without a block. `diagrove mermaid <file> --block -o <out.drawio>`
+  writes instead a page with a root, one layer and one live block at 0,0 with its
+  natural size, the editor's style and the ID `block`.
+
+### Detach
+
+The operation `{"Detach":{"page":…,"id":…}}` turns a block into ordinary elements: the
+block stays, with the same ID, geometry, style and edges, its label empty and its
+`mermaid` property removed, and its expansion's generated elements become real
+children of it, with the IDs, geometry, styles, labels and roles the expansion gives.
+It is one operation in `diagrove apply`, the agent API's batch and the editor, and is
+refused (`Invalid`) when the element is not a live block or its source is refused.
+After a detach, exporting the page gives the same pictures as before it, and the file
+differs from the block's file form only in the block's two attributes.
+
+### Editor
+
+- **Insert**: "Mermaid diagram" in the Insert menu and the shape panel adds a block
+  with the source `flowchart TD\n    A[Start] --> B[End]` at its natural size in the
+  middle of the view, selects it and opens the source panel.
+- **Canvas**: a block is one element: it is selected, moved, resized (keeping its
+  aspect unless Shift is held), connected, copied, pasted, duplicated, grouped,
+  ordered and deleted as a shape. Its generated shapes cannot be selected, and
+  double-click opens the source panel instead of a label editor.
+- **Source panel**: a panel beside the canvas with a plain multi-line editor
+  (monospace, Tab inserts four spaces), the block's diagram type, and the message of
+  the first error. Each keystroke is one `SpliceLabel`, so two people typing in one
+  source merge as in a label; a remote change moves the caret as in a label editor.
+  Typing in the panel undoes as label typing does. The panel closes on Escape, on its
+  close button, and when the block is deselected or deleted.
+- **Last good diagram**: while a block's source is refused, each editor draws the
+  diagram of the last source it saw that was not refused, in the block's box, and
+  marks the block with an error badge; with no such source (a document opened with a
+  refused source) it draws the expansion's error element. What a file or another
+  client gets is always the expansion of the current source.
+- **Size**: when the person's own edit changes the natural size, the editor resizes
+  the block to the new natural size times the scale it had, keeping its top-left
+  corner, in the same undo step as the keystroke. Remote edits resize nothing.
+- **Detach**: "Detach to shapes" in the block's context menu and the Arrange menu
+  applies `Detach` to each selected block and keeps the former blocks selected; one
+  undo restores the blocks. It is disabled while a selected
+  block's source is refused.
+- **Source file**: "Save source" in the source panel downloads the source, exactly, as
+  `<page name>.mmd`.
+- **Read-only** documents (a viewer, a view link, an old version): the panel opens
+  with the editor disabled and no detach.
+- `window.diagrove.state()` gains `mermaid`: `{block, open, error}` with the ID of the
+  block whose panel is open (or `null`), whether the panel is open, and the error
+  message shown (or `null`), so the browser tests can read it.
+
+### What other parts see
+
+- The replica, the sync protocol and saved versions hold blocks as one element each;
+  a saved version's file holds the file form.
+- The agent API lists a block as a shape with `mermaid` in its properties and the
+  source as its label; an agent makes one with `CreateElement` and edits it with
+  `SetLabel` or `SpliceLabel`. The image routes show the diagram.
+- The viewer draws blocks through the scene.
+
 ## Live blocks
 
-- A live block stores source text and options. Its shapes are derived and read-only on
-  the canvas.
+- A live block stores source text. Its shapes are derived, never stored in the
+  document, and cannot be selected on the canvas.
 - Editing: double-click opens a source editor beside the canvas; the block re-renders on
   each valid parse. On a parse error the last good render stays, with the error shown.
-- Source text is collaborative (CRDT text).
-- The block as a whole can be moved, scaled, connected to with edges, and styled with a
-  theme.
-- **Detach**: replaces the block with its generated shapes as ordinary editable elements.
-  One-way; undo restores the block.
+- Source text is collaborative (it is the block's label).
+- The block as a whole can be moved, scaled and connected to with edges. Themes are
+  open (MM3).
+- **Detach**: replaces the block's diagram with its generated shapes as ordinary
+  editable elements. One-way; undo restores the block.
+
+The contract is "Contract (M5, second round): live blocks" above.
 
 ## Fidelity target
 
@@ -283,3 +422,5 @@ visual review, not image diff.
 - MM4 (first answer): the reference is upstream 13.0.0, used by the evals only. How a
   move to a later version is checked is open.
 - MM5: Markdown strings, the `@{ shape }` form and icons.
+- MM6: a theme for a live block, and scaling of stroke widths and spacing with the
+  block (only geometry and font sizes scale now).

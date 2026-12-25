@@ -34,7 +34,8 @@ browser (WASM)                              server (native)
 | `export` | SVG and PNG export of a document with draw.io's export options (scale, border, background, shadow, grid, selection, all pages) and editable images that carry a copy of the diagram; see 05-rendering-and-text, "Image export" | wasm, native |
 | `library` | Catalogue of built-in shapes for the shape panel: entries, search, entry to new element. Data only | wasm, native |
 | `compat-excalidraw` | Excalidraw import and export | wasm, native |
-| `mermaid` | Mermaid parsers, layout, output as model fragments | wasm, native |
+| `mermaid` | Mermaid parsers, layout, output as model fragments; expansion of live blocks, used by `scene` and `compat-drawio` | wasm, native |
+| `graphlayout` | Layered layout of graphs with nested clusters, on boxes alone (no document types), used by `mermaid` | wasm, native |
 | `sync` | Sync protocol, shared by client and server | wasm, native |
 | `app` | Editor shell: panels, canvas, selection, hit-testing, the `Editor` command seam, WASM entry point and browser glue (the `ui` and `app-web` of the first plan, as one crate for now) | wasm; native for tests |
 | `store` | Persistence in Postgres through `sqlx`: users, identities, sessions, documents and versions, grants, links, tokens, audit; migrations (D25, 08 "Storage") | native |

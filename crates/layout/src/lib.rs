@@ -20,7 +20,6 @@
 //!   later rank than its source;
 //! - the top-left corner of the set's box does not move, and nothing is resized.
 
-pub mod compound;
 mod grid;
 mod layered;
 mod tree;

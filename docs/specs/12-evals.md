@@ -1683,6 +1683,12 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 | M2 | Layout reads as the same diagram | Structural comparison of rendered output | Upstream Mermaid's SVG for the same source. Not pixel parity: rank order, containment, edge endpoints and label placement relative to nodes | Diagrams matching on each relation | Threshold to be set after baseline |
 | M3 | Bad source fails cleanly | Fuzzing of the parsers | None. Invariants: no panic; an error names a line; a live block with bad source keeps its last good geometry | Crashes | Zero open |
 
+| M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; being built |
+
+M4 is judged by `mermaidjudge` too, from 06 "Contract (M5, second round)" alone and
+through the command line only. The editor's part of that contract (source panel,
+last good diagram, sizes) is checked by the editor's own browser tests and by review.
+
 M1 to M3 are judged by `mermaidjudge`, written from 06 "Contract (M5, first round)"
 alone by a session that does not read the parsers or the layout (D18). It drives
 `diagrove mermaid` only. Its sources are written for this project (`corpus/judge/mermaid`,

@@ -1071,6 +1071,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "diagrove-geom",
+ "diagrove-mermaid",
  "diagrove-model",
  "diagrove-style",
  "flate2",
@@ -1121,6 +1122,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagrove-graphlayout"
+version = "0.1.0"
+dependencies = [
+ "diagrove-geom",
+ "proptest",
+]
+
+[[package]]
 name = "diagrove-image"
 version = "0.1.0"
 dependencies = [
@@ -1166,7 +1175,7 @@ version = "0.1.0"
 dependencies = [
  "diagrove-compat-drawio",
  "diagrove-geom",
- "diagrove-layout",
+ "diagrove-graphlayout",
  "diagrove-model",
  "diagrove-style",
  "diagrove-text",
@@ -1274,6 +1283,7 @@ version = "0.1.0"
 dependencies = [
  "diagrove-geom",
  "diagrove-image",
+ "diagrove-mermaid",
  "diagrove-model",
  "diagrove-routing",
  "diagrove-shapes",

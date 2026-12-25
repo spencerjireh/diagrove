@@ -11,7 +11,7 @@ workspace = true
 
 [dependencies]
 diagrove-geom.workspace = true
-diagrove-layout.workspace = true
+diagrove-graphlayout.workspace = true
 diagrove-model.workspace = true
 diagrove-style.workspace = true
 diagrove-text.workspace = true

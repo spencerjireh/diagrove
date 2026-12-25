@@ -37,8 +37,10 @@ flowcharts and sequence diagrams from source to native shapes, by `diagrove merm
 and the crate `mermaid`. Both diagram types, the compound layered layout and the
 independent judge are built and merged; the judge passes 3312 of 3312 cases
 (2026-12-24), 290 of them structures compared with upstream Mermaid 13.0.0. Not
-released to production. Next round: live blocks in the editor (M5-5 to M5-7), then
-class, state and ER diagrams (M5-8).
+released to production. Live blocks (M5-5 to M5-7) are being built from the contract of
+2026-12-25 (06, second round): a block is one shape whose label is its source, its
+shapes are derived when drawn and when written to a file, and `Detach` makes them real.
+Then class, state and ER diagrams (M5-8).
 
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
 and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
@@ -255,12 +257,13 @@ collaboratively, and detach to shapes.
 - [x] M5-2 Layered graph layout with compound graphs
 - [x] M5-3 Flowchart parser and layout
 - [x] M5-4 Sequence diagram parser and layout (2026-12-24: `crates/mermaid/src/sequence`, first round of the contract)
-- [ ] M5-5 Live block element, source editor panel, error display
-- [ ] M5-6 Detach to shapes
-- [ ] M5-7 `.drawio` export of live blocks with restorable source
+- [~] M5-5 Live block element, source editor panel, error display (contract 2026-12-25; skeleton `diagrove_mermaid::live`, hooks in `scene` and `compat-drawio`)
+- [~] M5-6 Detach to shapes (the `Detach` operation)
+- [~] M5-7 `.drawio` export of live blocks with restorable source (06, "File form")
 - [ ] M5-8 Class, state, ER
 - [ ] M5-9 Structure-only Mermaid export from native shapes
 - [x] M5-10 Independent judge `mermaidjudge` (12-evals M1 to M3)
+- [ ] M5-11 Judge for live blocks (12-evals M4), in `mermaidjudge`
 
 ## M6 Excalidraw
 
@@ -398,6 +401,7 @@ IDs refer to the "Open questions" sections of the specs.
 | 2026-12-24 | M1-9 paint (part of EV-17): gradient fills (linear in four directions, radial), cell shadows with draw.io's offset, blur, colour and bounding box, rounded polygon corners, glass, `linecap` / `linejoin` / `miterlimit`, stroke width and dash scaling rules, CSS colour forms, in the PNG and SVG backends. New modules `scene/paint.rs`, `render/raster.rs`, `render/svg_paint.rs`, `shapes/rounding.rs`, `style/css.rs`; `Item` and `Stroke` gained fields and `Default`. Ellipses and rounded corners are cut as the reference rasteriser cuts them. On main at 7387c04: unit 260 / 271 (was 243 / 252), feature 7 / 8 (was 5), judge shapes 23 / 61 (was 19), judge paint 8 / 43 (was 3). An exact-coverage rasteriser was tried and dropped: it scored worse than supersampling. |
 | 2026-12-24 | Viewer edges (M1-18, M1-20, M1-21, M1-33): the full arrowhead set, curved and bezier edges, line jumps, the edge shapes other than the connector, edge label position along and across the route, label cells attached to edges, plain-text edge labels placed as draw.io's SVG text, edges that end on edges. 104 unit corpus files added. |
 | 2026-12-24 | v0.4.0 released to production: live co-editing, presence, version history and images under sync (migrations 0004 to 0006). M3-25 decided and built (a peer's retirement is committed before its `reject` is sent). M3-26 fixed (a renamed bare `<mxGraphModel>` file is written as an `mxfile`). The first production build failed when two image stages unpacked one crate into the shared cargo cache at once; a redeploy of the same commit went through, and the cache mounts are now locked. Owner's decision: backups (M3-14, R11) wait until the core product is done. |
+| 2026-12-25 | Live-block contract (06, second round): one shape per block, source in the label, shapes derived in `scene` and in the `.drawio` writer, scale to fit, `Detach` operation. `compound` layout moved to the new crate `graphlayout` so `scene` can use `mermaid` without a cycle. Fixed a style bug CI found (removing the last key of `a=1;` left a state that a file does not read back). |
 | 2026-12-21 | EV-19 row C13 (12-evals): 08 "Images (M3-10)" judged by `diagrove-syncjudge`, 15 cases on image sets, thinning, deletion, access, uploads and quota; ten more seeded faults; four cases not judged where 08 is silent |
 | 2026-12-21 | EV-19 protocol judge built (`crates/syncjudge`, 12-evals C1 to C11): black-box over HTTP and the WebSocket, randomised runs through a fault proxy per client with kills and restarts, scripted merge pairs, the handshake, V1 to V7, roles, presence, limits, saves and history; a reference stub with 46 seeded faults; four cases not judged where 08 is silent; not yet run against the server |
 | 2026-12-21 | EV-31 editor judge built (`crates/editorjudge`, 12-evals C12): a scripted sync server written from 08 (Rust on `std::net`, real Loro updates through `diagrove-replica`, control routes for the script) and 19 browser cases (20 with `--long`) that run against any built editor directory; a reference client passes all of them and each of its 22 seeded faults fails at least one. Cases 08 and 10-ui do not decide (others' cursors and follow mode, the history panel, Ctrl+S feedback, notice wording) are listed as not judged. Not yet run against the editor's sync client (M3-24). |

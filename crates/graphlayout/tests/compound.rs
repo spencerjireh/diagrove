@@ -1,8 +1,8 @@
 //! What `compound::layout` guarantees, on generated graphs.
 
 use diagrove_geom::Rect;
-use diagrove_layout::compound::{layout, Cluster, Edge, End, Graph, Node, Options, Placement};
-use diagrove_layout::Direction;
+use diagrove_graphlayout::compound::{layout, Cluster, Edge, End, Graph, Node, Options, Placement};
+use diagrove_graphlayout::Direction;
 use proptest::prelude::*;
 
 const EPS: f64 = 1e-6;

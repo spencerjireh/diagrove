@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use diagrove_geom::{Point, Rect};
-use diagrove_layout::compound::{self, Cluster, End, Graph, Options, Placement};
+use diagrove_graphlayout::compound::{self, Cluster, End, Graph, Options, Placement};
 use diagrove_model::{Element, ElementKind, Geometry, Page};
 use diagrove_style::Style;
 use diagrove_text::{Fonts, TextStyle};
@@ -167,12 +167,12 @@ fn element(id: String, parent: &str, kind: ElementKind, role: String) -> Element
     }
 }
 
-fn direction(d: Direction) -> diagrove_layout::Direction {
+fn direction(d: Direction) -> diagrove_graphlayout::Direction {
     match d {
-        Direction::TB => diagrove_layout::Direction::Down,
-        Direction::BT => diagrove_layout::Direction::Up,
-        Direction::LR => diagrove_layout::Direction::Right,
-        Direction::RL => diagrove_layout::Direction::Left,
+        Direction::TB => diagrove_graphlayout::Direction::Down,
+        Direction::BT => diagrove_graphlayout::Direction::Up,
+        Direction::LR => diagrove_graphlayout::Direction::Right,
+        Direction::RL => diagrove_graphlayout::Direction::Left,
     }
 }
 

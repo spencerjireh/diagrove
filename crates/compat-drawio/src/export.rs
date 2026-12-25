@@ -60,6 +60,25 @@ pub fn export(document: &Document) -> String {
 }
 
 pub fn export_with(document: &Document, options: &ExportOptions) -> String {
+    // Live blocks are written in their file form (06, "File form").
+    let with_blocks;
+    let document = if document
+        .pages
+        .iter()
+        .any(|p| p.elements().iter().any(diagrove_mermaid::live::is_block))
+    {
+        with_blocks = Document {
+            pages: document
+                .pages
+                .iter()
+                .map(|p| diagrove_mermaid::live::to_file(p).into_owned())
+                .collect(),
+            ..document.clone()
+        };
+        &with_blocks
+    } else {
+        document
+    };
     let doc = DocFields::from_model(document);
     let src = &doc.source;
 
