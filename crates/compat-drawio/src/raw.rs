@@ -109,6 +109,24 @@ impl Element {
         }
     }
 
+    /// Moves the attribute `name` to directly after the attribute `after`, when both
+    /// are there and it is not there already.
+    pub fn move_attr_after(&mut self, name: &str, after: &str) {
+        let (Some(from), Some(anchor)) = (
+            self.attrs.iter().position(|a| a.name == name),
+            self.attrs.iter().position(|a| a.name == after),
+        ) else {
+            return;
+        };
+        if from == anchor + 1 || from == anchor {
+            return;
+        }
+        let attr = self.attrs.remove(from);
+        let anchor = if from < anchor { anchor - 1 } else { anchor };
+        self.attrs.insert(anchor + 1, attr);
+        self.open = None;
+    }
+
     pub fn remove_attr(&mut self, name: &str) {
         let before = self.attrs.len();
         self.attrs.retain(|a| a.name != name);

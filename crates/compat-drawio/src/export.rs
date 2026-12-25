@@ -495,6 +495,9 @@ fn patch(mut item: raw::Element, want: &CellFields) -> raw::Element {
         }
         if have.metadata != want.metadata {
             set_attr_list(&mut item, |n| n != "id" && n != "label", &want.metadata);
+            // A live block's source stands directly after its `mermaid` attribute
+            // (06, "File form"), also when the cell had other attributes before.
+            item.move_attr_after(diagrove_mermaid::live::SOURCE, diagrove_mermaid::ROLE);
         }
         if have.id != want.id || !el_has_id(&item) {
             item.set_attr("id", &want.id);

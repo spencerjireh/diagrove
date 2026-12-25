@@ -213,8 +213,44 @@ fn lay_out(source: &str) -> Laid {
         }
         elements.push(e);
     }
+    let elements = tree_order(elements);
     let bounds = natural_bounds(&elements);
     Ok(Diagram { elements, bounds })
+}
+
+/// `elements` with every element directly followed by what is under it: the order of
+/// a document's tree, which is the order a replica keeps, so that a detached block's
+/// file has its cells where the block's file form has them. The elements at the top,
+/// and the children of each parent, keep the order the layout gave them.
+fn tree_order(elements: Vec<Element>) -> Vec<Element> {
+    let at: HashMap<&str, usize> = elements
+        .iter()
+        .enumerate()
+        .map(|(i, e)| (e.id.as_str(), i))
+        .collect();
+    let mut children: Vec<Vec<usize>> = vec![Vec::new(); elements.len()];
+    let mut tops = Vec::new();
+    for (i, e) in elements.iter().enumerate() {
+        match e.parent.as_deref().and_then(|p| at.get(p)) {
+            Some(&p) if p != i => children[p].push(i),
+            _ => tops.push(i),
+        }
+    }
+    let mut order = Vec::with_capacity(elements.len());
+    let mut seen = vec![false; elements.len()];
+    let mut stack: Vec<usize> = tops.into_iter().rev().collect();
+    while let Some(i) = stack.pop() {
+        if std::mem::replace(&mut seen[i], true) {
+            continue;
+        }
+        order.push(i);
+        stack.extend(children[i].iter().rev().copied());
+    }
+    // What a cycle of parents keeps from the top comes last, as it was.
+    order.extend((0..elements.len()).filter(|&i| !seen[i]));
+    drop(at);
+    let mut slots: Vec<Option<Element>> = elements.into_iter().map(Some).collect();
+    order.into_iter().filter_map(|i| slots[i].take()).collect()
 }
 
 /// The union of the boxes of `elements`: a shape's rectangle, an edge's own points.
