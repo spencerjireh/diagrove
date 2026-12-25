@@ -316,7 +316,7 @@ impl PageView {
                 .runs
                 .iter()
                 .filter(|r| self.any_hidden && self.hidden[r.start])
-                .map(|r| r.id.clone())
+                .map(|r| self.owner_of(&r.id).to_owned())
                 .collect();
             *self = Self::build_anchored(
                 page,
