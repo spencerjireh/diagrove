@@ -75,16 +75,24 @@ fn role(e: &Element) -> Option<&str> {
         .map(|(_, v)| v.as_str())
 }
 
-/// The elements the first round gives for `source`, without the root and the layer.
+/// The elements the first round gives for `source`, without the root and the layer,
+/// in the order of the diagram's tree: each element directly followed by what is
+/// under it, siblings in the first round's order.
 fn natural(source: &str) -> Vec<Element> {
-    diagrove_mermaid::render(source, &Fonts::bundled())
+    let page = diagrove_mermaid::render(source, &Fonts::bundled())
         .unwrap()
-        .page
-        .elements()
-        .iter()
-        .filter(|e| e.kind != ElementKind::Structural)
-        .cloned()
-        .collect()
+        .page;
+    fn visit(page: &Page, parent: &str, out: &mut Vec<Element>) {
+        for e in page.children(parent) {
+            if e.kind != ElementKind::Structural {
+                out.push(e.clone());
+            }
+            visit(page, &e.id, out);
+        }
+    }
+    let mut out = Vec::new();
+    visit(&page, page.root.as_deref().unwrap(), &mut out);
+    out
 }
 
 /// The page position of the corner each element's own coordinates start from.
@@ -561,6 +569,55 @@ fn the_file_form_moves_the_source_to_an_attribute_and_reads_back() {
             );
         }
     }
+}
+
+#[test]
+fn the_source_attribute_stands_after_mermaid_also_in_a_cell_that_was_read() {
+    // A block as another writer left it: the source in the label, other properties
+    // around `mermaid`.
+    let text = "<mxfile><diagram id=\"p\" name=\"Page-1\"><mxGraphModel><root><mxCell id=\"0\"/>\
+        <mxCell id=\"1\" parent=\"0\"/><object label=\"flowchart TD&#xa;    A --&gt; B\" owner=\"me\" \
+        mermaid=\"block\" note=\"n\" id=\"blk\"><mxCell style=\"fillColor=none;\" vertex=\"1\" \
+        parent=\"1\"><mxGeometry width=\"200\" height=\"200\" as=\"geometry\"/></mxCell></object>\
+        </root></mxGraphModel></diagram></mxfile>";
+    let read = import_str(text).unwrap().document;
+    let keys = |d: &Document| -> Vec<String> {
+        let blk = d.pages[0].get("blk").unwrap();
+        blk.metadata.iter().map(|(k, _)| k.clone()).collect()
+    };
+    assert_eq!(keys(&read), ["owner", "mermaid", "note"]);
+    let written = export(&read);
+    assert!(
+        written.contains("owner=\"me\" mermaid=\"block\" mermaid-source=\"flowchart TD&#xa;    A --&gt; B\" note=\"n\""),
+        "{written}"
+    );
+    let again = import_str(&written).unwrap().document;
+    assert_eq!(keys(&again), ["owner", "mermaid", "note"]);
+    assert_eq!(
+        again.pages[0].get("blk").unwrap().label,
+        "flowchart TD\n    A --> B"
+    );
+    assert_eq!(export(&again), written);
+}
+
+#[test]
+fn generated_elements_stand_in_the_order_of_their_tree() {
+    let source = "flowchart TD\n    subgraph one\n        a --> b\n        subgraph deep\n            c\n        end\n    end\n    subgraph two\n        d --> e\n    end\n    f --> a\n    b --> d";
+    let p = page(vec![block("blk", "1", source, (0.0, 0.0, 300.0, 300.0))]);
+    let x = live::expand(&p);
+    // Every element directly after its parent's earlier subtrees: walking the tree
+    // from the root gives the document order.
+    fn visit<'a>(page: &'a Page, parent: &'a str, out: &mut Vec<&'a str>) {
+        for e in page.children(parent) {
+            out.push(&e.id);
+            visit(page, &e.id, out);
+        }
+    }
+    let mut walked = vec!["0"];
+    visit(&x.page, "0", &mut walked);
+    let ids: Vec<&str> = x.page.elements().iter().map(|e| e.id.as_str()).collect();
+    assert_eq!(walked, ids);
+    assert!(generated(&x, "blk").len() >= 12);
 }
 
 #[test]

@@ -238,6 +238,24 @@ fn detach_works_for_a_sequence_diagram_a_scaled_block_and_a_block_in_a_container
 }
 
 #[test]
+fn a_detached_block_with_nested_subgraphs_keeps_the_order_of_its_file_form() {
+    let source = "flowchart TD\n    subgraph one\n        a --> b\n        subgraph deep\n            c\n        end\n    end\n    subgraph two\n        d --> e\n    end\n    f --> a\n    b --> d\n    c --> two";
+    let mut r = with_block(source);
+    let before = r.document().clone();
+    let expanded = live::expand(&before.pages[0]);
+    let file_before = export(&before);
+    r.apply(detach("blk")).unwrap();
+    let ids = |p: &diagrove_model::Page| -> Vec<String> {
+        p.elements().iter().map(|e| e.id.clone()).collect()
+    };
+    assert_eq!(ids(r.page(PAGE).unwrap()), ids(&expanded.page));
+    assert_eq!(export(r.document()), without_block_attributes(&file_before));
+    same(r.document(), &r.rebuilt_document(), "rebuilt");
+    r.undo().unwrap();
+    same(r.document(), &before, "undo of detach");
+}
+
+#[test]
 fn a_block_read_from_a_file_detaches_to_the_same_file_without_its_two_attributes() {
     // Written pretty, so the block keeps its generated cells' text.
     let r = with_block(SOURCE);
