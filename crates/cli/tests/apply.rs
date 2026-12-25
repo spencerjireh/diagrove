@@ -657,3 +657,85 @@ proptest! {
         assert_output_is(&outcome, &replica, &format!("{valid:?}"));
     }
 }
+
+/// Found by `random_valid_sequences_reach_the_file` on CI.
+#[test]
+fn unsetting_every_style_key_reaches_the_file() {
+    use diagrove_model::Geometry;
+    let bytes = &starts()[0];
+    let import = diagrove_compat_drawio::import(bytes).unwrap();
+    let mut replica = Replica::from_document(&import.document, 1).unwrap();
+    let init =
+        |kind, style: &str, geometry, source: Option<&str>, target: Option<&str>| ElementInit {
+            kind,
+            label: String::new(),
+            style: style.into(),
+            geometry: Some(geometry),
+            source: source.map(Into::into),
+            target: target.map(Into::into),
+            visible: true,
+            connectable: true,
+            collapsed: false,
+            properties: vec![],
+            passthrough: vec![],
+        };
+    let ops = vec![
+        Op::CreateElement {
+            page: "p".into(),
+            id: Some("t1".into()),
+            parent: "1".into(),
+            place: Place::Above("a".into()),
+            init: Box::new(init(
+                ElementKind::Shape,
+                "rounded=0;html=1;",
+                Geometry {
+                    width: 80.0,
+                    height: 40.0,
+                    ..Geometry::default()
+                },
+                None,
+                None,
+            )),
+        },
+        Op::DeleteElements {
+            page: "p".into(),
+            ids: vec!["g1".into(), "b".into()],
+            include_edges: false,
+        },
+        Op::SetStyle {
+            page: "p".into(),
+            id: "t1".into(),
+            key: "html".into(),
+            value: StyleValue::Unset,
+        },
+        Op::CreateElement {
+            page: "p".into(),
+            id: Some("pin4".into()),
+            parent: "1".into(),
+            place: Place::Top,
+            init: Box::new(init(
+                ElementKind::Edge,
+                "endArrow=block;",
+                Geometry {
+                    relative: true,
+                    ..Geometry::default()
+                },
+                Some("a"),
+                Some("e1l"),
+            )),
+        },
+        Op::SetStyle {
+            page: "p".into(),
+            id: "t1".into(),
+            key: "rounded".into(),
+            value: StyleValue::Unset,
+        },
+    ];
+    let mut valid = Vec::new();
+    for op in ops {
+        replica.apply(op.clone()).unwrap();
+        valid.push(op);
+    }
+    let outcome = apply(bytes, &valid, &[]);
+    assert_output_is(&outcome, &replica, "every style key unset");
+}
