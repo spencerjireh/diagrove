@@ -10,6 +10,7 @@ use crate::canvas::Canvas;
 use crate::editor::{Command, Editor, Panel, ThemeChoice, ZOOM_STEP};
 use crate::icons::{self, Icon};
 use crate::live::{Live, LocalPresence, Target};
+use crate::source_panel::SourcePanel;
 use crate::text as t;
 use crate::theme::{self, Palette};
 
@@ -329,6 +330,11 @@ pub struct Shell {
     pub last_saved: Option<String>,
     bench_drag_start: Option<diagrove_geom::Point>,
     frames: u64,
+    /// The source panel of a live Mermaid block.
+    pub source: SourcePanel,
+    /// Where the entries of the open menus and of the shape panel were drawn
+    /// this frame, by label, for the browser checks.
+    pub targets: Vec<(String, egui::Rect)>,
 }
 
 impl Default for Shell {
@@ -354,6 +360,8 @@ impl Shell {
             last_saved: None,
             bench_drag_start: None,
             frames: 0,
+            source: SourcePanel::default(),
+            targets: Vec::new(),
         }
     }
 
@@ -519,6 +527,7 @@ impl Shell {
     /// One frame of the whole interface.
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         self.frames += 1;
+        self.targets.clear();
         let ctx = ui.ctx().clone();
         ctx.set_theme(match self.editor.theme {
             ThemeChoice::System => egui::ThemePreference::System,
@@ -566,6 +575,10 @@ impl Shell {
                 .size_range(200.0..=420.0)
                 .show(ui, |ui| self.format_panel(ui, &palette));
         }
+        let asked = self.source.show(ui, &mut self.editor, &palette);
+        if let Some((name, text)) = asked.save {
+            self.requests.download = Some((name, "text/plain".to_owned(), text.into_bytes()));
+        }
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(ui, |ui| {
@@ -577,6 +590,11 @@ impl Shell {
                         self.live.stop_following();
                     }
                     self.editor.apply(command);
+                }
+                if let Some(response) = self.canvas.response.clone() {
+                    if self.editor.has_document() {
+                        response.context_menu(|ui| self.context_menu(ui));
+                    }
                 }
                 if let Some(rect) = self.canvas.rect.filter(|_| self.live.is_live()) {
                     if self.editor.has_document() {
@@ -675,6 +693,9 @@ impl Shell {
 
     fn keys(&mut self, ctx: &egui::Context) {
         let typing = ctx.egui_wants_keyboard_input();
+        // In the source editor the keys are the text's: only saving, undo and
+        // redo stay the document's.
+        let in_source = self.source.has_keyboard(ctx);
         let mut hit = Vec::new();
         // Escape ends a drag before it means anything else.
         if (self.editor.gesture().is_some() || self.editor.is_pressed())
@@ -682,10 +703,23 @@ impl Shell {
         {
             self.editor.apply(Command::CancelGesture);
         }
+        // Then it closes the source panel.
+        if self.editor.source_panel().is_some()
+            && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape))
+        {
+            self.editor.apply(Command::CloseSource);
+        }
         ctx.input_mut(|input| {
             for binding in &self.bindings {
                 let plain = binding.plain || binding.shortcut.modifiers == SHIFT;
                 if plain && typing {
+                    continue;
+                }
+                let kept = matches!(
+                    binding.action,
+                    Action::Save | Action::Run(Command::Undo | Command::Redo)
+                );
+                if in_source && !kept {
                     continue;
                 }
                 if input.consume_shortcut(&binding.shortcut) {
@@ -707,9 +741,41 @@ impl Shell {
     fn menu_item(&mut self, ui: &mut egui::Ui, label: &str, action: Action, enabled: bool) {
         let shortcut = self.shortcut_text(ui.ctx(), &action);
         let button = egui::Button::new(label).shortcut_text(shortcut);
-        if ui.add_enabled(enabled, button).clicked() {
+        let response = ui.add_enabled(enabled, button);
+        self.targets.push((label.to_owned(), response.rect));
+        if response.clicked() {
             self.perform(action);
             ui.close();
+        }
+    }
+
+    /// The menu of the canvas's secondary button, for what is selected.
+    fn context_menu(&mut self, ui: &mut egui::Ui) {
+        let run = Action::Run;
+        let editable = !self.editor.is_read_only();
+        let any = !self.editor.selection().is_empty();
+        let blocks = self.editor.selected_blocks().len();
+        if !any {
+            self.menu_item(ui, t::SELECT_ALL, run(Command::SelectAll), true);
+            self.menu_item(
+                ui,
+                t::MERMAID_DIAGRAM,
+                run(Command::InsertMermaid),
+                editable,
+            );
+            return;
+        }
+        let delete = run(Command::Delete {
+            include_edges: false,
+        });
+        self.menu_item(ui, t::DELETE, delete, editable);
+        self.menu_item(ui, t::DUPLICATE, run(Command::Duplicate), editable);
+        self.menu_item(ui, t::TO_FRONT, run(Command::ToFront), editable);
+        self.menu_item(ui, t::TO_BACK, run(Command::ToBack), editable);
+        if blocks > 0 {
+            ui.separator();
+            let single = blocks == 1 && self.editor.selection().len() == 1;
+            self.menu_item(ui, t::MERMAID_EDIT_SOURCE, run(Command::OpenSource), single);
         }
     }
 
@@ -763,6 +829,15 @@ impl Shell {
                 ui.separator();
                 self.menu_item(ui, t::GROUP, run(Command::Group), any);
                 self.menu_item(ui, t::UNGROUP, run(Command::Ungroup), any);
+            });
+            ui.menu_button(t::MENU_INSERT, |ui| {
+                let editable = open && !self.editor.is_read_only();
+                self.menu_item(
+                    ui,
+                    t::MERMAID_DIAGRAM,
+                    run(Command::InsertMermaid),
+                    editable,
+                );
             });
             ui.menu_button(t::MENU_VIEW, |ui| {
                 for (on, label, action) in [
@@ -1027,7 +1102,26 @@ impl Shell {
                 .desired_width(f32::INFINITY),
         );
         ui.add_space(8.0);
-        // There are no libraries yet, so a search can match nothing.
+        // The one thing to insert so far: a live Mermaid block.
+        let wanted = self.search.trim().to_lowercase();
+        if t::MERMAID_DIAGRAM.to_lowercase().contains(&wanted) {
+            let editable = self.editor.has_document() && !self.editor.is_read_only();
+            let entry = ui.add_enabled(
+                editable,
+                egui::Button::new(t::MERMAID_DIAGRAM)
+                    .min_size(egui::vec2(ui.available_width(), 28.0)),
+            );
+            self.targets
+                .push((format!("shape:{}", t::MERMAID_DIAGRAM), entry.rect));
+            if entry.clicked() {
+                self.editor.apply(Command::InsertMermaid);
+            }
+            ui.add_space(8.0);
+            if !wanted.is_empty() {
+                return;
+            }
+        }
+        // There are no libraries yet, so a search can match nothing else.
         if self.search.trim().is_empty() {
             ui.label(egui::RichText::new(t::SHAPES_EMPTY).color(palette.text_dim));
             ui.label(

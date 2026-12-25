@@ -404,6 +404,16 @@ impl WebApp {
             }
             ("notes", _) => editor.apply(Command::TogglePanel(Panel::Notes)),
             ("bench", Some(kind)) => self.shell.start_bench(kind),
+            // Live Mermaid blocks, for the browser checks.
+            ("mermaid", Some(what)) => match (what, words.next()) {
+                ("insert", _) => editor.apply(Command::InsertMermaid),
+                ("open", Some(id)) => {
+                    editor.apply(Command::SelectElements(vec![id.to_owned()]));
+                    editor.apply(Command::OpenSource);
+                }
+                ("close", _) => editor.apply(Command::CloseSource),
+                _ => {}
+            },
             // Live editing, for the browser checks.
             ("live", Some(what)) => {
                 let live = &mut self.shell.live;
@@ -682,6 +692,47 @@ impl WebApp {
                 .unwrap_or_default(),
         );
         let bounds = editor.view().map(|v| v.bounds);
+        // The source panel of a live Mermaid block (06-mermaid, "Editor").
+        let panel = editor.source_panel();
+        let mermaid = format!(
+            "{{\"block\":{},\"open\":{},\"error\":{}}}",
+            panel.as_ref().map_or("null".to_owned(), |p| quote(p.id)),
+            panel.is_some(),
+            panel
+                .as_ref()
+                .and_then(|p| p.error)
+                .map_or("null".to_owned(), quote),
+        );
+        let badges = list(editor.stale_blocks().iter().map(|s| quote(s)).collect());
+        // Where the entries of the open menus and the controls of the source panel
+        // are, in points from the page's corner.
+        let places = &self.shell.source.places;
+        let targets = list(
+            self.shell
+                .targets
+                .iter()
+                .map(|(name, r)| (name.as_str(), *r))
+                .chain(
+                    [
+                        ("source:editor", places.editor),
+                        ("source:close", places.close),
+                        ("source:save", places.save),
+                    ]
+                    .into_iter()
+                    .filter_map(|(name, r)| Some((name, r?))),
+                )
+                .map(|(name, r)| {
+                    format!(
+                        "[{},{},{},{},{}]",
+                        quote(name),
+                        r.min.x,
+                        r.min.y,
+                        r.width(),
+                        r.height()
+                    )
+                })
+                .collect(),
+        );
         let ppp = CONTEXT.with(|ctx| {
             ctx.borrow()
                 .as_ref()
@@ -692,7 +743,7 @@ impl WebApp {
              \"selection\":{},\"hover\":{},\"error\":{},\"notes\":{},\"bounds\":{},\
              \"image_px\":{},\"canvas_px\":{},\"scale\":{},\"tiles\":{},\"missing\":{},\
              \"background\":{},\"frames\":{},\"backend\":{},\"bench_running\":{},\
-             \"captured\":{},\"grid\":{},\"panels\":[{},{},{}],\"arrows\":{},\"bends\":{},\"account\":{}}}",
+             \"captured\":{},\"grid\":{},\"panels\":[{},{},{}],\"arrows\":{},\"bends\":{},\"mermaid\":{},\"badges\":{},\"targets\":{},\"account\":{}}}",
             editor.is_dirty(),
             editor.can_undo(),
             editor.can_redo(),
@@ -726,6 +777,9 @@ impl WebApp {
             editor.show_notes,
             arrows,
             bends,
+            mermaid,
+            badges,
+            targets,
             account,
         )
     }

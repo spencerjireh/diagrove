@@ -193,3 +193,17 @@ pub const DELETE_ACCOUNT_DETAIL: &str = "Your account is closed at once: you are
      your tokens and links stop working, and documents you own are deleted after 30 days. \
      Documents others own are not affected.";
 pub const DELETE_ACCOUNT_BUTTON: &str = "Delete my account";
+
+pub const MENU_INSERT: &str = "Insert";
+pub const MERMAID_DIAGRAM: &str = "Mermaid diagram";
+pub const MERMAID_SOURCE: &str = "Mermaid source";
+pub const MERMAID_EDIT_SOURCE: &str = "Edit source";
+pub const MERMAID_DETACH: &str = "Detach to shapes";
+pub const MERMAID_SAVE_SOURCE: &str = "Save source";
+pub const MERMAID_CLOSE: &str = "Close";
+pub const MERMAID_TYPE: &str = "Type";
+pub const MERMAID_FLOWCHART: &str = "Flowchart";
+pub const MERMAID_SEQUENCE: &str = "Sequence diagram";
+pub const MERMAID_UNKNOWN: &str = "Not recognised";
+pub const MERMAID_READ_ONLY: &str = "Read-only";
+pub const MERMAID_ERROR_BADGE: &str = "!";
