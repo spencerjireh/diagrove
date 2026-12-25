@@ -37,7 +37,11 @@ fn the_control_passes_every_case() {
         // The stub is a debug build here and shares the machine with the other tests:
         // how fast it answers 1 MB says nothing about the judge. Its answers to those
         // sources are still judged; only running out of time is let through.
-        .filter(|f| !(f.starts_with("m3-large/") && f.contains("no answer within")))
+        // The same holds for the pages of a hundred large blocks (M4).
+        .filter(|f| {
+            !((f.starts_with("m3-large/") || f.starts_with("l-time/"))
+                && f.contains("no answer within"))
+        })
         .collect();
     assert!(fails.is_empty(), "the control fails:\n{}", fails.join("\n"));
     let loaded = Corpus::load(&corpus()).expect("the corpus loads");
@@ -83,9 +87,9 @@ fn fault_names_are_unique_and_every_group_has_faults() {
             "{} twice",
             f.name
         );
-        assert!(["M1", "M2", "M3"].contains(&f.group));
+        assert!(["M1", "M2", "M3", "M4"].contains(&f.group));
     }
-    for group in ["M1", "M2", "M3"] {
+    for group in ["M1", "M2", "M3", "M4"] {
         assert!(FAULTS.iter().any(|f| f.group == group));
     }
 }

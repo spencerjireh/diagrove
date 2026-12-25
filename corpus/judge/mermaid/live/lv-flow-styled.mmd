@@ -1,0 +1,9 @@
+flowchart TD
+    classDef hot fill:#ffd6d6,stroke:#b00020,stroke-width:3px,color:#400000
+    classDef cool fill:#d6eaff,stroke:#00509e
+    oven[Oven]:::hot --> tray[Tray]
+    tray ==> rack[Rack]:::cool
+    rack -.-> box[Box]
+    style box fill:#fff7cc,stroke:#806600,stroke-dasharray:4 2
+    linkStyle 0 stroke:#b00020,stroke-width:2px
+    linkStyle 2 stroke:#00509e

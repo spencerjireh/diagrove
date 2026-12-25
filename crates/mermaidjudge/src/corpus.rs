@@ -49,8 +49,16 @@ pub struct Upstream {
     pub line: Option<u64>,
 }
 
+/// A source for the live-block cases (`live/`): accepted (`lv-*`) or refused (`lr-*`).
+pub struct Live {
+    pub name: String,
+    pub text: String,
+    pub refused: bool,
+}
+
 pub struct Corpus {
     pub dir: PathBuf,
+    pub live: Vec<Live>,
     pub accepted: Vec<Accepted>,
     pub refused: Vec<Refused>,
     pub upstream: BTreeMap<String, Upstream>,
@@ -139,8 +147,17 @@ impl Corpus {
         let at = dir.join("expected").join("upstream-refusals.json");
         let upstream = serde_json::from_str(&read(at.clone())?)
             .map_err(|e| format!("{}: {e}", at.display()))?;
+        let live = sources(&dir.join("live"))?
+            .into_iter()
+            .map(|(name, _, text)| Live {
+                refused: name.starts_with("lr-"),
+                name,
+                text,
+            })
+            .collect();
         Ok(Corpus {
             dir: dir.to_owned(),
+            live,
             accepted,
             refused,
             upstream,

@@ -1,0 +1,13 @@
+sequenceDiagram
+    autonumber
+    box Aqua Front desk
+        actor G as Guest
+        participant R as Reception
+    end
+    box Back office
+        participant K as Keys
+    end
+    G->>R: check in
+    R->>K: room free?
+    K-->>R: room 12
+    R--)G: here is the key

@@ -1683,11 +1683,31 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 | M2 | Layout reads as the same diagram | Structural comparison of rendered output | Upstream Mermaid's SVG for the same source. Not pixel parity: rank order, containment, edge endpoints and label placement relative to nodes | Diagrams matching on each relation | Threshold to be set after baseline |
 | M3 | Bad source fails cleanly | Fuzzing of the parsers | None. Invariants: no panic; an error names a line; a live block with bad source keeps its last good geometry | Crashes | Zero open |
 
-| M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; being built |
+| M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; judge built (M5-11), not yet run against the builders' work |
 
 M4 is judged by `mermaidjudge` too, from 06 "Contract (M5, second round)" alone and
 through the command line only. The editor's part of that contract (source panel,
 last good diagram, sizes) is checked by the editor's own browser tests and by review.
+
+The M4 part has 3335 cases in 25 areas, each citing its sentence of 06
+(`diagrove-mermaidjudge run --diagrove target/release/diagrove --only M4`). The judge
+writes each page itself, with a block as the document holds it or a file form as
+another editor might leave it, reads what `convert` or `apply` writes with its own
+reader (not `compat-drawio`, whose handling of blocks is what is judged), and compares
+the block's generated elements with the natural diagram `diagrove mermaid -o` writes
+for the same source. The fit rule is judged at fifteen boxes for each of 12 sources
+written for M4 (among them no width, no height, a negative width, and blocks that are
+not shown) and at one box for each of the first round's 290 sources: 2774 cases over
+tree and order, roles, one scale, centring, font sizes, nothing else scaled, the file
+form's attributes, unique IDs and the same bytes twice. The rest: refused sources and
+the 100,000 byte limit (137), reading the file form, edges moved to the block, changes
+to generated shapes not kept and round trips by bytes (66), `mermaid --block` (12),
+the ordinary operations (13), `Detach` and its refusals (48), pictures by PNG pixels
+(37), and robustness (248: 28 odd files, the 215 bad sources of M3 as blocks, five
+pages of 100 blocks of 100,000 bytes within 30 s). The reference stub implements this
+part of the contract too, and 72 seeded faults, each caught by a case of the area it
+is seeded for, bring the judge's total to 6647 cases and 192 faults. Against `main`
+when M4 was written, where the live-block functions are stubs: 309 of 3335.
 
 M1 to M3 are judged by `mermaidjudge`, written from 06 "Contract (M5, first round)"
 alone by a session that does not read the parsers or the layout (D18). It drives
