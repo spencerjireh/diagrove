@@ -19,6 +19,8 @@ use diagrove_text::Fonts;
 pub use source::{Kind, Source};
 pub use structure::{Diagram, Error, ErrorKind};
 
+pub mod live;
+
 /// The property every generated element carries; its value is the element's role
 /// (06, "Roles").
 pub const ROLE: &str = "mermaid";

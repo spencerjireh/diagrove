@@ -132,6 +132,11 @@ impl Style {
     /// segments, including empty ones, are left exactly as written.
     pub fn remove(&mut self, key: &str) {
         self.segments.retain(|s| Self::split(s).0 != key);
+        // What is left of `a=1;` once `a` is removed is one empty segment, which
+        // is written as the empty string and read back as no segments at all.
+        if self.segments.len() == 1 && self.segments[0].is_empty() {
+            self.segments.clear();
+        }
     }
 
     /// True when the string has no segments at all.
@@ -257,6 +262,18 @@ mod tests {
         s.set("a", "9");
         s.set("c", "3");
         assert_eq!(s.to_string(), "a=9;b=2;c=3;");
+    }
+
+    #[test]
+    fn removing_the_last_key_leaves_what_the_string_parses_to() {
+        let mut s = Style::parse("rounded=0;html=1;");
+        s.remove("html");
+        s.remove("rounded");
+        assert_eq!(s, Style::parse(&s.to_string()));
+        assert!(s.is_empty());
+        let mut two = Style::parse("a=1;;");
+        two.remove("a");
+        assert_eq!(two, Style::parse(&two.to_string()));
     }
 
     #[test]

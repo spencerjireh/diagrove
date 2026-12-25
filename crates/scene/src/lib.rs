@@ -166,6 +166,9 @@ impl Scene {
 
 /// Builds the display list for `page`.
 pub fn build(page: &Page, fonts: &Fonts) -> Scene {
+    // Live blocks are drawn as their generated shapes (06, "Live blocks").
+    let expanded = diagrove_mermaid::live::expand(page);
+    let page = &*expanded.page;
     let mut builder = Builder {
         page,
         fonts: Some(fonts),

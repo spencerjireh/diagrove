@@ -43,7 +43,7 @@ file's whitespace.
 
   | Content | Exported as |
   |---|---|
-  | Live Mermaid block | Group of native shapes (current render), source kept in a custom property so Diagrove can restore the live block on re-import |
+  | Live Mermaid block | The block with its generated shapes as children and its source in the attribute `mermaid-source`; reading the file gives the block back (06, "File form"; being built). The generated shapes are outside the round-trip rule: changes made to them elsewhere are not kept |
   | Sketch shapes | draw.io shapes with `sketch=1` and matching rough-style keys |
   | Anything with no equivalent | Image cell, with source data in a custom property |
 
