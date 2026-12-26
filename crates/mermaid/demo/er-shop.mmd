@@ -1,0 +1,25 @@
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ LINE-ITEM : contains
+    PRODUCT ||--o{ LINE-ITEM : "is ordered in"
+    CUSTOMER }o..o| "Loyalty Card" : holds
+    CUSTOMER["Customer"] {
+        string id PK
+        string name
+        string email UK "login name"
+    }
+    ORDER {
+        int id PK
+        string customer_id FK
+        date placed
+    }
+    LINE-ITEM {
+        int order_id PK, FK
+        int product_id PK, FK
+        int quantity
+    }
+    PRODUCT {
+        int id PK
+        string title
+        decimal price "in cents"
+    }

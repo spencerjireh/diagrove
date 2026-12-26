@@ -109,7 +109,7 @@ fn br_len(b: &[u8], at: usize) -> Option<usize> {
 
 /// A label as it is shown: `<br>` forms are line breaks, entity codes their
 /// characters; a code that names nothing stays as written.
-pub(super) fn decode(raw: &str) -> String {
+pub(crate) fn decode(raw: &str) -> String {
     let b = raw.as_bytes();
     if !b.iter().any(|&c| c == b'<' || c == b'#') {
         return raw.to_owned();
@@ -150,7 +150,7 @@ pub(super) fn decode(raw: &str) -> String {
 }
 
 /// `text` without the quotes around it, if it has both.
-pub(super) fn unquote(text: &str) -> &str {
+pub(crate) fn unquote(text: &str) -> &str {
     if text.len() >= 2 && text.starts_with('"') && text.ends_with('"') {
         &text[1..text.len() - 1]
     } else {
