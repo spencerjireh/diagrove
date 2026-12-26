@@ -1,0 +1,20 @@
+{
+ "cl-generic-nested": "06 \"nested generics likewise\": `class Box~List~int~~` has the label `Box<List<int>>`; upstream refuses a generic inside a generic",
+ "cl-order-annotation-line-first": "06 \"`classes` in order of first appearance: ... an annotation line\"; upstream refuses an annotation line for a class not declared before it",
+ "cl-order-note-for-first": "06 \"`classes` in order of first appearance: ... or a `note for`\"; upstream makes no class for a `note for`",
+ "cl-rel-lollipop-left": "06 \"`()` `lollipop`\" is an end of a relation between two classes; upstream makes an interface in place of the class beside the mark",
+ "cl-rel-lollipop-right": "06 \"`()` `lollipop`\" is an end of a relation between two classes; upstream makes an interface in place of the class beside the mark",
+ "cl-rel-label-quoted": "06 \"Text: quotes around a text are removed\"; upstream keeps the quotes of a relation's label",
+ "st-classdef-default": "06 \"`style` resolved from `classDef default`, the classes in order, then `style`\"; upstream refuses `classDef default` in a state diagram",
+ "st-direction-td": "06 \"`TD` is `TB`\"; upstream reads the line `direction TD` as two states",
+ "st-ignored-title": "06 \"`title` lines are read and ignored\"; upstream reads the words of the line as states",
+ "st-kind-after-use": "06 \"`state Name <<choice>>`, `<<fork>>` and `<<join>>` set it\"; upstream keeps a state that a transition named first as a plain state",
+ "st-state-statement-bare": "06 \"`states` in order of first appearance: a `state` statement\"; upstream lists no state for a `state Name` line alone",
+ "er-label-none": "06 \"without one, or with `\\\"\\\"`, it is null\"; upstream refuses a relationship without a label",
+ "er-direction-td": "06 \"`TD` is `TB`\"; upstream reads the line `direction TD` as two entities",
+ "er-ignored-title": "06 \"`title` lines are read and ignored\"; upstream reads the words of the line as entities",
+ "er-ignored-click": "06 \"`click` ... lines are read and ignored\"; upstream reads the words of the line as entities",
+ "un-cl-shape-form": "06 \"Refused as `unsupported`, with the line: ... the `@{ ... }` form\"; upstream has no such form in a class diagram and calls it a syntax error",
+ "un-er-shape-form": "06 \"Refused as `unsupported`, with the line: ... the `@{ ... }` form\"; upstream has no such form in an ER diagram and calls it a syntax error",
+ "un-st-shape-form": "06 \"Refused as `unsupported`, with the line: ... the `@{ ... }` form\"; upstream takes `@{ view: collapsed }` on a `mermaid` block only and calls it an error here"
+}

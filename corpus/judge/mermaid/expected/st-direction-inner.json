@@ -1,0 +1,55 @@
+{
+ "type": "state",
+ "direction": "LR",
+ "states": [
+  {
+   "id": "Box",
+   "label": "Box",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "a",
+   "label": "a",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null
+  },
+  {
+   "from": "Box",
+   "to": "c",
+   "label": null
+  }
+ ],
+ "notes": []
+}

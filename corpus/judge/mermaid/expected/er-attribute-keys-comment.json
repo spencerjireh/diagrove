@@ -1,0 +1,38 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": "made by the database"
+    },
+    {
+     "type": "int",
+     "name": "author",
+     "keys": [
+      "FK",
+      "UK"
+     ],
+     "comment": "one book each"
+    },
+    {
+     "type": "string",
+     "name": "note",
+     "keys": [],
+     "comment": "free text"
+    }
+   ],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

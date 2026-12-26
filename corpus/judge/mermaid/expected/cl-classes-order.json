@@ -1,0 +1,23 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Both",
+   "label": "Both",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "y",
+    "x"
+   ],
+   "style": {
+    "fill": "#111"
+   }
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

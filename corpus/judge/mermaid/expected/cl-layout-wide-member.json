@@ -1,0 +1,51 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "X",
+   "label": "X",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "aVeryLongMethodNameThatGoesOnAndOn(String firstParameter, String secondParameter) Result",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int n",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Y",
+   "label": "Y",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "X",
+   "to": "Y",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

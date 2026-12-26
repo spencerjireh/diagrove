@@ -1,0 +1,30 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "Customer Account",
+   "label": "Customer Account",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "ORDER",
+   "label": "ORDER",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "Customer Account",
+   "to": "ORDER",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "places"
+  }
+ ]
+}

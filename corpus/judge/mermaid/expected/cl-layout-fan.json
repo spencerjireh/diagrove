@@ -1,0 +1,124 @@
+{
+ "type": "class",
+ "direction": "BT",
+ "classes": [
+  {
+   "id": "Base",
+   "label": "Base",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "One",
+   "label": "One",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Two",
+   "label": "Two",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Three",
+   "label": "Three",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Four",
+   "label": "Four",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Part",
+   "label": "Part",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Base",
+   "to": "One",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Base",
+   "to": "Two",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Base",
+   "to": "Three",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Base",
+   "to": "Four",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "One",
+   "to": "Part",
+   "line": "solid",
+   "from_end": "composition",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Two",
+   "to": "Part",
+   "line": "solid",
+   "from_end": "composition",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

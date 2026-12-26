@@ -1,0 +1,14 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "CUSTOMER",
+   "label": "CUSTOMER",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

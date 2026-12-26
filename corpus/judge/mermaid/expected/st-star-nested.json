@@ -1,0 +1,78 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Outer",
+   "label": "Outer",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Inner",
+   "label": "Inner",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "Outer",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Inner_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": "Inner",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Deep",
+   "label": "Deep",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Inner",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Inner_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": "Inner",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Outer_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": "Outer",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Inner_start",
+   "to": "Deep",
+   "label": null
+  },
+  {
+   "from": "Deep",
+   "to": "Inner_end",
+   "label": null
+  },
+  {
+   "from": "Outer_start",
+   "to": "Inner",
+   "label": null
+  }
+ ],
+ "notes": []
+}

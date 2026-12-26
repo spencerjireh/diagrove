@@ -1,0 +1,73 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "A",
+   "label": "A",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "A",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "C",
+   "label": "C",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "B",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "x",
+   "label": "x",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "C",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "y",
+   "label": "y",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "C",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "z",
+   "label": "z",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "A",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "x",
+   "to": "y",
+   "label": null
+  },
+  {
+   "from": "B",
+   "to": "z",
+   "label": null
+  }
+ ],
+ "notes": []
+}

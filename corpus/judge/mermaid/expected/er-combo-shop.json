@@ -1,0 +1,152 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "CUSTOMER",
+   "label": "CUSTOMER",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "name",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "email",
+     "keys": [
+      "UK"
+     ],
+     "comment": "used to sign in"
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "ORDER",
+   "label": "ORDER",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "number",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "customer",
+     "keys": [
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "date",
+     "name": "placed",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "LINE",
+   "label": "LINE",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "order",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "product",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "quantity",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "PRODUCT",
+   "label": "PRODUCT",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "title",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "float",
+     "name": "price",
+     "keys": [],
+     "comment": "before tax"
+    }
+   ],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "CUSTOMER",
+   "to": "ORDER",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "places"
+  },
+  {
+   "from": "ORDER",
+   "to": "LINE",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "one_or_more",
+   "identifying": true,
+   "label": "contains"
+  },
+  {
+   "from": "PRODUCT",
+   "to": "LINE",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "is named by"
+  }
+ ]
+}

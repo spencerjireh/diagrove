@@ -1,0 +1,57 @@
+{
+ "type": "class",
+ "direction": "BT",
+ "classes": [
+  {
+   "id": "A",
+   "label": "A",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "C",
+   "label": "C",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "A",
+   "to": "B",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "B",
+   "to": "C",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

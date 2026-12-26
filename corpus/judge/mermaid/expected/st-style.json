@@ -1,0 +1,35 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "A",
+   "label": "A",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {
+    "fill": "#0f0",
+    "stroke": "#030"
+   }
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "A",
+   "to": "B",
+   "label": null
+  }
+ ],
+ "notes": []
+}

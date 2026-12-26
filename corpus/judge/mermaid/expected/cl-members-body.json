@@ -1,0 +1,49 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Account",
+   "label": "Account",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "String owner",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "Money balance",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "deposit(amount) bool",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "#",
+     "text": "audit()",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "~",
+     "text": "internal",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

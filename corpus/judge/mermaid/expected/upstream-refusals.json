@@ -1,9 +1,201 @@
 {
+ "no-cl-annotation-unclosed": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-cardinality-unclosed": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-cl-class-no-name": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-cl-classdef-no-styles": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-cssclass-no-name": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-generic-unclosed": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-label-unclosed": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-cl-namespace-no-brace": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-cl-namespace-unclosed": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-cl-note-no-text": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-note-unclosed": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-relation-in-namespace": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 5
+ },
+ "no-cl-relation-no-source": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-relation-no-target": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-stray-close": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-style-no-styles": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-cl-third-line": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-cl-unclosed-body": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
  "no-empty": {
   "refused": true,
   "type": null,
   "code": "UNSUPPORTED_DIAGRAM",
   "line": 1
+ },
+ "no-er-alias-unclosed": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-er-attribute-no-name": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 5
+ },
+ "no-er-bad-key": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-er-bad-mark": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-er-chain": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-er-classdef-no-styles": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-er-fourth-line": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 4
+ },
+ "no-er-half-line": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-er-label-unclosed": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-er-rel-no-source": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-er-rel-no-target": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-er-stray-close": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-er-unclosed-body": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-er-unclosed-comment": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
  },
  "no-fc-bad-direction": {
   "refused": true,
@@ -389,6 +581,54 @@
   "code": "SYNTAX",
   "line": 2
  },
+ "no-st-chain": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-st-note-bad-side": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-st-note-no-state": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-st-quote-unclosed": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-st-transition-no-source": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 2
+ },
+ "no-st-transition-no-target": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-st-unclosed-composite": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "no-st-unclosed-note": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
  "no-unknown-type-after-comment": {
   "refused": true,
   "type": null,
@@ -406,6 +646,66 @@
   "type": null,
   "code": "UNSUPPORTED_DIAGRAM",
   "line": 1
+ },
+ "un-cl-backtick-in-relation": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-cl-backtick-name": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-cl-markdown-label": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-cl-markdown-note": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-cl-namespace-nested": {
+  "refused": false,
+  "type": "classDiagram"
+ },
+ "un-cl-shape-form": {
+  "refused": true,
+  "type": "classDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "un-er-markdown-alias": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-er-markdown-label": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-er-shape-form": {
+  "refused": true,
+  "type": "er",
+  "code": "SYNTAX",
+  "line": 3
+ },
+ "un-er-words-both": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-er-words-cardinality-only": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-er-words-digits": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-er-words-line-only": {
+  "refused": false,
+  "type": "er"
+ },
+ "un-er-words-optionally": {
+  "refused": false,
+  "type": "er"
  },
  "un-fc-icon-node": {
   "refused": false,
@@ -463,6 +763,28 @@
   "refused": false,
   "type": "sequence"
  },
+ "un-st-concurrent": {
+  "refused": false,
+  "type": "stateDiagram"
+ },
+ "un-st-markdown-description": {
+  "refused": false,
+  "type": "stateDiagram"
+ },
+ "un-st-markdown": {
+  "refused": false,
+  "type": "stateDiagram"
+ },
+ "un-st-nested-65": {
+  "refused": false,
+  "type": "stateDiagram"
+ },
+ "un-st-shape-form": {
+  "refused": true,
+  "type": "stateDiagram",
+  "code": "SYNTAX",
+  "line": 3
+ },
  "un-type-agentflow": {
   "refused": true,
   "type": "agentflow",
@@ -497,21 +819,9 @@
   "refused": false,
   "type": "c4"
  },
- "un-type-classdiagram-v2": {
-  "refused": false,
-  "type": "classDiagram"
- },
- "un-type-classdiagram": {
-  "refused": false,
-  "type": "classDiagram"
- },
  "un-type-cynefin-beta": {
   "refused": false,
   "type": "cynefin"
- },
- "un-type-erdiagram": {
-  "refused": false,
-  "type": "er"
  },
  "un-type-eventmodeling": {
   "refused": false,
@@ -584,14 +894,6 @@
  "un-type-sankey-beta": {
   "refused": false,
   "type": "sankey"
- },
- "un-type-statediagram-v2": {
-  "refused": false,
-  "type": "stateDiagram"
- },
- "un-type-statediagram": {
-  "refused": false,
-  "type": "stateDiagram"
  },
  "un-type-swimlane": {
   "refused": true,

@@ -1,0 +1,12 @@
+classDiagram
+  direction RL
+  namespace In {
+    class Reader
+    class Parser
+  }
+  namespace Out {
+    class Writer
+  }
+  Reader --> Parser
+  Parser --> Writer
+  Writer --> Sink

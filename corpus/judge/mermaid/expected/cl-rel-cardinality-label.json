@@ -1,0 +1,57 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Order",
+   "label": "Order",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Line",
+   "label": "Line",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Product",
+   "label": "Product",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Order",
+   "to": "Line",
+   "line": "solid",
+   "from_end": "composition",
+   "to_end": "none",
+   "from_cardinality": "1",
+   "to_cardinality": "many",
+   "label": "contains"
+  },
+  {
+   "from": "Line",
+   "to": "Product",
+   "line": "dotted",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": "0..1",
+   "to_cardinality": "1..n",
+   "label": "names"
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

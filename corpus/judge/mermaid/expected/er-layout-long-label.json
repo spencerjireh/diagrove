@@ -1,0 +1,37 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "S",
+   "label": "An entity whose label is wider than its only attribute",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "n",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "T",
+   "label": "T",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "S",
+   "to": "T",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "x"
+  }
+ ]
+}

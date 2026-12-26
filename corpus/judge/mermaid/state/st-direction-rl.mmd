@@ -1,0 +1,7 @@
+stateDiagram-v2
+  direction RL
+  [*] --> Draft
+  Draft --> Review : send
+  Review --> Draft : reject
+  Review --> Published
+  Published --> [*]

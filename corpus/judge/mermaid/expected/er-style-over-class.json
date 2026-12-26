@@ -1,0 +1,40 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "TIN",
+   "label": "TIN",
+   "attributes": [],
+   "classes": [
+    "grey"
+   ],
+   "style": {
+    "fill": "#f00",
+    "stroke": "#444"
+   }
+  },
+  {
+   "id": "CUP",
+   "label": "CUP",
+   "attributes": [],
+   "classes": [
+    "grey"
+   ],
+   "style": {
+    "fill": "#ccc",
+    "stroke": "#444"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "TIN",
+   "to": "CUP",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "fills"
+  }
+ ]
+}

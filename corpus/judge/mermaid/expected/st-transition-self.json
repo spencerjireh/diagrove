@@ -1,0 +1,37 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Spin",
+   "label": "Spin",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Stop",
+   "label": "Stop",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Spin",
+   "to": "Spin",
+   "label": "again"
+  },
+  {
+   "from": "Spin",
+   "to": "Stop",
+   "label": null
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,55 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Printer",
+   "label": "Printer",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "start()",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "int pages",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "print(doc)",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "String model",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int queue",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "-",
+     "text": "stop()",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

@@ -1,0 +1,112 @@
+{
+ "type": "state",
+ "direction": "LR",
+ "states": [
+  {
+   "id": "F",
+   "label": "F",
+   "descriptions": [],
+   "kind": "fork",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "J",
+   "label": "J",
+   "descriptions": [],
+   "kind": "join",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "a",
+   "label": "a",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "F",
+   "label": null
+  },
+  {
+   "from": "F",
+   "to": "a",
+   "label": null
+  },
+  {
+   "from": "F",
+   "to": "b",
+   "label": null
+  },
+  {
+   "from": "F",
+   "to": "c",
+   "label": null
+  },
+  {
+   "from": "a",
+   "to": "J",
+   "label": null
+  },
+  {
+   "from": "b",
+   "to": "J",
+   "label": null
+  },
+  {
+   "from": "c",
+   "to": "J",
+   "label": null
+  },
+  {
+   "from": "J",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,90 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Closed",
+   "label": "Closed",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Open",
+   "label": "Open",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Locked",
+   "label": "nobody gets in",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Closed",
+   "label": null
+  },
+  {
+   "from": "Closed",
+   "to": "Open",
+   "label": "push"
+  },
+  {
+   "from": "Open",
+   "to": "Closed",
+   "label": "pull"
+  },
+  {
+   "from": "Closed",
+   "to": "Locked",
+   "label": "turn key"
+  },
+  {
+   "from": "Locked",
+   "to": "Closed",
+   "label": "turn key back"
+  },
+  {
+   "from": "Open",
+   "to": "root_end",
+   "label": "torn down"
+  }
+ ],
+ "notes": [
+  {
+   "state": "Locked",
+   "placement": "right",
+   "text": "the key is needed"
+  }
+ ]
+}

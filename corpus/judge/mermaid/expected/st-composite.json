@@ -1,0 +1,46 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Active",
+   "label": "Active",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Running",
+   "label": "Running",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Paused",
+   "label": "Paused",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Running",
+   "to": "Paused",
+   "label": null
+  },
+  {
+   "from": "Paused",
+   "to": "Running",
+   "label": null
+  }
+ ],
+ "notes": []
+}

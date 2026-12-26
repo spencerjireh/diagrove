@@ -117,6 +117,38 @@ pub fn layout(f: &Flowchart, fonts: &Fonts, fault: Faulty, out: &mut Out) {
     cx.emit(&placed, out);
 }
 
+/// The same placement for a graph that is not a flowchart (the third round's
+/// diagrams): the nodes with the sizes given, the subgraphs as containers with titles
+/// of the widths given. Returns the box each node is allotted and each subgraph's
+/// box, on the page.
+pub fn place(
+    f: &Flowchart,
+    sizes: Vec<(f64, f64)>,
+    titles: Vec<f64>,
+    dir: Direction,
+) -> (Vec<Rect>, Vec<Rect>) {
+    let cx = Ctx {
+        g: FlowGraph::new(f),
+        f,
+        fault: Faulty(None),
+        own: vec![None; f.subgraphs.len()],
+        sizes,
+        titles,
+    };
+    let placed = cx.scope(None, dir);
+    let find = |list: &[(usize, Rect)], i: usize| {
+        list.iter()
+            .find(|(k, _)| *k == i)
+            .map_or(Rect::new(0.0, 0.0, 0.0, 0.0), |(_, r)| *r)
+    };
+    (
+        (0..f.nodes.len()).map(|i| find(&placed.nodes, i)).collect(),
+        (0..f.subgraphs.len())
+            .map(|j| find(&placed.subs, j))
+            .collect(),
+    )
+}
+
 impl Ctx<'_> {
     /// The subgraph laid out as a block that a subgraph is inside, if any.
     fn scope_of_sub(&self, j: usize) -> Option<usize> {

@@ -6,6 +6,8 @@
 //! `diagrove-mermaidjudge mermaid <file> [--structure] [-o out.drawio]` runs it; the
 //! fault comes from the environment variable `DIAGROVE_MERMAIDJUDGE_FAULT`.
 
+pub mod class;
+pub mod er;
 pub mod fault;
 pub mod flow;
 pub mod flowlayout;
@@ -14,6 +16,9 @@ pub mod page;
 pub mod seq;
 pub mod seqlayout;
 pub mod source;
+pub mod state;
+pub mod third;
+pub mod thirdlayout;
 
 use crate::structure::{Diagram, ErrorBody, Refusal};
 use diagrove_model::Document;
@@ -29,6 +34,9 @@ pub fn structure(source: &str, fault: Faulty) -> Result<Diagram, Refused> {
     match src.kind {
         Kind::Flowchart => flow::parse(&src, fault).map(Diagram::Flowchart),
         Kind::Sequence => seq::parse(&src, fault).map(Diagram::Sequence),
+        Kind::Class => class::parse(&src, fault).map(Diagram::Class),
+        Kind::State => state::parse(&src, fault).map(Diagram::State),
+        Kind::Er => er::parse(&src, fault).map(Diagram::Er),
     }
 }
 
@@ -39,6 +47,9 @@ pub fn render(diagram: &Diagram, fault: Faulty) -> String {
     match diagram {
         Diagram::Flowchart(f) => flowlayout::layout(f, &fonts, fault, &mut out),
         Diagram::Sequence(s) => seqlayout::layout(s, &fonts, fault, &mut out),
+        Diagram::Class(c) => thirdlayout::class(c, &fonts, fault, &mut out),
+        Diagram::State(s) => thirdlayout::state(s, &fonts, fault, &mut out),
+        Diagram::Er(e) => thirdlayout::er(e, &fonts, fault, &mut out),
     }
     let mut first = out.page();
     if fault.on("not-deterministic") {

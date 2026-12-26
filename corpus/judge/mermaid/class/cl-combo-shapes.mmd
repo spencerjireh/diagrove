@@ -1,0 +1,26 @@
+classDiagram
+  class Shape {
+    <<interface>>
+    +area()* float
+    +draw(Canvas c)
+  }
+  class Circle {
+    -float radius
+    +area() float
+  }
+  class Square {
+    -float side
+    +area() float
+  }
+  class Canvas {
+    +List~Shape~ shapes
+    +add(Shape s)
+    +clear()
+  }
+  class Pen
+  Shape <|.. Circle
+  Shape <|.. Square
+  Canvas o-- Shape
+  Canvas ..> Pen
+  note for Canvas "holds every shape<br>in drawing order"
+  note for Circle "pi r squared"

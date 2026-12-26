@@ -1,0 +1,13 @@
+classDiagram
+  namespace Front {
+    class Page
+    class Form
+  }
+  namespace Back {
+    class Api
+    class Store
+  }
+  Page --> Api
+  Form --> Api : posts
+  Api --> Store
+  Client --> Page

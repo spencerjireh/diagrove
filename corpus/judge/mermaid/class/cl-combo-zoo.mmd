@@ -1,0 +1,24 @@
+classDiagram
+  direction TB
+  class Animal {
+    <<abstract>>
+    +String name
+    +int age
+    +eat(Food f)
+    +sound()* String
+  }
+  class Duck {
+    +String beak
+    +swim()
+    +sound() String
+  }
+  class Fish {
+    -int fins
+    +sound() String
+  }
+  class Food
+  Animal <|-- Duck
+  Animal <|-- Fish
+  Animal ..> Food : eats
+  Keeper "1" o-- "many" Animal : tends
+  note for Fish "makes no sound"

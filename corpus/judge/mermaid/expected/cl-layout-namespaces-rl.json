@@ -1,0 +1,90 @@
+{
+ "type": "class",
+ "direction": "RL",
+ "classes": [
+  {
+   "id": "Reader",
+   "label": "Reader",
+   "annotations": [],
+   "members": [],
+   "namespace": "In",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Parser",
+   "label": "Parser",
+   "annotations": [],
+   "members": [],
+   "namespace": "In",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Writer",
+   "label": "Writer",
+   "annotations": [],
+   "members": [],
+   "namespace": "Out",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Sink",
+   "label": "Sink",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Reader",
+   "to": "Parser",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Parser",
+   "to": "Writer",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Writer",
+   "to": "Sink",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [
+  {
+   "id": "In",
+   "classes": [
+    "Reader",
+    "Parser"
+   ]
+  },
+  {
+   "id": "Out",
+   "classes": [
+    "Writer"
+   ]
+  }
+ ],
+ "notes": []
+}

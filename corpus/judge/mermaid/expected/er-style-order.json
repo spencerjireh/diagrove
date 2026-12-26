@@ -1,0 +1,42 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "Alpha",
+   "label": "Alpha",
+   "attributes": [],
+   "classes": [
+    "a",
+    "b"
+   ],
+   "style": {
+    "color": "#000",
+    "fill": "#00f",
+    "stroke": "#f00"
+   }
+  },
+  {
+   "id": "Beta",
+   "label": "Beta",
+   "attributes": [],
+   "classes": [
+    "b"
+   ],
+   "style": {
+    "fill": "#00f",
+    "stroke": "#111"
+   }
+  }
+ ],
+ "relationships": [
+  {
+   "from": "Alpha",
+   "to": "Beta",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "exactly_one",
+   "identifying": true,
+   "label": "x"
+  }
+ ]
+}

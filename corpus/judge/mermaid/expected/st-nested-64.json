@@ -1,0 +1,608 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "c0",
+   "label": "c0",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c1",
+   "label": "c1",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c0",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c2",
+   "label": "c2",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c1",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c3",
+   "label": "c3",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c2",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c4",
+   "label": "c4",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c3",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c5",
+   "label": "c5",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c4",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c6",
+   "label": "c6",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c5",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c7",
+   "label": "c7",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c6",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c8",
+   "label": "c8",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c7",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c9",
+   "label": "c9",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c8",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c10",
+   "label": "c10",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c9",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c11",
+   "label": "c11",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c10",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c12",
+   "label": "c12",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c11",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c13",
+   "label": "c13",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c12",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c14",
+   "label": "c14",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c13",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c15",
+   "label": "c15",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c14",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c16",
+   "label": "c16",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c15",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c17",
+   "label": "c17",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c16",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c18",
+   "label": "c18",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c17",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c19",
+   "label": "c19",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c18",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c20",
+   "label": "c20",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c19",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c21",
+   "label": "c21",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c20",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c22",
+   "label": "c22",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c21",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c23",
+   "label": "c23",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c22",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c24",
+   "label": "c24",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c23",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c25",
+   "label": "c25",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c24",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c26",
+   "label": "c26",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c25",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c27",
+   "label": "c27",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c26",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c28",
+   "label": "c28",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c27",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c29",
+   "label": "c29",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c28",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c30",
+   "label": "c30",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c29",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c31",
+   "label": "c31",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c30",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c32",
+   "label": "c32",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c31",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c33",
+   "label": "c33",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c32",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c34",
+   "label": "c34",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c33",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c35",
+   "label": "c35",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c34",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c36",
+   "label": "c36",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c35",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c37",
+   "label": "c37",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c36",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c38",
+   "label": "c38",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c37",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c39",
+   "label": "c39",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c38",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c40",
+   "label": "c40",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c39",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c41",
+   "label": "c41",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c40",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c42",
+   "label": "c42",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c41",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c43",
+   "label": "c43",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c42",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c44",
+   "label": "c44",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c43",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c45",
+   "label": "c45",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c44",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c46",
+   "label": "c46",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c45",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c47",
+   "label": "c47",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c46",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c48",
+   "label": "c48",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c47",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c49",
+   "label": "c49",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c48",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c50",
+   "label": "c50",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c49",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c51",
+   "label": "c51",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c50",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c52",
+   "label": "c52",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c51",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c53",
+   "label": "c53",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c52",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c54",
+   "label": "c54",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c53",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c55",
+   "label": "c55",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c54",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c56",
+   "label": "c56",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c55",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c57",
+   "label": "c57",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c56",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c58",
+   "label": "c58",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c57",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c59",
+   "label": "c59",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c58",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c60",
+   "label": "c60",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c59",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c61",
+   "label": "c61",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c60",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c62",
+   "label": "c62",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c61",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c63",
+   "label": "c63",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "c62",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "leaf",
+   "label": "leaf",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "c63",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "twig",
+   "label": "twig",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "c63",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "leaf",
+   "to": "twig",
+   "label": null
+  }
+ ],
+ "notes": []
+}

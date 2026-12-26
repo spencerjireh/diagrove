@@ -30,7 +30,8 @@ enum Command {
         /// Where summary.json, table.txt, report.html and the written files go
         #[arg(long, default_value = "parity-out/mermaid")]
         out: PathBuf,
-        /// Cases whose name contains the text, or whose group (M1 to M4) or area is the text
+        /// Cases whose name contains the text, or whose group (M1 to M4) or area is the
+        /// text; `third` is the cases about class, state and ER diagrams, `earlier` the rest
         #[arg(long)]
         only: Option<String>,
         #[arg(long, default_value_t = 4)]

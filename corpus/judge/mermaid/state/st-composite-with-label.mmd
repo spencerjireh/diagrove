@@ -1,0 +1,5 @@
+stateDiagram-v2
+  state "Being active" as Active {
+    Running --> Paused
+  }
+  Idle --> Active

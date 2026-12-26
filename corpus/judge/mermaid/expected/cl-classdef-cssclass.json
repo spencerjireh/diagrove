@@ -1,0 +1,46 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Hot",
+   "label": "Hot",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "heated"
+   ],
+   "style": {
+    "fill": "#f96",
+    "stroke": "#333"
+   }
+  },
+  {
+   "id": "Warm",
+   "label": "Warm",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "heated"
+   ],
+   "style": {
+    "fill": "#f96",
+    "stroke": "#333"
+   }
+  },
+  {
+   "id": "Cold",
+   "label": "Cold",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

@@ -1,0 +1,106 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "a",
+   "label": "a",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Box",
+   "label": "Box",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "d",
+   "label": "d",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "In",
+   "label": "In",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "e",
+   "label": "e",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "In",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "f",
+   "label": "f",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "In",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": null
+  },
+  {
+   "from": "c",
+   "to": "d",
+   "label": null
+  },
+  {
+   "from": "e",
+   "to": "f",
+   "label": null
+  },
+  {
+   "from": "d",
+   "to": "c",
+   "label": null
+  },
+  {
+   "from": "b",
+   "to": "a",
+   "label": null
+  }
+ ],
+ "notes": []
+}

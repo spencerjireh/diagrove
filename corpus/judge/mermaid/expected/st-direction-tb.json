@@ -1,0 +1,79 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Draft",
+   "label": "Draft",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Review",
+   "label": "Review",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Published",
+   "label": "Published",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Draft",
+   "label": null
+  },
+  {
+   "from": "Draft",
+   "to": "Review",
+   "label": "send"
+  },
+  {
+   "from": "Review",
+   "to": "Draft",
+   "label": "reject"
+  },
+  {
+   "from": "Review",
+   "to": "Published",
+   "label": null
+  },
+  {
+   "from": "Published",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": []
+}

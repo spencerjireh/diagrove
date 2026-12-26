@@ -1,0 +1,60 @@
+{
+ "type": "er",
+ "direction": "BT",
+ "entities": [
+  {
+   "id": "SCHOOL",
+   "label": "SCHOOL",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "LESSON",
+   "label": "LESSON",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "PUPIL",
+   "label": "PUPIL",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "LOCKER",
+   "label": "LOCKER",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "SCHOOL",
+   "to": "LESSON",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "one_or_more",
+   "identifying": true,
+   "label": "runs"
+  },
+  {
+   "from": "LESSON",
+   "to": "PUPIL",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "teaches"
+  },
+  {
+   "from": "PUPIL",
+   "to": "LOCKER",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_one",
+   "identifying": true,
+   "label": "keeps"
+  }
+ ]
+}

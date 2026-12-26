@@ -1,6 +1,7 @@
 //! The structure of a diagram in the JSON form of docs/specs/06-mermaid.md
-//! ("Structure: flowchart", "Structure: sequence diagram"), written here from that
-//! section. The judge reads what `diagrove mermaid --structure` prints into these
+//! ("Structure: flowchart", "Structure: sequence diagram", and the third round's
+//! "Structure: class diagram", "Structure: state diagram", "Structure: ER diagram"),
+//! written here from those sections. The judge reads what `diagrove mermaid --structure` prints into these
 //! types, so a key the contract does not name, or a value outside its lists, is an
 //! error.
 
@@ -14,6 +15,9 @@ pub type Styles = BTreeMap<String, String>;
 pub enum Diagram {
     Flowchart(Flowchart),
     Sequence(Sequence),
+    Class(ClassDiagram),
+    State(StateDiagram),
+    Er(ErDiagram),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -303,4 +307,196 @@ pub fn walk<'a>(items: &'a [Item], visit: &mut dyn FnMut(&'a Item)) {
             }
         }
     }
+}
+
+// The third round: class, state and ER diagrams.
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassDiagram {
+    pub direction: Direction,
+    pub classes: Vec<Class>,
+    pub relations: Vec<Relation>,
+    pub namespaces: Vec<Namespace>,
+    pub notes: Vec<ClassNote>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Class {
+    pub id: String,
+    pub label: String,
+    pub annotations: Vec<String>,
+    pub members: Vec<Member>,
+    pub namespace: Option<String>,
+    pub classes: Vec<String>,
+    pub style: Styles,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Member {
+    pub kind: MemberKind,
+    /// `+`, `-`, `#` or `~`.
+    pub visibility: Option<String>,
+    pub text: String,
+    pub classifier: Option<Classifier>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MemberKind {
+    Attribute,
+    Method,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Classifier {
+    Abstract,
+    Static,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Relation {
+    pub from: String,
+    pub to: String,
+    pub line: MessageLine,
+    pub from_end: RelationEnd,
+    pub to_end: RelationEnd,
+    pub from_cardinality: Option<String>,
+    pub to_cardinality: Option<String>,
+    pub label: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RelationEnd {
+    None,
+    Extension,
+    Composition,
+    Aggregation,
+    Dependency,
+    Lollipop,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Namespace {
+    pub id: String,
+    pub classes: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassNote {
+    #[serde(rename = "for")]
+    pub of: Option<String>,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StateDiagram {
+    pub direction: Direction,
+    pub states: Vec<State>,
+    pub transitions: Vec<Transition>,
+    pub notes: Vec<StateNote>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct State {
+    pub id: String,
+    pub label: String,
+    pub descriptions: Vec<String>,
+    pub kind: StateKind,
+    pub parent: Option<String>,
+    pub classes: Vec<String>,
+    pub style: Styles,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum StateKind {
+    State,
+    Start,
+    End,
+    Choice,
+    Fork,
+    Join,
+    Composite,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Transition {
+    pub from: String,
+    pub to: String,
+    pub label: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StateNote {
+    pub state: String,
+    pub placement: Side,
+    pub text: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    Left,
+    Right,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ErDiagram {
+    pub direction: Direction,
+    pub entities: Vec<Entity>,
+    pub relationships: Vec<Relationship>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Entity {
+    pub id: String,
+    pub label: String,
+    pub attributes: Vec<Attribute>,
+    pub classes: Vec<String>,
+    pub style: Styles,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Attribute {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub name: String,
+    /// `PK`, `FK`, `UK`.
+    pub keys: Vec<String>,
+    pub comment: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Relationship {
+    pub from: String,
+    pub to: String,
+    pub from_cardinality: Cardinality,
+    pub to_cardinality: Cardinality,
+    pub identifying: bool,
+    pub label: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Cardinality {
+    ExactlyOne,
+    ZeroOrOne,
+    OneOrMore,
+    ZeroOrMore,
 }
