@@ -216,7 +216,7 @@ fn check(source: &str, directed: bool) {
                 r.width
             );
         }
-        if !st.descriptions.is_empty() && st.kind == StateKind::State {
+        if !st.descriptions.is_empty() {
             let parts: Vec<&Element> = page
                 .elements()
                 .iter()
@@ -228,7 +228,19 @@ fn check(source: &str, directed: bool) {
                 .find(|p| p.label == lines)
                 .unwrap_or_else(|| panic!("the descriptions of {} are not drawn", st.id));
             assert_eq!(shown.parent.as_deref(), Some(e.id.as_str()));
-            assert!(contains(r, bounds(&page, shown)));
+            let at = bounds(&page, shown);
+            assert!(contains(r, at));
+            // In a composite they stand clear of the states it holds.
+            for (other, o) in rect.iter().enumerate() {
+                if inside(other, i) {
+                    assert!(
+                        !overlap(at, *o),
+                        "the descriptions of {} overlap {}\n{source}",
+                        st.id,
+                        s.states[other].id
+                    );
+                }
+            }
             let small = TextStyle { size: 12.0, ..text };
             assert!(r.width >= fonts().layout(&lines, &small, None).width);
         }
@@ -513,6 +525,76 @@ fn a_composite_is_a_container_of_its_states() {
 }
 
 #[test]
+fn a_composite_shows_its_descriptions() {
+    let source = "stateDiagram-v2
+    state Playing {
+        [*] --> Loud
+        Loud --> Quiet : turn down
+        state Inner {
+            x --> y
+        }
+        Quiet --> Inner
+    }
+    Playing : sound comes out
+    Playing : and a much longer second line than the states need
+    Inner : one line is the label
+    state \"Named\" as Other {
+        z
+    }
+    Other : described
+    [*] --> Playing
+    Playing --> Other
+    note left of Playing : a note
+";
+    for direction in ["TB", "BT", "LR", "RL"] {
+        let source = turned(source, direction);
+        check(&source, false);
+        let (s, page) = drawn(&source);
+        let playing = s.states.iter().find(|st| st.id == "Playing").unwrap();
+        assert_eq!(playing.label, "Playing");
+        assert_eq!(playing.descriptions.len(), 2);
+        let frame = one(&page, "state:Playing");
+        let parts: Vec<&Element> = page
+            .elements()
+            .iter()
+            .filter(|e| role(e) == Some("part:state:Playing"))
+            .collect();
+        let text = parts
+            .iter()
+            .find(|e| !e.label.is_empty())
+            .expect("the descriptions are drawn");
+        // Each description is a whole line, in order.
+        assert_eq!(
+            text.label,
+            "sound comes out\nand a much longer second line than the states need"
+        );
+        assert_eq!(text.parent.as_deref(), Some(frame.id.as_str()));
+        let small = TextStyle {
+            size: 12.0,
+            bold: false,
+            italic: false,
+        };
+        let needs = fonts().layout(&text.label, &small, None);
+        let at = bounds(&page, text);
+        assert!(at.width >= needs.width && at.height >= needs.height);
+        // Below the label's room, above the first state.
+        assert!(at.y > bounds(&page, frame).y);
+        let other = one(&page, "state:Other");
+        assert_eq!(other.label, "Named");
+        assert!(page
+            .elements()
+            .iter()
+            .any(|e| role(e) == Some("part:state:Other") && e.label == "described"));
+        // One description is the label and is not drawn twice.
+        assert_eq!(one(&page, "state:Inner").label, "one line is the label");
+        assert!(!page
+            .elements()
+            .iter()
+            .any(|e| role(e) == Some("part:state:Inner")));
+    }
+}
+
+#[test]
 fn transitions_to_and_from_composites_are_drawn() {
     for source in [
         // To its own composite, a composite to itself, and to a state inside.
@@ -778,6 +860,9 @@ fn source(s: &Shape) -> String {
             if parent != at {
                 continue;
             }
+            if s.stars[c].0 != s.stars[c].1 {
+                out.push_str(&format!("g{c} : described\ng{c} : on two lines\n"));
+            }
             out.push_str(&format!("state g{c} {{\n"));
             body(s, Some(c), out);
             // A start and an end of the composite's own, on a state inside it.
@@ -833,7 +918,7 @@ proptest! {
         "state g1 {\n", "state g2 {\n", "state g3 {\n", "\n}\n", "\n}\n", "state a <<choice>>\n",
         "state b <<fork>>\n", "state \"Long text\" as c\n", "\nnote left of a : n\n",
         "\nnote right of g1 : m\n", "\nnote left of g2\n x\n y\nend note\n", "\nnote right of d : k\n",
-        "\ndirection LR\n", "\ndirection BT\n", "\ndirection RL\n", "\nd : described\n",
+        "\ndirection LR\n", "\ndirection BT\n", "\ndirection RL\n", "\nd : described\n", "\ng1 : first\n", "\ng1 : second\n", "\ng2 : only\n",
     ]), 0..40)) {
         let source = format!("stateDiagram-v2\n{}", pieces.concat());
         if diagrove_mermaid::structure(&source).is_ok() {
