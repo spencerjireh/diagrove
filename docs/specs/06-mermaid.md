@@ -606,6 +606,17 @@ ER diagram:
   `ERmandOne`, `zero_or_one` `ERzeroToOne`, `one_or_more` `ERoneToMany`, `zero_or_more`
   `ERzeroToMany`. A relationship that is not identifying has `dashed=1`.
 
+### Settled before integration (2026-12-26)
+
+- **What scales in a live block.** A class or an entity is a `swimlane` whose title
+  band is `startSize` high, and its rows are placed by `spacing` values, so a block
+  that scaled only geometry and `fontSize` drew the band over the first row. Besides
+  `fontSize`, a generated element's `startSize`, `spacing`, `spacingTop`,
+  `spacingBottom`, `spacingLeft` and `spacingRight` are multiplied by `s` when its
+  natural style has them. A key the natural style lacks is not added. This amends
+  "nothing else is scaled" of the second round for every diagram type; stroke widths
+  and arrow sizes still do not scale (MM6).
+
 ## Live blocks
 
 - A live block stores source text. Its shapes are derived, never stored in the

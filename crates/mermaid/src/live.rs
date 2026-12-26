@@ -77,6 +77,17 @@ pub struct Expanded<'a> {
     pub owner: BTreeMap<String, String>,
 }
 
+/// Style lengths that scale with a block besides `fontSize`, when the natural style
+/// has them.
+const SCALED_LENGTHS: [&str; 6] = [
+    "startSize",
+    "spacing",
+    "spacingTop",
+    "spacingBottom",
+    "spacingLeft",
+    "spacingRight",
+];
+
 /// The size of a diagram at scale 1.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Natural {
@@ -501,6 +512,13 @@ fn generate(block: &Element, ids: &mut Ids<'_>) -> Vec<Element> {
                 };
                 let size = e.style.f64("fontSize").unwrap_or(default);
                 out.style.set("fontSize", &number(size * fit.s));
+                // Lengths a box lays its label and children out by (06, third round,
+                // "Settled before integration").
+                for key in SCALED_LENGTHS {
+                    if let Some(v) = e.style.f64(key) {
+                        out.style.set(key, &number(v * fit.s));
+                    }
+                }
             }
             out
         })
