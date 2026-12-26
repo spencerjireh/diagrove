@@ -207,6 +207,9 @@ pub fn kind_name(source: &str) -> &'static str {
     match diagrove_mermaid::Source::read(source).map(|s| s.kind) {
         Ok(diagrove_mermaid::Kind::Flowchart) => crate::text::MERMAID_FLOWCHART,
         Ok(diagrove_mermaid::Kind::Sequence) => crate::text::MERMAID_SEQUENCE,
+        Ok(diagrove_mermaid::Kind::Class) => crate::text::MERMAID_CLASS,
+        Ok(diagrove_mermaid::Kind::State) => crate::text::MERMAID_STATE,
+        Ok(diagrove_mermaid::Kind::Er) => crate::text::MERMAID_ER,
         Err(_) => crate::text::MERMAID_UNKNOWN,
     }
 }

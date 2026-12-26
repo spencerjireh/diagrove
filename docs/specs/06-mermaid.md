@@ -1,6 +1,6 @@
 # 06 Mermaid
 
-Status: contract for M5, first round (2026-12-24) and second round, live blocks (2026-12-25)
+Status: contract for M5, first round (2026-12-24), second round, live blocks (2026-12-25) and third round, class, state and ER diagrams (2026-12-26)
 
 Covers D9, D10, A1, A9.
 
@@ -410,6 +410,201 @@ Readings fixed when the judge first met the builders' work (6371 of 6647, then 6
 - An image export that refuses a picture over its size limit, with a message and a
   non-zero exit, has not crashed.
 - The 30 s limit is judged on `diagrove convert` of the whole page.
+
+## Contract (M5, third round): class, state and ER diagrams
+
+The builders (class and ER; state) and the independent judge (12-evals, "Mermaid",
+M1 to M4 extended) work from this section. Everything in the first round's "Command
+line and crate", "Source", "Bad source" and the label rules holds for the three new
+types unless this section says otherwise, and a live block (second round) holds any of
+them with no further rule: its expansion, file form and detach follow from `render`.
+
+`classDiagram` and `classDiagram-v2` are a class diagram, `stateDiagram` and
+`stateDiagram-v2` a state diagram, `erDiagram` an ER diagram. The layered layout is the
+one flowcharts use (`graphlayout::compound`).
+
+Common to the three:
+
+- `direction TB|BT|LR|RL` as a statement at the top level sets `direction`; `TD` is
+  `TB`; without one it is `TB`. The last one wins.
+- `classDef name props`, `class a,b name` (state and ER; in a class diagram the word
+  is `cssClass "a,b" name`), `id:::name` where an id is written, and `style id props`
+  are honoured as in a flowchart: `classes` in the order given, `style` resolved from
+  `classDef default`, the classes in order, then `style`.
+- Text: quotes around a text are removed, `<br>` forms become `\n`, entity codes are
+  decoded.
+- `click`, `link`, `callback`, `accTitle`, `accDescr` (also in its `{ ... }` form) and
+  `title` lines are read and ignored.
+- Refused as `unsupported`, with the line: Markdown strings, the `@{ ... }` form, and
+  what each type lists below. Nesting deeper than 64 is refused.
+
+### Structure: class diagram
+
+```json
+{"type":"class","direction":"TB",
+ "classes":[{"id":"Animal","label":"Animal","annotations":["interface"],
+             "members":[{"kind":"attribute"|"method","visibility":"+"|"-"|"#"|"~"|null,
+                         "text":"int age","classifier":"abstract"|"static"|null}],
+             "namespace":"Zoo"|null,"classes":[],"style":{}}],
+ "relations":[{"from":"Animal","to":"Duck","line":"solid"|"dotted",
+               "from_end":"none"|"extension"|"composition"|"aggregation"|"dependency"|"lollipop",
+               "to_end":"none"|"extension"|"composition"|"aggregation"|"dependency"|"lollipop",
+               "from_cardinality":"1"|null,"to_cardinality":"*"|null,"label":"eats"|null}],
+ "namespaces":[{"id":"Zoo","classes":["Animal"]}],
+ "notes":[{"for":"Animal"|null,"text":"t"}]}
+```
+
+- `classes` in order of first appearance: a `class` statement, an end of a relation, a
+  member statement (`Animal : +int age`), an annotation line or a `note for`.
+- `id` is the name as written without its generic part; `label` is the text of
+  `class Animal["Text"]`, else the name with a generic part `~T~` written as `<T>`
+  (`class List~int~` has id `List` and label `List<int>`; nested generics likewise).
+- `members` in source order, from `Name : text` lines and from the lines of a
+  `class Name { ... }` body. A member whose text has a `(` is a `method`, otherwise an
+  `attribute`. A first character `+`, `-`, `#` or `~` is the `visibility` and is left
+  out of `text`; a last character `*` (after the `)` of a method or at the end) is
+  `abstract`, `$` is `static`, and is left out too. In `text`, `~T~` is written `<T>`,
+  and the text is trimmed.
+- `annotations` in order: `<<interface>>` on a line of the body, or the line
+  `<<interface>> Name`; the text between the marks, trimmed.
+- `relations` in source order. The two ends are read from the link: `<|` or `|>` is
+  `extension`, `*` `composition`, `o` `aggregation`, `<` or `>` `dependency`, `()`
+  `lollipop`, nothing `none`; `--` is `solid` and `..` `dotted`. So `A <|-- B` has
+  `from_end` `extension`, `A --> B` has `to_end` `dependency`, `A ..|> B` is dotted
+  with `to_end` `extension`, and both ends may carry one (`A <|--|> B`). A quoted text
+  next to an end is that end's cardinality (`A "1" --> "*" B`); the text after `:` is
+  the `label`.
+- `namespaces` in order of their keywords: `namespace Zoo { ... }` holding `class`
+  statements; a class's `namespace` is the one it was declared in. A relation is not
+  written inside a namespace.
+- `notes` in source order: `note "text"` has `for` null, `note for Animal "text"` names
+  the class.
+- Refused as `unsupported`: a namespace inside a namespace, names in backticks.
+
+### Structure: state diagram
+
+```json
+{"type":"state","direction":"TB",
+ "states":[{"id":"Idle","label":"Idle","descriptions":[],
+            "kind":"state"|"start"|"end"|"choice"|"fork"|"join"|"composite",
+            "parent":"Active"|null,"classes":[],"style":{}}],
+ "transitions":[{"from":"Idle","to":"Active","label":"go"|null}],
+ "notes":[{"state":"Idle","placement":"left"|"right","text":"t"}]}
+```
+
+- `states` in order of first appearance: a `state` statement, an end of a transition,
+  a description line (`Idle : text`) or a note.
+- `[*]` as the source of a transition is the start state of the composite the
+  transition is written in, as its target the end state: ids `root_start` and
+  `root_end` at the top level, `<composite id>_start` and `<composite id>_end` inside a
+  composite; `label` is empty.
+- `kind`: `state Name <<choice>>`, `<<fork>>` and `<<join>>` set it; a state with a
+  `state Name { ... }` body is `composite`; otherwise `state`.
+- `label` is the text of `state "Text" as Name`; else, when the state has exactly one
+  description line, that line's text; else the id. `descriptions` holds the texts of
+  the description lines in order, except one used as the label.
+- `parent` is the composite in whose body the state first appears, null at the top
+  level. Composites nest.
+- `transitions` in source order through the bodies: `a --> b` and `a --> b : text`.
+- `notes` in source order: `note left of Name : text`, `note right of Name : text`,
+  and the block form `note right of Name` ... `end note`, whose lines are joined with
+  `\n`.
+- `hide empty description` and `scale` lines are read and ignored. A `direction`
+  inside a composite is read and not used.
+- Refused as `unsupported`: concurrent regions (a `--` line in a composite).
+
+### Structure: ER diagram
+
+```json
+{"type":"er","direction":"TB",
+ "entities":[{"id":"CUSTOMER","label":"Customer",
+              "attributes":[{"type":"string","name":"id","keys":["PK"],"comment":"t"|null}],
+              "classes":[],"style":{}}],
+ "relationships":[{"from":"CUSTOMER","to":"ORDER",
+                   "from_cardinality":"exactly_one"|"zero_or_one"|"one_or_more"|"zero_or_more",
+                   "to_cardinality":"exactly_one"|"zero_or_one"|"one_or_more"|"zero_or_more",
+                   "identifying":true,"label":"places"|null}]}
+```
+
+- `entities` in order of first appearance: an entity statement (`CUSTOMER`,
+  `CUSTOMER { ... }`) or an end of a relationship. `label` is the text of
+  `CUSTOMER["Text"]`, else the id. A quoted name (`"Customer Account"`) is an id with
+  spaces.
+- `attributes` in source order from the body, one a line: a type, a name, then keys
+  (`PK`, `FK`, `UK`, separated by commas) and a quoted comment, both optional. A second
+  body for the same entity adds to the first.
+- `relationships` in source order: `A <left><line><right> B : label`. Beside `A`, `||`
+  is `exactly_one`, `|o` `zero_or_one`, `}|` `one_or_more`, `}o` `zero_or_more`; beside
+  `B`, `||`, `o|`, `|{` and `o{` in the same order. `--` is identifying, `..` is not.
+  `from_cardinality` is the mark beside `from`. The label may be quoted; without one,
+  or with `""`, it is null.
+- Refused as `unsupported`: cardinalities and lines written as words (`one or more`,
+  `only one`, `1+`, `many(0)`, `to`, `optionally to` and the like).
+
+### Roles (third round)
+
+| Role | Element |
+|---|---|
+| `class:<id>` | the box of a class, a container; its label is the annotations, each as `«text»` on a line of its own, then the class's `label` |
+| `member:<class id>:<index>` | a member, a child of its class's box; its label is the visibility (when it has one) followed by `text` |
+| `relation:<index>` | a relation, connected to the boxes of its ends; its label is the relation's `label` |
+| `namespace:<id>` | the container of a namespace; its classes are its children; its label is the id |
+| `note:<index>` | a note (class and state diagrams), counted in `notes` |
+| `state:<id>` | a state; a composite is a container whose states are its children; its label is the state's `label` |
+| `transition:<index>` | a transition, connected to the shapes of its ends; its label is the transition's `label` |
+| `entity:<id>` | the box of an entity, a container; its label is the entity's `label` |
+| `attribute:<entity id>:<index>` | an attribute, a child of its entity's box; its label is the type, the name, the keys joined by `,` and the comment, separated by single spaces, leaving out what is absent |
+| `relationship:<index>` | a relationship, connected to the boxes of its ends; its label is the relationship's `label` |
+
+Everything else generated (the line between attributes and methods, a cardinality's
+text, the line from a note to its class or state, a state's descriptions) carries
+`part:<owner role>`.
+
+### Layout (third round)
+
+Judged on the written file, as in the first round.
+
+All three:
+
+- No two boxes of classes, states, entities, namespaces or notes overlap, unless one
+  contains the other. A namespace's box contains its classes, a composite's box its
+  states, and two containers overlap only when one is inside the other.
+- A relation, transition or relationship whose ends are not on a common cycle points
+  in the diagram's direction, as a flowchart's edge does: for `TB` the top of `to` is
+  below the bottom of `from`.
+- A box is at least as wide as its label and as each of its members or attributes
+  needs.
+
+Class diagram:
+
+- The members lie inside their class's box below its label, in the order attributes
+  then methods, each group in source order, one below the other without overlapping.
+- The box reads as a class in draw.io: a `swimlane` whose members are its children.
+  An `abstract` member is italic (`fontStyle` bit 2), a `static` one underlined (bit 4).
+- Ends: `extension` is `block` with fill off (`endFill=0` or `startFill=0`),
+  `composition` `diamondThin` or `diamond` with fill on, `aggregation` the same with
+  fill off, `dependency` `open`, `lollipop` `oval` with fill off, `none` `none`; the
+  `from` end is `startArrow`, the `to` end `endArrow`. A dotted line has `dashed=1`.
+- A note for a class lies outside every class box and is joined to its class by a
+  `part:note:<index>` edge.
+
+State diagram:
+
+- A `start` state is a filled `ellipse` as wide as tall; an `end` state is as wide as
+  tall and drawn as a ring around a filled circle (`ellipse;shape=endState` or two
+  ellipses); a `choice` is a `rhombus`; a `fork` and a `join` are filled bars at least
+  four times as long as thick, lying across the diagram's direction (wide for `TB` and
+  `BT`); a `state` is `rounded=1`.
+- A note lies wholly on its side of its state (`left`: its right edge is left of the
+  state's left edge) and does not overlap any state.
+
+ER diagram:
+
+- The attributes lie inside their entity's box below its label, in source order, one
+  below the other without overlapping.
+- Ends, `startArrow` beside `from` and `endArrow` beside `to`: `exactly_one` is
+  `ERmandOne`, `zero_or_one` `ERzeroToOne`, `one_or_more` `ERoneToMany`, `zero_or_more`
+  `ERzeroToMany`. A relationship that is not identifying has `dashed=1`.
 
 ## Live blocks
 
