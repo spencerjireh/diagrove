@@ -245,9 +245,12 @@ this round):
 - A fork and a join are not held to "a box is at least as wide as its label": they
   are bars, and in `LR` a bar as wide as its label would be a block.
 - "Everything else generated (... a cardinality's text ... a state's descriptions)
-  carries `part:<owner role>`" is read as: a cardinality and a description are drawn,
-  as an element with role `part:relation:<index>` or `part:state:<id>` whose text is
-  the cardinality or the description (`c-cardinality`, `t-descriptions`).
+  carries `part:<owner role>`" is read as: a cardinality is drawn, as an element with
+  role `part:relation:<index>` whose text is the cardinality (`c-cardinality`). For
+  descriptions the ruling at first contact (2026-12-26) holds: they are shown by
+  `part:state:<id>` elements, one per description or one whose label holds them one
+  per line; each description is a whole line, and the lines, from the top element
+  down, are in the order of `descriptions` (`t-descriptions`).
 - An end state is an `ellipse` with `shape=endState`, or an ellipse with a filled
   `part:` ellipse inside it. "Filled" is a `fillColor` other than `none`.
 - "Below its label" is below the lines of the label at the box's font size.
@@ -328,8 +331,8 @@ way it runs the product. For M4 the stub also has `mermaid --block`, `convert`,
 reader, reads the file form back into blocks, applies the operations the judge uses,
 expands each block from the stub's own natural diagram, and writes the page; its
 `export` draws outlines, which is enough to tell two pictures apart. It passes every
-case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 354
-seeded faults (M1 111, M2 130, M3 32, M4 81; 161 of them for the third round and the
+case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 356
+seeded faults (M1 111, M2 132, M3 32, M4 81; 163 of them for the third round and the
 style lengths), each bending one rule; each is caught by
 at least one case of its own group. An M4 fault is run on the cases of the area it is
 seeded for.
@@ -653,6 +656,8 @@ group; its table:
 | M2 | `st-children-on-layer` | states of a composite are children of the layer | 18 | `t-children/st-combo-order` |
 | M2 | `st-choice-not-rhombus` | a choice is a rectangle | 5 | `t-shapes/st-combo-order` |
 | M2 | `st-composite-too-small` | a composite's box does not contain its states | 40 | `t-overlap/st-combo-order` |
+| M2 | `st-descriptions-reversed` | a state's descriptions are drawn in reverse order | 3 | `t-descriptions/st-combo-player` |
+| M2 | `st-description-last-missing` | the last of a state's several descriptions is not drawn | 3 | `t-descriptions/st-combo-player` |
 | M2 | `st-descriptions-not-shown` | a state's descriptions are not drawn | 4 | `t-descriptions/st-combo-player` |
 | M2 | `st-end-oval` | an end state is wider than tall | 16 | `t-shapes/st-combo-door` |
 | M2 | `st-end-plain` | an end state is a single filled circle | 16 | `t-shapes/st-combo-door` |

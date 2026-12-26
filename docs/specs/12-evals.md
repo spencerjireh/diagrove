@@ -1729,8 +1729,8 @@ the other 6631 are the cases they were. One area is new for every type: `l-lengt
 (06 "Settled before integration (2026-12-26)": `startSize` and the five spacings
 scale with a block), 732 cases, 434 of them on earlier sources.
 
-The reference stub reads and lays out the three types too, and 161 more seeded faults
-(M1 66, M2 76, M3 11, M4 8) bring the total to 354, each caught by a case of its own
+The reference stub reads and lays out the three types too, and 163 more seeded faults
+(M1 66, M2 78, M3 11, M4 8) bring the total to 356, each caught by a case of its own
 group. Against `main` before the builders' work (2026-12-26): earlier 7065 of 7065;
 third round 574 of 5179, the cases a refusal or an error element passes; 7639 of 12244
 in all.

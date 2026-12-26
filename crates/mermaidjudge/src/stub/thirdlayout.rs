@@ -634,7 +634,14 @@ pub fn state(s: &StateDiagram, fonts: &Fonts, fault: Faulty, out: &mut Out) {
             continue;
         }
         let mut y = 8.0 + lines(&shown(st)) * LINE;
-        for (k, d) in st.descriptions.iter().enumerate() {
+        let mut texts: Vec<&String> = st.descriptions.iter().collect();
+        if fault.on("st-descriptions-reversed") {
+            texts.reverse();
+        }
+        if fault.on("st-description-last-missing") && texts.len() > 1 {
+            texts.pop();
+        }
+        for (k, d) in texts.into_iter().enumerate() {
             let h = lines(d) * LINE;
             out.push(shape(
                 &format!("state-{i}-d{k}"),
