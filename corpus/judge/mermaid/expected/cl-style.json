@@ -1,0 +1,30 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Painted",
+   "label": "Painted",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {
+    "fill": "#f00",
+    "stroke-width": "2px"
+   }
+  },
+  {
+   "id": "Bare",
+   "label": "Bare",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

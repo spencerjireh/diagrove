@@ -1,0 +1,46 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Idle",
+   "label": "Idle",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Busy",
+   "label": "Busy",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Idle",
+   "label": null
+  },
+  {
+   "from": "Idle",
+   "to": "Busy",
+   "label": null
+  }
+ ],
+ "notes": []
+}

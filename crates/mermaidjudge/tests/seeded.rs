@@ -108,6 +108,22 @@ fn the_corpus_agrees_with_upstream() {
     };
     assert!(count("fc-") >= 120, "{} flowcharts", count("fc-"));
     assert!(count("sq-") >= 80, "{} sequence diagrams", count("sq-"));
+    assert!(count("cl-") >= 80, "{} class diagrams", count("cl-"));
+    assert!(count("st-") >= 60, "{} state diagrams", count("st-"));
+    assert!(count("er-") >= 50, "{} ER diagrams", count("er-"));
+    // A source upstream cannot be the oracle of says why, and what upstream makes
+    // of it is on record.
+    for (name, why) in &c.contract_only {
+        assert!(
+            why.starts_with("06 \""),
+            "{name}: no sentence of the contract"
+        );
+        let refused = c.refused.iter().any(|r| &r.name == name);
+        assert!(
+            refused || c.differences.contains_key(name),
+            "{name}: what upstream makes of it is not recorded"
+        );
+    }
     let invalid = c
         .refused
         .iter()
@@ -115,6 +131,11 @@ fn the_corpus_agrees_with_upstream() {
         .count();
     assert!(invalid >= 40, "{invalid} invalid sources");
     for r in &c.refused {
+        if c.contract_only.contains_key(&r.name) {
+            // The contract refuses it in its own way; upstream's answer is recorded.
+            assert!(c.upstream.contains_key(&r.name), "{}: not run", r.name);
+            continue;
+        }
         let up = c
             .upstream
             .get(&r.name)
@@ -144,5 +165,34 @@ fn the_corpus_agrees_with_upstream() {
                 }
             }
         }
+    }
+}
+
+/// `--only third` and `--only earlier` part the cases by what they are about: the
+/// name rule agrees with the type of every source and with every bad-source case.
+#[test]
+fn the_third_round_is_told_by_name() {
+    use diagrove_mermaidjudge::corpus::Kind;
+    use diagrove_mermaidjudge::judge::{robust, third};
+    let c = Corpus::load(&corpus()).expect("the corpus loads");
+    let shared = AREAS.iter().find(|a| a.key == "l-tree").expect("an area");
+    for a in &c.accepted {
+        let is = matches!(a.kind, Kind::Class | Kind::State | Kind::Er);
+        assert_eq!(third(shared, &a.name), is, "{}", a.name);
+    }
+    for r in &c.refused {
+        let is = [Kind::Class, Kind::State, Kind::Er]
+            .iter()
+            .any(|k| r.name.contains(k.mark()));
+        assert_eq!(third(shared, &r.name), is, "{}", r.name);
+    }
+    for r in robust::cases(&c) {
+        assert_eq!(third(shared, &r.name), r.third, "{}/{}", r.area, r.name);
+    }
+    for s in &c.live {
+        let is = ["class", "state", "er"]
+            .iter()
+            .any(|k| s.name[3..].starts_with(&format!("{k}-")));
+        assert_eq!(third(shared, &s.name), is, "{}", s.name);
     }
 }

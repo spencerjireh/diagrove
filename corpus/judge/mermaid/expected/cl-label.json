@@ -1,0 +1,38 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Animal",
+   "label": "A living thing",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Duck",
+   "label": "Duck",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Animal",
+   "to": "Duck",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

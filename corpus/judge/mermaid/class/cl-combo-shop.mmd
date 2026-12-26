@@ -1,0 +1,29 @@
+classDiagram
+  direction LR
+  namespace Sales {
+    class Order {
+      +int number
+      +Date placed
+      +total() Money
+      +count()$ int
+    }
+    class Line {
+      +int quantity
+      +price() Money
+    }
+  }
+  namespace Stock {
+    class Product["Product on sale"] {
+      +String sku
+      +Money price
+    }
+    class Shelf
+  }
+  class Customer
+  Customer "1" --> "0..*" Order : places
+  Order "1" *-- "1..*" Line
+  Line --> "1" Product : names
+  Shelf o-- Product
+  classDef key fill:#ffd,stroke:#a80
+  cssClass "Order,Product" key
+  note "prices include tax"

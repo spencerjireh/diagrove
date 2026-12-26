@@ -1,0 +1,89 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Zebra",
+   "label": "Zebra",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Yak",
+   "label": "Yak",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "graze()",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Xerus",
+   "label": "Xerus",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int stripes",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Wolf",
+   "label": "Wolf",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Vole",
+   "label": "Vole",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Zebra",
+   "to": "Yak",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Wolf",
+   "to": "Vole",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

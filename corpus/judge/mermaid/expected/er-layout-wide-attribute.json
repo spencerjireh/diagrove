@@ -1,0 +1,47 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "X",
+   "label": "X",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "short",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "a_rather_long_attribute_name_here",
+     "keys": [
+      "PK",
+      "FK",
+      "UK"
+     ],
+     "comment": "with a long comment that widens the box a great deal"
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Y",
+   "label": "Y",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "X",
+   "to": "Y",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "x"
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Engine",
+   "label": "Engine",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Car",
+   "label": "Car",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Wheel",
+   "label": "Wheel",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Engine",
+   "to": "Car",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "composition",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Car",
+   "to": "Wheel",
+   "line": "solid",
+   "from_end": "aggregation",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

@@ -1,0 +1,30 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Seen",
+   "label": "Seen",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int times",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [
+    "marked"
+   ],
+   "style": {
+    "stroke": "#00f",
+    "stroke-width": "2px"
+   }
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

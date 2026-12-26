@@ -1,0 +1,9 @@
+classDiagram
+  namespace Bank {
+    class Account {
+      +Money balance
+      +close()
+    }
+    class Branch["Local branch"]
+  }
+  Account --> Branch

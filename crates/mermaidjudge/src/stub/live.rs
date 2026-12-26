@@ -308,6 +308,21 @@ fn generate(
                 ),
             );
         }
+        for key in crate::judge::live::LENGTHS {
+            let natural = cells::style_value(&n.style, key).and_then(|v| v.parse::<f64>().ok());
+            match natural {
+                Some(v)
+                    if !fault.on("lengths-not-scaled")
+                        && !fault.on(&format!("{key}-not-scaled")) =>
+                {
+                    c.style = cells::with_style(&c.style, key, &number(v * s));
+                }
+                None if *key == "spacingTop" && fault.on("length-added") => {
+                    c.style = cells::with_style(&c.style, key, &number(2.0 * s));
+                }
+                _ => {}
+            }
+        }
         if fault.on("stroke-scaled") {
             let width = cells::style_value(&n.style, "strokeWidth")
                 .and_then(|v| v.parse::<f64>().ok())

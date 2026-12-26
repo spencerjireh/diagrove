@@ -1,0 +1,37 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "B",
+   "label": "Book\non loan",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "title",
+     "keys": [],
+     "comment": "as printed # bound"
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "S",
+   "label": "S",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "B",
+   "to": "S",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "exactly_one",
+   "identifying": true,
+   "label": "stands #1"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> Closed
+  Closed --> Open : push
+  Open --> Closed : pull
+  Closed --> Locked : turn key
+  Locked --> Closed : turn key back
+  Locked : nobody gets in
+  note right of Locked : the key is needed
+  Open --> [*] : torn down

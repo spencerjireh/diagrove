@@ -1,0 +1,13 @@
+classDiagram
+  class Kettle {
+    <<appliance>>
+    +int litres
+    -bool hot$
+    +boil() void
+    +pour(Cup c)*
+  }
+  class Cup {
+    +int millilitres
+  }
+  Kettle "1" --> "many" Cup : fills
+  Kettle <|-- Samovar

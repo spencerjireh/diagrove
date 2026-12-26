@@ -1,0 +1,30 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "SHELF",
+   "label": "SHELF",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "BOOK",
+   "to": "SHELF",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "exactly_one",
+   "identifying": true,
+   "label": "stands_on"
+  }
+ ]
+}

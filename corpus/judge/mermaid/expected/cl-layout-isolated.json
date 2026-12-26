@@ -1,0 +1,43 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Alone",
+   "label": "Alone",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Apart",
+   "label": "Apart",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int n",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Away",
+   "label": "Away",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

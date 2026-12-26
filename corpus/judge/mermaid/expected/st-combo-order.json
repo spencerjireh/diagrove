@@ -1,0 +1,211 @@
+{
+ "type": "state",
+ "direction": "LR",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "New",
+   "label": "New",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Checking",
+   "label": "Checking",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Checking_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": "Checking",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Stock",
+   "label": "Stock",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Checking",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Payment",
+   "label": "Payment",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Checking",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Paid",
+   "label": "Paid",
+   "descriptions": [],
+   "kind": "choice",
+   "parent": "Checking",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Checking_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": "Checking",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Packed",
+   "label": "Packed",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Ship",
+   "label": "Ship",
+   "descriptions": [],
+   "kind": "fork",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Invoice",
+   "label": "Invoice",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Parcel",
+   "label": "Parcel",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Sent",
+   "label": "Sent",
+   "descriptions": [],
+   "kind": "join",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "New",
+   "label": null
+  },
+  {
+   "from": "New",
+   "to": "Checking",
+   "label": null
+  },
+  {
+   "from": "Checking_start",
+   "to": "Stock",
+   "label": null
+  },
+  {
+   "from": "Stock",
+   "to": "Payment",
+   "label": "in stock"
+  },
+  {
+   "from": "Payment",
+   "to": "Paid",
+   "label": null
+  },
+  {
+   "from": "Paid",
+   "to": "Checking_end",
+   "label": "yes"
+  },
+  {
+   "from": "Paid",
+   "to": "Payment",
+   "label": "retry"
+  },
+  {
+   "from": "Checking",
+   "to": "Packed",
+   "label": null
+  },
+  {
+   "from": "Packed",
+   "to": "Ship",
+   "label": null
+  },
+  {
+   "from": "Ship",
+   "to": "Invoice",
+   "label": null
+  },
+  {
+   "from": "Ship",
+   "to": "Parcel",
+   "label": null
+  },
+  {
+   "from": "Invoice",
+   "to": "Sent",
+   "label": null
+  },
+  {
+   "from": "Parcel",
+   "to": "Sent",
+   "label": null
+  },
+  {
+   "from": "Sent",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": [
+  {
+   "state": "New",
+   "placement": "left",
+   "text": "arrives from the shop"
+  }
+ ]
+}

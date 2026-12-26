@@ -33,6 +33,9 @@ impl Refused {
 pub enum Kind {
     Flowchart,
     Sequence,
+    Class,
+    State,
+    Er,
 }
 
 pub struct Source<'a> {
@@ -46,11 +49,6 @@ pub struct Source<'a> {
 
 /// The first words of the types upstream 13.0.0 has and this stub does not draw.
 const OTHER_TYPES: &[&str] = &[
-    "classDiagram",
-    "classDiagram-v2",
-    "stateDiagram",
-    "stateDiagram-v2",
-    "erDiagram",
     "gantt",
     "pie",
     "mindmap",
@@ -158,6 +156,11 @@ pub fn read(source: &str, fault: Faulty) -> Result<Source<'_>, Refused> {
     let kind = match word {
         "graph" | "flowchart" => Kind::Flowchart,
         "sequenceDiagram" => Kind::Sequence,
+        "classDiagram" => Kind::Class,
+        "stateDiagram" => Kind::State,
+        "erDiagram" => Kind::Er,
+        "classDiagram-v2" if !fault.on("cl-v2-refused") => Kind::Class,
+        "stateDiagram-v2" if !fault.on("st-v2-refused") => Kind::State,
         w if OTHER_TYPES.contains(&w) => {
             if fault.on("other-type-is-parse") {
                 return Err(Refused::parse(

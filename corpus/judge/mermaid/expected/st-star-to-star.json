@@ -1,0 +1,32 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": []
+}

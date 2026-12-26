@@ -1,0 +1,7 @@
+stateDiagram-v2
+  direction BT
+  [*] --> Draft
+  Draft --> Review : send
+  Review --> Draft : reject
+  Review --> Published
+  Published --> [*]

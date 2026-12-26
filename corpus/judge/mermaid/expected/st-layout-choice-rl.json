@@ -1,0 +1,79 @@
+{
+ "type": "state",
+ "direction": "RL",
+ "states": [
+  {
+   "id": "Pick",
+   "label": "Pick",
+   "descriptions": [],
+   "kind": "choice",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "One",
+   "label": "One",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Two",
+   "label": "Two",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Pick",
+   "label": null
+  },
+  {
+   "from": "Pick",
+   "to": "One",
+   "label": null
+  },
+  {
+   "from": "Pick",
+   "to": "Two",
+   "label": null
+  },
+  {
+   "from": "One",
+   "to": "root_end",
+   "label": null
+  },
+  {
+   "from": "Two",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": []
+}

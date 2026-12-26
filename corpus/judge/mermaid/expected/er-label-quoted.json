@@ -1,0 +1,30 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "AUTHOR",
+   "label": "AUTHOR",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "AUTHOR",
+   "to": "BOOK",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "has written"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "type": "state",
+ "direction": "BT",
+ "states": [
+  {
+   "id": "F",
+   "label": "F",
+   "descriptions": [],
+   "kind": "fork",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "A",
+   "label": "A",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "b",
+   "label": "b",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "c",
+   "label": "c",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "A",
+   "to": "F",
+   "label": null
+  },
+  {
+   "from": "F",
+   "to": "b",
+   "label": null
+  },
+  {
+   "from": "F",
+   "to": "c",
+   "label": null
+  }
+ ],
+ "notes": []
+}

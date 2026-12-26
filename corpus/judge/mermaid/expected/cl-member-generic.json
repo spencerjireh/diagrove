@@ -1,0 +1,43 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Store",
+   "label": "Store",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "List<int> items",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "get() List<String>",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "put(Map<K,V> m)",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "Set<Tag> tags",
+     "classifier": "static"
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

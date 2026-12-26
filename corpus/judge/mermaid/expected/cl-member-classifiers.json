@@ -1,0 +1,67 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Shape",
+   "label": "Shape",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "draw()",
+     "classifier": "abstract"
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "count()",
+     "classifier": "static"
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int total",
+     "classifier": "static"
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "String kind",
+     "classifier": "abstract"
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "make() Shape",
+     "classifier": "static"
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "area() float",
+     "classifier": "abstract"
+    },
+    {
+     "kind": "method",
+     "visibility": "-",
+     "text": "plain()",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "int id",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

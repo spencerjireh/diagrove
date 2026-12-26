@@ -1,0 +1,39 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "One",
+   "label": "One",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "a",
+    "b"
+   ],
+   "style": {
+    "color": "#000",
+    "fill": "#00f",
+    "stroke": "#f00"
+   }
+  },
+  {
+   "id": "Two",
+   "label": "Two",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "b"
+   ],
+   "style": {
+    "fill": "#00f",
+    "stroke": "#111"
+   }
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

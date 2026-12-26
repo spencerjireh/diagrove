@@ -1,6 +1,8 @@
 // The M1 oracle (docs/specs/12-evals.md, "Mermaid"): parses every source of
 // corpus/judge/mermaid with upstream Mermaid's own parser and writes what it extracts
-// in the JSON form of docs/specs/06-mermaid.md ("Structure") to expected/<name>.json.
+// in the JSON form of docs/specs/06-mermaid.md ("Structure", and the third round's
+// "Structure: class diagram", "state diagram" and "ER diagram") to
+// expected/<name>.json.
 //
 // Upstream is run here only, in a container (run.sh), never by Diagrove. This file is
 // the adapter from upstream's parse result to the contract's form. Where upstream's
@@ -302,6 +304,210 @@ function sequence(model, ast, source, notes) {
   };
 }
 
+/** `~T~` written `<T>` (06, "Structure: class diagram"). */
+function generic(s) {
+  let open = false;
+  return s.replace(/~/g, () => ((open = !open) ? '<' : '>'));
+}
+
+/** Contract: `style` is resolved from `classDef default`, the classes in order, then
+ *  the `style` statements. Upstream resolves it when it draws. */
+function resolve(defs, classes, own) {
+  const style = {};
+  const split = (list) => (list ?? []).flatMap((e) => e.split(',')).filter((e) => e.trim() !== '');
+  if (defs.has('default')) addStyles(style, split(defs.get('default')));
+  for (const c of classes) if (defs.has(c)) addStyles(style, split(defs.get(c)));
+  addStyles(style, split(own));
+  return sorted(style);
+}
+
+const CLASS_ENDS = { none: 1, extension: 1, composition: 1, aggregation: 1, dependency: 1, lollipop: 1 };
+
+function classDiagram(model, ast, source, notes) {
+  // The members in source order, from the tree: the model keeps attributes and
+  // methods apart.
+  const raw = new Map(); // member id of the tree -> its text as written
+  const order = new Map(); // class id -> member ids in source order
+  const own = new Map(); // class id -> the declarations of its `style` statements
+  const walk = (node) => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'Class' || child.type === 'MemberStatement') {
+        const id = child.type === 'Class' ? child.classId : child.children.find((c) => c.type === 'ClassRef').classId;
+        for (const m of child.children.filter((c) => c.type === 'Member')) {
+          raw.set(m.id, m.text);
+          if (!order.has(id)) order.set(id, []);
+          order.get(id).push(m.id);
+        }
+      } else if (child.type === 'Style') {
+        for (const target of child.styleSource.targets) {
+          if (!own.has(target)) own.set(target, []);
+          own.get(target).push(...child.styleSource.declarations);
+        }
+      } else if (child.type === 'Namespace') {
+        walk(child);
+      }
+    }
+  };
+  walk(ast);
+  const defs = new Map(model.styleClasses.map((c) => [c.id, c.styles]));
+  const classes = model.classes.map((c) => {
+    const parsed = new Map([...c.attributes, ...c.methods].map((m) => [m.ast, m]));
+    const members = (order.get(c.id) ?? []).map((id) => {
+      const m = parsed.get(id);
+      if (!m) throw new Error(`member ${id} of the tree is not in the model`);
+      // Contract: `text` is the member as written without its visibility and its
+      // classifier. Upstream splits it into a name, parameters and a return type;
+      // the kind, the visibility and the classifier are upstream's.
+      let t = raw.get(id).trim();
+      if (m.visibility !== '') {
+        if (t[0] !== m.visibility) throw new Error(`member ${id}: the visibility is not the first character`);
+        t = t.slice(1);
+      }
+      if (m.classifier !== '') {
+        const close = t.lastIndexOf(')');
+        if (m.kind === 'method' && t[close + 1] === m.classifier) t = t.slice(0, close + 1) + t.slice(close + 2);
+        else if (t.endsWith(m.classifier)) t = t.slice(0, -1);
+        else throw new Error(`member ${id}: the classifier is not where the contract reads it`);
+      }
+      return {
+        kind: known({ attribute: 'attribute', method: 'method' }, m.kind, 'member kind'),
+        visibility: m.visibility === '' ? null : m.visibility,
+        text: generic(t).trim(),
+        classifier: known({ '': null, '*': 'abstract', $: 'static' }, m.classifier, 'classifier'),
+      };
+    });
+    if (members.length !== c.attributes.length + c.methods.length) throw new Error(`class ${c.id}: members of the tree and of the model differ`);
+    // Contract: `click` and its kin are read and ignored. Upstream adds the class
+    // `clickable`, and lists `default` first.
+    const names = c.classes.filter((n) => n !== 'default' && n !== 'clickable');
+    return {
+      id: c.id,
+      label: text(c.type ? `${c.label}<${generic(c.type)}>` : c.label),
+      annotations: c.annotations,
+      members,
+      namespace: c.parent ?? null,
+      classes: names,
+      style: resolve(defs, names, own.get(c.id)),
+    };
+  });
+  if (model.interfaces.length) throw new Error('upstream reads a lollipop as an interface, not as a class');
+  return {
+    type: 'class',
+    direction: model.direction,
+    classes,
+    relations: model.relations.map((r) => ({
+      from: r.start.id,
+      to: r.end.id,
+      line: known({ solid: 'solid', dotted: 'dotted' }, r.line, 'line'),
+      from_end: (known(CLASS_ENDS, r.start.type, 'end'), r.start.type),
+      to_end: (known(CLASS_ENDS, r.end.type, 'end'), r.end.type),
+      from_cardinality: r.start.multiplicity ?? null,
+      to_cardinality: r.end.multiplicity ?? null,
+      label: r.label === undefined ? null : text(r.label),
+    })),
+    namespaces: model.namespaces.map((n) => ({ id: n.id, classes: n.classes })),
+    notes: model.notes.map((n) => ({ for: n.class ?? null, text: text(n.text) })),
+  };
+}
+
+function stateDiagram(model, ast, source, notes) {
+  // From the tree: the composite of each state's first appearance, and which of a
+  // state's texts is the one of `state "Text" as Name`.
+  const first = new Map(); // state name -> the composite of its first appearance, or null
+  const named = new Map(); // state name -> the text of `state "Text" as Name`
+  const lines = new Map(); // state name -> the texts of its description lines
+  const walk = (node, owner) => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'Composite' || child.type === 'State') {
+        if (child.name !== '[*]' && !first.has(child.name)) first.set(child.name, owner);
+        if (child.description !== undefined) {
+          const written = source.slice(child.range.start).trimStart();
+          if (/^state\s/.test(written)) named.set(child.name, child.description);
+          else {
+            if (!lines.has(child.name)) lines.set(child.name, []);
+            lines.get(child.name).push(child.description);
+          }
+        }
+      }
+      walk(child, child.type === 'Composite' ? child.name : owner);
+    }
+  };
+  walk(ast, null);
+  if (model.regions.length) throw new Error('upstream reads concurrent regions');
+  const defs = new Map(model.classes.map((c) => [c.id, c.styles]));
+  const states = model.states.map((s) => {
+    const marker = s.kind === 'start' || s.kind === 'end';
+    const described = lines.get(s.id) ?? [];
+    const as = named.get(s.id);
+    if (s.descriptions.length !== described.length + (as === undefined ? 0 : 1)) {
+      throw new Error(`state ${s.id}: descriptions of the tree and of the model differ`);
+    }
+    // Contract: `label` is the text of `state "Text" as Name`; else the one
+    // description line; else the id. Upstream keeps all of them as descriptions.
+    let label = s.id;
+    let descriptions = described;
+    if (marker) label = '';
+    else if (as !== undefined) label = as;
+    else if (described.length === 1) [label, descriptions] = [described[0], []];
+    // Contract: `parent` is the composite of the first appearance. Upstream keeps
+    // the last body the state is written in.
+    const parent = marker ? (s.parent ?? null) : first.get(s.id);
+    if (parent === undefined) throw new Error(`state ${s.id} is not in the tree`);
+    if (parent !== (s.parent ?? null)) notes.push(`state ${s.id}: upstream's parent is ${s.parent ?? null}, the last body; the contract's ${parent}, the first`);
+    return {
+      id: s.id,
+      label: text(label),
+      descriptions: descriptions.map(text),
+      kind: known({ plain: 'state', start: 'start', end: 'end', choice: 'choice', fork: 'fork', join: 'join', composite: 'composite' }, s.kind, 'state kind'),
+      parent,
+      classes: s.classes,
+      style: resolve(defs, s.classes, s.styles),
+    };
+  });
+  return {
+    type: 'state',
+    direction: model.direction,
+    states,
+    transitions: model.transitions.map((t) => ({ from: t.from, to: t.to, label: t.label === '' ? null : text(t.label) })),
+    notes: model.notes.map((n) => ({ state: n.target, placement: known({ left: 'left', right: 'right' }, n.side, 'note side'), text: text(n.text) })),
+  };
+}
+
+const CARDINALITY = { onlyOne: 'exactly_one', zeroOrOne: 'zero_or_one', oneOrMore: 'one_or_more', zeroOrMore: 'zero_or_more' };
+
+function erDiagram(model, ast, source, notes) {
+  const defs = new Map(model.classes.map((c) => [c.name, c.styles]));
+  if (model.subgraphs.length) throw new Error('upstream reads subgraphs');
+  return {
+    type: 'er',
+    direction: model.direction,
+    entities: model.entities.map((e) => ({
+      id: e.name,
+      label: e.alias === '' ? e.name : text(e.alias),
+      attributes: e.attributes.map((a) => ({
+        type: a.type,
+        name: a.name,
+        keys: a.keys,
+        comment: a.comment === '' ? null : text(a.comment),
+      })),
+      classes: e.classes,
+      style: resolve(defs, e.classes, e.styles),
+    })),
+    relationships: model.relationships.map((r, i) => {
+      // Contract: with `""` the label is null. Upstream keeps the empty text.
+      if (r.label === '') notes.push(`relationship ${i}: upstream keeps the empty label`);
+      return {
+        from: r.from.name,
+        to: r.to.name,
+        from_cardinality: known(CARDINALITY, r.from.cardinality, 'cardinality'),
+        to_cardinality: known(CARDINALITY, r.to.cardinality, 'cardinality'),
+        identifying: r.identifying,
+        label: r.label === '' ? null : text(r.label),
+      };
+    }),
+  };
+}
+
 async function read(source) {
   const prepared = await mermaid.prepare(source);
   const { model, ast } = prepared.parse;
@@ -311,6 +517,15 @@ async function read(source) {
   }
   if (prepared.diagramType === 'sequence') {
     return { structure: sequence(model, ast, source, notes), notes };
+  }
+  if (prepared.diagramType === 'classDiagram' || prepared.diagramType === 'class') {
+    return { structure: classDiagram(model, ast, source, notes), notes };
+  }
+  if (prepared.diagramType === 'stateDiagram' || prepared.diagramType === 'state') {
+    return { structure: stateDiagram(model, ast, source, notes), notes };
+  }
+  if (prepared.diagramType === 'er') {
+    return { structure: erDiagram(model, ast, source, notes), notes };
   }
   return { other: prepared.diagramType, notes };
 }
@@ -333,8 +548,36 @@ const fail = (message) => {
 const written = new Map();
 const differences = {};
 
-for (const dir of ['flowchart', 'sequence']) {
+// The sources upstream cannot be the oracle of (contract-only.json, name to reason):
+// the contract accepts, refuses or reads them and upstream 13.0.0 does otherwise. The
+// expected file of an accepted one is written by hand from the contract and kept
+// here as it is; what upstream makes of it is recorded beside the reason.
+const onlyAt = path.join(corpus, 'contract-only.json');
+const contractOnly = fs.existsSync(onlyAt) ? JSON.parse(fs.readFileSync(onlyAt, 'utf8')) : {};
+const usedOnly = new Set();
+
+for (const dir of ['flowchart', 'sequence', 'class', 'state', 'er']) {
   for (const [name, source] of names(dir)) {
+    if (name in contractOnly) {
+      usedOnly.add(name);
+      const at = path.join(corpus, 'expected', `${name}.json`);
+      if (!fs.existsSync(at)) {
+        fail(`${dir}/${name}: contract-only, and expected/${name}.json is not written`);
+        continue;
+      }
+      written.set(`${name}.json`, fs.readFileSync(at, 'utf8'));
+      let upstreamSays;
+      try {
+        const { structure, other } = await read(source);
+        const same = structure && JSON.stringify(structure, null, 1) + '\n' === written.get(`${name}.json`);
+        if (same) fail(`${dir}/${name}: contract-only, but upstream gives the same structure`);
+        upstreamSays = structure ? 'upstream reads another structure' : `upstream reads a ${other} diagram`;
+      } catch (e) {
+        upstreamSays = `upstream refuses it or the adapter cannot place it: ${(e.shortMessage ?? e.message).split('\n')[0]} (line ${e.line ?? '?'})`;
+      }
+      differences[name] = [`by the contract alone: ${contractOnly[name]}`, upstreamSays];
+      continue;
+    }
     try {
       const { structure, other, notes } = await read(source);
       if (!structure) {
@@ -355,6 +598,7 @@ for (const dir of ['flowchart', 'sequence']) {
 const upstream = {};
 for (const dir of ['invalid', 'unsupported']) {
   for (const [name, source] of names(dir)) {
+    if (name in contractOnly) usedOnly.add(name);
     let type = null;
     try {
       type = mermaid.detectType(source);
@@ -364,13 +608,14 @@ for (const dir of ['invalid', 'unsupported']) {
     try {
       await mermaid.prepare(source);
       upstream[name] = { refused: false, type };
-      if (dir === 'invalid') fail(`invalid/${name}: upstream accepts it`);
+      if (dir === 'invalid' && !(name in contractOnly)) fail(`invalid/${name}: upstream accepts it`);
     } catch (e) {
       upstream[name] = { refused: true, type, code: e.code ?? null, line: e.line ?? null };
       if (dir === 'unsupported' && type === null) fail(`unsupported/${name}: upstream has no such type`);
     }
   }
 }
+for (const name of Object.keys(contractOnly)) if (!usedOnly.has(name)) fail(`contract-only.json: ${name} has no source`);
 written.set('upstream-refusals.json', JSON.stringify(upstream, null, 1) + '\n');
 written.set('upstream-differences.json', JSON.stringify(differences, null, 1) + '\n');
 

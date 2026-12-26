@@ -1,0 +1,8 @@
+stateDiagram-v2
+  direction RL
+  state Pick <<choice>>
+  [*] --> Pick
+  Pick --> One
+  Pick --> Two
+  One --> [*]
+  Two --> [*]

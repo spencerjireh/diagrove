@@ -1,0 +1,39 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "title",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "pages",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "date",
+     "name": "published",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "float",
+     "name": "price",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

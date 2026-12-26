@@ -1,0 +1,27 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Shape",
+   "label": "Shape",
+   "annotations": [
+    "abstract"
+   ],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "draw()",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

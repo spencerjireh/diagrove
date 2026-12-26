@@ -1,0 +1,83 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Active",
+   "label": "Active",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Active_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Running",
+   "label": "Running",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Active_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Active",
+   "label": null
+  },
+  {
+   "from": "Active_start",
+   "to": "Running",
+   "label": null
+  },
+  {
+   "from": "Running",
+   "to": "Active_end",
+   "label": null
+  },
+  {
+   "from": "Active",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": []
+}

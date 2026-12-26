@@ -1,0 +1,39 @@
+classDiagram
+    direction TB
+    namespace Zoo {
+        class Animal {
+            <<abstract>>
+            +int age
+            +String gender
+            #List~String~ nicknames
+            +isMammal() bool
+            +mate()*
+            +count()$ int
+        }
+        class Duck {
+            +String beakColor
+            +swim()
+            +quack()
+        }
+        class Fish {
+            -int sizeInFeet
+            -canEat()
+        }
+    }
+    class Flyer {
+        <<interface>>
+        +fly()
+    }
+    class Pond~T~
+    class Keeper["Zoo keeper"]
+    Animal <|-- Duck
+    Animal <|-- Fish
+    Flyer <|.. Duck : implements
+    Pond "1" o-- "*" Duck : holds
+    Pond "1" *-- "0..*" Fish
+    Keeper --> Animal : feeds
+    Keeper ..> Pond : cleans
+    note for Duck "can fly<br>can swim"
+    note "All ages in years"
+    classDef hot fill:#ffe0e0,stroke:#c00
+    cssClass "Keeper" hot

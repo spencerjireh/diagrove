@@ -1,0 +1,13 @@
+classDiagram
+  direction LR
+  namespace Kitchen {
+    class Stove
+    class Pan["Frying pan"]
+  }
+  namespace Pantry {
+    class Flour
+  }
+  Stove o-- Pan
+  Pan ..> Flour : needs
+  note for Stove "left on overnight"
+  note "a small household"

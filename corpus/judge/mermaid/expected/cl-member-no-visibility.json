@@ -1,0 +1,37 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Animal",
+   "label": "Animal",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": null,
+     "text": "int age",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": null,
+     "text": "run()",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": null,
+     "text": "String name",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

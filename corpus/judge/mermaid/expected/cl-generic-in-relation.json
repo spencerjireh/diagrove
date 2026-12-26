@@ -1,0 +1,45 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Queue",
+   "label": "Queue<Job>",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "push(Job j)",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Stack",
+   "label": "Stack",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Queue",
+   "to": "Stack",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

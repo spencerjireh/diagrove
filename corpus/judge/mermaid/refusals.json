@@ -1,8 +1,206 @@
 {
+ "no-cl-annotation-unclosed": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-cardinality-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-cl-class-no-name": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-cl-classdef-no-styles": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-cssclass-no-name": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-generic-unclosed": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-label-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-cl-namespace-no-brace": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3
+  ]
+ },
+ "no-cl-namespace-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2,
+   3
+  ]
+ },
+ "no-cl-note-no-text": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-note-unclosed": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-relation-in-namespace": {
+  "kind": "parse",
+  "lines": [
+   5
+  ]
+ },
+ "no-cl-relation-no-source": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-relation-no-target": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-stray-close": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-style-no-styles": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-cl-third-line": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "no-cl-unclosed-body": {
+  "kind": "parse",
+  "lines": [
+   2,
+   4
+  ]
+ },
  "no-empty": {
   "kind": "parse",
   "lines": [
    1
+  ]
+ },
+ "no-er-alias-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-er-attribute-no-name": {
+  "kind": "parse",
+  "lines": [
+   4,
+   5
+  ]
+ },
+ "no-er-bad-key": {
+  "kind": "parse",
+  "lines": [
+   3,
+   4
+  ]
+ },
+ "no-er-bad-mark": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-er-chain": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-er-classdef-no-styles": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-er-fourth-line": {
+  "kind": "parse",
+  "lines": [
+   4
+  ]
+ },
+ "no-er-half-line": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-er-label-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-er-rel-no-source": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-er-rel-no-target": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-er-stray-close": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-er-unclosed-body": {
+  "kind": "parse",
+  "lines": [
+   3,
+   4
+  ]
+ },
+ "no-er-unclosed-comment": {
+  "kind": "parse",
+  "lines": [
+   3
   ]
  },
  "no-fc-bad-direction": {
@@ -400,6 +598,56 @@
    2
   ]
  },
+ "no-st-chain": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-st-note-bad-side": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-st-note-no-state": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-st-quote-unclosed": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-st-transition-no-source": {
+  "kind": "parse",
+  "lines": [
+   2
+  ]
+ },
+ "no-st-transition-no-target": {
+  "kind": "parse",
+  "lines": [
+   3
+  ]
+ },
+ "no-st-unclosed-composite": {
+  "kind": "parse",
+  "lines": [
+   3,
+   4
+  ]
+ },
+ "no-st-unclosed-note": {
+  "kind": "parse",
+  "lines": [
+   3,
+   4
+  ]
+ },
  "no-unknown-type": {
   "kind": "parse",
   "lines": [
@@ -416,6 +664,90 @@
   "kind": "parse",
   "lines": [
    4
+  ]
+ },
+ "un-cl-backtick-in-relation": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-cl-backtick-name": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-cl-markdown-label": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-cl-markdown-note": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-cl-namespace-nested": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-cl-shape-form": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-er-markdown-alias": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-er-markdown-label": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-er-shape-form": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-er-words-both": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-er-words-cardinality-only": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-er-words-digits": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-er-words-line-only": {
+  "kind": "unsupported",
+  "lines": [
+   2
+  ]
+ },
+ "un-er-words-optionally": {
+  "kind": "unsupported",
+  "lines": [
+   2
   ]
  },
  "un-fc-icon-node": {
@@ -502,6 +834,36 @@
    4
   ]
  },
+ "un-st-concurrent": {
+  "kind": "unsupported",
+  "lines": [
+   4
+  ]
+ },
+ "un-st-markdown": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-st-markdown-description": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
+ "un-st-nested-65": {
+  "kind": "unsupported",
+  "lines": [
+   66
+  ]
+ },
+ "un-st-shape-form": {
+  "kind": "unsupported",
+  "lines": [
+   3
+  ]
+ },
  "un-type-agentflow": {
   "kind": "unsupported",
   "lines": [
@@ -550,25 +912,7 @@
    1
   ]
  },
- "un-type-classdiagram": {
-  "kind": "unsupported",
-  "lines": [
-   1
-  ]
- },
- "un-type-classdiagram-v2": {
-  "kind": "unsupported",
-  "lines": [
-   1
-  ]
- },
  "un-type-cynefin-beta": {
-  "kind": "unsupported",
-  "lines": [
-   1
-  ]
- },
- "un-type-erdiagram": {
   "kind": "unsupported",
   "lines": [
    1
@@ -671,18 +1015,6 @@
   ]
  },
  "un-type-sankey-beta": {
-  "kind": "unsupported",
-  "lines": [
-   1
-  ]
- },
- "un-type-statediagram": {
-  "kind": "unsupported",
-  "lines": [
-   1
-  ]
- },
- "un-type-statediagram-v2": {
   "kind": "unsupported",
   "lines": [
    1

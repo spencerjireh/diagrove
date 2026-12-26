@@ -1,0 +1,110 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Page",
+   "label": "Page",
+   "annotations": [],
+   "members": [],
+   "namespace": "Front",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Form",
+   "label": "Form",
+   "annotations": [],
+   "members": [],
+   "namespace": "Front",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Api",
+   "label": "Api",
+   "annotations": [],
+   "members": [],
+   "namespace": "Back",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Store",
+   "label": "Store",
+   "annotations": [],
+   "members": [],
+   "namespace": "Back",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Client",
+   "label": "Client",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Page",
+   "to": "Api",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Form",
+   "to": "Api",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": "posts"
+  },
+  {
+   "from": "Api",
+   "to": "Store",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Client",
+   "to": "Page",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [
+  {
+   "id": "Front",
+   "classes": [
+    "Page",
+    "Form"
+   ]
+  },
+  {
+   "id": "Back",
+   "classes": [
+    "Api",
+    "Store"
+   ]
+  }
+ ],
+ "notes": []
+}

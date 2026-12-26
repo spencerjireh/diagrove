@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> Asleep
+  Asleep --> Awake : alarm
+  state Awake {
+    [*] --> Groggy
+    Groggy --> Alert : coffee
+    Alert --> [*]
+  }
+  Awake --> Asleep : night
+  Awake --> [*]

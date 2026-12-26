@@ -1,0 +1,5 @@
+stateDiagram-v2
+  state Check <<choice>>
+  [*] --> Check
+  Check --> Yes : ok
+  Check --> No : bad

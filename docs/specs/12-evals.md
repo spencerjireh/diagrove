@@ -1688,7 +1688,54 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 Against the build (2026-12-25): 6647 of 6647 (M4 3335 of 3335; 6371 on first contact).
 
 Third round (06 "Contract (M5, third round)", 2026-12-26): M1 to M4 are extended to
-class, state and ER diagrams by the same judge, from that section alone. Being built.
+class, state and ER diagrams by the same judge, from that section alone (M5-12). The
+judge has 12244 cases, 5179 of them about the three types:
+
+| Stage | Earlier | Class | State | ER | Mixed | Third round |
+|---|---|---|---|---|---|---|
+| M1 | 290 | 96 | 74 | 56 | | 226 |
+| M2 | 2685 | 945 | 710 | 511 | | 2166 |
+| M3 | 329 | 124 | 93 | 93 | 5 | 315 |
+| M4 | 3761 | 967 | 804 | 696 | 5 | 2472 |
+| All | 7065 | 2132 | 1681 | 1356 | 10 | 5179 |
+
+Against the build (2026-12-26): 12244 of 12244 (12240 on first contact).
+
+```bash
+cargo build --release -p diagrove-cli -p diagrove-mermaidjudge
+target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove               # all
+target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove --only third   # class, state, ER
+target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove --only earlier # the first two rounds
+```
+
+`--only` also takes a stage (`M2`), an area (`m1-class`, `c-ends`, `t-shapes`,
+`e-attributes`) or part of a case name (`cl-`, `st-`, `er-` are the sources of one
+type). M1: 226 sources written for this project (96 class, 74 state, 56 ER), each with
+the structure upstream Mermaid 13.0.0 extracts, by the same container script; where
+the contract's wording and upstream part, the contract stands: for 15 accepted
+sources and 3 refused ones upstream cannot be the oracle at all
+(`corpus/judge/mermaid/contract-only.json` names the sentence for each and
+`expected/upstream-differences.json` what upstream does), and in three more the
+adapter follows the contract in one field. M2: 41 areas, one per sentence of "Roles
+(third round)" and "Layout (third round)" per source it applies to (class 16, state
+13, ER 12), judged on the written file. M3: 59 refusals (40 `parse` with their line,
+19 `unsupported`, every item the contract lists) and 256 bad sources (40 of 1 MB, 121
+fragments, 18 generated, 77 mutated), among them nesting at 64 and past it. M4: every
+new source as a block at one box (226 sources, six areas), six sources written for M4
+at fifteen boxes with file form, round trip, `Detach` and pictures, three refused
+ones, and the 256 bad sources as blocks. The five sources that asked for another type
+with `classDiagram`, `classDiagram-v2`, `stateDiagram`, `stateDiagram-v2` and
+`erDiagram` are retired, which takes 16 of the 6647 earlier cases with them (their
+five `m3-type` and five `l-error` cases, and three mutated sources in M3 and in M4);
+the other 6631 are the cases they were. One area is new for every type: `l-lengths`
+(06 "Settled before integration (2026-12-26)": `startSize` and the five spacings
+scale with a block), 732 cases, 434 of them on earlier sources.
+
+The reference stub reads and lays out the three types too, and 163 more seeded faults
+(M1 66, M2 78, M3 11, M4 8) bring the total to 356, each caught by a case of its own
+group. Against `main` before the builders' work (2026-12-26): earlier 7065 of 7065;
+third round 574 of 5179, the cases a refusal or an error element passes; 7639 of 12244
+in all.
 
 M4 is judged by `mermaidjudge` too, from 06 "Contract (M5, second round)" alone and
 through the command line only. The editor's part of that contract (source panel,

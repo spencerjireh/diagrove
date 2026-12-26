@@ -1,0 +1,46 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Working",
+   "label": "Working",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Resting",
+   "label": "Resting",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Working",
+   "label": null
+  },
+  {
+   "from": "Working",
+   "to": "Resting",
+   "label": null
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,27 @@
+erDiagram
+  direction LR
+  MEMBER["Library member"] {
+    int card PK
+    string name
+  }
+  LOAN {
+    int id PK
+    int card FK
+    int copy FK
+    date due "three weeks after the loan"
+  }
+  COPY["Copy of a book"] {
+    int id PK
+    int book FK
+  }
+  BOOK {
+    string isbn PK
+    string title
+  }
+  "Reading Room"
+  MEMBER ||--o{ LOAN : takes
+  COPY ||--o{ LOAN : "is lent as"
+  BOOK ||--|{ COPY : "exists as"
+  COPY }o..o| "Reading Room" : rests_in
+  classDef paper fill:#ffe
+  class BOOK,COPY paper

@@ -52,7 +52,7 @@ runs M4 against it then.
 | `--diagrove <path>` | required | the binary to judge |
 | `--corpus <dir>` | `corpus/judge/mermaid` | the sources and expected structures |
 | `--out <dir>` | `parity-out/mermaid` | reports, and under `work/` what each case wrote |
-| `--only <text>` | all | a group (`M1`, `M4`), an area (`f-direction`, `l-scale`) or part of a case name |
+| `--only <text>` | all | a group (`M1`, `M4`), an area (`f-direction`, `l-scale`), part of a case name, `third` (the cases about class, state and ER diagrams) or `earlier` (the rest) |
 | `--jobs <n>` | 4 | sources judged at once |
 | `--list-cases` | | the cases and, per area, the sentence checked |
 | `--stub` | | judge the reference stub in this crate instead |
@@ -184,6 +184,85 @@ order of the children. Lengths compare with a tolerance of 0.01.
   with a message that names the limit and a status other than 0; and five pages of 100 blocks of 100,000 bytes each within
   30 s (`l-time`: comments, flowcharts, sequence diagrams, long labels, refused text).
 
+### Third round: class, state and ER diagrams (5179 cases)
+
+Written from 06 "Contract (M5, third round)" alone, in the design of the rounds
+before it; `--only third` runs these cases, `--only earlier` the other 7065.
+
+| Stage | Class | State | ER | Mixed | All |
+|---|---|---|---|---|---|
+| M1 | 96 | 74 | 56 | | 226 |
+| M2 | 945 | 710 | 511 | | 2166 |
+| M3 | 124 | 93 | 93 | 5 | 315 |
+| M4 | 967 | 804 | 696 | 5 | 2472 |
+
+- M1 (`m1-class`, `m1-state`, `m1-er`): as for the first round. The sources (`cl-*`,
+  `st-*`, `er-*`) cover every sentence of "Structure: class diagram", "Structure:
+  state diagram", "Structure: ER diagram" and "Common to the three", the old
+  spellings `classDiagram-v2` and `stateDiagram` among them.
+- M2 (`c-*` 16 areas, `t-*` 13, `e-*` 12): the file and its roles (`file`, `roles`,
+  `labels`, `connect`, `children`), the rules for all three (`overlap`, `contain`,
+  `direction`, `size`), and per type: a class's members in their box (`c-members`),
+  the swimlane and italic and underlined members (`c-style`), relation ends
+  (`c-ends`), dotted lines (`c-lines`), notes outside every class and joined to
+  theirs (`c-notes`), cardinalities shown (`c-cardinality`); a state's shapes by kind
+  (`t-shapes`), notes on their side (`t-notes`), descriptions shown
+  (`t-descriptions`); an entity's attributes in their box (`e-attributes`),
+  relationship ends (`e-ends`) and dashed lines (`e-lines`); and the same bytes twice
+  (`-same`). The checks are in `src/judge/third.rs`, on one view of the three types
+  (boxes with rows, links, notes).
+- M3: 40 `parse` refusals with their line (`no-cl-*`, `no-st-*`, `no-er-*`), 19
+  `unsupported` ones (`un-cl-*`, `un-st-*`, `un-er-*`: a namespace in a namespace,
+  backtick names, concurrent regions, cardinalities and lines as words, Markdown
+  strings, the `@{ ... }` form, nesting past 64), and 256 bad sources: 40 of 1 MB,
+  121 fragments (statements cut short, marks alone, odd Unicode), 18 generated, 77
+  mutated. `st-nested-64` is accepted and `un-st-nested-65` refused at its line.
+- M4: nothing new is needed for a block of the three types (06: "a live block holds
+  any of them with no further rule"). Every new source is a block at one box (226
+  sources in `l-tree`, `l-roles`, `l-scale`, `l-centre`, `l-font`, `l-lengths`), six
+  sources in `live/` (`lv-class-*`, `lv-state-*`, `lv-er-*`) go through the fifteen
+  boxes, the file form, round trips, `Detach` and pictures, three (`lr-class-*`,
+  `lr-state-*`, `lr-er-*`) are refused in a block, and the bad sources of M3 are
+  blocks too.
+
+`l-lengths` is an area for every type (06 "Settled before integration (2026-12-26)"):
+a generated element's `startSize`, `spacing`, `spacingTop`, `spacingBottom`,
+`spacingLeft` and `spacingRight` are the natural ones times the block's scale, a key
+the natural style lacks is not added, and `l-unscaled` compares the rest of the style
+as before. It has 732 cases, 434 on the sources of the earlier rounds.
+
+Five sources of the first round (`un-type-classdiagram`, `-v2`, `un-type-statediagram`,
+`-v2`, `un-type-erdiagram`) asked for a type that is built now and are gone, with 16
+cases: their five `m3-type` and five `l-error` cases, and the three of them that were
+mutated in `m3-mutated` and `l-robust`. The mutated sources are still drawn by place
+(every fourth accepted source, every third refused one, the three types after the
+first two), with the five names kept as empty places, so every other mutated case is
+the one it was.
+
+Readings chosen where the contract leaves room (each is in the pull request that added
+this round):
+
+- A fork and a join are not held to "a box is at least as wide as its label": they
+  are bars, and in `LR` a bar as wide as its label would be a block.
+- "Everything else generated (... a cardinality's text ... a state's descriptions)
+  carries `part:<owner role>`" is read as: a cardinality is drawn, as an element with
+  role `part:relation:<index>` whose text is the cardinality (`c-cardinality`). For
+  descriptions the ruling at first contact (2026-12-26) holds: they are shown by
+  `part:state:<id>` elements, one per description or one whose label holds them one
+  per line; each description is a whole line, and the lines, from the top element
+  down, are in the order of `descriptions` (`t-descriptions`).
+- An end state is an `ellipse` with `shape=endState`, or an ellipse with a filled
+  `part:` ellipse inside it. "Filled" is a `fillColor` other than `none`.
+- "Below its label" is below the lines of the label at the box's font size.
+- "Overlap ... unless one contains the other" is by geometry for boxes, by the tree
+  for containers; a note may lie inside a composite whose box holds it.
+- A block note's text is upstream's: the lines between `note` and `end note`, trimmed
+  as a whole.
+- Not judged: how `style` and `classes` show in the file for the three types, an
+  unknown `direction` word, `:::` inside a class relation, a second label for one
+  class, a `style` or `cssClass` for an id that is not there, and a note's label
+  beyond being its text.
+
 ## What is not judged
 
 - Likeness to upstream's picture (12-evals M2 as first written): this round judges the
@@ -221,10 +300,30 @@ contract and records the source and the difference in
 `expected/upstream-differences.json`; they are listed under "Contract questions" in
 the pull request that added this crate.
 
+For class, state and ER diagrams the adapter reads upstream's model and tree the same
+way (`classDiagram`, `stateDiagram`, `erDiagram` in `structure.mjs`). Three things
+are the contract's form of what upstream parsed: a member's `text` (upstream splits
+it into name, parameters and return type; its kind, visibility and classifier are
+upstream's), a state's `label` and `parent` (upstream keeps every text as a
+description, and the last body as parent), and `style` (upstream resolves it when it
+draws). Where upstream cannot be the oracle of a source at all, because it refuses
+what the contract accepts or reads other things out of it, the source is named in
+`corpus/judge/mermaid/contract-only.json` with the sentence of the contract; its
+expected file is written by hand from that sentence and kept by the script, which
+records what upstream does with it. There are 18: 15 accepted sources (a generic in a
+generic, an annotation line or a `note for` as a class's first appearance, the
+lollipop between two classes, a quoted relation label, `direction TD`, `title` and
+`click` lines in state and ER diagrams, `classDef default` in a state diagram, a
+`<<choice>>` after a transition named the state, a `state Name` line alone, a
+relationship without a label) and 3 refused ones (the `@{ ... }` form in the three
+types, which upstream calls an error).
+
 ## The judge judged
 
 `src/stub` is a reference implementation, not recorded output: a second parser for
-both diagram types, written from the contract, and a small layout that writes a real
+the diagram types (flowchart, sequence, and for the third round class, state and ER
+in `src/stub/class.rs`, `state.rs`, `er.rs`, `third.rs` and `thirdlayout.rs`), written
+from the contract, and a small layout that writes a real
 `.drawio` file through `diagrove-compat-drawio`. `diagrove-mermaidjudge mermaid` has
 the command line of `diagrove mermaid` and the judge runs it as a child process, the
 way it runs the product. For M4 the stub also has `mermaid --block`, `convert`,
@@ -232,8 +331,9 @@ way it runs the product. For M4 the stub also has `mermaid --block`, `convert`,
 reader, reads the file form back into blocks, applies the operations the judge uses,
 expands each block from the stub's own natural diagram, and writes the page; its
 `export` draws outlines, which is enough to tell two pictures apart. It passes every
-case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 193
-seeded faults (M1 45, M2 54, M3 21, M4 73), each bending one rule; each is caught by
+case. The environment variable `DIAGROVE_MERMAIDJUDGE_FAULT` turns on one of 356
+seeded faults (M1 111, M2 132, M3 32, M4 81; 163 of them for the third round and the
+style lengths), each bending one rule; each is caught by
 at least one case of its own group. An M4 fault is run on the cases of the area it is
 seeded for.
 
@@ -438,6 +538,169 @@ group; its table:
 | M4 | `panic-on-zero-box` | a block without a width panics | 216 | `l-tree/lv-flow-long-labels@zero-width` |
 | M4 | `panic-on-nested-block` | a block inside a block panics | 4 | `l-odd/block-in-block` |
 | M4 | `slow-many-blocks` | a page of 100 large blocks takes 45 s | 5 | `l-time/hundred-blocks-comments` |
+| M4 | `lengths-not-scaled` | startSize and the spacings are not scaled with the block | 143 | `l-lengths/lv-class-members@double` |
+| M4 | `startSize-not-scaled` | a swimlane's startSize is not scaled | 128 | `l-lengths/lv-class-members@double` |
+| M4 | `spacing-not-scaled` | spacing is not scaled | 15 | `l-lengths/lv-state-notes-fork@double` |
+| M4 | `spacingTop-not-scaled` | spacingTop is not scaled | 12 | `l-lengths/lv-class-namespaces-notes@double` |
+| M4 | `spacingBottom-not-scaled` | spacingBottom is not scaled | 12 | `l-lengths/lv-class-namespaces-notes@double` |
+| M4 | `spacingLeft-not-scaled` | spacingLeft is not scaled | 67 | `l-lengths/lv-class-members@double` |
+| M4 | `spacingRight-not-scaled` | spacingRight is not scaled | 12 | `l-lengths/lv-class-namespaces-notes@double` |
+| M4 | `length-added` | every generated element gets a spacingTop, also where the natural style has none | 786 | `l-lengths/lv-class-members@natural` |
+| M1 | `th-break-kept` | <br> stays as written in a label of the three types | 8 | `m1-class/cl-combo-shapes` |
+| M1 | `th-entity-kept` | an entity code stays as written in a label of the three types | 5 | `m1-class/cl-label-break-entity` |
+| M1 | `th-quotes-kept` | the quotes of a quoted label stay | 39 | `m1-class/cl-combo-shapes` |
+| M1 | `th-direction-first-wins` | the first direction statement wins, not the last | 3 | `m1-class/cl-direction-last-wins` |
+| M1 | `th-td-is-lr` | direction TD gives LR | 3 | `m1-class/cl-direction-td` |
+| M1 | `th-class-statement-ignored` | a class or cssClass statement adds no class | 14 | `m1-class/cl-classdef-cssclass` |
+| M1 | `th-title-is-statement` | a title line is read as a statement of the diagram | 3 | `m1-class/cl-ignored-title` |
+| M1 | `th-click-adds-class` | a click statement adds the class clickable | 3 | `m1-class/cl-ignored-click` |
+| M1 | `th-class-default-ignored` | classDef default is not applied | 3 | `m1-class/cl-style-order` |
+| M1 | `th-style-before-classes` | a style statement is applied before the classes, so a class wins | 3 | `m1-class/cl-style-over-class` |
+| M1 | `cl-v2-refused` | the header classDiagram-v2 is refused | 1 | `m1-class/cl-v2-header` |
+| M1 | `cl-aggregation-is-composition` | o-- is read as a composition | 9 | `m1-class/cl-combo-shapes` |
+| M1 | `cl-annotation-line-ignored` | an annotation on a line of its own is dropped | 5 | `m1-class/cl-annotation-line` |
+| M1 | `cl-annotation-untrimmed` | an annotation keeps the spaces inside << >> | 1 | `m1-class/cl-annotation-spaced` |
+| M1 | `cl-body-members-first` | the members of a body come before the earlier member statements | 2 | `m1-class/cl-member-trim` |
+| M1 | `cl-cardinalities-swapped` | the two cardinalities of a relation are swapped | 6 | `m1-class/cl-combo-shop` |
+| M1 | `cl-cardinality-dropped` | a relation's cardinalities are null | 6 | `m1-class/cl-combo-shop` |
+| M1 | `cl-classes-sorted` | classes are listed by id, not by first appearance | 29 | `m1-class/cl-annotations-several-classes` |
+| M1 | `cl-classifier-kept` | the classifier stays in a member's text | 6 | `m1-class/cl-combo-shapes` |
+| M1 | `cl-dotted-is-solid` | .. is read as a solid line | 13 | `m1-class/cl-annotations-several-classes` |
+| M1 | `cl-ends-swapped` | the ends of a relation are swapped | 63 | `m1-class/cl-annotations-several-classes` |
+| M1 | `cl-generic-in-id` | the generic part stays in a class's id | 3 | `m1-class/cl-generic` |
+| M1 | `cl-generic-label-plain` | a generic class's label leaves out <T> | 3 | `m1-class/cl-generic` |
+| M1 | `cl-label-is-id` | a class's label is its id | 6 | `m1-class/cl-combo-shop` |
+| M1 | `cl-label-not-null` | a relation without a label has the label "" | 64 | `m1-class/cl-annotations-several-classes` |
+| M1 | `cl-lollipop-is-none` | ()-- is read as no end | 2 | `m1-class/cl-rel-lollipop-left` |
+| M1 | `cl-member-generic-kept` | ~T~ stays as written in a member | 2 | `m1-class/cl-combo-shapes` |
+| M1 | `cl-namespace-null` | a class in a namespace has no namespace | 7 | `m1-class/cl-combo-shop` |
+| M1 | `cl-namespaces-sorted` | namespaces are listed by id | 2 | `m1-class/cl-namespace-relations-outside` |
+| M1 | `cl-note-for-dropped` | a note for a class loses its class | 7 | `m1-class/cl-combo-shapes` |
+| M1 | `cl-note-for-no-class` | a note for a class does not make the class | 1 | `m1-class/cl-order-note-for-first` |
+| M1 | `cl-paren-not-method` | a member with parentheses is an attribute | 20 | `m1-class/cl-annotation-body` |
+| M1 | `cl-static-is-abstract` | $ is read as abstract | 4 | `m1-class/cl-combo-shop` |
+| M1 | `cl-triangle-is-dependency` | <|-- is read as a dependency | 19 | `m1-class/cl-annotations-several-classes` |
+| M1 | `cl-visibility-kept` | the visibility stays in a member's text | 23 | `m1-class/cl-annotation-body` |
+| M1 | `st-v2-refused` | the header stateDiagram-v2 is refused | 73 | `m1-state/st-classdef-class` |
+| M1 | `st-inner-direction-used` | a direction inside a composite sets the diagram's direction | 2 | `m1-state/st-direction-inner` |
+| M1 | `st-as-ignored` | state "Text" as Name gives no label | 8 | `m1-state/st-combo-player` |
+| M1 | `st-choice-is-state` | <<choice>> gives a plain state | 5 | `m1-state/st-combo-order` |
+| M1 | `st-composite-is-state` | a state with a body is a plain state | 18 | `m1-state/st-combo-order` |
+| M1 | `st-description-not-label` | a state with one description keeps its id as label | 5 | `m1-state/st-combo-door` |
+| M1 | `st-first-description-is-label` | the first of several descriptions becomes the label | 3 | `m1-state/st-combo-player` |
+| M1 | `st-join-is-fork` | <<join>> gives a fork | 3 | `m1-state/st-combo-order` |
+| M1 | `st-label-not-null` | a transition without a label has the label "" | 71 | `m1-state/st-classdef-class` |
+| M1 | `st-note-lines-spaced` | the lines of a block note are not trimmed as a whole | 2 | `m1-state/st-combo-player` |
+| M1 | `st-note-no-state` | a note does not make its state | 2 | `m1-state/st-note-makes-state` |
+| M1 | `st-note-side-swapped` | left of is read as right of | 13 | `m1-state/st-combo-door` |
+| M1 | `st-parent-is-last` | a state's parent is the last composite it appears in | 3 | `m1-state/st-layout-composites-across` |
+| M1 | `st-parent-null` | a state in a composite has no parent | 18 | `m1-state/st-combo-order` |
+| M1 | `st-star-always-start` | [*] as a target gives a start state | 16 | `m1-state/st-combo-door` |
+| M1 | `st-star-is-root` | [*] inside a composite gives the diagram's own start and end | 3 | `m1-state/st-combo-order` |
+| M1 | `st-star-label-is-id` | a start or end state's label is its id | 20 | `m1-state/st-combo-door` |
+| M1 | `st-states-sorted` | states are listed by id | 50 | `m1-state/st-combo-door` |
+| M1 | `er-always-identifying` | .. is read as identifying | 6 | `m1-er/er-card-mixed` |
+| M1 | `er-cardinalities-swapped` | the two cardinalities of a relationship are swapped | 41 | `m1-er/er-alias` |
+| M1 | `er-comment-dropped` | an attribute's comment is dropped | 6 | `m1-er/er-attribute-comment` |
+| M1 | `er-comment-not-null` | an attribute without a comment has the comment "" | 16 | `m1-er/er-alias-with-body` |
+| M1 | `er-empty-label-kept` | an empty label is "", not null | 1 | `m1-er/er-label-empty` |
+| M1 | `er-entities-sorted` | entities are listed by id | 13 | `m1-er/er-alias-with-body` |
+| M1 | `er-first-key-only` | only the first key of an attribute is kept | 4 | `m1-er/er-attribute-keys` |
+| M1 | `er-label-is-id` | an entity's alias is not its label | 5 | `m1-er/er-alias` |
+| M1 | `er-one-or-more-is-zero-or-more` | }| is read as zero or more | 11 | `m1-er/er-card-from-one-or-more` |
+| M1 | `er-quoted-name-keeps-quotes` | a quoted entity name keeps its quotes | 3 | `m1-er/er-combo-library` |
+| M1 | `er-second-body-replaces` | a second body replaces the attributes of the first | 1 | `m1-er/er-attributes-second-body` |
+| M1 | `er-type-name-swapped` | an attribute's type and name are swapped | 18 | `m1-er/er-alias-with-body` |
+| M1 | `er-zero-or-one-is-one` | |o is read as exactly one | 10 | `m1-er/er-card-from-zero-or-one` |
+| M2 | `th-role-missing` | one generated element of the three types has no role | 1768 | `c-file/cl-annotation-body` |
+| M2 | `th-role-twice` | two elements carry the same role | 1545 | `c-roles/cl-annotation-body` |
+| M2 | `cl-direction-ignored` | a class diagram is always laid out TB | 8 | `c-direction/cl-combo-shop` |
+| M2 | `cl-direction-reversed` | a class diagram is laid out against its direction | 68 | `c-direction/cl-annotations-several-classes` |
+| M2 | `cl-abstract-not-italic` | an abstract member is not italic | 4 | `c-style/cl-combo-shapes` |
+| M2 | `cl-aggregation-filled` | an aggregation's diamond is filled | 9 | `c-ends/cl-combo-shapes` |
+| M2 | `cl-annotation-angles` | annotations are shown as <<text>> | 8 | `c-labels/cl-annotation-body` |
+| M2 | `cl-annotations-not-shown` | a class's label leaves out its annotations | 8 | `c-labels/cl-annotation-body` |
+| M2 | `cl-box-narrow` | a class box is narrower than its widest member | 61 | `c-size/cl-annotation-body` |
+| M2 | `cl-cardinality-not-shown` | cardinalities are not drawn | 6 | `c-cardinality/cl-combo-shop` |
+| M2 | `cl-classes-on-layer` | classes of a namespace are children of the layer | 7 | `c-children/cl-combo-shop` |
+| M2 | `cl-classes-overlap` | two class boxes overlap | 144 | `c-overlap/cl-annotations-several-classes` |
+| M2 | `cl-composition-hollow` | a composition's diamond is hollow | 12 | `c-ends/cl-combo-shop` |
+| M2 | `cl-dependency-classic` | a dependency ends in a classic arrow | 40 | `c-ends/cl-blank-lines` |
+| M2 | `cl-dotted-not-dashed` | a dotted relation is drawn solid | 13 | `c-lines/cl-annotations-several-classes` |
+| M2 | `cl-extension-filled` | an extension's triangle is filled | 19 | `c-ends/cl-annotations-several-classes` |
+| M2 | `cl-file-ends-swapped` | startArrow and endArrow are swapped | 63 | `c-ends/cl-annotations-several-classes` |
+| M2 | `cl-lollipop-filled` | a lollipop's oval is filled | 2 | `c-ends/cl-rel-lollipop-left` |
+| M2 | `cl-member-index-by-place` | member roles count attributes then methods, not source order | 18 | `c-labels/cl-layout-wide-member` |
+| M2 | `cl-member-label-no-visibility` | a member's label leaves out its visibility | 23 | `c-labels/cl-annotation-body` |
+| M2 | `cl-members-on-layer` | members are children of the layer | 25 | `c-children/cl-annotation-body` |
+| M2 | `cl-members-over-label` | the first member lies over the class's label | 25 | `c-members/cl-annotation-body` |
+| M2 | `cl-members-stacked` | members lie on top of one another | 17 | `c-members/cl-annotation-two` |
+| M2 | `cl-methods-first` | methods lie above attributes | 15 | `c-members/cl-combo-shapes` |
+| M2 | `cl-namespace-label-missing` | a namespace has no label | 7 | `c-labels/cl-combo-shop` |
+| M2 | `cl-namespace-too-small` | a namespace's box does not contain its classes | 14 | `c-overlap/cl-combo-shop` |
+| M2 | `cl-none-end-default` | an end without a mark gets draw.io's default arrow | 28 | `c-ends/cl-annotations-several-classes` |
+| M2 | `cl-not-swimlane` | a class is a plain rectangle | 96 | `c-style/cl-annotation-body` |
+| M2 | `cl-note-not-joined` | a note for a class has no edge to it | 7 | `c-notes/cl-combo-shapes` |
+| M2 | `cl-note-over-class` | a note for a class lies on its class | 13 | `c-notes/cl-combo-shapes` |
+| M2 | `cl-note-text-missing` | a note has no label | 9 | `c-labels/cl-combo-shapes` |
+| M2 | `cl-relation-label-missing` | a relation has no label | 9 | `c-labels/cl-combo-shop` |
+| M2 | `cl-relation-reversed` | a relation's source and target are swapped | 68 | `c-connect/cl-annotations-several-classes` |
+| M2 | `cl-relation-unconnected` | a relation is not connected to its target | 68 | `c-connect/cl-annotations-several-classes` |
+| M2 | `cl-static-not-underlined` | a static member is not underlined | 4 | `c-style/cl-combo-shop` |
+| M2 | `st-direction-ignored` | a state diagram is always laid out TB | 9 | `t-direction/st-combo-order` |
+| M2 | `st-direction-reversed` | a state diagram is laid out against its direction | 68 | `t-direction/st-classdef-class` |
+| M2 | `st-bar-along` | a fork's bar lies along the direction | 4 | `t-shapes/st-combo-order` |
+| M2 | `st-bar-hollow` | a fork's bar is not filled | 4 | `t-shapes/st-combo-order` |
+| M2 | `st-bar-short` | a fork's bar is twice as long as thick | 4 | `t-shapes/st-combo-order` |
+| M2 | `st-box-narrow` | a state's box is narrower than its label | 49 | `t-size/st-classdef-default` |
+| M2 | `st-children-on-layer` | states of a composite are children of the layer | 18 | `t-children/st-combo-order` |
+| M2 | `st-choice-not-rhombus` | a choice is a rectangle | 5 | `t-shapes/st-combo-order` |
+| M2 | `st-composite-too-small` | a composite's box does not contain its states | 40 | `t-overlap/st-combo-order` |
+| M2 | `st-descriptions-reversed` | a state's descriptions are drawn in reverse order | 3 | `t-descriptions/st-combo-player` |
+| M2 | `st-description-last-missing` | the last of a state's several descriptions is not drawn | 3 | `t-descriptions/st-combo-player` |
+| M2 | `st-descriptions-not-shown` | a state's descriptions are not drawn | 4 | `t-descriptions/st-combo-player` |
+| M2 | `st-end-oval` | an end state is wider than tall | 16 | `t-shapes/st-combo-door` |
+| M2 | `st-end-plain` | an end state is a single filled circle | 16 | `t-shapes/st-combo-door` |
+| M2 | `st-file-label-is-id` | a state's label in the file is its id | 47 | `t-labels/st-combo-door` |
+| M2 | `st-note-over-state` | a note lies on its state | 3 | `t-notes/st-combo-player` |
+| M2 | `st-note-text-missing` | a note has no label | 13 | `t-labels/st-combo-door` |
+| M2 | `st-note-wrong-side` | a note lies on the other side of its state | 13 | `t-notes/st-combo-door` |
+| M2 | `st-start-hollow` | a start state is not filled | 19 | `t-shapes/st-combo-door` |
+| M2 | `st-start-not-ellipse` | a start state is a rectangle | 19 | `t-shapes/st-combo-door` |
+| M2 | `st-start-oval` | a start state is wider than tall | 19 | `t-shapes/st-combo-door` |
+| M2 | `st-state-not-rounded` | a state has square corners | 73 | `t-shapes/st-classdef-class` |
+| M2 | `st-states-overlap` | two states overlap | 146 | `t-overlap/st-classdef-class` |
+| M2 | `st-transition-label-missing` | a transition has no label | 12 | `t-labels/st-combo-door` |
+| M2 | `st-transition-unconnected` | a transition is not connected to its target | 73 | `t-connect/st-classdef-class` |
+| M2 | `er-direction-ignored` | an ER diagram is always laid out TB | 6 | `e-direction/er-combo-library` |
+| M2 | `er-direction-reversed` | an ER diagram is laid out against its direction | 46 | `e-direction/er-alias` |
+| M2 | `er-attribute-label-no-comment` | an attribute's label leaves out its comment | 6 | `e-labels/er-attribute-comment` |
+| M2 | `er-attribute-label-no-keys` | an attribute's label leaves out its keys | 7 | `e-labels/er-attribute-keys` |
+| M2 | `er-attributes-on-layer` | attributes are children of the layer | 18 | `e-children/er-alias-with-body` |
+| M2 | `er-attributes-over-label` | the first attribute lies over the entity's label | 18 | `e-attributes/er-alias-with-body` |
+| M2 | `er-attributes-reversed` | attributes lie in reverse order | 11 | `e-attributes/er-attribute-comment` |
+| M2 | `er-attributes-stacked` | attributes lie on top of one another | 11 | `e-attributes/er-attribute-comment` |
+| M2 | `er-box-narrow` | an entity's box is narrower than its widest attribute | 36 | `e-size/er-alias` |
+| M2 | `er-entities-overlap` | two entity boxes overlap | 90 | `e-overlap/er-alias` |
+| M2 | `er-file-ends-swapped` | startArrow and endArrow are swapped | 41 | `e-ends/er-alias` |
+| M2 | `er-file-label-is-id` | an entity's label in the file is its id | 5 | `e-labels/er-alias` |
+| M2 | `er-keys-spaced` | keys are joined by a comma and a space | 4 | `e-labels/er-attribute-keys` |
+| M2 | `er-not-dashed` | a relationship that is not identifying is drawn solid | 6 | `e-lines/er-card-mixed` |
+| M2 | `er-one-is-plain` | exactly one is drawn as ERone | 47 | `e-ends/er-alias` |
+| M2 | `er-relationship-label-missing` | a relationship has no label | 45 | `e-labels/er-alias` |
+| M2 | `er-relationship-unconnected` | a relationship is not connected to its target | 47 | `e-connect/er-alias` |
+| M2 | `er-zero-many-is-one-many` | zero or more is drawn as ERoneToMany | 37 | `e-ends/er-alias` |
+| M3 | `th-unsupported-is-parse` | syntax of the three types that is not built is a parse error | 19 | `m3-syntax/un-cl-backtick-in-relation` |
+| M3 | `th-markdown-drawn` | a Markdown string is accepted in the three types | 6 | `m3-syntax/un-cl-markdown-label` |
+| M3 | `cl-unclosed-body-accepted` | a class body that is never closed is accepted | 1 | `m3-parse/no-cl-unclosed-body` |
+| M3 | `cl-backtick-accepted` | a backtick name is accepted | 2 | `m3-syntax/un-cl-backtick-in-relation` |
+| M3 | `cl-nested-namespace-accepted` | a namespace inside a namespace is accepted | 1 | `m3-syntax/un-cl-namespace-nested` |
+| M3 | `st-unclosed-note-accepted` | a block note that is never closed is accepted | 1 | `m3-parse/no-st-unclosed-note` |
+| M3 | `st-concurrent-accepted` | a concurrency divider is accepted | 1 | `m3-syntax/un-st-concurrent` |
+| M3 | `st-deep-accepted` | composites nested past 64 are accepted | 1 | `m3-syntax/un-st-nested-65` |
+| M3 | `st-panic-when-deep` | composites nested past 64 make the parser panic | 4 | `m3-syntax/un-st-nested-65` |
+| M3 | `er-words-accepted` | cardinalities written as words are accepted | 5 | `m3-syntax/un-er-words-both` |
+| M3 | `er-attribute-no-name-accepted` | an attribute without a name is accepted | 1 | `m3-parse/no-er-attribute-no-name` |
 
 For an M4 fault the count is over the cases that share runs with the area it is seeded
 for.

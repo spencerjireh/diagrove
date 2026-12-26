@@ -1,0 +1,70 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Free",
+   "label": "Free",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Fish",
+   "label": "Fish",
+   "annotations": [],
+   "members": [],
+   "namespace": "Water",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Bird",
+   "label": "Bird",
+   "annotations": [],
+   "members": [],
+   "namespace": "Air",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Bat",
+   "label": "Bat",
+   "annotations": [],
+   "members": [],
+   "namespace": "Air",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Fish",
+   "to": "Bird",
+   "line": "solid",
+   "from_end": "dependency",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [
+  {
+   "id": "Water",
+   "classes": [
+    "Fish"
+   ]
+  },
+  {
+   "id": "Air",
+   "classes": [
+    "Bird",
+    "Bat"
+   ]
+  }
+ ],
+ "notes": []
+}

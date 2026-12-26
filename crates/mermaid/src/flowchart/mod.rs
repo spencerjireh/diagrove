@@ -1,9 +1,9 @@
 //! The flowchart (docs/specs/06-mermaid.md, "Contract (M5)"): `parse` reads a source
 //! to its structure, `layout` places the structure as a page of shapes and edges.
 
-mod draw;
+pub(crate) mod draw;
 mod parse;
-mod text;
+pub(crate) mod text;
 
 use crate::source::Source;
 use crate::structure::{Error, Flowchart};

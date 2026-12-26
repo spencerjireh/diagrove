@@ -1,0 +1,18 @@
+stateDiagram-v2
+  direction LR
+  state "Start both" as Go <<fork>>
+  state Done <<join>>
+  state Pick <<choice>>
+  [*] --> Pick
+  Pick --> Go : two hands
+  Pick --> Whisk : one hand
+  Go --> Whisk
+  Go --> Pour
+  Whisk --> Done
+  Pour --> Done
+  Whisk : keeps the eggs moving
+  Whisk : until stiff
+  note right of Pour : slowly
+  note left of Pick
+which way today
+  end note

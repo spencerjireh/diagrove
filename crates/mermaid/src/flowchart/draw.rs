@@ -28,7 +28,7 @@ enum Target {
     Sub(usize),
 }
 
-fn up(v: f64) -> f64 {
+pub(crate) fn up(v: f64) -> f64 {
     // Whole and even, so that centres are whole too.
     (v / 2.0).ceil() * 2.0
 }
@@ -106,7 +106,7 @@ fn clean(value: &str) -> Option<&str> {
 }
 
 /// The source's style on a draw.io style (06, "Layout").
-fn apply_styles(style: &mut Style, from: &Styles, edge: bool) {
+pub(crate) fn apply_styles(style: &mut Style, from: &Styles, edge: bool) {
     for (name, value) in from {
         match name.as_str() {
             "fill" if !edge => {
@@ -149,7 +149,7 @@ fn apply_styles(style: &mut Style, from: &Styles, edge: bool) {
     }
 }
 
-fn element(id: String, parent: &str, kind: ElementKind, role: String) -> Element {
+pub(crate) fn element(id: String, parent: &str, kind: ElementKind, role: String) -> Element {
     Element {
         id,
         parent: Some(parent.to_owned()),
@@ -167,7 +167,7 @@ fn element(id: String, parent: &str, kind: ElementKind, role: String) -> Element
     }
 }
 
-fn direction(d: Direction) -> diagrove_graphlayout::Direction {
+pub(crate) fn direction(d: Direction) -> diagrove_graphlayout::Direction {
     match d {
         Direction::TB => diagrove_graphlayout::Direction::Down,
         Direction::BT => diagrove_graphlayout::Direction::Up,
@@ -219,7 +219,7 @@ fn parents(f: &Flowchart, sub_at: &HashMap<&str, usize>) -> Vec<Option<usize>> {
 }
 
 /// Where the line from the centre of `r` towards `to` leaves `r`.
-fn leave(r: Rect, to: Point) -> Point {
+pub(crate) fn leave(r: Rect, to: Point) -> Point {
     let c = Point {
         x: r.x + r.width / 2.0,
         y: r.y + r.height / 2.0,
@@ -239,7 +239,7 @@ fn leave(r: Rect, to: Point) -> Point {
 }
 
 /// The middle of a line through `points`, by length.
-fn middle(points: &[Point]) -> Point {
+pub(crate) fn middle(points: &[Point]) -> Point {
     let length = |a: Point, b: Point| ((b.x - a.x).powi(2) + (b.y - a.y).powi(2)).sqrt();
     let total: f64 = points.windows(2).map(|w| length(w[0], w[1])).sum();
     let mut left = total / 2.0;

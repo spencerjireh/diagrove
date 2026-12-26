@@ -1,0 +1,48 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Tin",
+   "label": "Tin",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "grey"
+   ],
+   "style": {
+    "fill": "#f00",
+    "stroke": "#444"
+   }
+  },
+  {
+   "id": "Cup",
+   "label": "Cup",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "grey"
+   ],
+   "style": {
+    "fill": "#ccc",
+    "stroke": "#444"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "from": "Tin",
+   "to": "Cup",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

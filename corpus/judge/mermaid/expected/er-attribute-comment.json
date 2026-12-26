@@ -1,0 +1,27 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "title",
+     "keys": [],
+     "comment": "as printed on the cover"
+    },
+    {
+     "type": "int",
+     "name": "pages",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

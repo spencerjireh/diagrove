@@ -1,0 +1,47 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Ghost",
+   "label": "Ghost",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Real",
+   "label": "Real",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Other",
+   "label": "Other",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Real",
+   "to": "Other",
+   "label": null
+  }
+ ],
+ "notes": [
+  {
+   "state": "Ghost",
+   "placement": "right",
+   "text": "only noted"
+  }
+ ]
+}

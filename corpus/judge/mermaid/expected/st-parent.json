@@ -1,0 +1,73 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Top",
+   "label": "Top",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Box",
+   "label": "Box",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "In1",
+   "label": "In1",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "In2",
+   "label": "In2",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Deeper",
+   "label": "Deeper",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": "Box",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Leaf",
+   "label": "Leaf",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Deeper",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Top",
+   "to": "Box",
+   "label": null
+  },
+  {
+   "from": "In1",
+   "to": "In2",
+   "label": null
+  }
+ ],
+ "notes": []
+}
