@@ -8,6 +8,9 @@ use crate::structure::{Error, ErrorKind};
 pub enum Kind {
     Flowchart,
     Sequence,
+    Class,
+    State,
+    Er,
 }
 
 /// A source without front matter, directives and comments.
@@ -25,11 +28,6 @@ pub struct Source<'a> {
 
 /// Types upstream has that are not built yet: an `unsupported` error names them.
 const LATER: &[&str] = &[
-    "classDiagram",
-    "classDiagram-v2",
-    "stateDiagram",
-    "stateDiagram-v2",
-    "erDiagram",
     "gantt",
     "pie",
     "mindmap",
@@ -117,6 +115,9 @@ impl<'a> Source<'a> {
         let kind = match word {
             "graph" | "flowchart" => Kind::Flowchart,
             "sequenceDiagram" => Kind::Sequence,
+            "classDiagram" | "classDiagram-v2" => Kind::Class,
+            "stateDiagram" | "stateDiagram-v2" => Kind::State,
+            "erDiagram" => Kind::Er,
             w if LATER.contains(&w) => {
                 return Err(Error {
                     kind: ErrorKind::Unsupported,
@@ -157,10 +158,19 @@ mod tests {
 
     #[test]
     fn types_not_built_are_unsupported_and_unknown_ones_are_errors() {
-        let e = Source::read("\nerDiagram\n A ||--o{ B : has\n").unwrap_err();
+        let e = Source::read("\ngantt\n title T\n").unwrap_err();
         assert_eq!((e.kind, e.line), (ErrorKind::Unsupported, 2));
         let e = Source::read("hello\n").unwrap_err();
         assert_eq!((e.kind, e.line), (ErrorKind::Parse, 1));
         assert_eq!(Source::read("").unwrap_err().kind, ErrorKind::Parse);
+        for (source, kind) in [
+            ("classDiagram\n", Kind::Class),
+            ("classDiagram-v2\n", Kind::Class),
+            ("stateDiagram\n", Kind::State),
+            ("stateDiagram-v2\n", Kind::State),
+            ("erDiagram\n", Kind::Er),
+        ] {
+            assert_eq!(Source::read(source).unwrap().kind, kind);
+        }
     }
 }

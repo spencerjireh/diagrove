@@ -192,6 +192,9 @@ fn lay_out(source: &str) -> Laid {
             crate::flowchart::layout(f, fonts())?
         }
         crate::Diagram::Sequence(q) => crate::sequence::layout(q, fonts())?,
+        crate::Diagram::Class(c) => crate::class::layout(c, fonts())?,
+        crate::Diagram::State(t) => crate::state::layout(t, fonts())?,
+        crate::Diagram::Er(e) => crate::er::layout(e, fonts())?,
     };
     if page.elements().len() > MAX_ELEMENTS {
         return Err(too_large());
