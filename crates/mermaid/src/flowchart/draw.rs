@@ -106,7 +106,7 @@ fn clean(value: &str) -> Option<&str> {
 }
 
 /// The source's style on a draw.io style (06, "Layout").
-fn apply_styles(style: &mut Style, from: &Styles, edge: bool) {
+pub(crate) fn apply_styles(style: &mut Style, from: &Styles, edge: bool) {
     for (name, value) in from {
         match name.as_str() {
             "fill" if !edge => {

@@ -1,0 +1,25 @@
+stateDiagram
+  direction BT
+  classDef hot fill:#f96,stroke:#933,stroke-width:2px,color:#fff
+  state "Waiting for a card" as wait
+  [*] --> wait
+  wait --> auth:::hot : card in
+  auth : Checking the PIN
+  state Session {
+    menu --> Session : again
+    menu --> cash
+    cash --> menu
+  }
+  auth --> Session
+  auth --> wait : wrong PIN
+  Session --> Session : idle
+  cash --> [*]
+  state Empty {
+  }
+  wait --> Empty
+  note right of auth
+    three tries<br>then the card is kept
+  end note
+  note right of auth : second
+  note left of menu : inside
+  style wait fill:#dfd

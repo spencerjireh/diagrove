@@ -1,0 +1,34 @@
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Active : start
+    state Active {
+        [*] --> Running
+        Running --> Paused : pause
+        Paused --> Running : resume
+        Running --> [*]
+        state Deep {
+          [*] --> x
+          x --> [*]
+        }
+        Paused --> Deep
+    }
+    Active --> check
+    state check <<choice>>
+    check --> Idle : retry
+    check --> forked : ok
+    state forked <<fork>>
+    forked --> A
+    forked --> B
+    state joined <<join>>
+    A --> joined
+    B --> joined
+    joined --> Done
+    Done : All work finished
+    Done : second line
+    Done --> [*]
+    note right of Idle : waiting for input
+    note left of Active
+      a composite
+      with a note
+    end note
+    note left of A : left note
