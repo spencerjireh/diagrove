@@ -1896,6 +1896,18 @@ pub const FAULTS: &[Fault] = &[
         "a composite's box does not contain its states",
     ),
     f(
+        "st-descriptions-reversed",
+        "M2",
+        On::State,
+        "a state's descriptions are drawn in reverse order",
+    ),
+    f(
+        "st-description-last-missing",
+        "M2",
+        On::State,
+        "the last of a state's several descriptions is not drawn",
+    ),
+    f(
         "st-descriptions-not-shown",
         "M2",
         On::State,

@@ -1086,14 +1086,48 @@ fn state_notes(s: &StateDiagram, d: &Drawn) -> Result<(), String> {
 /// Roles: "Everything else generated (..., a state's descriptions) carries
 /// `part:<owner role>`."
 ///
-/// Reading: a state's descriptions are generated, so an element with the role
-/// `part:state:<id>` shows each one.
+/// Ruled at first contact (2026-12-26): a state's descriptions are shown by
+/// `part:state:<id>` elements, either one element per description or one element
+/// whose label holds the descriptions in order, one per line; either way each
+/// description is a whole line of such an element's label, and the order of the lines
+/// (or of the elements from the top) is the order of `descriptions`.
+///
+/// So the lines of the state's `part:` elements, taken from the top element down, hold
+/// the lines of the descriptions in order. Other lines may stand between them.
 fn state_descriptions(s: &StateDiagram, d: &Drawn) -> Result<(), String> {
-    for st in &s.states {
+    for st in s.states.iter().filter(|st| !st.descriptions.is_empty()) {
         let part = format!("part:state:{}", st.id);
+        let mut shown: Vec<(f64, f64, String)> = parts(d, &part)
+            .into_iter()
+            .filter_map(|e| {
+                let text = texts(e).pop().unwrap_or_default();
+                let at = d.bounds(e)?;
+                (!text.is_empty()).then_some((at.y, at.x, text))
+            })
+            .collect();
+        shown.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+        let lines: Vec<&str> = shown
+            .iter()
+            .flat_map(|(_, _, t)| t.split('\n'))
+            .map(str::trim)
+            .collect();
+        let mut from = 0;
         for text in &st.descriptions {
-            if !parts(d, &part).iter().any(|p| shows(p, text)) {
-                return Err(format!("no {part} element shows the description {text:?}"));
+            for want in text.split('\n').map(str::trim) {
+                match lines[from..].iter().position(|l| *l == want) {
+                    Some(at) => from += at + 1,
+                    None if lines.contains(&want) => {
+                        return Err(format!(
+                            "{part}: the description line {want:?} is out of order; the lines shown are {lines:?}, the descriptions {:?}",
+                            st.descriptions
+                        ));
+                    }
+                    None => {
+                        return Err(format!(
+                            "no {part} element shows the description {text:?} as a whole line; the lines shown are {lines:?}"
+                        ));
+                    }
+                }
             }
         }
     }
