@@ -1699,6 +1699,8 @@ judge has 12244 cases, 5179 of them about the three types:
 | M4 | 3761 | 967 | 804 | 696 | 5 | 2472 |
 | All | 7065 | 2132 | 1681 | 1356 | 10 | 5179 |
 
+Against the build (2026-12-26): 12244 of 12244 (12240 on first contact).
+
 ```bash
 cargo build --release -p diagrove-cli -p diagrove-mermaidjudge
 target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove               # all

@@ -44,9 +44,13 @@ The judge passes 6647 of 6647 (M4 3335). Not released to production. Open after 
 round: MM7 (elements with a `mermaid` property under a block), no copy and paste of
 blocks (the editor has none yet), a block resized by keys or inside a group does not
 keep its aspect.
-Class, state and ER diagrams (M5-8) are in progress since 2026-12-26: the contract
-is 06 "Contract (M5, third round)", the three types are still refused until their
-builders merge.
+Class, state and ER diagrams (M5-8) are built and merged (2026-12-26) to 06
+"Contract (M5, third round)"; the judge passes 12244 of 12244 (5179 on the three
+types; 12240 on first contact). Not released to production. Open after this round:
+underline is not drawn (static members), a note in a left-to-right state diagram sits
+above rather than beside its state, cardinality texts get no layout room of their own,
+and how `style` and `classes` show in the file for the three types is not judged.
+Next in M5: structure-only Mermaid export (M5-9).
 
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
 and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
@@ -266,8 +270,8 @@ collaboratively, and detach to shapes.
 - [x] M5-5 Live block element, source editor panel, error display (contract 2026-12-25; core built 2026-12-25: `diagrove_mermaid::live` expands a block to its fitted, scaled diagram or its error element, memoised by source, drawn by `scene`; editor built 2026-12-25 in `crates/app`: Insert > Mermaid diagram and the shape panel entry, the block as one shape on the canvas (hit as its box, generated shapes never selected, aspect kept on resize unless Shift), the source panel with one `SpliceLabel` a change, caret kept under remote changes, bursts of typing as one undo step, the size rule, the last good diagram with an error badge while a source is refused, Save source, read-only; 10-ui "Mermaid blocks (M5-5)"; awaiting the judge, M5-11)
 - [x] M5-6 Detach to shapes (the `Detach` operation: built 2026-12-25 in the replica, `diagrove apply`, `ops-schema` and the agent batch; editor 2026-12-25: "Detach to shapes" in the canvas's context menu and the Arrange menu, every selected block as one undo step, disabled while a selected source is refused; awaiting the judge, M5-11)
 - [x] M5-7 `.drawio` export of live blocks with restorable source (06, "File form"; built 2026-12-25: the writer writes the file form, the reader gives the block back, files Diagrove wrote round-trip byte for byte in every layout; `diagrove mermaid --block`; awaiting the judge, M5-11)
-- [~] M5-8 Class, state, ER (contract 2026-12-26 in 06, "Contract (M5, third round)"; structure types and refusing stubs in `crates/mermaid/src/{class,state,er}`; builders and judge in progress)
-- [x] M5-12 Judge for class, state and ER (12-evals M1 to M4 extended), in `mermaidjudge` (built 2026-12-26: 5179 cases about the three types, 12244 in all, 356 seeded faults; not yet run against the builders' work)
+- [x] M5-8 Class, state, ER (2026-12-26: contract in 06 "Contract (M5, third round)"; `crates/mermaid/src/{class,state,er}`; the judge passes 12244 of 12244)
+- [x] M5-12 Judge for class, state and ER (12-evals M1 to M4 extended), in `mermaidjudge` (built 2026-12-26: 5179 cases about the three types, 12244 in all, 356 seeded faults; 12244 of 12244 against the build)
 - [ ] M5-9 Structure-only Mermaid export from native shapes
 - [x] M5-10 Independent judge `mermaidjudge` (12-evals M1 to M3)
 - [x] M5-11 Judge for live blocks (12-evals M4), in `mermaidjudge` (2026-12-25: 3335 cases, 73 seeded faults)
@@ -396,6 +400,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-26 | M5-8 integration: #40 state diagram, #41 class and ER diagrams, #42 judge, combined. The judge against the build: 12240 of 12244 on first contact, 12244 of 12244 after one fix by each builder (a composite's descriptions drawn; an unclosed quote refused) and one ruling (a state's descriptions as one part per description or one part with a line each). A live block now scales `startSize` and the `spacing` keys with its diagram (06, "Settled before integration"). Workspace tests, viewer scorecard (546 pages, no regressions) and the editor's browser tests pass on the combination. |
 | 2026-12-26 | M5-8, state diagram. `crates/mermaid/src/state`: a hand-written parser (start and end ids, texts and descriptions, choice, fork and join, nested composites, both note forms, `classDef`, `class`, `:::` and `style`; concurrent regions, floating notes, Markdown strings and nesting past 64 refused with their line) and a layout on `graphlayout::compound` (composites as containers, notes kept on their side by placing a state with its notes as one box, bars across the direction). Own code, nothing ported. A 1 MB source: structure in 0.4 s, drawn in 4 s (debug build). |
 | 2026-12-26 | M5-8, class and ER diagrams (builder). `crates/mermaid/src/class` and `er`: hand-written line parsers to the third-round structures (members with visibility, classifiers and generics, annotations, relations with ends and cardinalities, namespaces, notes; entities with attributes, keys and comments, the four cardinalities at each end; `classDef`, `cssClass`/`class`, `:::` and `style`; what is read and ignored, and what is refused), and layouts on `graphlayout::compound`: a class and an entity are a `swimlane` with a row per member or attribute, a namespace a container, a note joined to its class, cardinality texts beside the ends, the named arrows. 48 new tests (structure, layout rules on generated diagrams in the four directions, byte-identical files, 1 MB in time, no panic on random text); a live block holds both types. Open: in a scaled live block the head height (`startSize`), arrow sizes and spacing keep their natural size, because `live` scales font sizes only; underlined (static) members are not drawn underlined by the renderer yet. |
 | 2026-12-26 | M5-12: the judge for class, state and ER diagrams, in `mermaidjudge`, from 06 "Contract (M5, third round)" alone. 5179 cases (M1 226, M2 2166 in 41 areas, M3 315, M4 2472) on 226 new sources with upstream 13.0.0's structures; 18 sources stand on the contract alone where upstream refuses or reads otherwise (`contract-only.json`). The stub reads and lays out the three types; 161 more seeded faults, 354 in all, each caught. `--only third` and `--only earlier` part the cases. The five sources that asked for the three types as "another type" are retired with 16 cases; the other 6631 earlier cases are unchanged and a new area `l-lengths` (the six style lengths that scale with a block, settled 2026-12-26) adds 434 to them: 7065 of 7065 against `main`, 12244 of 12244 against the stub. The oracle adapter `scripts/reference/mermaid/structure.mjs` was extended for the three types. |

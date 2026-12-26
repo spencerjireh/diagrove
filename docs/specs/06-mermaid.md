@@ -617,6 +617,32 @@ ER diagram:
   "nothing else is scaled" of the second round for every diagram type; stroke widths
   and arrow sizes still do not scale (MM6).
 
+### Settled at integration (2026-12-26)
+
+Readings fixed when the builders and the judge met; their pull requests (#40, #41,
+#42) list the rest.
+
+- **A state's descriptions** are shown by `part:state:<id>` elements, one for each
+  description or one whose label holds them one per line; each description is a whole
+  line, in the order of `descriptions`. A composite shows its descriptions too, inside
+  its box and clear of its states.
+- **Quotes.** A text that opens a quote and does not close it is a `parse` error on
+  its line, and so is text after a closed quoted label. A class member is taken as
+  written, quotes included.
+- **Cardinalities** of a class relation are `part:relation:<index>` text elements of
+  their own.
+- **Bars and marks.** A fork and a join are exempt from the width-of-label rule; a
+  choice, fork or join carries its id as a label that is not drawn. An end state is
+  `shape=endState` or holds a filled `part:` ellipse.
+- **Names.** `direction TD`, `title` and `click` follow this contract in state and ER
+  diagrams, where upstream reads them as names. `cssClass`, `class` and `style` apply
+  to a class, state or entity that exists and never create one.
+- **Nesting** deeper than 64 means composites in a state diagram and generic parts in
+  a class diagram; the 65th is refused on its line.
+- **Not judged:** how `style` and `classes` show in the written file for the three
+  types. Eighteen sources stand on this contract alone because upstream 13.0.0 reads
+  them differently (`corpus/judge/mermaid/contract-only.json`).
+
 ## Live blocks
 
 - A live block stores source text. Its shapes are derived, never stored in the
