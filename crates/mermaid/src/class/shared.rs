@@ -80,9 +80,13 @@ pub(crate) fn quoted(text: &str) -> Option<(&str, &str)> {
 }
 
 /// A text as it is shown (06: quotes removed, `<br>` forms as line breaks, entity
-/// codes decoded). A Markdown string is refused.
+/// codes decoded). A Markdown string is refused, and so is a quote that opens the
+/// text and does not close it.
 pub(crate) fn shown(raw: &str, line: usize) -> Result<String, Error> {
     let t = raw.trim();
+    if t.starts_with('"') && (t.len() < 2 || !t.ends_with('"')) {
+        return Err(Error::parse(line, "the quoted text is not closed"));
+    }
     let inner = if t.len() >= 2 && t.starts_with('"') && t.ends_with('"') {
         &t[1..t.len() - 1]
     } else {

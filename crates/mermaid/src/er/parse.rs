@@ -291,6 +291,9 @@ impl Parser {
         let t = rest.trim_start();
         let (ids, after) = match quoted(t) {
             Some(found) => found,
+            None if t.starts_with('"') => {
+                return Err(Error::parse(line, "the quoted name is not closed"));
+            }
             None => {
                 let end = t.find(char::is_whitespace).unwrap_or(t.len());
                 (&t[..end], &t[end..])

@@ -403,6 +403,21 @@ fn syntax_that_is_not_built_is_unsupported() {
 }
 
 #[test]
+fn an_unclosed_quote_is_a_parse_error() {
+    parse_error("classDiagram\n  A --> B : \"open\n", 2);
+    parse_error("classDiagram\n  A --> B : \"\n", 2);
+    parse_error("classDiagram\n  A --> B : \"closed\" more\n", 2);
+    parse_error("classDiagram\n  class A[\"open]\n", 2);
+    parse_error("classDiagram\n  class A[\"open\n", 2);
+    parse_error("classDiagram\n  A \"1 --> B\n", 2);
+    parse_error("classDiagram\n  A --> \"* B\n", 2);
+    parse_error("classDiagram\n  A \"1\" --> \"* B : owns\n", 2);
+    parse_error("classDiagram\n  class A\n  note \"open\n", 3);
+    parse_error("classDiagram\n  note for A \"open\n", 2);
+    parse_error("classDiagram\n  cssClass \"A hot\n", 2);
+}
+
+#[test]
 fn parse_errors_name_the_first_wrong_line() {
     parse_error("classDiagram\n  class A\n  A\n", 3);
     parse_error("classDiagram\n  A -> B\n", 2);
