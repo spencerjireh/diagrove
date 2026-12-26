@@ -264,6 +264,9 @@ pub(super) fn layout(d: &State, fonts: &Fonts) -> Result<Page, Error> {
         };
         count
     ];
+    // For a composite with descriptions: where they start under its top, and their
+    // height.
+    let mut cluster_text: Vec<Option<(f64, f64)>> = vec![None; n];
     for s in 0..n {
         let Some(c) = cluster_of[s] else { continue };
         let outer = parent[s].and_then(|p| cluster_of[p]);
@@ -271,6 +274,15 @@ pub(super) fn layout(d: &State, fonts: &Fonts) -> Result<Page, Error> {
         if !label.trim().is_empty() {
             let l = fonts.layout(label, &text, None);
             clusters[c].title = (up(l.width + 24.0), up(l.height + 8.0));
+        }
+        // Its descriptions stand under the label, in the room of the title.
+        if !d.states[s].descriptions.is_empty() {
+            let lines = d.states[s].descriptions.join("\n");
+            let below = fonts.layout(&lines, &small, None);
+            let (wide, head) = clusters[c].title;
+            let tall = up(below.height + 10.0);
+            clusters[c].title = (wide.max(up(below.width + 24.0)), head + tall);
+            cluster_text[s] = Some((head, tall));
         }
         clusters[c].parent = outer;
         if let Some(w) = around[s] {
@@ -541,8 +553,13 @@ pub(super) fn layout(d: &State, fonts: &Fonts) -> Result<Page, Error> {
         e.geometry = Some(geometry);
         page.push(e);
 
-        if let Some(Described { title }) = described[s] {
-            let (w, h) = own[s];
+        // The descriptions: a line under the label, and the lines below it.
+        let parts = match (&described[s], cluster_text[s]) {
+            (Some(Described { title }), _) => Some((*title, own[s].0, own[s].1 - *title)),
+            (None, Some((head, tall))) => Some((head, rect[s].width, tall)),
+            (None, None) => None,
+        };
+        if let Some((title, w, tall)) = parts {
             let stroke = page
                 .get(&state_id(s))
                 .and_then(|e| e.style.get("strokeColor"))
@@ -587,7 +604,7 @@ pub(super) fn layout(d: &State, fonts: &Fonts) -> Result<Page, Error> {
                 x: 0.0,
                 y: title,
                 width: w,
-                height: h - title,
+                height: tall,
                 ..Geometry::default()
             });
             page.push(below);
