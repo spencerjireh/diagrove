@@ -937,8 +937,8 @@ pub fn to_html(card: &Scorecard, history: &[HistoryRun]) -> String {
             escape_html(&k.kind),
             k.total,
             k.covered,
-            percent((k.total > 0).then(|| k.covered as f64 / k.total as f64)),
-            percent((k.weight > 0).then(|| k.covered_weight as f64 / k.weight as f64)),
+            percent((k.total > 0).then_some(k.covered as f64 / k.total as f64)),
+            percent((k.weight > 0).then_some(k.covered_weight as f64 / k.weight as f64)),
         );
     }
     out.push_str("</table>\n");
