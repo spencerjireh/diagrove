@@ -279,6 +279,20 @@ fn syntax_that_is_not_built_is_unsupported() {
 }
 
 #[test]
+fn an_unclosed_quote_is_a_parse_error() {
+    parse_error("erDiagram\n  A ||--|| B : \"open\n", 2);
+    parse_error("erDiagram\n  A\n  A ||--|| B : \"\n", 3);
+    parse_error("erDiagram\n  A ||--|| B : \"closed\" more\n", 2);
+    parse_error("erDiagram\n  \"Open name\n", 2);
+    parse_error("erDiagram\n  A ||--|| \"Open name : r\n", 2);
+    parse_error("erDiagram\n  A[\"open]\n", 2);
+    parse_error("erDiagram\n  A[\"open\n", 2);
+    parse_error("erDiagram\n  A {\n    int x \"open\n  }\n", 3);
+    parse_error("erDiagram\n  A {\n    int x PK \"open }\n", 3);
+    parse_error("erDiagram\n  style \"A fill:#fff\n", 2);
+}
+
+#[test]
 fn parse_errors_name_the_first_wrong_line() {
     parse_error("erDiagram\n  A\n  A B\n", 3);
     parse_error("erDiagram\n  }\n", 2);
