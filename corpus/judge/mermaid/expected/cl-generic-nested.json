@@ -1,0 +1,27 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Box",
+   "label": "Box<List<int>>",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Plain",
+   "label": "Plain",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

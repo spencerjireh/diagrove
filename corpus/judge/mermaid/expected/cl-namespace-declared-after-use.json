@@ -1,0 +1,45 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Tool",
+   "label": "Tool",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Part",
+   "label": "Part",
+   "annotations": [],
+   "members": [],
+   "namespace": "Kit",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Tool",
+   "to": "Part",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [
+  {
+   "id": "Kit",
+   "classes": [
+    "Part"
+   ]
+  }
+ ],
+ "notes": []
+}

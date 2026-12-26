@@ -1,0 +1,11 @@
+erDiagram
+  RECIPE {
+    int id PK
+    string title UK "as on the card"
+    int cook FK
+  }
+  COOK["Home cook"] {
+    int id PK
+    string name
+  }
+  COOK ||--o{ RECIPE : writes

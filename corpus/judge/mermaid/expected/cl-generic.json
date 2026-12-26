@@ -1,0 +1,38 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "List",
+   "label": "List<int>",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Pair",
+   "label": "Pair<K, V>",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "List",
+   "to": "Pair",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": []
+}

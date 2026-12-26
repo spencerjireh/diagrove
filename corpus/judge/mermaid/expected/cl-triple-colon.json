@@ -1,0 +1,31 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Seen",
+   "label": "Seen",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [
+    "marked"
+   ],
+   "style": {
+    "fill": "#ff0"
+   }
+  },
+  {
+   "id": "Unseen",
+   "label": "Unseen",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

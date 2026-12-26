@@ -354,6 +354,7 @@ pub struct Fit {
     pub scale: Verdict,
     pub centre: Verdict,
     pub font: Verdict,
+    pub lengths: Verdict,
     pub unscaled: Verdict,
 }
 
@@ -366,6 +367,7 @@ impl Fit {
             scale: e(),
             centre: e(),
             font: e(),
+            lengths: e(),
             unscaled: e(),
         }
     }
@@ -377,6 +379,7 @@ impl Fit {
             &self.scale,
             &self.centre,
             &self.font,
+            &self.lengths,
             &self.unscaled,
         ] {
             v.clone()?;
@@ -385,10 +388,21 @@ impl Fit {
     }
 }
 
+/// The style lengths that scale with a block besides `fontSize` (06, "Settled before
+/// integration (2026-12-26)").
+pub const LENGTHS: &[&str] = &[
+    "startSize",
+    "spacing",
+    "spacingTop",
+    "spacingBottom",
+    "spacingLeft",
+    "spacingRight",
+];
+
 fn style_map(style: &str) -> BTreeMap<String, Option<String>> {
     cells::style_entries(style)
         .into_iter()
-        .filter(|(k, _)| k != "fontSize")
+        .filter(|(k, _)| k != "fontSize" && !LENGTHS.contains(&k.as_str()))
         .collect()
 }
 
@@ -463,6 +477,7 @@ pub fn compare(nat: &Natural, out: &File, block_id: &str) -> Fit {
     let mut roles: Verdict = Ok(());
     let mut unscaled: Verdict = Ok(());
     let mut font: Verdict = Ok(());
+    let mut lengths: Verdict = Ok(());
     let mut sized: Verdict = Ok(());
     let own_geo = block.geo.clone().unwrap_or_default();
     let (bx, by, nw, nh) = nat.bounds;
@@ -522,7 +537,7 @@ pub fn compare(nat: &Natural, out: &File, block_id: &str) -> Fit {
             keep(
                 &mut unscaled,
                 format!(
-                    "the style of {} is {:?}; apart from fontSize the natural style is {:?}",
+                    "the style of {} is {:?}; apart from fontSize and the six lengths the natural style is {:?}",
                     g.id, g.style, n.style
                 ),
             );
@@ -545,6 +560,28 @@ pub fn compare(nat: &Natural, out: &File, block_id: &str) -> Fit {
                 &mut unscaled,
                 format!("the properties of {} are not the natural ones", g.id),
             );
+        }
+        for key in LENGTHS {
+            let natural = cells::style_value(&n.style, key);
+            let given = cells::style_value(&g.style, key);
+            let why = match (&natural, &given) {
+                (None, None) => continue,
+                (None, Some(v)) => format!(
+                    "{} has {key}={v}; the natural style has no {key}, and a key it lacks is not added",
+                    g.id
+                ),
+                (Some(v), None) => format!("{} has no {key}; the natural style has {key}={v}", g.id),
+                (Some(a), Some(b)) => match (a.parse::<f64>(), b.parse::<f64>()) {
+                    (Ok(a), Ok(b)) if close(b, a * s) => continue,
+                    (Err(_), _) if a == b => continue,
+                    _ => format!(
+                        "the {key} of {} is {b}; natural {a} times the scale {s} is {}",
+                        g.id,
+                        a.parse::<f64>().map_or(f64::NAN, |a| a * s)
+                    ),
+                },
+            };
+            keep(&mut lengths, why);
         }
         let (natural_size, given_size) = (
             cells::font_size(&n.style, n.kind),
@@ -717,6 +754,7 @@ pub fn compare(nat: &Natural, out: &File, block_id: &str) -> Fit {
         scale: sized,
         centre,
         font,
+        lengths,
         unscaled,
     }
 }
@@ -951,6 +989,7 @@ const FIT_AREAS: &[&str] = &[
     "l-scale",
     "l-centre",
     "l-font",
+    "l-lengths",
     "l-unscaled",
     "l-form",
     "l-ids",
@@ -1052,6 +1091,7 @@ fn matrix(name: String, text: String) -> Unit {
                     "l-scale" => fit.scale.clone(),
                     "l-centre" => fit.centre.clone(),
                     "l-font" => fit.font.clone(),
+                    "l-lengths" => fit.lengths.clone(),
                     "l-unscaled" => fit.unscaled.clone(),
                     "l-form" => form(&page, &first.file, "blk"),
                     "l-ids" => unique_ids(&first.file),
@@ -1075,7 +1115,14 @@ fn matrix(name: String, text: String) -> Unit {
     }
 }
 
-const WIDE_AREAS: &[&str] = &["l-tree", "l-roles", "l-scale", "l-centre", "l-font"];
+const WIDE_AREAS: &[&str] = &[
+    "l-tree",
+    "l-roles",
+    "l-scale",
+    "l-centre",
+    "l-font",
+    "l-lengths",
+];
 
 /// One box per source of the first round's corpus, so that every kind of generated
 /// element meets the fit rule.
@@ -1102,7 +1149,7 @@ fn corpus_pass(name: String, text: String) -> Unit {
         });
         match fit {
             Err(e) => WIDE_AREAS.iter().map(|_| Err(e.clone())).collect(),
-            Ok(f) => vec![f.tree, f.roles, f.scale, f.centre, f.font],
+            Ok(f) => vec![f.tree, f.roles, f.scale, f.centre, f.font, f.lengths],
         }
     };
     Unit {

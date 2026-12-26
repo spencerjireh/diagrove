@@ -1,0 +1,38 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "EMPLOYEE",
+   "label": "EMPLOYEE",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "OFFICE",
+   "label": "OFFICE",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "EMPLOYEE",
+   "to": "EMPLOYEE",
+   "from_cardinality": "zero_or_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "manages"
+  },
+  {
+   "from": "EMPLOYEE",
+   "to": "OFFICE",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "exactly_one",
+   "identifying": true,
+   "label": "sits_in"
+  }
+ ]
+}

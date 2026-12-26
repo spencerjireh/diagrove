@@ -1,0 +1,69 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Machine",
+   "label": "Machine",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "On",
+   "label": "On",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Machine",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Off",
+   "label": "Off",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Machine",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Plug",
+   "label": "Plug",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Unplugged",
+   "label": "Unplugged",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "On",
+   "to": "Off",
+   "label": null
+  },
+  {
+   "from": "Plug",
+   "to": "Machine",
+   "label": null
+  },
+  {
+   "from": "Machine",
+   "to": "Unplugged",
+   "label": null
+  }
+ ],
+ "notes": []
+}

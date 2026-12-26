@@ -1,0 +1,16 @@
+erDiagram
+  direction BT
+  TEACHER ||--o{ COURSE : gives
+  COURSE }o--o{ PUPIL : takes
+  PUPIL }|..|| FORM : belongs_to
+  TEACHER |o..o| FORM : leads
+  COURSE {
+    string code PK
+    string name
+    int hours
+  }
+  PUPIL {
+    int id PK
+    string name
+    int form FK
+  }

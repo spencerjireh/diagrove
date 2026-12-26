@@ -1,0 +1,20 @@
+stateDiagram-v2
+  state "No disc" as Empty
+  state Loaded {
+    Stopped --> Playing : play
+    Playing --> Paused : pause
+    Paused --> Playing : play
+    Playing --> Stopped : stop
+    Paused --> Stopped : stop
+    Playing : sound comes out
+    Playing : counter runs
+  }
+  [*] --> Empty
+  Empty --> Loaded : insert
+  Loaded --> Empty : eject
+  classDef quiet fill:#eef
+  class Empty,Stopped quiet
+  note right of Empty
+shown when the tray
+is empty
+  end note

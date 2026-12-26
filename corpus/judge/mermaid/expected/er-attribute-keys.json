@@ -1,0 +1,58 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "author",
+     "keys": [
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "isbn",
+     "keys": [
+      "UK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "shelf",
+     "keys": [
+      "PK",
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "code",
+     "keys": [
+      "PK",
+      "FK",
+      "UK"
+     ],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

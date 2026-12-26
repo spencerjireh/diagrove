@@ -1,0 +1,34 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Color",
+   "label": "Color",
+   "annotations": [
+    "enumeration",
+    "frozen"
+   ],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": null,
+     "text": "RED",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": null,
+     "text": "GREEN",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": []
+}

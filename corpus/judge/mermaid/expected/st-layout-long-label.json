@@ -1,0 +1,32 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Long",
+   "label": "A state whose label is a good deal longer than most",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Short",
+   "label": "with one fairly long description line of its own",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Long",
+   "to": "Short",
+   "label": null
+  }
+ ],
+ "notes": []
+}

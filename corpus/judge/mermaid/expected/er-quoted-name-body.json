@@ -1,0 +1,37 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "Line Item",
+   "label": "Line Item",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "quantity",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "ORDER",
+   "label": "ORDER",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "ORDER",
+   "to": "Line Item",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "one_or_more",
+   "identifying": true,
+   "label": "contains"
+  }
+ ]
+}

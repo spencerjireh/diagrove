@@ -1,0 +1,68 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "A",
+   "label": "A",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "C",
+   "label": "C",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "D",
+   "label": "D",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "A",
+   "to": "B",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "exactly_one",
+   "identifying": true,
+   "label": "solid"
+  },
+  {
+   "from": "A",
+   "to": "C",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "exactly_one",
+   "identifying": false,
+   "label": "dotted"
+  },
+  {
+   "from": "B",
+   "to": "C",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "zero_or_more",
+   "identifying": false,
+   "label": "dotted"
+  },
+  {
+   "from": "B",
+   "to": "D",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "solid"
+  }
+ ]
+}

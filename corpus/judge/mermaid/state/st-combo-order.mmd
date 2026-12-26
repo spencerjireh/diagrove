@@ -1,0 +1,22 @@
+stateDiagram-v2
+  direction LR
+  [*] --> New
+  New --> Checking
+  state Checking {
+    [*] --> Stock
+    Stock --> Payment : in stock
+    state Paid <<choice>>
+    Payment --> Paid
+    Paid --> [*] : yes
+    Paid --> Payment : retry
+  }
+  Checking --> Packed
+  state Ship <<fork>>
+  Packed --> Ship
+  Ship --> Invoice
+  Ship --> Parcel
+  state Sent <<join>>
+  Invoice --> Sent
+  Parcel --> Sent
+  Sent --> [*]
+  note left of New : arrives from the shop

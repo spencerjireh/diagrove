@@ -1,0 +1,35 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "ALONE",
+   "label": "ALONE",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "APART",
+   "label": "APART",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "n",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "AWAY",
+   "label": "AWAY",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

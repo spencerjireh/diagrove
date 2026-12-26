@@ -1,0 +1,79 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Zeta",
+   "label": "Zeta",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Yota",
+   "label": "Yota",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Xi",
+   "label": "Sixteenth",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Wu",
+   "label": "described",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Vau",
+   "label": "Vau",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Tau",
+   "label": "Tau",
+   "descriptions": [],
+   "kind": "choice",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Zeta",
+   "to": "Yota",
+   "label": null
+  },
+  {
+   "from": "Yota",
+   "to": "Zeta",
+   "label": null
+  }
+ ],
+ "notes": [
+  {
+   "state": "Vau",
+   "placement": "right",
+   "text": "noted"
+  }
+ ]
+}

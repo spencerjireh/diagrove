@@ -1,0 +1,73 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "ZONE",
+   "label": "ZONE",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "code",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "YARD",
+   "label": "YARD",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "XRAY",
+   "label": "XRAY",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "WARD",
+   "label": "WARD",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "beds",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "VAULT",
+   "label": "VAULT",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "ZONE",
+   "to": "YARD",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "holds"
+  },
+  {
+   "from": "YARD",
+   "to": "VAULT",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "exactly_one",
+   "identifying": true,
+   "label": "locks"
+  }
+ ]
+}

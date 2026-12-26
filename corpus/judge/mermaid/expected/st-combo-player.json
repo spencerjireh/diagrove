@@ -1,0 +1,120 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Empty",
+   "label": "No disc",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [
+    "quiet"
+   ],
+   "style": {
+    "fill": "#eef"
+   }
+  },
+  {
+   "id": "Loaded",
+   "label": "Loaded",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Stopped",
+   "label": "Stopped",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Loaded",
+   "classes": [
+    "quiet"
+   ],
+   "style": {
+    "fill": "#eef"
+   }
+  },
+  {
+   "id": "Playing",
+   "label": "Playing",
+   "descriptions": [
+    "sound comes out",
+    "counter runs"
+   ],
+   "kind": "state",
+   "parent": "Loaded",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Paused",
+   "label": "Paused",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Loaded",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Stopped",
+   "to": "Playing",
+   "label": "play"
+  },
+  {
+   "from": "Playing",
+   "to": "Paused",
+   "label": "pause"
+  },
+  {
+   "from": "Paused",
+   "to": "Playing",
+   "label": "play"
+  },
+  {
+   "from": "Playing",
+   "to": "Stopped",
+   "label": "stop"
+  },
+  {
+   "from": "Paused",
+   "to": "Stopped",
+   "label": "stop"
+  },
+  {
+   "from": "root_start",
+   "to": "Empty",
+   "label": null
+  },
+  {
+   "from": "Empty",
+   "to": "Loaded",
+   "label": "insert"
+  },
+  {
+   "from": "Loaded",
+   "to": "Empty",
+   "label": "eject"
+  }
+ ],
+ "notes": [
+  {
+   "state": "Empty",
+   "placement": "right",
+   "text": "shown when the tray\nis empty"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "CUSTOMER",
+   "label": "CUSTOMER",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "name",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "age",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": []
+}

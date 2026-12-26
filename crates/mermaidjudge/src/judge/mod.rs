@@ -7,6 +7,7 @@ pub mod m1;
 pub mod m3;
 pub mod robust;
 pub mod seq;
+pub mod third;
 
 use crate::corpus::{Accepted, Corpus, Kind};
 use crate::drawn::Drawn;
@@ -45,6 +46,9 @@ const fn area(
 pub const AREAS: &[Area] = &[
     area("m1-flowchart", "M1", "Flowchart structure", "06 Structure: flowchart: the whole section; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
     area("m1-sequence", "M1", "Sequence diagram structure", "06 Structure: sequence diagram: the whole section; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
+    area("m1-class", "M1", "Class diagram structure", "06 Structure: class diagram: the whole section, and \"Common to the three\"; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
+    area("m1-state", "M1", "State diagram structure", "06 Structure: state diagram: the whole section, and \"Common to the three\"; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
+    area("m1-er", "M1", "ER diagram structure", "06 Structure: ER diagram: the whole section, and \"Common to the three\"; 12-evals M1: \"The node, edge and label structure upstream Mermaid extracts from the same source\""),
     area("f-file", "M2", "Flowchart: the file", "06 Command line: \"writes the diagram as a `.drawio` file of one page (a root, one layer, the generated elements)\"; Roles: \"Every generated element carries the property `mermaid` (a draw.io `object` attribute) with its role\""),
     area("f-roles", "M2", "Flowchart: one element per role", "06 Roles: \"`node:<id>` the shape of a flowchart node\", \"`edge:<index>` the edge at that index of `edges`\", \"`subgraph:<id>` the container of a subgraph\""),
     area("f-labels", "M2", "Flowchart: labels", "06 Roles: \"its label is the node's `label`\", \"its label is the edge's `label`\", \"its label is the title\""),
@@ -74,6 +78,47 @@ pub const AREAS: &[Area] = &[
     area("s-frames", "M2", "Sequence: block frames", "06 Layout: \"A block's frame contains every message and note inside it and the frames of blocks nested in it\""),
     area("s-boxes", "M2", "Sequence: boxes", "06 Layout: \"a box contains its participants' boxes.\""),
     area("s-same", "M2", "Sequence: the same file twice", "06 Command line: \"The result depends only on the source and the bundled fonts: the same source gives a byte-identical file.\""),
+    area("c-file", "M2", "Class: the file", "06 Command line: \"writes the diagram as a `.drawio` file of one page (a root, one layer, the generated elements)\"; Roles: \"Every generated element carries the property `mermaid` (a draw.io `object` attribute) with its role\"; Roles (third round): \"Everything else generated ... carries `part:<owner role>`.\""),
+    area("c-roles", "M2", "Class: one element per role", "06 Roles (third round): the rows `class:<id>`, `member:<class id>:<index>`, `relation:<index>`, `namespace:<id>`, `note:<index>` \"counted in `notes`\""),
+    area("c-labels", "M2", "Class: labels", "06 Roles (third round): \"its label is the annotations, each as `«text»` on a line of its own, then the class's `label`\", \"its label is the visibility (when it has one) followed by `text`\", \"its label is the relation's `label`\", \"its label is the id\""),
+    area("c-connect", "M2", "Class: relations are connected", "06 Roles (third round): \"a relation, connected to the boxes of its ends\""),
+    area("c-children", "M2", "Class: members and namespaces hold their children", "06 Roles (third round): \"a member, a child of its class's box\", \"the container of a namespace; its classes are its children\""),
+    area("c-overlap", "M2", "Class: no overlap", "06 Layout (third round): \"No two boxes of classes, states, entities, namespaces or notes overlap, unless one contains the other.\", \"two containers overlap only when one is inside the other.\""),
+    area("c-contain", "M2", "Class: containment", "06 Layout (third round): \"A namespace's box contains its classes\""),
+    area("c-direction", "M2", "Class: relations point in the direction", "06 Layout (third round): \"A relation, transition or relationship whose ends are not on a common cycle points in the diagram's direction, as a flowchart's edge does: for `TB` the top of `to` is below the bottom of `from`.\""),
+    area("c-size", "M2", "Class: boxes fit their text", "06 Layout (third round): \"A box is at least as wide as its label and as each of its members or attributes needs.\""),
+    area("c-members", "M2", "Class: members in their box", "06 Layout (third round): \"The members lie inside their class's box below its label, in the order attributes then methods, each group in source order, one below the other without overlapping.\""),
+    area("c-style", "M2", "Class: a swimlane, italic and underlined members", "06 Layout (third round): \"The box reads as a class in draw.io: a `swimlane` whose members are its children. An `abstract` member is italic (`fontStyle` bit 2), a `static` one underlined (bit 4).\""),
+    area("c-ends", "M2", "Class: relation ends", "06 Layout (third round): \"Ends: `extension` is `block` with fill off (`endFill=0` or `startFill=0`), `composition` `diamondThin` or `diamond` with fill on, `aggregation` the same with fill off, `dependency` `open`, `lollipop` `oval` with fill off, `none` `none`; the `from` end is `startArrow`, the `to` end `endArrow`.\""),
+    area("c-lines", "M2", "Class: dotted relations", "06 Layout (third round): \"A dotted line has `dashed=1`.\""),
+    area("c-notes", "M2", "Class: notes for a class", "06 Layout (third round): \"A note for a class lies outside every class box and is joined to its class by a `part:note:<index>` edge.\""),
+    area("c-cardinality", "M2", "Class: cardinalities are shown", "06 Roles (third round): \"Everything else generated (the line between attributes and methods, a cardinality's text, ...) carries `part:<owner role>`.\""),
+    area("c-same", "M2", "Class: the same file twice", "06 Command line: \"The result depends only on the source and the bundled fonts: the same source gives a byte-identical file.\""),
+    area("t-file", "M2", "State: the file", "06 Command line: \"writes the diagram as a `.drawio` file of one page (a root, one layer, the generated elements)\"; Roles: \"Every generated element carries the property `mermaid` (a draw.io `object` attribute) with its role\"; Roles (third round): \"Everything else generated ... carries `part:<owner role>`.\""),
+    area("t-roles", "M2", "State: one element per role", "06 Roles (third round): the rows `state:<id>`, `transition:<index>`, `note:<index>` \"counted in `notes`\""),
+    area("t-labels", "M2", "State: labels", "06 Roles (third round): \"a state ...; its label is the state's `label`\", \"its label is the transition's `label`\"; Structure: state diagram: \"`label` is empty\" (of `[*]`)"),
+    area("t-connect", "M2", "State: transitions are connected", "06 Roles (third round): \"a transition, connected to the shapes of its ends\""),
+    area("t-children", "M2", "State: composites hold their states", "06 Roles (third round): \"a composite is a container whose states are its children\""),
+    area("t-overlap", "M2", "State: no overlap", "06 Layout (third round): \"No two boxes of classes, states, entities, namespaces or notes overlap, unless one contains the other.\", \"two containers overlap only when one is inside the other.\""),
+    area("t-contain", "M2", "State: containment", "06 Layout (third round): \"a composite's box its states\""),
+    area("t-direction", "M2", "State: transitions point in the direction", "06 Layout (third round): \"A relation, transition or relationship whose ends are not on a common cycle points in the diagram's direction, as a flowchart's edge does: for `TB` the top of `to` is below the bottom of `from`.\""),
+    area("t-size", "M2", "State: boxes fit their labels", "06 Layout (third round): \"A box is at least as wide as its label and as each of its members or attributes needs.\""),
+    area("t-shapes", "M2", "State: start, end, choice, fork, join and state shapes", "06 Layout (third round): \"A `start` state is a filled `ellipse` as wide as tall; an `end` state is as wide as tall and drawn as a ring around a filled circle (`ellipse;shape=endState` or two ellipses); a `choice` is a `rhombus`; a `fork` and a `join` are filled bars at least four times as long as thick, lying across the diagram's direction (wide for `TB` and `BT`); a `state` is `rounded=1`.\""),
+    area("t-notes", "M2", "State: notes on their side", "06 Layout (third round): \"A note lies wholly on its side of its state (`left`: its right edge is left of the state's left edge) and does not overlap any state.\""),
+    area("t-descriptions", "M2", "State: descriptions are shown", "06 Roles (third round): \"Everything else generated (..., a state's descriptions) carries `part:<owner role>`.\""),
+    area("t-same", "M2", "State: the same file twice", "06 Command line: \"The result depends only on the source and the bundled fonts: the same source gives a byte-identical file.\""),
+    area("e-file", "M2", "ER: the file", "06 Command line: \"writes the diagram as a `.drawio` file of one page (a root, one layer, the generated elements)\"; Roles: \"Every generated element carries the property `mermaid` (a draw.io `object` attribute) with its role\"; Roles (third round): \"Everything else generated ... carries `part:<owner role>`.\""),
+    area("e-roles", "M2", "ER: one element per role", "06 Roles (third round): the rows `entity:<id>`, `attribute:<entity id>:<index>`, `relationship:<index>`"),
+    area("e-labels", "M2", "ER: labels", "06 Roles (third round): \"its label is the entity's `label`\", \"its label is the type, the name, the keys joined by `,` and the comment, separated by single spaces, leaving out what is absent\", \"its label is the relationship's `label`\""),
+    area("e-connect", "M2", "ER: relationships are connected", "06 Roles (third round): \"a relationship, connected to the boxes of its ends\""),
+    area("e-children", "M2", "ER: entities hold their attributes", "06 Roles (third round): \"an attribute, a child of its entity's box\""),
+    area("e-overlap", "M2", "ER: no overlap", "06 Layout (third round): \"No two boxes of classes, states, entities, namespaces or notes overlap, unless one contains the other.\", \"two containers overlap only when one is inside the other.\""),
+    area("e-direction", "M2", "ER: relationships point in the direction", "06 Layout (third round): \"A relation, transition or relationship whose ends are not on a common cycle points in the diagram's direction, as a flowchart's edge does: for `TB` the top of `to` is below the bottom of `from`.\""),
+    area("e-size", "M2", "ER: boxes fit their text", "06 Layout (third round): \"A box is at least as wide as its label and as each of its members or attributes needs.\""),
+    area("e-attributes", "M2", "ER: attributes in their box", "06 Layout (third round): \"The attributes lie inside their entity's box below its label, in source order, one below the other without overlapping.\""),
+    area("e-ends", "M2", "ER: relationship ends", "06 Layout (third round): \"Ends, `startArrow` beside `from` and `endArrow` beside `to`: `exactly_one` is `ERmandOne`, `zero_or_one` `ERzeroToOne`, `one_or_more` `ERoneToMany`, `zero_or_more` `ERzeroToMany`.\""),
+    area("e-lines", "M2", "ER: relationships that are not identifying", "06 Layout (third round): \"A relationship that is not identifying has `dashed=1`.\""),
+    area("e-same", "M2", "ER: the same file twice", "06 Command line: \"The result depends only on the source and the bundled fonts: the same source gives a byte-identical file.\""),
     area("m3-parse", "M3", "Refused: invalid source", "06 Command line: \"For a refused source it prints `{\"error\":{\"kind\",\"line\",\"message\"}}`, writes `<file>: line <n>: <message>` to standard error and exits 2.\", \"A refused source writes nothing.\"; Source: \"anything else with kind `parse`. Line numbers in errors count from 1 in the source as given.\"; Bad source: \"An error names the line of the first thing that is wrong.\""),
     area("m3-type", "M3", "Refused: another diagram type", "06 Source: \"Any other type upstream has is refused with kind `unsupported`\"; Command line: the refusal sentences as for invalid source"),
     area("m3-syntax", "M3", "Refused: syntax not built yet", "06 Source: \"Syntax of a built type that Diagrove does not handle yet is refused with `unsupported` and the line, never drawn wrongly. In this round that is: Markdown strings, the `@{ shape: ... }` form, ..., icons (`fa:`), and in sequence diagrams `create`, `destroy`, `link`, `links` and `properties`.\""),
@@ -86,7 +131,8 @@ pub const AREAS: &[Area] = &[
     area("l-scale", "M4", "Live: one scale", "06 Expansion, Fit: \"the scale is `s = min(w / nw, h / nh)`, or 1 when any of the four is not positive. Each generated element's geometry (box, waypoints, free ends, label offsets) is its natural geometry scaled by `s`\""),
     area("l-centre", "M4", "Live: centred in the block's box", "06 Expansion, Fit: \"placed so that the scaled natural box is centred in the block's box\"; Natural diagram: \"Its natural box is the union of the `bounds` (09) of its generated elements.\""),
     area("l-font", "M4", "Live: font sizes", "06 Expansion, Fit: \"every generated element's `fontSize` is its natural font size times `s`.\""),
-    area("l-unscaled", "M4", "Live: nothing else is scaled", "06 Expansion, Fit: \"Nothing else is scaled.\""),
+    area("l-lengths", "M4", "Live: style lengths", "06 Settled before integration (2026-12-26): \"besides `fontSize`, a generated element's `startSize`, `spacing`, `spacingTop`, `spacingBottom`, `spacingLeft` and `spacingRight` are multiplied by the block's scale `s` when its natural style has them; a key the natural style lacks is not added\""),
+    area("l-unscaled", "M4", "Live: nothing else is scaled", "06 Expansion, Fit: \"Nothing else is scaled.\"; Settled before integration (2026-12-26): \"stroke widths and arrow sizes still do not scale\""),
     area("l-form", "M4", "Live: the file form", "06 File form: \"The file form is the expansion, with the source moved out of the label: the block's label is empty and it carries the attribute `mermaid-source` with the source, immediately after its `mermaid` attribute.\"; The block: \"Its label is the Mermaid source, always plain text whatever its style says.\", \"Elements a writer puts under it are ordinary children\""),
     area("l-ids", "M4", "Live: IDs are unique", "06 Expansion, IDs: \"unique in the page and the same for the same page; otherwise not fixed.\""),
     area("l-same", "M4", "Live: the same file twice", "06 Expansion: \"It depends only on the page and the bundled fonts.\"; IDs: \"the same for the same page\""),
@@ -157,10 +203,46 @@ pub struct Options {
     pub jobs: usize,
 }
 
+/// Whether a case is of the third round: about a class, state or ER diagram. The
+/// areas of the three types are; in the areas shared with the first two rounds
+/// (refusals, bad source, live blocks) the source's name says so: `cl-`, `st-`,
+/// `er-` (corpus sources, after `no-` or `un-` when refused), `class-`, `state-`,
+/// `er-`, `third-` (bad sources), `lv-class-` and the like (live sources), each also
+/// after the word a live case puts before a bad source (`fragments-`, `mutated-`).
+pub fn third(area: &Area, source: &str) -> bool {
+    if matches!(area.key, "m1-class" | "m1-state" | "m1-er")
+        || ["c-", "t-", "e-"].iter().any(|p| area.key.starts_with(p))
+    {
+        return true;
+    }
+    let mut s = source;
+    for word in ["fragments-", "large-", "generated-", "mutated-"] {
+        s = s.strip_prefix(word).unwrap_or(s);
+    }
+    // A fragment of the first round, about a flowchart's `class` statement.
+    if s == "class-of-nothing" {
+        return false;
+    }
+    if let Some(live) = s.strip_prefix("lv-").or_else(|| s.strip_prefix("lr-")) {
+        return ["class-", "state-", "er-"]
+            .iter()
+            .any(|p| live.starts_with(p));
+    }
+    let s = s
+        .strip_prefix("no-")
+        .or_else(|| s.strip_prefix("un-"))
+        .unwrap_or(s);
+    ["cl-", "st-", "er-", "class-", "state-", "third-"]
+        .iter()
+        .any(|p| s.starts_with(p))
+}
+
 impl Options {
     fn wants(&self, area: &Area, source: &str) -> bool {
         match &self.only {
             None => true,
+            Some(t) if t == "third" => third(area, source),
+            Some(t) if t == "earlier" => !third(area, source),
             Some(t) => {
                 area.group == t
                     || area.key == t
@@ -188,17 +270,24 @@ fn refusal_area(r: &crate::corpus::Refused) -> &'static Area {
 /// The areas of M2 that say something about a source, from the structure upstream
 /// gives it.
 fn layout_areas(a: &Accepted) -> Vec<&'static Area> {
-    let keys = match &a.structure {
-        Diagram::Flowchart(f) => flow::applicable(f),
-        Diagram::Sequence(s) => seq::applicable(s),
+    let keys: Vec<String> = match &a.structure {
+        Diagram::Flowchart(f) => flow::applicable(f).into_iter().map(str::to_owned).collect(),
+        Diagram::Sequence(s) => seq::applicable(s).into_iter().map(str::to_owned).collect(),
+        third => third::applicable(third),
     };
-    AREAS.iter().filter(|x| keys.contains(&x.key)).collect()
+    AREAS
+        .iter()
+        .filter(|x| keys.iter().any(|k| k == x.key))
+        .collect()
 }
 
 fn m1_area(a: &Accepted) -> &'static Area {
     area_of(match a.kind {
         Kind::Flowchart => "m1-flowchart",
         Kind::Sequence => "m1-sequence",
+        Kind::Class => "m1-class",
+        Kind::State => "m1-state",
+        Kind::Er => "m1-er",
     })
 }
 
@@ -231,14 +320,24 @@ pub fn run(opts: &Options) -> Result<Run, String> {
     let corpus = Corpus::load(&opts.corpus)?;
     let work = opts.out.join("work");
     std::fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
-    let flow_like = |name: &str| name.contains("-fc-");
-    let seq_like = |name: &str| name.contains("-sq-");
+    // A refused source is of the type its name gives (`no-fc-`, `un-cl-`); the others
+    // (another type, no type at all) are of none.
+    let of = |name: &str, kind: Kind| name.contains(kind.mark());
+    let third = |name: &str| {
+        [Kind::Class, Kind::State, Kind::Er]
+            .iter()
+            .any(|k| of(name, *k))
+    };
     let mut units: Vec<Unit> = Vec::new();
     for a in &corpus.accepted {
         let fits = match opts.on {
             On::Any => true,
             On::Flowchart => a.kind == Kind::Flowchart,
             On::Sequence => a.kind == Kind::Sequence,
+            On::Class => a.kind == Kind::Class,
+            On::State => a.kind == Kind::State,
+            On::Er => a.kind == Kind::Er,
+            On::Third => matches!(a.kind, Kind::Class | Kind::State | Kind::Er),
             On::Live(_) => false,
         };
         if fits {
@@ -248,17 +347,30 @@ pub fn run(opts: &Options) -> Result<Run, String> {
     for r in &corpus.refused {
         let fits = match opts.on {
             On::Any => true,
-            On::Flowchart => !seq_like(&r.name),
-            On::Sequence => !flow_like(&r.name),
+            On::Flowchart => !of(&r.name, Kind::Sequence) && !third(&r.name),
+            On::Sequence => !of(&r.name, Kind::Flowchart) && !third(&r.name),
+            On::Class => of(&r.name, Kind::Class),
+            On::State => of(&r.name, Kind::State),
+            On::Er => of(&r.name, Kind::Er),
+            On::Third => third(&r.name),
             On::Live(_) => false,
         };
         if fits {
             units.push(Unit::Refused(r));
         }
     }
-    if !matches!(opts.on, On::Live(_)) {
-        units.extend(robust::cases(&corpus).into_iter().map(Unit::Robust));
-    }
+    let robust_fits = |r: &robust::Robust| match opts.on {
+        On::Any => true,
+        On::Live(_) => false,
+        On::Flowchart | On::Sequence => !r.third,
+        On::Class | On::State | On::Er | On::Third => r.third,
+    };
+    units.extend(
+        robust::cases(&corpus)
+            .into_iter()
+            .filter(robust_fits)
+            .map(Unit::Robust),
+    );
     for (i, u) in live::units(&corpus).into_iter().enumerate() {
         let fits = match opts.on {
             On::Live(key) => u.cases.iter().any(|(a, _)| *a == key),
@@ -406,7 +518,16 @@ fn run_unit(
                                 Diagram::Sequence(s) if a.kind == Kind::Sequence => {
                                     seq::check(x.key, s, d)
                                 }
-                                _ => Err("the structure is of the other diagram type".to_owned()),
+                                Diagram::Class(_) if a.kind == Kind::Class => {
+                                    third::check(x.key, structure, d, fonts)
+                                }
+                                Diagram::State(_) if a.kind == Kind::State => {
+                                    third::check(x.key, structure, d, fonts)
+                                }
+                                Diagram::Er(_) if a.kind == Kind::Er => {
+                                    third::check(x.key, structure, d, fonts)
+                                }
+                                _ => Err("the structure is of another diagram type".to_owned()),
                             }
                         }
                     }

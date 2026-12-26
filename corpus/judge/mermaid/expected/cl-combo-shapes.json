@@ -1,0 +1,164 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Shape",
+   "label": "Shape",
+   "annotations": [
+    "interface"
+   ],
+   "members": [
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "area() float",
+     "classifier": "abstract"
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "draw(Canvas c)",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Circle",
+   "label": "Circle",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "float radius",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "area() float",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Square",
+   "label": "Square",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "float side",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "area() float",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Canvas",
+   "label": "Canvas",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "List<Shape> shapes",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "add(Shape s)",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "clear()",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Pen",
+   "label": "Pen",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Shape",
+   "to": "Circle",
+   "line": "dotted",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Shape",
+   "to": "Square",
+   "line": "dotted",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Canvas",
+   "to": "Shape",
+   "line": "solid",
+   "from_end": "aggregation",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Canvas",
+   "to": "Pen",
+   "line": "dotted",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [],
+ "notes": [
+  {
+   "for": "Canvas",
+   "text": "holds every shape\nin drawing order"
+  },
+  {
+   "for": "Circle",
+   "text": "pi r squared"
+  }
+ ]
+}

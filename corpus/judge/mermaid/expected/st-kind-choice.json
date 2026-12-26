@@ -1,0 +1,60 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Check",
+   "label": "Check",
+   "descriptions": [],
+   "kind": "choice",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Yes",
+   "label": "Yes",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "No",
+   "label": "No",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Check",
+   "label": null
+  },
+  {
+   "from": "Check",
+   "to": "Yes",
+   "label": "ok"
+  },
+  {
+   "from": "Check",
+   "to": "No",
+   "label": "bad"
+  }
+ ],
+ "notes": []
+}

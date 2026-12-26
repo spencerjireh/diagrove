@@ -32,5 +32,74 @@
  ],
  "sq-box-transparent": [
   "box 0: upstream keeps no colour for transparent"
+ ],
+ "cl-generic-nested": [
+  "by the contract alone: 06 \"nested generics likewise\": `class Box~List~int~~` has the label `Box<List<int>>`; upstream refuses a generic inside a generic",
+  "upstream refuses it or the adapter cannot place it: Expected a line break or the end of the text, got `int`; write it as `class Name`, with an optional `[\"label\"]`, `:::style`, `<<annotation>>` or `{ members }`. (line 2)"
+ ],
+ "cl-order-annotation-line-first": [
+  "by the contract alone: 06 \"`classes` in order of first appearance: ... an annotation line\"; upstream refuses an annotation line for a class not declared before it",
+  "upstream refuses it or the adapter cannot place it: Unknown class `Shape`: declare it (for example `class Shape`) before giving it an annotation. (line 2)"
+ ],
+ "cl-order-note-for-first": [
+  "by the contract alone: 06 \"`classes` in order of first appearance: ... or a `note for`\"; upstream makes no class for a `note for`",
+  "upstream reads another structure"
+ ],
+ "cl-rel-label-quoted": [
+  "by the contract alone: 06 \"Text: quotes around a text are removed\"; upstream keeps the quotes of a relation's label",
+  "upstream reads another structure"
+ ],
+ "cl-rel-lollipop-left": [
+  "by the contract alone: 06 \"`()` `lollipop`\" is an end of a relation between two classes; upstream makes an interface in place of the class beside the mark",
+  "upstream refuses it or the adapter cannot place it: upstream reads a lollipop as an interface, not as a class (line ?)"
+ ],
+ "cl-rel-lollipop-right": [
+  "by the contract alone: 06 \"`()` `lollipop`\" is an end of a relation between two classes; upstream makes an interface in place of the class beside the mark",
+  "upstream refuses it or the adapter cannot place it: upstream reads a lollipop as an interface, not as a class (line ?)"
+ ],
+ "st-classdef-default": [
+  "by the contract alone: 06 \"`style` resolved from `classDef default`, the classes in order, then `style`\"; upstream refuses `classDef default` in a state diagram",
+  "upstream refuses it or the adapter cannot place it: `classDef default` is not supported in state diagrams: give the class another name and apply it with `class`. (line 2)"
+ ],
+ "st-direction-td": [
+  "by the contract alone: 06 \"`TD` is `TB`\"; upstream reads the line `direction TD` as two states",
+  "upstream reads another structure"
+ ],
+ "st-ignored-title": [
+  "by the contract alone: 06 \"`title` lines are read and ignored\"; upstream reads the words of the line as states",
+  "upstream reads another structure"
+ ],
+ "st-kind-after-use": [
+  "by the contract alone: 06 \"`state Name <<choice>>`, `<<fork>>` and `<<join>>` set it\"; upstream keeps a state that a transition named first as a plain state",
+  "upstream reads another structure"
+ ],
+ "st-parent-first-appearance-inside": [
+  "state Shared: upstream's parent is Two, the last body; the contract's One, the first"
+ ],
+ "st-parent-first-appearance-outside": [
+  "state Seen: upstream's parent is Box, the last body; the contract's null, the first"
+ ],
+ "st-state-statement-bare": [
+  "by the contract alone: 06 \"`states` in order of first appearance: a `state` statement\"; upstream lists no state for a `state Name` line alone",
+  "upstream reads another structure"
+ ],
+ "er-direction-td": [
+  "by the contract alone: 06 \"`TD` is `TB`\"; upstream reads the line `direction TD` as two entities",
+  "upstream reads another structure"
+ ],
+ "er-ignored-click": [
+  "by the contract alone: 06 \"`click` ... lines are read and ignored\"; upstream reads the words of the line as entities",
+  "upstream reads another structure"
+ ],
+ "er-ignored-title": [
+  "by the contract alone: 06 \"`title` lines are read and ignored\"; upstream reads the words of the line as entities",
+  "upstream reads another structure"
+ ],
+ "er-label-empty": [
+  "relationship 0: upstream keeps the empty label"
+ ],
+ "er-label-none": [
+  "by the contract alone: 06 \"without one, or with `\\\"\\\"`, it is null\"; upstream refuses a relationship without a label",
+  "upstream refuses it or the adapter cannot place it: Expected `:` and a label, got a line break; write a relationship as `A ||--o{ B : label`, with a cardinality at each end and a label. (line 2)"
  ]
 }

@@ -1,0 +1,159 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Animal",
+   "label": "Animal",
+   "annotations": [
+    "abstract"
+   ],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "String name",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int age",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "eat(Food f)",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "sound() String",
+     "classifier": "abstract"
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Duck",
+   "label": "Duck",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "String beak",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "swim()",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "sound() String",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Fish",
+   "label": "Fish",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "-",
+     "text": "int fins",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "sound() String",
+     "classifier": null
+    }
+   ],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Food",
+   "label": "Food",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Keeper",
+   "label": "Keeper",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Animal",
+   "to": "Duck",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Animal",
+   "to": "Fish",
+   "line": "solid",
+   "from_end": "extension",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  },
+  {
+   "from": "Animal",
+   "to": "Food",
+   "line": "dotted",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": "eats"
+  },
+  {
+   "from": "Keeper",
+   "to": "Animal",
+   "line": "solid",
+   "from_end": "aggregation",
+   "to_end": "none",
+   "from_cardinality": "1",
+   "to_cardinality": "many",
+   "label": "tends"
+  }
+ ],
+ "namespaces": [],
+ "notes": [
+  {
+   "for": "Fish",
+   "text": "makes no sound"
+  }
+ ]
+}

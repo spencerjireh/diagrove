@@ -1,0 +1,55 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Active",
+   "label": "Being active",
+   "descriptions": [],
+   "kind": "composite",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Running",
+   "label": "Running",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Paused",
+   "label": "Paused",
+   "descriptions": [],
+   "kind": "state",
+   "parent": "Active",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Idle",
+   "label": "Idle",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Running",
+   "to": "Paused",
+   "label": null
+  },
+  {
+   "from": "Idle",
+   "to": "Active",
+   "label": null
+  }
+ ],
+ "notes": []
+}

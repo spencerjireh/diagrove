@@ -1,0 +1,46 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "A",
+   "label": "A",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Gate",
+   "label": "Gate",
+   "descriptions": [],
+   "kind": "choice",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "B",
+   "label": "B",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "A",
+   "to": "Gate",
+   "label": null
+  },
+  {
+   "from": "Gate",
+   "to": "B",
+   "label": null
+  }
+ ],
+ "notes": []
+}

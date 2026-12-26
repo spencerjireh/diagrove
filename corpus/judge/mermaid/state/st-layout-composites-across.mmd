@@ -1,0 +1,13 @@
+stateDiagram-v2
+  state Left {
+    a --> b
+  }
+  state Right {
+    c --> d
+    state Inner {
+      e --> f
+    }
+  }
+  b --> c
+  Left --> Right
+  d --> e

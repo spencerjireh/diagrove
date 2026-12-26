@@ -1,0 +1,112 @@
+{
+ "type": "er",
+ "direction": "BT",
+ "entities": [
+  {
+   "id": "TEACHER",
+   "label": "TEACHER",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "COURSE",
+   "label": "COURSE",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "code",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "name",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "hours",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "PUPIL",
+   "label": "PUPIL",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "name",
+     "keys": [],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "form",
+     "keys": [
+      "FK"
+     ],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "FORM",
+   "label": "FORM",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "TEACHER",
+   "to": "COURSE",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "gives"
+  },
+  {
+   "from": "COURSE",
+   "to": "PUPIL",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "takes"
+  },
+  {
+   "from": "PUPIL",
+   "to": "FORM",
+   "from_cardinality": "one_or_more",
+   "to_cardinality": "exactly_one",
+   "identifying": false,
+   "label": "belongs_to"
+  },
+  {
+   "from": "TEACHER",
+   "to": "FORM",
+   "from_cardinality": "zero_or_one",
+   "to_cardinality": "zero_or_one",
+   "identifying": false,
+   "label": "leads"
+  }
+ ]
+}

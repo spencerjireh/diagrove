@@ -1,0 +1,93 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Split",
+   "label": "Split",
+   "descriptions": [],
+   "kind": "fork",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Merge",
+   "label": "Merge",
+   "descriptions": [],
+   "kind": "join",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_start",
+   "label": "",
+   "descriptions": [],
+   "kind": "start",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Left",
+   "label": "Left",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Right",
+   "label": "Right",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "root_end",
+   "label": "",
+   "descriptions": [],
+   "kind": "end",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "root_start",
+   "to": "Split",
+   "label": null
+  },
+  {
+   "from": "Split",
+   "to": "Left",
+   "label": null
+  },
+  {
+   "from": "Split",
+   "to": "Right",
+   "label": null
+  },
+  {
+   "from": "Left",
+   "to": "Merge",
+   "label": null
+  },
+  {
+   "from": "Right",
+   "to": "Merge",
+   "label": null
+  },
+  {
+   "from": "Merge",
+   "to": "root_end",
+   "label": null
+  }
+ ],
+ "notes": []
+}

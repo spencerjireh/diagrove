@@ -1,5 +1,6 @@
-//! The judge's sources (`corpus/judge/mermaid`): flowcharts and sequence diagrams
-//! with the structure upstream Mermaid extracts from each (`expected/`), and the
+//! The judge's sources (`corpus/judge/mermaid`): flowcharts, sequence, class, state
+//! and ER diagrams with the structure upstream Mermaid extracts from each
+//! (`expected/`), and the
 //! sources that must be refused with the kind and line each must name
 //! (`refusals.json`).
 
@@ -12,6 +13,41 @@ use std::path::{Path, PathBuf};
 pub enum Kind {
     Flowchart,
     Sequence,
+    Class,
+    State,
+    Er,
+}
+
+impl Kind {
+    /// The folder of the accepted sources of this type.
+    pub fn folder(self) -> &'static str {
+        match self {
+            Kind::Flowchart => "flowchart",
+            Kind::Sequence => "sequence",
+            Kind::Class => "class",
+            Kind::State => "state",
+            Kind::Er => "er",
+        }
+    }
+
+    /// What the name of a refused source of this type holds (`no-fc-...`).
+    pub fn mark(self) -> &'static str {
+        match self {
+            Kind::Flowchart => "-fc-",
+            Kind::Sequence => "-sq-",
+            Kind::Class => "-cl-",
+            Kind::State => "-st-",
+            Kind::Er => "-er-",
+        }
+    }
+
+    pub const ALL: [Kind; 5] = [
+        Kind::Flowchart,
+        Kind::Sequence,
+        Kind::Class,
+        Kind::State,
+        Kind::Er,
+    ];
 }
 
 pub struct Accepted {
@@ -62,6 +98,13 @@ pub struct Corpus {
     pub accepted: Vec<Accepted>,
     pub refused: Vec<Refused>,
     pub upstream: BTreeMap<String, Upstream>,
+    /// The sources upstream cannot be the oracle of, each with why
+    /// (`contract-only.json`): the contract accepts or refuses them and upstream
+    /// 13.0.0 does otherwise.
+    pub contract_only: BTreeMap<String, String>,
+    /// Where upstream and the contract part on an accepted source
+    /// (`expected/upstream-differences.json`).
+    pub differences: BTreeMap<String, Vec<String>>,
 }
 
 fn sources(dir: &Path) -> Result<Vec<(String, PathBuf, String)>, String> {
@@ -90,8 +133,8 @@ impl Corpus {
         let read =
             |p: PathBuf| std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()));
         let mut accepted = Vec::new();
-        for (sub, kind) in [("flowchart", Kind::Flowchart), ("sequence", Kind::Sequence)] {
-            for (name, path, text) in sources(&dir.join(sub))? {
+        for kind in Kind::ALL {
+            for (name, path, text) in sources(&dir.join(kind.folder()))? {
                 let at = dir.join("expected").join(format!("{name}.json"));
                 let json = read(at.clone())?;
                 let expected: serde_json::Value =
@@ -102,6 +145,9 @@ impl Corpus {
                     (&structure, kind),
                     (Diagram::Flowchart(_), Kind::Flowchart)
                         | (Diagram::Sequence(_), Kind::Sequence)
+                        | (Diagram::Class(_), Kind::Class)
+                        | (Diagram::State(_), Kind::State)
+                        | (Diagram::Er(_), Kind::Er)
                 );
                 if !agrees {
                     return Err(format!("{}: the wrong diagram type", at.display()));
@@ -155,7 +201,23 @@ impl Corpus {
                 text,
             })
             .collect();
+        let at = dir.join("contract-only.json");
+        let contract_only: BTreeMap<String, String> = serde_json::from_str(&read(at.clone())?)
+            .map_err(|e| format!("{}: {e}", at.display()))?;
+        if let Some(name) = contract_only.keys().find(|n| {
+            !accepted.iter().any(|a| &a.name == *n) && !refused.iter().any(|r| &r.name == *n)
+        }) {
+            return Err(format!(
+                "contract-only.json names {name}, which has no source"
+            ));
+        }
+        let at = dir.join("expected").join("upstream-differences.json");
+        let differences: BTreeMap<String, Vec<String>> =
+            serde_json::from_str(&read(at.clone())?)
+                .map_err(|e| format!("{}: {e}", at.display()))?;
         Ok(Corpus {
+            contract_only,
+            differences,
             dir: dir.to_owned(),
             live,
             accepted,

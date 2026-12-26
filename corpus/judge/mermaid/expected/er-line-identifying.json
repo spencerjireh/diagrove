@@ -1,0 +1,30 @@
+{
+ "type": "er",
+ "direction": "TB",
+ "entities": [
+  {
+   "id": "PARENT",
+   "label": "PARENT",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "CHILD",
+   "label": "CHILD",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "PARENT",
+   "to": "CHILD",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "has"
+  }
+ ]
+}

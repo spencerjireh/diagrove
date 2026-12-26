@@ -1,0 +1,36 @@
+{
+ "type": "state",
+ "direction": "TB",
+ "states": [
+  {
+   "id": "Busy",
+   "label": "Busy",
+   "descriptions": [
+    "entry / start",
+    "do / work",
+    "exit / stop"
+   ],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Idle",
+   "label": "Idle",
+   "descriptions": [],
+   "kind": "state",
+   "parent": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "transitions": [
+  {
+   "from": "Idle",
+   "to": "Busy",
+   "label": null
+  }
+ ],
+ "notes": []
+}

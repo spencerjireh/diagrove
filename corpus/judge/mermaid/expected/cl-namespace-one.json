@@ -1,0 +1,35 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Animal",
+   "label": "Animal",
+   "annotations": [],
+   "members": [],
+   "namespace": "Zoo",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Keeper",
+   "label": "Keeper",
+   "annotations": [],
+   "members": [],
+   "namespace": "Zoo",
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [
+  {
+   "id": "Zoo",
+   "classes": [
+    "Animal",
+    "Keeper"
+   ]
+  }
+ ],
+ "notes": []
+}

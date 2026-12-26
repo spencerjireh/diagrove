@@ -1,0 +1,161 @@
+{
+ "type": "er",
+ "direction": "LR",
+ "entities": [
+  {
+   "id": "MEMBER",
+   "label": "Library member",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "card",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "name",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "LOAN",
+   "label": "LOAN",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "card",
+     "keys": [
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "copy",
+     "keys": [
+      "FK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "date",
+     "name": "due",
+     "keys": [],
+     "comment": "three weeks after the loan"
+    }
+   ],
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "COPY",
+   "label": "Copy of a book",
+   "attributes": [
+    {
+     "type": "int",
+     "name": "id",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "int",
+     "name": "book",
+     "keys": [
+      "FK"
+     ],
+     "comment": null
+    }
+   ],
+   "classes": [
+    "paper"
+   ],
+   "style": {
+    "fill": "#ffe"
+   }
+  },
+  {
+   "id": "BOOK",
+   "label": "BOOK",
+   "attributes": [
+    {
+     "type": "string",
+     "name": "isbn",
+     "keys": [
+      "PK"
+     ],
+     "comment": null
+    },
+    {
+     "type": "string",
+     "name": "title",
+     "keys": [],
+     "comment": null
+    }
+   ],
+   "classes": [
+    "paper"
+   ],
+   "style": {
+    "fill": "#ffe"
+   }
+  },
+  {
+   "id": "Reading Room",
+   "label": "Reading Room",
+   "attributes": [],
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relationships": [
+  {
+   "from": "MEMBER",
+   "to": "LOAN",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "takes"
+  },
+  {
+   "from": "COPY",
+   "to": "LOAN",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "zero_or_more",
+   "identifying": true,
+   "label": "is lent as"
+  },
+  {
+   "from": "BOOK",
+   "to": "COPY",
+   "from_cardinality": "exactly_one",
+   "to_cardinality": "one_or_more",
+   "identifying": true,
+   "label": "exists as"
+  },
+  {
+   "from": "COPY",
+   "to": "Reading Room",
+   "from_cardinality": "zero_or_more",
+   "to_cardinality": "zero_or_one",
+   "identifying": false,
+   "label": "rests_in"
+  }
+ ]
+}

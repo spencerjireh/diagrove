@@ -1,0 +1,176 @@
+{
+ "type": "class",
+ "direction": "LR",
+ "classes": [
+  {
+   "id": "Order",
+   "label": "Order",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int number",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "Date placed",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "total() Money",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "count() int",
+     "classifier": "static"
+    }
+   ],
+   "namespace": "Sales",
+   "classes": [
+    "key"
+   ],
+   "style": {
+    "fill": "#ffd",
+    "stroke": "#a80"
+   }
+  },
+  {
+   "id": "Line",
+   "label": "Line",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "int quantity",
+     "classifier": null
+    },
+    {
+     "kind": "method",
+     "visibility": "+",
+     "text": "price() Money",
+     "classifier": null
+    }
+   ],
+   "namespace": "Sales",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Product",
+   "label": "Product on sale",
+   "annotations": [],
+   "members": [
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "String sku",
+     "classifier": null
+    },
+    {
+     "kind": "attribute",
+     "visibility": "+",
+     "text": "Money price",
+     "classifier": null
+    }
+   ],
+   "namespace": "Stock",
+   "classes": [
+    "key"
+   ],
+   "style": {
+    "fill": "#ffd",
+    "stroke": "#a80"
+   }
+  },
+  {
+   "id": "Shelf",
+   "label": "Shelf",
+   "annotations": [],
+   "members": [],
+   "namespace": "Stock",
+   "classes": [],
+   "style": {}
+  },
+  {
+   "id": "Customer",
+   "label": "Customer",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [
+  {
+   "from": "Customer",
+   "to": "Order",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": "1",
+   "to_cardinality": "0..*",
+   "label": "places"
+  },
+  {
+   "from": "Order",
+   "to": "Line",
+   "line": "solid",
+   "from_end": "composition",
+   "to_end": "none",
+   "from_cardinality": "1",
+   "to_cardinality": "1..*",
+   "label": null
+  },
+  {
+   "from": "Line",
+   "to": "Product",
+   "line": "solid",
+   "from_end": "none",
+   "to_end": "dependency",
+   "from_cardinality": null,
+   "to_cardinality": "1",
+   "label": "names"
+  },
+  {
+   "from": "Shelf",
+   "to": "Product",
+   "line": "solid",
+   "from_end": "aggregation",
+   "to_end": "none",
+   "from_cardinality": null,
+   "to_cardinality": null,
+   "label": null
+  }
+ ],
+ "namespaces": [
+  {
+   "id": "Sales",
+   "classes": [
+    "Order",
+    "Line"
+   ]
+  },
+  {
+   "id": "Stock",
+   "classes": [
+    "Product",
+    "Shelf"
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "for": null,
+   "text": "prices include tax"
+  }
+ ]
+}

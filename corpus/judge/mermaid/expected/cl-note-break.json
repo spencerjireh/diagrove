@@ -1,0 +1,23 @@
+{
+ "type": "class",
+ "direction": "TB",
+ "classes": [
+  {
+   "id": "Animal",
+   "label": "Animal",
+   "annotations": [],
+   "members": [],
+   "namespace": null,
+   "classes": [],
+   "style": {}
+  }
+ ],
+ "relations": [],
+ "namespaces": [],
+ "notes": [
+  {
+   "for": "Animal",
+   "text": "line one\nline two\nthree #3"
+  }
+ ]
+}
