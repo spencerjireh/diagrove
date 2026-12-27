@@ -50,7 +50,7 @@ types; 12240 on first contact). Not released to production. Open after this roun
 underline is not drawn (static members), a note in a left-to-right state diagram sits
 above rather than beside its state, cardinality texts get no layout room of their own,
 and how `style` and `classes` show in the file for the three types is not judged.
-Next in M5: structure-only Mermaid export (M5-9).
+In progress: structure-only Mermaid export (M5-9) to 06 "Contract (M5, fourth round)": builder, editor entry and judge (M5-13).
 
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
 and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
@@ -272,7 +272,8 @@ collaboratively, and detach to shapes.
 - [x] M5-7 `.drawio` export of live blocks with restorable source (06, "File form"; built 2026-12-25: the writer writes the file form, the reader gives the block back, files Diagrove wrote round-trip byte for byte in every layout; `diagrove mermaid --block`; awaiting the judge, M5-11)
 - [x] M5-8 Class, state, ER (2026-12-26: contract in 06 "Contract (M5, third round)"; `crates/mermaid/src/{class,state,er}`; the judge passes 12244 of 12244)
 - [x] M5-12 Judge for class, state and ER (12-evals M1 to M4 extended), in `mermaidjudge` (built 2026-12-26: 5179 cases about the three types, 12244 in all, 356 seeded faults; 12244 of 12244 against the build)
-- [ ] M5-9 Structure-only Mermaid export from native shapes
+- [~] M5-9 Structure-only Mermaid export from native shapes (2026-12-27: contract in 06 "Contract (M5, fourth round)"; stub `diagrove_mermaid::export`, `diagrove to-mermaid`; being built)
+- [ ] M5-13 Judge for the export (12-evals M5), in `mermaidjudge`
 - [x] M5-10 Independent judge `mermaidjudge` (12-evals M1 to M3)
 - [x] M5-11 Judge for live blocks (12-evals M4), in `mermaidjudge` (2026-12-25: 3335 cases, 73 seeded faults)
 
@@ -400,6 +401,7 @@ IDs refer to the "Open questions" sections of the specs.
 
 | Date | Change |
 |---|---|
+| 2026-12-27 | M5-9 started: 06 gains "Contract (M5, fourth round): export of native shapes" (`diagrove to-mermaid`, node and group naming, text and escaping, shape and link tables, what holds on reading the source back); stub `diagrove_mermaid::export` and the command; M5-13 added for its judge. |
 | 2026-12-26 | M5-8 integration: #40 state diagram, #41 class and ER diagrams, #42 judge, combined. The judge against the build: 12240 of 12244 on first contact, 12244 of 12244 after one fix by each builder (a composite's descriptions drawn; an unclosed quote refused) and one ruling (a state's descriptions as one part per description or one part with a line each). A live block now scales `startSize` and the `spacing` keys with its diagram (06, "Settled before integration"). Workspace tests, viewer scorecard (546 pages, no regressions) and the editor's browser tests pass on the combination. |
 | 2026-12-26 | M5-8, state diagram. `crates/mermaid/src/state`: a hand-written parser (start and end ids, texts and descriptions, choice, fork and join, nested composites, both note forms, `classDef`, `class`, `:::` and `style`; concurrent regions, floating notes, Markdown strings and nesting past 64 refused with their line) and a layout on `graphlayout::compound` (composites as containers, notes kept on their side by placing a state with its notes as one box, bars across the direction). Own code, nothing ported. A 1 MB source: structure in 0.4 s, drawn in 4 s (debug build). |
 | 2026-12-26 | M5-8, class and ER diagrams (builder). `crates/mermaid/src/class` and `er`: hand-written line parsers to the third-round structures (members with visibility, classifiers and generics, annotations, relations with ends and cardinalities, namespaces, notes; entities with attributes, keys and comments, the four cardinalities at each end; `classDef`, `cssClass`/`class`, `:::` and `style`; what is read and ignored, and what is refused), and layouts on `graphlayout::compound`: a class and an entity are a `swimlane` with a row per member or attribute, a namespace a container, a note joined to its class, cardinality texts beside the ends, the named arrows. 48 new tests (structure, layout rules on generated diagrams in the four directions, byte-identical files, 1 MB in time, no panic on random text); a live block holds both types. Open: in a scaled live block the head height (`startSize`), arrow sizes and spacing keep their natural size, because `live` scales font sizes only; underlined (static) members are not drawn underlined by the renderer yet. |
