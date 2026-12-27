@@ -423,12 +423,36 @@ pub fn flowchart(file: &File, fault: Faulty) -> Exported {
             }
         }
     }
+    // "Shapes anywhere below a label shape or below a live block are not exported".
+    let below: Vec<bool> = (0..count)
+        .map(|i| {
+            if fault.on("x-below-counted") {
+                return false;
+            }
+            let mut up = at(&cells[i].parent);
+            let mut steps = 0;
+            while let Some(p) = up {
+                let label = cells[p].kind == Kind::Shape
+                    && at(&cells[p].parent).is_some_and(|q| cells[q].kind == Kind::Edge);
+                if label || cells[p].is_block() {
+                    return true;
+                }
+                steps += 1;
+                if steps > count {
+                    return false;
+                }
+                up = at(&cells[p].parent);
+            }
+            false
+        })
+        .collect();
     let class: Vec<Class> = (0..count)
         .map(|i| {
             let c = &cells[i];
             match c.kind {
                 Kind::Edge => Class::Edge,
                 Kind::Structural => Class::Other,
+                Kind::Shape if below[i] => Class::Other,
                 Kind::Shape => {
                     let under_edge = at(&c.parent).is_some_and(|p| cells[p].kind == Kind::Edge);
                     let shapes = kids[i]
@@ -437,6 +461,9 @@ pub fn flowchart(file: &File, fault: Faulty) -> Exported {
                         .count();
                     if under_edge {
                         Class::Label
+                    } else if c.is_block() && !fault.on("x-block-group") {
+                        // "A live block is always a node, whatever is under it."
+                        Class::Node
                     } else if fault.on("x-collapsed-leaf") && c.collapsed {
                         Class::Node
                     } else if shapes >= if fault.on("x-group-needs-two") { 2 } else { 1 }
@@ -701,6 +728,15 @@ pub fn flowchart(file: &File, fault: Faulty) -> Exported {
                 fault,
             )
         };
+        // "An edge with marks of two different kinds at its ends ... is written with
+        // its end mark alone, as if it had no mark at its start".
+        if begin != End::None
+            && finish != End::None
+            && begin != finish
+            && !fault.on("x-link-both-kept")
+        {
+            begin = End::None;
+        }
         if begin != End::None && finish == End::None && !fault.on("x-link-not-turned") {
             std::mem::swap(&mut from, &mut to);
             finish = if fault.on("x-link-turned-arrow") {
@@ -938,6 +974,9 @@ pub fn run(input: &Path, page: usize, output: Option<&Path>, fault: Faulty) -> i
             } else {
                 source
             };
+            if fault.on("x-o-also-stdout") {
+                let _ = std::io::stdout().write_all(body.as_bytes());
+            }
             if let Err(e) = std::fs::write(path, body) {
                 eprintln!("error: cannot write {}: {e}", path.display());
                 return 1;

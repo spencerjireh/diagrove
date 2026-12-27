@@ -25,7 +25,7 @@
         <mxCell id="e5" value="" style="startArrow=classic;endArrow=classic;html=1;" edge="1" parent="1" source="a" target="b">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e6" value="" style="startArrow=oval;endArrow=cross;html=1;" edge="1" parent="1" source="a" target="b">
+        <mxCell id="e6" value="" style="startArrow=oval;endArrow=oval;html=1;" edge="1" parent="1" source="a" target="b">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="e7" value="" style="dashed=1;endArrow=none;html=1;" edge="1" parent="1" source="a" target="b">
@@ -43,7 +43,7 @@
         <mxCell id="e11" value="" style="dashed=1;startArrow=classic;endArrow=classic;html=1;" edge="1" parent="1" source="a" target="b">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e12" value="" style="dashed=1;startArrow=oval;endArrow=cross;html=1;" edge="1" parent="1" source="a" target="b">
+        <mxCell id="e12" value="" style="dashed=1;startArrow=cross;endArrow=cross;html=1;" edge="1" parent="1" source="a" target="b">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="e13" value="" style="html=1;" edge="1" parent="1" source="a" target="b">

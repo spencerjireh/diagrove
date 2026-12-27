@@ -38,6 +38,9 @@ pub struct Page {
     /// The `.drawio` file.
     pub drawio: String,
     pub expected: Exported,
+    /// Whether "What holds" covers the source: it is read back and upstream is its
+    /// oracle. Not so for a text with an icon form.
+    pub held: bool,
 }
 
 /// What the judge's implementation of the contract gives for page `number` of a file.
@@ -103,6 +106,7 @@ pub fn hand(dir: &Path) -> Result<Vec<Page>, String> {
                 left_out,
                 structure: ours.structure,
             },
+            held: true,
         });
     }
     Ok(out)
@@ -126,6 +130,10 @@ const HAND_AREAS: &[&str] = &[
 pub fn pages(dir: &Path) -> Result<Vec<Page>, String> {
     let mut all = hand(dir)?;
     all.extend(exportpages::generated());
+    all.extend(exportpages::not_read_back().into_iter().map(|mut p| {
+        p.held = false;
+        p
+    }));
     for (i, p) in all.iter().enumerate() {
         if all[..i].iter().any(|q| q.name == p.name) {
             return Err(format!("two pages are named {}", p.name));
@@ -139,6 +147,7 @@ pub fn pages(dir: &Path) -> Result<Vec<Page>, String> {
 pub fn write_sources(dir: &Path, check: bool) -> Result<usize, String> {
     let all: BTreeMap<String, String> = pages(dir)?
         .into_iter()
+        .filter(|p| p.held)
         .map(|p| (p.name, p.expected.source))
         .collect();
     let body = serde_json::to_string_pretty(&all).map_err(|e| e.to_string())? + "\n";
@@ -298,33 +307,20 @@ fn read_back(ctx: &Ctx, source: &[u8], name: &str) -> Result<Ran, String> {
     ctx.driver.mermaid(&at, true, None, LIMIT)
 }
 
-/// Whether upstream cannot be the oracle of a source: it has a link with two
-/// different marks. The contract writes `<`, `o` or `x`, then the line, then `>`, `o`
-/// or `x` (`o--x`); upstream 13.0.0 reads a mark at the start only when the mark at
-/// the end is of the same kind, and otherwise takes the first character for one more
-/// unit of length. Such a page has no case in `x-upstream`; what upstream gives is in
-/// `export/upstream.json` all the same.
-pub fn upstream_reads_otherwise(e: &Exported) -> bool {
-    e.structure
-        .edges
-        .iter()
-        .any(|x| x.start != End::None && x.start != x.end)
-}
-
 /// The cases of one page.
 fn page_unit(page: Page, oracle: Arc<Result<Oracle, String>>) -> Unit {
-    let with_upstream = !upstream_reads_otherwise(&page.expected);
+    let held = page.held;
     let mut cases = vec![(page.area, page.name.clone())];
     cases.extend(
         PAGE_AREAS
             .iter()
-            .filter(|a| with_upstream || **a != "x-upstream")
+            .filter(|a| held || !matches!(**a, "x-upstream" | "x-readback"))
             .map(|a| (*a, page.name.clone())),
     );
     Unit {
         cases,
         run: Box::new(move |ctx| {
-            let fail_all = |e: String| vec![Err(e); PAGE_AREAS.len() + usize::from(with_upstream)];
+            let fail_all = |e: String| vec![Err(e); PAGE_AREAS.len() + 1 - 2 * usize::from(!held)];
             let input = match put(ctx, "page.drawio", page.drawio.as_bytes()) {
                 Ok(p) => p,
                 Err(e) => return fail_all(e),
@@ -348,16 +344,20 @@ fn page_unit(page: Page, oracle: Arc<Result<Oracle, String>>) -> Unit {
                 .clone()
                 .and_then(|()| same_source(&want.source, &first.stdout));
             let stderr = ok.clone().and_then(|()| stderr_is(&first, &want.left_out));
-            let read = ok
-                .clone()
-                .and_then(|()| read_back(ctx, &first.stdout, "written.mmd"));
+            let read = ok.clone().and_then(|()| {
+                if held {
+                    read_back(ctx, &first.stdout, "written.mmd")
+                } else {
+                    Err("not read back".to_owned())
+                }
+            });
             let readback = read
                 .as_ref()
                 .map_err(Clone::clone)
                 .and_then(|r| m1::check(&structure_json(&want.structure), r))
                 .map_err(|e| e.replace("where upstream has", "where the contract gives"));
             let upstream = (|| {
-                if !with_upstream {
+                if !held {
                     return Ok(());
                 }
                 let o = oracle
@@ -404,6 +404,13 @@ fn page_unit(page: Page, oracle: Arc<Result<Oracle, String>>) -> Unit {
             let lines = ok.clone().and_then(|()| well_formed(&first.stdout));
             let output = ok.and_then(|()| {
                 succeeded("to-mermaid -o", &third)?;
+                // "With `-o`, standard output is empty."
+                if !third.stdout.is_empty() {
+                    return Err(format!(
+                        "with -o standard output has {}",
+                        shown(&third.stdout_text())
+                    ));
+                }
                 let written =
                     std::fs::read(&out).map_err(|_| "to-mermaid -o wrote no file".to_owned())?;
                 if written != first.stdout {
@@ -418,10 +425,10 @@ fn page_unit(page: Page, oracle: Arc<Result<Oracle, String>>) -> Unit {
                 }
                 Ok(())
             });
-            if with_upstream {
+            if held {
                 vec![exact, stderr, readback, upstream, same, lines, output]
             } else {
-                vec![exact, stderr, readback, same, lines, output]
+                vec![exact, stderr, same, lines, output]
             }
         }),
     }
@@ -698,6 +705,22 @@ fn view(f: &Flowchart, canon: &dyn Fn(&str) -> String, ids_are_empty: bool) -> V
         out
     };
     let name = |id: &str| names.get(id).cloned().unwrap_or_else(|| format!("?{id}"));
+    // Whether `inner` is somewhere inside the subgraph `outer`.
+    let inside = |inner: &str, outer: &str| {
+        let mut at = inner;
+        let mut steps = 0;
+        while let Some(p) = parent.get(at) {
+            if *p == outer {
+                return true;
+            }
+            at = p;
+            steps += 1;
+            if steps > f.subgraphs.len() {
+                break;
+            }
+        }
+        false
+    };
     let mut v = View {
         nodes: f.nodes.iter().map(|n| (name(&n.id), path(&n.id))).collect(),
         groups: f
@@ -709,10 +732,20 @@ fn view(f: &Flowchart, canon: &dyn Fn(&str) -> String, ids_are_empty: bool) -> V
             .edges
             .iter()
             .map(|e| {
-                let text = e.label.as_deref().map(canon).filter(|t| !t.is_empty());
+                // Not held: "the label of an edge between a subgraph and a node inside
+                // it (the flowchart layout drops it; open)".
+                let text = e
+                    .label
+                    .as_deref()
+                    .map(canon)
+                    .filter(|t| !t.is_empty())
+                    .filter(|_| !inside(&e.from, &e.to) && !inside(&e.to, &e.from));
                 // "an edge written the other way round counts as the same edge"
                 if e.start != End::None && e.end == End::None {
                     (name(&e.to), name(&e.from), e.line, End::None, e.start, text)
+                } else if e.start != e.end {
+                    // Marks of two different kinds: "the start mark is not written".
+                    (name(&e.from), name(&e.to), e.line, End::None, e.end, text)
                 } else {
                     (name(&e.from), name(&e.to), e.line, e.start, e.end, text)
                 }

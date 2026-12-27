@@ -111,6 +111,7 @@ fn page(area: &'static str, name: impl Into<String>, drawio: String) -> Page {
         area,
         drawio,
         expected,
+        held: true,
     }
 }
 
@@ -389,32 +390,22 @@ pub fn hand_link(dotted: bool, start: Option<&str>, end: Option<&str>) -> (bool,
     let (s, e) = (kind(start, '-'), kind(end, '>'));
     let turned = s != '-' && e == '-';
     let (s, e) = if turned { ('-', s) } else { (s, e) };
+    // Marks of two different kinds: the end mark alone.
+    let s = if s != '-' && s != e { '-' } else { s };
     let link = match (dotted, s, e) {
         (false, '-', '-') => "---",
         (false, '-', '>') => "-->",
         (false, '-', 'o') => "--o",
         (false, '-', 'x') => "--x",
         (false, '>', '>') => "<-->",
-        (false, '>', 'o') => "<--o",
-        (false, '>', 'x') => "<--x",
-        (false, 'o', '>') => "o-->",
         (false, 'o', 'o') => "o--o",
-        (false, 'o', 'x') => "o--x",
-        (false, 'x', '>') => "x-->",
-        (false, 'x', 'o') => "x--o",
         (false, 'x', 'x') => "x--x",
         (true, '-', '-') => "-.-",
         (true, '-', '>') => "-.->",
         (true, '-', 'o') => "-.-o",
         (true, '-', 'x') => "-.-x",
         (true, '>', '>') => "<-.->",
-        (true, '>', 'o') => "<-.-o",
-        (true, '>', 'x') => "<-.-x",
-        (true, 'o', '>') => "o-.->",
         (true, 'o', 'o') => "o-.-o",
-        (true, 'o', 'x') => "o-.-x",
-        (true, 'x', '>') => "x-.->",
-        (true, 'x', 'o') => "x-.-o",
         (true, 'x', 'x') => "x-.-x",
         _ => "?",
     };
@@ -560,7 +551,7 @@ fn links() -> Vec<Page> {
         "both-with-text",
         "startArrow=cross;endArrow=oval;html=1;",
         "both",
-        "n1 x--o|\"both\"| n2",
+        "n1 --o|\"both\"| n2",
     ));
     out.push(single(
         "not-turned-with-both",
@@ -656,6 +647,8 @@ pub const TEXTS: &[(&str, &str, &str, bool, &str)] = &[
     ("x-escape", "kept-dollar", "$5", false, "$5"),
     ("x-escape", "kept-stars", "*a* _b_ ~c~", false, "*a* _b_ ~c~"),
     ("x-escape", "kept-equals", "a=b", false, "a=b"),
+    ("x-escape", "kept-equals-last", "a=", false, "a="),
+    ("x-escape", "kept-equals-alone", "=", false, "="),
     ("x-escape", "kept-comma-dot", "a, b. c!", false, "a, b. c!"),
     ("x-escape", "kept-word-end", "end", false, "end"),
     ("x-escape", "kept-word-subgraph", "subgraph", false, "subgraph"),
@@ -1013,6 +1006,44 @@ fn rules() -> Vec<Page> {
     b.e("e", "1", "a", "gy", "into", EDGE);
     b.v("z", "1", "Z", BOX);
     add("x-classify", "classify-live-block-file-form", b);
+    // Settled 2026-12-27: a live block is always a node; what is below a live block
+    // or a label shape is not exported.
+    let mut b = B::new();
+    b.v("a", "1", "A", BOX);
+    block(
+        &mut b,
+        "blk",
+        "1",
+        "flowchart TD\n  x --> y\n",
+        "rounded=1;fillColor=none;",
+    );
+    b.v("k", "blk", "Kid", BOX);
+    b.v("k2", "k", "Grandkid", BOX);
+    b.v("c", "1", "C", BOX);
+    b.e("e1", "1", "a", "blk", "to the block", EDGE);
+    b.e("x1", "1", "a", "k", "", EDGE);
+    b.e("x2", "1", "k2", "c", "", EDGE);
+    b.e("e2", "1", "blk", "c", "", EDGE);
+    add("x-classify", "classify-live-block-with-shapes-under-it", b);
+    let mut b = B::new();
+    b.v("a", "1", "A", BOX);
+    b.e("e", "1", "a", "c", "own", EDGE);
+    b.l("t", "e", "label");
+    b.v("u", "t", "Under the label", BOX);
+    b.v("w", "u", "Deeper", BOX);
+    b.v("c", "1", "C", BOX);
+    b.e("x1", "1", "u", "c", "", EDGE);
+    b.e("x2", "1", "a", "w", "", EDGE);
+    b.v("d", "1", "D", BOX);
+    add("x-classify", "classify-shapes-below-a-label-shape", b);
+    let mut b = B::new();
+    b.v("g", "1", "G", BOX);
+    block(&mut b, "blk", "g", "flowchart TD\n  x\n", "fillColor=none;");
+    b.v("k", "blk", "", BOX);
+    b.v("h", "blk", "H", BOX);
+    b.v("hk", "h", "", BOX);
+    b.v("z", "g", "", BOX);
+    add("x-ids", "ids-shapes-below-a-live-block-take-no-number", b);
     for depth in [1, 2, 3, 5, 8, 12, 40] {
         out.push(page(
             "x-classify",
@@ -1566,6 +1597,29 @@ pub fn bare_model() -> String {
 // ---------------------------------------------------------------------------
 // Malformed and huge files.
 
+/// Pages whose bytes follow the rules but that "What holds" does not cover (06,
+/// "Settled before integration (2026-12-27)": "a text with an icon form (`fa:fa-name`
+/// and the like, which the flowchart parser refuses)"): the source is not read back.
+pub fn not_read_back() -> Vec<Page> {
+    let mut out = Vec::new();
+    for (name, label, written) in [
+        ("icon-form", "fa:fa-car Car", "fa:fa-car Car"),
+        (
+            "icon-form-in-html",
+            "<b>fa:fa-user</b> &amp; fab:fa-x",
+            "fa:fa-user #38; fab:fa-x",
+        ),
+    ] {
+        out.push(page_by_hand(
+            "x-escape",
+            format!("escape-{name}"),
+            text_drawio(label, true),
+            text_source(written),
+        ));
+    }
+    out
+}
+
 pub struct Odd {
     pub name: String,
     /// Judged with the longer limit and without reading the source back.
@@ -1733,7 +1787,8 @@ pub fn odd_files() -> Vec<Odd> {
         s.push_str("</mxfile>");
         s.into_bytes()
     }));
-    out.push(odd("nesting-300-deep", || chain(300).into_bytes()));
+    out.push(odd("nesting-90-deep", || chain(90).into_bytes()));
+    out.push(huge("nesting-300-deep", || chain(300).into_bytes()));
 
     // Huge pages.
     out.push(huge("twenty-thousand-nodes-and-edges", || {

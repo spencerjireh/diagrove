@@ -2841,4 +2841,28 @@ pub const FAULTS: &[Fault] = &[
         On::Live("x-huge"),
         "a file over 1 MB is not answered in time",
     ),
+    f(
+        "x-block-group",
+        "M5",
+        On::Live("x-classify"),
+        "a live block with shapes under it is a group",
+    ),
+    f(
+        "x-below-counted",
+        "M5",
+        On::Live("x-classify"),
+        "shapes below a label shape or a live block are nodes that take a number",
+    ),
+    f(
+        "x-link-both-kept",
+        "M5",
+        On::Live("x-links"),
+        "marks of two different kinds are both written",
+    ),
+    f(
+        "x-o-also-stdout",
+        "M5",
+        On::Live("x-output"),
+        "with -o the source is printed too",
+    ),
 ];
