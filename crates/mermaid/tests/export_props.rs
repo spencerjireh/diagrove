@@ -218,11 +218,11 @@ fn label() -> impl Strategy<Value = Label> {
 }
 
 /// A text the flowchart parser of this crate refuses or reads back changed, for
-/// reasons outside the export (reported with this round): an icon form, a text that
-/// ends with `=`, and for the title of a group blanks other than the space at its
-/// ends. The bytes written for such a text are still checked.
+/// reasons outside the export (06, fourth round, "Settled before integration"): an
+/// icon form, and for the title of a group blanks other than the space at its ends.
+/// The bytes written for such a text are still checked.
 fn outside(text: &str, title: bool) -> bool {
-    text.contains(":fa-") || text.ends_with('=') || (title && text.trim() != text)
+    text.contains(":fa-") || (title && text.trim() != text)
 }
 
 const SHAPE_STYLES: &[(&str, NodeShape)] = &[
@@ -690,12 +690,9 @@ proptest! {
         prop_assert_eq!(opened, closed);
         prop_assert_eq!(opened + nodes, shapes);
         prop_assert_eq!(lines.len() - opened - closed - nodes + got.left_out.len(), edges);
-        // Texts that end with `=` are outside what the parser reads (see `outside`).
-        if !page.elements().iter().any(|e| e.label.trim_end().ends_with('=')) {
-            let f = read(&got.source);
-            prop_assert_eq!(f.nodes.len(), nodes);
-            prop_assert_eq!(f.subgraphs.len(), opened);
-        }
+        let f = read(&got.source);
+        prop_assert_eq!(f.nodes.len(), nodes);
+        prop_assert_eq!(f.subgraphs.len(), opened);
     }
 }
 

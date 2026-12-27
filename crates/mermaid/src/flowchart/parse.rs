@@ -919,12 +919,19 @@ impl Parser<'_> {
         }
     }
 
-    /// The next quote from `from` that is one: `="..."` in a tag is not.
+    /// The next quote from `from` that is one: `="..."` in a tag is not. Outside a
+    /// tag a quote after `=` is one, as upstream reads it (`"a="` is the text `a=`).
     fn closing_quote(&self, from: usize) -> Option<usize> {
         let mut q = from;
         while q < self.b.len() {
             if self.b[q] == b'"' {
-                if q > from && self.b[q - 1] == b'=' {
+                // In a tag: a `<` stands before the quote with no `>` after it.
+                let in_tag = self.b[from..q]
+                    .iter()
+                    .rev()
+                    .find(|c| matches!(c, b'<' | b'>'))
+                    .is_some_and(|&c| c == b'<');
+                if q > from && self.b[q - 1] == b'=' && in_tag {
                     q += 1;
                     while q < self.b.len() && self.b[q] != b'"' {
                         q += 1;
