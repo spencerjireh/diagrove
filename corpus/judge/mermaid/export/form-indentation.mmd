@@ -1,0 +1,12 @@
+flowchart TB
+  n1["Top"]
+  subgraph g1 ["One"]
+    subgraph g2 ["Two"]
+      subgraph g3 ["Three"]
+        n2["Deep"]
+      end
+    end
+    n3["Mid"]
+  end
+  n2 --> n3
+  n1 --> g1

@@ -349,8 +349,23 @@ impl Reader {
         c.s[start..c.at].iter().collect()
     }
 
+    /// The rest of a `subgraph` statement: a `;` inside a quoted title does not end it.
+    fn take_header(&self, c: &mut Cursor) -> String {
+        let start = c.at;
+        let mut quoted = false;
+        while let Some(x) = c.peek() {
+            if x == '"' {
+                quoted = !quoted;
+            } else if x == ';' && !quoted {
+                break;
+            }
+            c.at += 1;
+        }
+        c.s[start..c.at].iter().collect()
+    }
+
     fn subgraph(&mut self, n: usize, c: &mut Cursor) -> Result<(), Refused> {
-        let rest = self.take_rest(c);
+        let rest = self.take_header(c);
         let rest = rest.trim();
         if rest.is_empty() {
             return Err(Refused::parse(n, "subgraph without a name"));
@@ -684,9 +699,6 @@ impl Reader {
                 end = e;
             }
         } else {
-            return Err(bad(c));
-        }
-        if start == End::Arrow && end != End::Arrow {
             return Err(bad(c));
         }
         c.skip_ws();

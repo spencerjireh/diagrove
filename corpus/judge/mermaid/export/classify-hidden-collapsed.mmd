@@ -1,0 +1,8 @@
+flowchart TB
+  n1["Shown"]
+  n2["Hidden"]
+  subgraph g1 ["Folded"]
+    n3["Inside"]
+  end
+  n4["Locked"]
+  n2 -->|"unseen"| n3

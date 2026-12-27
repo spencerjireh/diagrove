@@ -245,6 +245,31 @@ fn cell(wrapper: Option<roxmltree::Node>, node: roxmltree::Node) -> Cell {
 }
 
 pub fn read(bytes: &[u8]) -> Result<File, String> {
+    read_page(bytes, 1)
+}
+
+/// How many pages a file has.
+pub fn pages(bytes: &[u8]) -> Result<usize, String> {
+    let text = std::str::from_utf8(bytes).map_err(|_| "the file is not UTF-8".to_owned())?;
+    let options = roxmltree::ParsingOptions {
+        nodes_limit: u32::MAX,
+        ..roxmltree::ParsingOptions::default()
+    };
+    let doc = roxmltree::Document::parse_with_options(text, options)
+        .map_err(|e| format!("the file is not XML: {e}"))?;
+    let top = doc.root_element();
+    match top.tag_name().name() {
+        "mxGraphModel" => Ok(1),
+        "mxfile" => Ok(top
+            .children()
+            .filter(|n| n.is_element() && n.tag_name().name() == "diagram")
+            .count()),
+        other => Err(format!("the file's root is <{other}>")),
+    }
+}
+
+/// Page `number` of a file, counting from 1.
+pub fn read_page(bytes: &[u8], number: usize) -> Result<File, String> {
     let text = std::str::from_utf8(bytes).map_err(|_| "the file is not UTF-8".to_owned())?;
     let options = roxmltree::ParsingOptions {
         nodes_limit: u32::MAX,
@@ -254,17 +279,24 @@ pub fn read(bytes: &[u8]) -> Result<File, String> {
         .map_err(|e| format!("the file is not XML: {e}"))?;
     let top = doc.root_element();
     let (model, key, name, pages) = match top.tag_name().name() {
-        "mxGraphModel" => (top, String::new(), String::new(), 1),
+        "mxGraphModel" if number == 1 => (top, String::new(), String::new(), 1),
+        "mxGraphModel" => return Err(format!("no page {number} (the file has 1)")),
         "mxfile" => {
             let diagrams: Vec<roxmltree::Node> = top
                 .children()
                 .filter(|n| n.is_element() && n.tag_name().name() == "diagram")
                 .collect();
-            let first = *diagrams.first().ok_or("the file has no page")?;
+            if diagrams.is_empty() {
+                return Err("the file has no page".to_owned());
+            }
+            let first = *number
+                .checked_sub(1)
+                .and_then(|i| diagrams.get(i))
+                .ok_or_else(|| format!("no page {number} (the file has {})", diagrams.len()))?;
             let model = first
                 .children()
                 .find(|n| n.is_element() && n.tag_name().name() == "mxGraphModel")
-                .ok_or("the first page is compressed or empty; the judge reads plain pages")?;
+                .ok_or("the page is compressed or empty; the judge reads plain pages")?;
             (
                 model,
                 first.attribute("id").unwrap_or_default().to_owned(),
@@ -451,14 +483,23 @@ fn write_cell(out: &mut String, c: &Cell) {
 
 /// The file as text: one plain page, no whitespace between elements.
 pub fn write(file: &File) -> String {
-    let mut out = String::from("<mxfile><diagram");
-    attribute(&mut out, "id", &file.key);
-    attribute(&mut out, "name", &file.name);
-    out.push_str("><mxGraphModel><root>");
-    for c in &file.cells {
-        write_cell(&mut out, c);
+    write_pages(std::slice::from_ref(file))
+}
+
+/// A file of several plain pages.
+pub fn write_pages(pages: &[File]) -> String {
+    let mut out = String::from("<mxfile>");
+    for file in pages {
+        out.push_str("<diagram");
+        attribute(&mut out, "id", &file.key);
+        attribute(&mut out, "name", &file.name);
+        out.push_str("><mxGraphModel><root>");
+        for c in &file.cells {
+            write_cell(&mut out, c);
+        }
+        out.push_str("</root></mxGraphModel></diagram>");
     }
-    out.push_str("</root></mxGraphModel></diagram></mxfile>");
+    out.push_str("</mxfile>");
     out
 }
 
