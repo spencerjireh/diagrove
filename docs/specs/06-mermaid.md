@@ -786,6 +786,31 @@ Links, by the edge's style:
   after a live block of S is detached. Nothing is promised for the other diagram
   types, whose shapes export as plain nodes, groups and edges.
 
+### Settled before integration (2026-12-27)
+
+Readings asked for by the judge; they bind the builders too.
+
+- A live block is always a node, whatever is under it. Shapes anywhere below a label
+  shape or below a live block are not exported: they take no ID and no line, and an
+  edge attached to one is left out.
+- A live block's shape follows its style like any node's.
+- `&nbsp;` gives U+0020, which is then trimmed and collapsed like any space. Only the
+  references listed are decoded; any other (`&copy;`) stays as written, its `&` as
+  `#38;`.
+- The control characters are U+0000 to U+001F except the line feed (a tab is a
+  space), and U+007F.
+- With `-o`, standard output is empty.
+- A file that is not a diagram file (not XML, cut off) is a file that cannot be read;
+  `--page 0` is a page that does not exist.
+- The round trip compares the labels and titles of S after "Text" is applied to them
+  (an empty one is the element's own new ID). After a detach the former block is one
+  more group, titled with its own new ID, around the whole top level; the rest is as
+  the bullet says.
+- Not stated and not judged: upper-case tags, elements never closed, a `<` that starts
+  no tag, references without `;` or to invalid code points, HTML comments, a literal
+  U+00A0 and other Unicode spaces, U+0080 to U+009F, a style key given twice or in
+  another case, and an element under a layer that is neither a shape nor an edge.
+
 ### Editor
 
 - The File menu has "Export structure as Mermaid". It downloads `<document name>.mmd`
