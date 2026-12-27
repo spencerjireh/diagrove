@@ -806,6 +806,13 @@ Readings asked for by the judge; they bind the builders too.
   (an empty one is the element's own new ID). After a detach the former block is one
   more group, titled with its own new ID, around the whole top level; the rest is as
   the bullet says.
+- "What holds" does not cover, and the judge does not hold: a text with an icon form
+  (`fa:fa-name` and the like, which the flowchart parser refuses, MM5); groups nested
+  deeper than 100; in the round trip, the label of an edge between a subgraph and a
+  node inside it (the flowchart layout drops it; open). The bytes written follow the
+  rules all the same.
+- A quoted text that ends in `=` (`n1["a="]`) is read as upstream reads it, as the
+  text `a=`; the flowchart parser is corrected for it in this round.
 - Not stated and not judged: upper-case tags, elements never closed, a `<` that starts
   no tag, references without `;` or to invalid code points, HTML comments, a literal
   U+00A0 and other Unicode spaces, U+0080 to U+009F, a style key given twice or in
