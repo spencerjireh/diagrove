@@ -202,6 +202,19 @@ pub fn insert_op(page: &Page, key: &str, id: &str, centre: diagrove_geom::Point)
     })
 }
 
+/// The name "Export structure as Mermaid" downloads under: the document's name
+/// without a trailing `.drawio`, then `.mmd`.
+pub fn export_name(document: &str) -> String {
+    let stem = document.strip_suffix(".drawio").unwrap_or(document);
+    format!("{stem}.mmd")
+}
+
+/// `page` as a Mermaid flowchart source (docs/specs/06-mermaid.md, "Contract (M5,
+/// fourth round): export of native shapes"): what `diagrove to-mermaid` writes.
+pub fn export_source(page: &Page) -> String {
+    diagrove_mermaid::export::flowchart(page).source
+}
+
 /// The name of the diagram type of `source`, for the source panel.
 pub fn kind_name(source: &str) -> &'static str {
     match diagrove_mermaid::Source::read(source).map(|s| s.kind) {
@@ -277,6 +290,14 @@ pub fn moved_caret(caret: usize, splice: &Splice) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_export_is_named_after_the_document() {
+        assert_eq!(export_name("plan.drawio"), "plan.mmd");
+        assert_eq!(export_name("plan"), "plan.mmd");
+        assert_eq!(export_name("plan.drawio.xml"), "plan.drawio.xml.mmd");
+        assert_eq!(export_name("a.drawio.drawio"), "a.drawio.mmd");
+    }
 
     #[test]
     fn diff_is_the_smallest_single_replacement() {

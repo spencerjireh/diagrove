@@ -983,6 +983,16 @@ impl WebHandle {
             .and_then(|app| app.shell.editor.export())
     }
 
+    /// The page shown as a Mermaid flowchart source, as "Export structure as
+    /// Mermaid" would write it.
+    #[wasm_bindgen(js_name = mermaidExport)]
+    pub fn mermaid_export(&self) -> Option<String> {
+        self.runner
+            .app_mut::<WebApp>()
+            .and_then(|app| app.shell.mermaid_export())
+            .map(|(_, text)| text)
+    }
+
     /// What the last Save wrote.
     #[wasm_bindgen(js_name = lastSaved)]
     pub fn last_saved(&self) -> Option<String> {
