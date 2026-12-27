@@ -1,5 +1,5 @@
 //! `diagrove-mermaidjudge run`: the judge. `diagrove-mermaidjudge mermaid`, `convert`,
-//! `apply` and `export`: the reference stub, with the command lines of `diagrove`.
+//! `apply`, `export` and `to-mermaid`: the reference stub, with the command lines of `diagrove`.
 
 use clap::{Parser, Subcommand};
 use diagrove_mermaidjudge::corpus::Corpus;
@@ -11,7 +11,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(about = "Judge for Mermaid support (docs/specs/12-evals.md, M1 to M4)")]
+#[command(about = "Judge for Mermaid support (docs/specs/12-evals.md, M1 to M5)")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -19,7 +19,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Judge `diagrove mermaid` and, for live blocks, `convert`, `apply` and `export`
+    /// Judge `diagrove mermaid`, for live blocks `convert`, `apply` and `export`, and `to-mermaid`
     Run {
         /// The `diagrove` binary to judge
         #[arg(long, required_unless_present_any = ["stub", "seeded_faults", "list_cases", "list_faults"])]
@@ -30,8 +30,8 @@ enum Command {
         /// Where summary.json, table.txt, report.html and the written files go
         #[arg(long, default_value = "parity-out/mermaid")]
         out: PathBuf,
-        /// Cases whose name contains the text, or whose group (M1 to M4) or area is the
-        /// text; `third` is the cases about class, state and ER diagrams, `earlier` the rest
+        /// Cases whose name contains the text, or whose group (M1 to M5) or area is the
+        /// text; `third` is the cases about class, state and ER diagrams, `earlier` the rest of M1 to M4
         #[arg(long)]
         only: Option<String>,
         #[arg(long, default_value_t = 4)]
@@ -85,6 +85,23 @@ enum Command {
         #[arg(short, long)]
         output: PathBuf,
     },
+    /// The reference stub: `to-mermaid <in.drawio> [--page <n>] [-o <out.mmd>]`
+    ToMermaid {
+        input: PathBuf,
+        #[arg(long, default_value_t = 1)]
+        page: usize,
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// Writes `export/sources.json` in the corpus: the source the contract gives for
+    /// every page of M5, for the upstream oracle (scripts/reference/mermaid/run.sh)
+    ExportSources {
+        #[arg(long, default_value = "corpus/judge/mermaid")]
+        corpus: PathBuf,
+        /// Write nothing; fail when the committed file is not what would be written
+        #[arg(long)]
+        check: bool,
+    },
 }
 
 /// The seeded fault the stub runs with, from the environment.
@@ -130,6 +147,26 @@ fn main() -> ExitCode {
             Ok(f) => status(stub::live::export(&input, &output, f)),
             Err(code) => code,
         },
+        Command::ToMermaid {
+            input,
+            page,
+            output,
+        } => match fault() {
+            Ok(f) => status(stub::export::run(&input, page, output.as_deref(), f)),
+            Err(code) => code,
+        },
+        Command::ExportSources { corpus, check } => {
+            match judge::export::write_sources(&corpus, check) {
+                Ok(n) => {
+                    println!("{n} sources");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("diagrove-mermaidjudge: {e}");
+                    ExitCode::from(1)
+                }
+            }
+        }
         Command::Run {
             diagrove,
             corpus,

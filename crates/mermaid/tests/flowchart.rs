@@ -993,3 +993,23 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn a_quoted_text_that_ends_in_an_equals_sign_is_that_text() {
+    // Upstream reads `n1["a="]` as the text `a=`: the quote after `=` closes it.
+    let f = flow(
+        "flowchart TB\n  n1[\"a=\"]\n  n2[\"=\"]\n  subgraph g1 [\"t =\"]\n    \
+         n3((\"x=y=\"))\n  end\n  n1 -->|\"e=\"| n2\n  n2 -- \"f=\" --> n3\n  \
+         n4{\"p=\"} --> n5[\"q\"]\n",
+    );
+    let labels: Vec<&str> = f.nodes.iter().map(|n| n.label.as_str()).collect();
+    assert_eq!(labels, ["a=", "=", "x=y=", "p=", "q"]);
+    assert_eq!(f.subgraphs[0].title, "t =");
+    assert_eq!(f.subgraphs[0].nodes, ["n3"]);
+    let texts: Vec<_> = f.edges.iter().map(|e| e.label.as_deref()).collect();
+    assert_eq!(texts, [Some("e="), Some("f="), None]);
+    // In a tag, the quotes of an attribute value are still not the string's end.
+    let f = flow("flowchart TB\n  a[\"<a href=\"x\">link</a>\"] --> b[\"c=\"]\n");
+    assert_eq!(f.nodes[0].label, "<a href=\"x\">link</a>");
+    assert_eq!(f.nodes[1].label, "c=");
+}

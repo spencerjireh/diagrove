@@ -1,6 +1,8 @@
 //! The cases and how they run. A case is one area (a rule of the contract, with the
 //! sentence it checks) on one source.
 
+pub mod export;
+pub mod exportpages;
 pub mod flow;
 pub mod live;
 pub mod m1;
@@ -22,7 +24,7 @@ use std::sync::Mutex;
 #[derive(Debug)]
 pub struct Area {
     pub key: &'static str,
-    /// `M1` to `M4` (docs/specs/12-evals.md, "Mermaid").
+    /// `M1` to `M5` (docs/specs/12-evals.md, "Mermaid").
     pub group: &'static str,
     pub title: &'static str,
     /// The sentence of 06 the area checks.
@@ -152,6 +154,29 @@ pub const AREAS: &[Area] = &[
     area("l-odd", "M4", "Live: odd files", "06 Expansion: \"Expansion never fails and never panics\"; Detach: \"refused (`Invalid`) when the element is not a live block or its source is refused\""),
     area("l-robust", "M4", "Live: bad sources in blocks", "06 Expansion: \"Expansion never fails and never panics\"; Refused source: \"gives one generated element of role `error`\""),
     area("l-time", "M4", "Live: a hundred large blocks", "06 Expansion: \"a page with 100 blocks of 100,000 bytes each expands within 30 s\""),
+    area("x-classify", "M5", "Export: what is exported", "06 What is exported: \"A **label shape** is a shape whose parent is an edge. It is not a node\", \"A **group** is a shape, not a label shape, with at least one child that is a shape.\", \"A **node** is every other shape ... A shape whose only children are edges is a node. A live block is a node with no text\", \"Visibility, layers being hidden or locked, and collapsed state change nothing.\", \"the children of every layer are the top level, layers in document order\""),
+    area("x-ids", "M5", "Export: IDs", "06 IDs: \"Nodes are named `n1`, `n2`, ... in document order, counting nodes only; groups `g1`, `g2`, ... in document order, counting groups only. The IDs of the file are not used.\""),
+    area("x-form", "M5", "Export: the source", "06 The source: \"The first line is `flowchart TB`, always.\", \"Then the top level, depth first ... Each level inside a group is indented two more spaces; the top level has two.\", \"Then the exported edges, in document order, each on one line with two spaces of indentation, whatever their parent\", \"A page with no nodes, groups or edges gives the first line alone.\""),
+    area("x-shapes", "M5", "Export: node shapes", "06 The source: \"Node shape, by the element's style, the first rule that matches\" and every row of its table"),
+    area("x-links", "M5", "Export: links", "06 The source: \"The line is dotted when `dashed=1`, normal otherwise. Stroke width is not looked at.\", \"The mark at the end follows `endArrow` ... The mark at the start follows `startArrow` in the same way, except that no `startArrow` at all is no mark.\", \"An edge with a mark at its start and none at its end is written the other way round\", and every row of the table of links"),
+    area("x-left-out", "M5", "Export: edges left out", "06 What is exported: \"An **edge** is exported when its source and its target each name a node or a group of the page. Any other edge (an end not attached, or attached to an edge or to a label shape) is left out.\""),
+    area("x-edge-text", "M5", "Export: the text of an edge", "06 Text: \"The text of an edge is its own text followed by the texts of its label shapes in document order, the non-empty ones joined by a line break. An edge with no text has no label.\""),
+    area("x-html", "M5", "Export: HTML labels", "06 Text: \"When its style has `html=1`: every `<br>` (also `<br/>`, `<br />`) is a line break; the end of a `div`, `p`, `li`, `tr` or `h1` to `h6` element is a line break; all other tags are removed, with the content of `style` and `script` elements; then the references ... are decoded. Otherwise the label is taken as it is.\""),
+    area("x-space", "M5", "Export: whitespace, control characters, empty texts", "06 Text: \"Control characters other than the line break are removed (a tab is a space). Each line loses the spaces at its ends, runs of spaces inside it become one space, and empty lines are dropped.\", \"A node or group whose text is empty has its own new ID as its text\""),
+    area("x-escape", "M5", "Export: escaped characters", "06 Text: \"A text is written between double quotes, with `#` as `#35;`, `\"` as `#34;`, `<` as `#60;`, `>` as `#62;`, `|` as `#124;`, `&` as `#38;`, a backtick as `#96;`, and a line break as `<br/>`. Nothing else is changed.\""),
+    area("x-mixed", "M5", "Export: pages mixed from a seed", "06 \"Contract (M5, fourth round)\": What is exported, IDs, Text and The source, together"),
+    area("x-stderr", "M5", "Export: standard error", "06 Command line: \"For each edge left out (below) it writes one line `left out edge <id>` to standard error, in document order, with the edge's ID in the file. Standard error has nothing else on success.\""),
+    area("x-readback", "M5", "Export: read back by mermaid --structure", "06 What holds: \"`diagrove mermaid --structure` accepts every exported source, and reads from it: the nodes in the order of their lines with the IDs, texts (as labels, a line break as `\\n`) and shapes above; the edges in document order with their ends, line, marks, `length` 1 and label; the groups as `subgraphs` in the order of their lines, each with its text as title, its own nodes and the groups directly inside it.\""),
+    area("x-upstream", "M5", "Export: read by upstream Mermaid", "06 What holds: \"Upstream Mermaid 13.0.0 parses every exported source to the same structure (the oracle of M1).\""),
+    area("x-same", "M5", "Export: the same source twice", "06 Command line: \"The source depends only on the page: the same page gives the same bytes.\""),
+    area("x-lines", "M5", "Export: lines", "06 Command line: \"It is UTF-8, its lines end with `\\n`, the last one too, and no line has trailing spaces.\"; The source: \"The first line is `flowchart TB`, always.\""),
+    area("x-output", "M5", "Export: -o", "06 Command line: \"writes the source for page `n` of a `.drawio` file ... to the file given, or to standard output without `-o`, and exits 0.\""),
+    area("x-command", "M5", "Export: pages and failures", "06 Command line: \"(pages count from 1; the default is 1)\", \"A file that cannot be read, or a page that does not exist: a message on standard error, exit status 1, nothing on standard output and no file written.\""),
+    area("x-roundtrip", "M5", "Export: a flowchart drawn and exported again", "06 What holds: \"For a flowchart source S whose node shapes are among the ten above, whose links are normal or dotted and whose subgraphs each hold a node or a subgraph: exporting the page `diagrove mermaid S -o` writes gives a source with as many nodes, edges and subgraphs as S, the same labels and titles in the same containment, and edges joining the same labels with the same line and marks (an edge written the other way round counts as the same edge).\""),
+    area("x-roundtrip-shapes", "M5", "Export: the shapes of a flowchart drawn and exported again", "06 Layout (first round): \"`diamond` is `rhombus`, `circle` `ellipse`, ... `round` `rounded=1`\" with the table \"Node shape, by the element's style\" of the fourth round: the ten shapes come back as they were"),
+    area("x-roundtrip-detached", "M5", "Export: a detached block exported", "06 What holds: \"The same holds after a live block of S is detached.\""),
+    area("x-robust", "M5", "Export: malformed files", "06 Command line: \"A file that cannot be read ...: a message on standard error, exit status 1, nothing on standard output\", else exit 0 with a source; 12-evals M5: malformed input never crashes or hangs the command"),
+    area("x-huge", "M5", "Export: huge files", "12-evals M5: a huge input never crashes or hangs the command (answered within 30 s); 06 Command line: exit status 0 with the source, or 1 with a message"),
 ];
 
 pub fn area_of(key: &str) -> &'static Area {
@@ -210,6 +235,9 @@ pub struct Options {
 /// `er-`, `third-` (bad sources), `lv-class-` and the like (live sources), each also
 /// after the word a live case puts before a bad source (`fragments-`, `mutated-`).
 pub fn third(area: &Area, source: &str) -> bool {
+    if area.group == "M5" {
+        return false;
+    }
     if matches!(area.key, "m1-class" | "m1-state" | "m1-er")
         || ["c-", "t-", "e-"].iter().any(|p| area.key.starts_with(p))
     {
@@ -242,7 +270,7 @@ impl Options {
         match &self.only {
             None => true,
             Some(t) if t == "third" => third(area, source),
-            Some(t) if t == "earlier" => !third(area, source),
+            Some(t) if t == "earlier" => area.group != "M5" && !third(area, source),
             Some(t) => {
                 area.group == t
                     || area.key == t
@@ -291,6 +319,13 @@ fn m1_area(a: &Accepted) -> &'static Area {
     })
 }
 
+/// The units of M4 (live blocks) and of M5 (export): pages the judge writes itself.
+fn staged(corpus: &Corpus) -> Vec<live::Unit> {
+    let mut units = live::units(corpus);
+    units.extend(export::units(corpus));
+    units
+}
+
 /// Every case as (area, source), in the order they run.
 pub fn cases(corpus: &Corpus) -> Vec<(&'static Area, String)> {
     let mut out = Vec::new();
@@ -304,7 +339,7 @@ pub fn cases(corpus: &Corpus) -> Vec<(&'static Area, String)> {
     for r in robust::cases(corpus) {
         out.push((area_of(r.area), r.name));
     }
-    for u in live::units(corpus) {
+    for u in staged(corpus) {
         out.extend(u.cases.into_iter().map(|(a, name)| (area_of(a), name)));
     }
     out
@@ -371,7 +406,7 @@ pub fn run(opts: &Options) -> Result<Run, String> {
             .filter(robust_fits)
             .map(Unit::Robust),
     );
-    for (i, u) in live::units(&corpus).into_iter().enumerate() {
+    for (i, u) in staged(&corpus).into_iter().enumerate() {
         let fits = match opts.on {
             On::Live(key) => u.cases.iter().any(|(a, _)| *a == key),
             _ => true,

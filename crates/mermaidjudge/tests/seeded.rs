@@ -39,7 +39,7 @@ fn the_control_passes_every_case() {
         // sources are still judged; only running out of time is let through.
         // The same holds for the pages of a hundred large blocks (M4).
         .filter(|f| {
-            !((f.starts_with("m3-large/") || f.starts_with("l-time/"))
+            !((f.starts_with("m3-large/") || f.starts_with("l-time/") || f.starts_with("x-huge/"))
                 && f.contains("no answer within"))
         })
         .collect();
@@ -87,9 +87,9 @@ fn fault_names_are_unique_and_every_group_has_faults() {
             "{} twice",
             f.name
         );
-        assert!(["M1", "M2", "M3", "M4"].contains(&f.group));
+        assert!(["M1", "M2", "M3", "M4", "M5"].contains(&f.group));
     }
-    for group in ["M1", "M2", "M3", "M4"] {
+    for group in ["M1", "M2", "M3", "M4", "M5"] {
         assert!(FAULTS.iter().any(|f| f.group == group));
     }
 }

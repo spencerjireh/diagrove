@@ -1,6 +1,6 @@
 # diagrove-mermaidjudge
 
-The black-box judge for Mermaid support: rows M1 to M4 of `docs/specs/12-evals.md`
+The black-box judge for Mermaid support: rows M1 to M5 of `docs/specs/12-evals.md`
 ("Mermaid"). For M1 to M3 it runs `diagrove mermaid <file> --structure` and
 `diagrove mermaid <file> -o out.drawio` and judges what they print, write and exit with
 against `docs/specs/06-mermaid.md` ("Contract (M5, first round)"). For M4 (live blocks,
@@ -24,6 +24,17 @@ reader and writer (`src/cells.rs`, on `roxmltree`), never through
 Only the natural diagram's file, which has no block, goes through it and
 `diagrove-scene`, for the `bounds` of 09.
 
+The M5 part (the export of native shapes, "Contract (M5, fourth round)") was written
+from that section and the `--help` of `diagrove to-mermaid`, without reading
+`crates/mermaid/src/export*` or `crates/cli/src/to_mermaid.rs`. It runs
+`diagrove to-mermaid` on pages it holds itself (`src/judge/exportpages.rs`, and the
+hand-written files of `corpus/judge/mermaid/export`), compares the output byte for
+byte with what its own implementation of the rules gives (`src/stub/export.rs`), reads
+the output back with `diagrove mermaid --structure`, and holds it to what upstream
+Mermaid read from the same source (`export/upstream.json`). `tests/export.rs` holds
+that implementation to the hand-written files and tables. The areas and their counts
+are in 12-evals, "Fourth round".
+
 ## Running it
 
 Against the product at integration (2026-12-24): 3268 of 3312 on first contact, 3312 of
@@ -35,10 +46,19 @@ cargo build --release -p diagrove-cli -p diagrove-mermaidjudge
 target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove
 ```
 
-M4 alone:
+M4 alone, or M5 alone:
 
 ```bash
 target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove --only M4
+target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove --only M5
+```
+
+After a page of M5 is added or changed, the oracle's records are written again (the
+second command needs the container of `scripts/reference/mermaid`):
+
+```bash
+target/release/diagrove-mermaidjudge export-sources
+scripts/reference/mermaid/run.sh
 ```
 
 Against `main` when M4 was written (2026-12-25), where the live-block functions are
@@ -52,7 +72,7 @@ runs M4 against it then.
 | `--diagrove <path>` | required | the binary to judge |
 | `--corpus <dir>` | `corpus/judge/mermaid` | the sources and expected structures |
 | `--out <dir>` | `parity-out/mermaid` | reports, and under `work/` what each case wrote |
-| `--only <text>` | all | a group (`M1`, `M4`), an area (`f-direction`, `l-scale`), part of a case name, `third` (the cases about class, state and ER diagrams) or `earlier` (the rest) |
+| `--only <text>` | all | a group (`M1`, `M5`), an area (`f-direction`, `l-scale`, `x-shapes`), part of a case name, `third` (the cases of M1 to M4 about class, state and ER diagrams) or `earlier` (the rest of M1 to M4) |
 | `--jobs <n>` | 4 | sources judged at once |
 | `--list-cases` | | the cases and, per area, the sentence checked |
 | `--stub` | | judge the reference stub in this crate instead |

@@ -200,6 +200,7 @@ pub const MERMAID_SOURCE: &str = "Mermaid source";
 pub const MERMAID_EDIT_SOURCE: &str = "Edit source";
 pub const MERMAID_DETACH: &str = "Detach to shapes";
 pub const MERMAID_SAVE_SOURCE: &str = "Save source";
+pub const MERMAID_EXPORT: &str = "Export structure as Mermaid";
 pub const MERMAID_CLOSE: &str = "Close";
 pub const MERMAID_TYPE: &str = "Type";
 pub const MERMAID_FLOWCHART: &str = "Flowchart";

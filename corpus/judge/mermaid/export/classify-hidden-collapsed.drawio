@@ -1,0 +1,30 @@
+<mxfile host="judge">
+  <diagram id="hand" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" page="1" pageWidth="850" pageHeight="1100">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Hidden layer" parent="0" visible="0"/>
+        <mxCell id="3" value="Locked layer" style="locked=1;" parent="0"/>
+        <mxCell id="a" value="Shown" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="h" value="Hidden" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1" visible="0">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="g" value="Folded" style="swimlane;whiteSpace=wrap;html=1;" vertex="1" parent="2" collapsed="1">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="c" value="Inside" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="g">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="l" value="Locked" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="3">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e" value="unseen" style="endArrow=classic;html=1;" edge="1" parent="1" source="h" target="c" visible="0">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,10 @@
+flowchart TB
+  n1["Start"]
+  subgraph g1 ["Checks"]
+    n2{"Valid?"}
+    subgraph g2 ["g2"]
+      n3(("n3"))
+    end
+  end
+  n1 --> n2
+  n2 -.->|"no<br/>retry"| n3

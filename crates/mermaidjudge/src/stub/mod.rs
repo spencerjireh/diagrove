@@ -3,11 +3,14 @@
 //! round's live blocks) to pass the judge's own cases, and the seeded faults that
 //! each bend one rule (`fault.rs`). It was written from the contract; it shares no code with the product's parsers or layout.
 //!
+//! `export` is the fourth round's `to-mermaid`.
+//!
 //! `diagrove-mermaidjudge mermaid <file> [--structure] [-o out.drawio]` runs it; the
 //! fault comes from the environment variable `DIAGROVE_MERMAIDJUDGE_FAULT`.
 
 pub mod class;
 pub mod er;
+pub mod export;
 pub mod fault;
 pub mod flow;
 pub mod flowlayout;
