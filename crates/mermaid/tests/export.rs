@@ -675,8 +675,11 @@ fn expected_link(start: EdgeEnd, end: EdgeEnd, dotted: bool) -> (String, bool) {
     let turned = start != EdgeEnd::None && end == EdgeEnd::None;
     let (start, end) = if turned {
         (EdgeEnd::None, start)
-    } else {
+    } else if start == end {
         (start, end)
+    } else {
+        // A start mark of another kind than the end's is not written.
+        (EdgeEnd::None, end)
     };
     let line = match (dotted, end) {
         (false, EdgeEnd::None) => "---",
@@ -701,11 +704,18 @@ fn links_follow_the_table() {
         ("-.-o", EdgeEnd::None, EdgeEnd::Circle, true),
         ("-.-x", EdgeEnd::None, EdgeEnd::Cross, true),
         ("<-->", EdgeEnd::Arrow, EdgeEnd::Arrow, false),
-        ("o--x", EdgeEnd::Circle, EdgeEnd::Cross, false),
-        ("x--o", EdgeEnd::Cross, EdgeEnd::Circle, false),
+        ("o--o", EdgeEnd::Circle, EdgeEnd::Circle, false),
+        ("x--x", EdgeEnd::Cross, EdgeEnd::Cross, false),
         ("<-.->", EdgeEnd::Arrow, EdgeEnd::Arrow, true),
-        ("o-.-x", EdgeEnd::Circle, EdgeEnd::Cross, true),
-        ("x-.->", EdgeEnd::Cross, EdgeEnd::Arrow, true),
+        ("o-.-o", EdgeEnd::Circle, EdgeEnd::Circle, true),
+        ("x-.-x", EdgeEnd::Cross, EdgeEnd::Cross, true),
+        // Marks of two kinds: the end mark alone.
+        ("--x", EdgeEnd::Circle, EdgeEnd::Cross, false),
+        ("--o", EdgeEnd::Cross, EdgeEnd::Circle, false),
+        ("-->", EdgeEnd::Circle, EdgeEnd::Arrow, false),
+        ("--x", EdgeEnd::Arrow, EdgeEnd::Cross, false),
+        ("-.->", EdgeEnd::Cross, EdgeEnd::Arrow, true),
+        ("-.-o", EdgeEnd::Arrow, EdgeEnd::Circle, true),
     ] {
         assert_eq!(
             expected_link(start, end, dotted),
@@ -762,8 +772,10 @@ fn every_pair_of_arrows_gives_its_link_and_reads_back() {
                 );
                 let marks = if turned {
                     (EdgeEnd::None, start)
-                } else {
+                } else if start == end {
                     (start, end)
+                } else {
+                    (EdgeEnd::None, end)
                 };
                 assert_eq!((e.start, e.end), marks, "{style}");
                 assert_eq!((e.length, e.label.as_deref()), (1, None), "{style}");
@@ -772,7 +784,7 @@ fn every_pair_of_arrows_gives_its_link_and_reads_back() {
         }
     }
     // Every link of the table, and no other.
-    assert_eq!(seen.len(), 2 * (1 + 3 + 9));
+    assert_eq!(seen.len(), 2 * (1 + 3 + 3));
 }
 
 #[test]
@@ -800,6 +812,28 @@ fn an_edge_with_a_mark_only_at_its_start_is_turned_round() {
         edge("e4", "1", ("a", "b"), "", "startArrow=classic;"),
         edge("e5", "1", ("a", "b"), "", "startArrow=none;endArrow=none;"),
         edge("e6", "1", ("a", "a"), "", "startArrow=block;endArrow=none;"),
+        // Marks of two kinds: not turned, and the start mark is not written.
+        edge(
+            "e7",
+            "1",
+            ("a", "b"),
+            "",
+            "startArrow=oval;endArrow=classic;",
+        ),
+        edge(
+            "e8",
+            "1",
+            ("a", "b"),
+            "",
+            "startArrow=cross;endArrow=oval;dashed=1;",
+        ),
+        edge(
+            "e9",
+            "1",
+            ("a", "b"),
+            "",
+            "startArrow=oval;endArrow=circleThin;",
+        ),
     ]);
     assert_eq!(
         lines[4..],
@@ -810,6 +844,9 @@ fn an_edge_with_a_mark_only_at_its_start_is_turned_round() {
             "n1 <--> n2",
             "n1 --- n2",
             "n1 --> n1",
+            "n1 --> n2",
+            "n1 -.-o n2",
+            "n1 o--o n2",
         ]
     );
 }

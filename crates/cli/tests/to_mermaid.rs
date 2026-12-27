@@ -114,7 +114,7 @@ const FIRST: &str = "flowchart TB\n\
 const FIRST_LEFT_OUT: &str =
     "left out edge loose-1\nleft out edge loose-2\nleft out edge loose-3\n";
 
-const SECOND: &str = "flowchart TB\n  n1[(\"Store\")]\n  n2(\"Step\")\n  n1 <--x n2\n";
+const SECOND: &str = "flowchart TB\n  n1[(\"Store\")]\n  n2(\"Step\")\n  n1 --x n2\n";
 
 fn file(d: &Path) -> PathBuf {
     let input = d.join("in.drawio");
@@ -267,7 +267,7 @@ fn a_page_without_shapes_gives_the_header_alone() {
 
 const SOURCE: &str =
     "flowchart LR\n    A[Start] --> B{Ok?}\n    subgraph one [First part]\n        \
-                      B -.->|yes| C((Done))\n        D[(Store)] o--x C\n    end\n    \
+                      B -.->|yes| C((Done))\n        D[(Store)] x--x C\n    end\n    \
                       B -->|no| A\n    C --- one\n";
 
 /// The structure `diagrove mermaid --structure` prints for a source file.

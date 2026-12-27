@@ -72,6 +72,11 @@ fn link(style: &Style) -> (String, bool) {
         end = start;
         start = Mark::None;
     }
+    // Upstream reads a start mark only when it is of the end's kind: one of another
+    // kind is not written.
+    if start != end {
+        start = Mark::None;
+    }
     let mut out = String::with_capacity(5);
     out.push_str(match start {
         Mark::None => "",
