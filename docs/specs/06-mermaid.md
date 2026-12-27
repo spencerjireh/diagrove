@@ -761,13 +761,16 @@ Links, by the edge's style:
   `startArrow` in the same way, except that no `startArrow` at all is no mark.
 - An edge with a mark at its start and none at its end is written the other way
   round, from its target to its source, with that mark at the end.
+- An edge with marks of two different kinds at its ends (an arrow and a circle, say)
+  is written with its end mark alone, as if it had no mark at its start: upstream
+  Mermaid reads a start mark only when it is of the end's kind.
 - The link is written as Mermaid writes it, with one space on each side:
 
 | Start | End | Normal | Dotted |
 |---|---|---|---|
 | none | none | `---` | `-.-` |
 | none | arrow, circle, cross | `-->`, `--o`, `--x` | `-.->`, `-.-o`, `-.-x` |
-| arrow, circle, cross | arrow, circle, cross | `<`, `o` or `x`, then `--`, then `>`, `o` or `x` (`<-->`, `o--x`) | the same around `-.-` (`<-.->`, `o-.-x`) |
+| the same kind as the end: arrow, circle, cross | arrow, circle, cross | `<-->`, `o--o`, `x--x` | `<-.->`, `o-.-o`, `x-.-x` |
 
 ### What holds
 
@@ -785,6 +788,44 @@ Links, by the edge's style:
   marks (an edge written the other way round counts as the same edge). The same holds
   after a live block of S is detached. Nothing is promised for the other diagram
   types, whose shapes export as plain nodes, groups and edges.
+
+### Settled before integration (2026-12-27)
+
+Readings asked for by the judge; they bind the builders too.
+
+- A live block is always a node, whatever is under it. Shapes anywhere below a label
+  shape or below a live block are not exported: they take no ID and no line, and an
+  edge attached to one is left out.
+- A live block's shape follows its style like any node's.
+- `&nbsp;` gives U+0020, which is then trimmed and collapsed like any space. Only the
+  references listed are decoded; any other (`&copy;`) stays as written, its `&` as
+  `#38;`.
+- The control characters are U+0000 to U+001F except the line feed (a tab is a
+  space), and U+007F.
+- With `-o`, standard output is empty.
+- A file that is not a diagram file (not XML, cut off) is a file that cannot be read;
+  `--page 0` is a page that does not exist.
+- The round trip compares the labels and titles of S after "Text" is applied to them
+  (an empty one is the element's own new ID). After a detach the former block is one
+  more group, titled with its own new ID, around the whole top level; the rest is as
+  the bullet says.
+- "What holds" does not cover, and the judge does not hold: a text with an icon form
+  (`fa:fa-name` and the like, which the flowchart parser refuses, MM5); groups nested
+  deeper than 100; in the round trip, the label of an edge between a subgraph and a
+  node inside it (the flowchart layout drops it; open). The bytes written follow the
+  rules all the same.
+- A quoted text that ends in `=` (`n1["a="]`) is read as upstream reads it, as the
+  text `a=`; the flowchart parser is corrected for it in this round.
+- Marks of two different kinds (settled 2026-12-27, replacing the first form of the
+  link table, which wrote both, `o--x`): the start mark is not written. The flowchart
+  parser itself still reads `o--x` with both marks where upstream reads the end mark
+  alone and a longer link; that is a first-round difference, open.
+- The round trip leaves out a source whose edge style sets `stroke-dasharray` (first
+  round: it is drawn dashed, so it exports as a dotted link).
+- Not stated and not judged: upper-case tags, elements never closed, a `<` that starts
+  no tag, references without `;` or to invalid code points, HTML comments, a literal
+  U+00A0 and other Unicode spaces, U+0080 to U+009F, a style key given twice or in
+  another case, and an element under a layer that is neither a shape nor an edge.
 
 ### Editor
 
