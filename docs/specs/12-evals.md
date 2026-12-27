@@ -1705,7 +1705,7 @@ it holds itself and compares the output byte for byte with the source its own
 implementation of the rules gives (`crates/mermaidjudge/src/stub/export.rs`, written
 from the contract, reading the file with the judge's own reader). 38 pages are files
 written by hand with the source expected beside them
-(`corpus/judge/mermaid/export/*.drawio`, `.mmd`, `.err`), and 310 are made from tables
+(`corpus/judge/mermaid/export/*.drawio`, `.mmd`, `.err`; `.page` for two live blocks not in the form Diagrove writes), and 310 are made from tables
 written by hand in the judge (every row of the shape table and every pair of rows in
 both orders, every combination of `dashed`, `startArrow` and `endArrow` over eleven
 arrow names, 158 labels with the text each must give on a node, a group and an edge,
