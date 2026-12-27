@@ -7,10 +7,12 @@
 //! This file, `structure.rs` and `source.rs` are the interface the two builders and
 //! the command line share. The flowchart lives in `flowchart/`, the sequence diagram
 //! in `sequence/`, the class diagram in `class/`, the state diagram in `state/` and
-//! the ER diagram in `er/`; each owns its directory.
+//! the ER diagram in `er/`; each owns its directory. `export.rs` is the other direction:
+//! a page of ordinary shapes to a flowchart source.
 
 pub mod class;
 pub mod er;
+pub mod export;
 pub mod flowchart;
 pub mod sequence;
 pub mod source;

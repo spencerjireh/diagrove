@@ -1,6 +1,6 @@
 # 06 Mermaid
 
-Status: contract for M5, first round (2026-12-24), second round, live blocks (2026-12-25) and third round, class, state and ER diagrams (2026-12-26)
+Status: contract for M5, first round (2026-12-24), second round, live blocks (2026-12-25) third round, class, state and ER diagrams (2026-12-26) and fourth round, export of native shapes (2026-12-27)
 
 Covers D9, D10, A1, A9.
 
@@ -643,6 +643,158 @@ Readings fixed when the builders and the judge met; their pull requests (#40, #4
   types. Eighteen sources stand on this contract alone because upstream 13.0.0 reads
   them differently (`corpus/judge/mermaid/contract-only.json`).
 
+## Contract (M5, fourth round): export of native shapes
+
+The builders and the independent judge (12-evals, "Mermaid", M5) work from this
+section. It covers M5-9: a page of ordinary shapes written as a Mermaid flowchart
+source that keeps the nodes, edges, texts and containment and drops positions, sizes
+and styling (A9, "export structure"). The other direction is the first round.
+
+### Command line and crate
+
+- `diagrove to-mermaid <file> [--page <n>] [-o <out.mmd>]` writes the source for page
+  `n` of a `.drawio` file (pages count from 1; the default is 1) to the file given, or
+  to standard output without `-o`, and exits 0.
+- For each edge left out (below) it writes one line `left out edge <id>` to standard
+  error, in document order, with the edge's ID in the file. Standard error has nothing
+  else on success.
+- A file that cannot be read, or a page that does not exist: a message on standard
+  error, exit status 1, nothing on standard output and no file written.
+- The crate: `diagrove_mermaid::export::flowchart(page)` gives the source and the IDs
+  of the edges left out.
+- The source depends only on the page: the same page gives the same bytes. It is
+  UTF-8, its lines end with `\n`, the last one too, and no line has trailing spaces.
+
+### What is exported
+
+"Document order" is the order of the elements in the file. Visibility, layers being
+hidden or locked, and collapsed state change nothing.
+
+- A **label shape** is a shape whose parent is an edge. It is not a node; its text
+  belongs to that edge.
+- A **group** is a shape, not a label shape, with at least one child that is a shape.
+- A **node** is every other shape: any shape that is neither a label shape nor a
+  group. A shape whose only children are edges is a node. A live block is a node with
+  no text (its source is not exported here).
+- An **edge** is exported when its source and its target each name a node or a group
+  of the page. Any other edge (an end not attached, or attached to an edge or to a
+  label shape) is left out.
+- The root and the layers are not exported; the children of every layer are the top
+  level, layers in document order.
+
+### IDs
+
+Nodes are named `n1`, `n2`, ... in document order, counting nodes only; groups `g1`,
+`g2`, ... in document order, counting groups only. The IDs of the file are not used.
+
+### Text
+
+The text of an element is found from its label:
+
+1. When its style has `html=1`: every `<br>` (also `<br/>`, `<br />`) is a line break;
+   the end of a `div`, `p`, `li`, `tr` or `h1` to `h6` element is a line break; all
+   other tags are removed, with the content of `style` and `script` elements; then the
+   references `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&nbsp;` (a space) and the
+   numeric forms `&#NN;` and `&#xHH;` are decoded. Otherwise the label is taken as it
+   is.
+2. Control characters other than the line break are removed (a tab is a space). Each
+   line loses the spaces at its ends, runs of spaces inside it become one space, and
+   empty lines are dropped.
+
+A node or group whose text is empty has its own new ID as its text (`n3`, `g1`).
+
+The text of an edge is its own text followed by the texts of its label shapes in
+document order, the non-empty ones joined by a line break. An edge with no text has no
+label.
+
+A text is written between double quotes, with `#` as `#35;`, `"` as `#34;`, `<` as
+`#60;`, `>` as `#62;`, `|` as `#124;`, `&` as `#38;`, a backtick as `#96;`, and a
+line break as `<br/>`. Nothing else is changed.
+
+### The source
+
+```
+flowchart TB
+  n1["Start"]
+  subgraph g1 ["Checks"]
+    n2{"Valid?"}
+    subgraph g2 ["g2"]
+      n3(("n3"))
+    end
+  end
+  n1 --> n2
+  n2 -.->|"no<br/>retry"| n3
+```
+
+- The first line is `flowchart TB`, always.
+- Then the top level, depth first: the children of each layer in document order. A
+  node is one line: its ID, then its text in the brackets of its shape. A group is
+  `subgraph <id> ["<text>"]`, its children that are nodes or groups in document order,
+  and `end`. Each level inside a group is indented two more spaces; the top level has
+  two.
+- Then the exported edges, in document order, each on one line with two spaces of
+  indentation, whatever their parent: `<from> <link> <to>`, or
+  `<from> <link>|"<text>"| <to>` with a label.
+- A page with no nodes, groups or edges gives the first line alone.
+
+Node shape, by the element's style, the first rule that matches:
+
+| Style | Written | Mermaid shape |
+|---|---|---|
+| the token `rhombus`, or `shape=rhombus` | `n{"t"}` | diamond |
+| `shape=doubleEllipse` | `n((("t")))` | double circle |
+| the token `ellipse`, or `shape=ellipse` | `n(("t"))` | circle |
+| `shape=hexagon` | `n{{"t"}}` | hexagon |
+| `shape=cylinder`, `cylinder3` or `datastore` | `n[("t")]` | cylinder |
+| `shape=process` | `n[["t"]]` | subroutine |
+| `shape=parallelogram` | `n[/"t"/]` | lean right |
+| `shape=trapezoid` | `n[/"t"\]` | trapezoid |
+| `rounded=1` | `n("t")` | round |
+| anything else | `n["t"]` | rect |
+
+Links, by the edge's style:
+
+- The line is dotted when `dashed=1`, normal otherwise. Stroke width is not looked at.
+- The mark at the end follows `endArrow`: `none` is no mark; `oval`, `circle` and
+  their thin forms (`ovalThin`, `circleThin`) are a circle; `cross` is a cross;
+  anything else, and no `endArrow` at all, is an arrow. The mark at the start follows
+  `startArrow` in the same way, except that no `startArrow` at all is no mark.
+- An edge with a mark at its start and none at its end is written the other way
+  round, from its target to its source, with that mark at the end.
+- The link is written as Mermaid writes it, with one space on each side:
+
+| Start | End | Normal | Dotted |
+|---|---|---|---|
+| none | none | `---` | `-.-` |
+| none | arrow, circle, cross | `-->`, `--o`, `--x` | `-.->`, `-.-o`, `-.-x` |
+| arrow, circle, cross | arrow, circle, cross | `<`, `o` or `x`, then `--`, then `>`, `o` or `x` (`<-->`, `o--x`) | the same around `-.-` (`<-.->`, `o-.-x`) |
+
+### What holds
+
+- `diagrove mermaid --structure` accepts every exported source, and reads from it:
+  the nodes in the order of their lines with the IDs, texts (as labels, a line break
+  as `\n`) and shapes above; the edges in document order with their ends, line, marks,
+  `length` 1 and label; the groups as `subgraphs` in the order of their lines, each
+  with its text as title, its own nodes and the groups directly inside it.
+- Upstream Mermaid 13.0.0 parses every exported source to the same structure (the
+  oracle of M1).
+- For a flowchart source S whose node shapes are among the ten above, whose links
+  are normal or dotted and whose subgraphs each hold a node or a subgraph: exporting the page `diagrove mermaid S -o` writes gives a
+  source with as many nodes, edges and subgraphs as S, the same labels and titles in
+  the same containment, and edges joining the same labels with the same line and
+  marks (an edge written the other way round counts as the same edge). The same holds
+  after a live block of S is detached. Nothing is promised for the other diagram
+  types, whose shapes export as plain nodes, groups and edges.
+
+### Editor
+
+- The File menu has "Export structure as Mermaid". It downloads `<document name>.mmd`
+  holding exactly what `to-mermaid` gives for the page shown. It is enabled whenever a
+  document is open, takes no selection into account and changes nothing in the
+  document.
+- A live block's own source is already saved by "Save source" in the source panel
+  (second round).
+
 ## Live blocks
 
 - A live block stores source text. Its shapes are derived, never stored in the
@@ -667,7 +819,8 @@ visual review, not image diff.
 
 - Live block to `.mmd`: the source text, exactly.
 - Native shapes to Mermaid (A9): nodes, edges, labels and containment only; positions and
-  styling are dropped. Offered as "export structure".
+  styling are dropped. Offered as "export structure". The contract is "Contract (M5, fourth
+  round): export of native shapes" above.
 
 ## Open questions
 

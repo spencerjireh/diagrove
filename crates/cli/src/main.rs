@@ -10,6 +10,7 @@ mod measure;
 mod mermaid;
 mod roundtrip;
 mod scorecard;
+mod to_mermaid;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -290,6 +291,10 @@ enum Command {
     /// both (docs/specs/06-mermaid.md, "Contract (M5)"). Exit status 2 when the
     /// source is refused
     Mermaid(mermaid::Args),
+    /// Write a page of a .drawio file as a Mermaid flowchart source: nodes, edges,
+    /// texts and containment only (docs/specs/06-mermaid.md, "Contract (M5, fourth
+    /// round)"). Edges left out are named on standard error
+    ToMermaid(to_mermaid::Args),
     /// List the built-in shape catalogue as tab-separated text (id, category,
     /// name, kind, width, height, style), or the entries a search finds, best first
     Shapes {
@@ -663,6 +668,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             rank,
         }),
         Command::Mermaid(args) => mermaid::run(&args),
+        Command::ToMermaid(args) => to_mermaid::run(&args),
         Command::OpsSchema => {
             println!("{}", apply::schema());
             Ok(ExitCode::SUCCESS)
