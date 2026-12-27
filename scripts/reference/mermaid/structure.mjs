@@ -9,6 +9,9 @@
 // model and the contract's wording differ the contract's wording is followed; each
 // such place is marked "Contract:" below and listed in the judge's README.
 //
+// It also reads the sources of M5 (export/sources.json) and writes what upstream makes
+// of each to export/upstream.json.
+//
 // Usage: node structure.mjs <corpus dir> [--check]
 //   --check  writes nothing; fails when a committed file differs from what would be
 //            written.
@@ -28,12 +31,14 @@ const BREAK = /<br\s*\/?>/gi;
 const NAMED = { quot: '"', amp: '&', lt: '<', gt: '>', apos: "'", nbsp: ' ' };
 
 /** Contract: `<br>` forms become a line feed and entity codes are decoded. Upstream
- *  keeps the `<br>` as written and turns `#35;` into `&#35;`. */
+ *  keeps the `<br>` as written and turns `#35;` into `&#35;`. The codes are decoded
+ *  in one pass, so what a code gives is not decoded again (`#38;amp;` is `&amp;`). */
 function text(s) {
   return s
     .replace(BREAK, '\n')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&([a-z]+);/g, (all, n) => (n in NAMED ? NAMED[n] : all));
+    .replace(/&#(\d+);|&([a-z]+);/g, (all, n, name) =>
+      n !== undefined ? String.fromCodePoint(Number(n)) : name in NAMED ? NAMED[name] : all,
+    );
 }
 
 /** `["fill:#f9f", " stroke : #333"]` to `{fill: "#f9f", stroke: "#333"}`, later wins. */
@@ -619,7 +624,43 @@ for (const name of Object.keys(contractOnly)) if (!usedOnly.has(name)) fail(`con
 written.set('upstream-refusals.json', JSON.stringify(upstream, null, 1) + '\n');
 written.set('upstream-differences.json', JSON.stringify(differences, null, 1) + '\n');
 
+// M5 (the export of native shapes): export/sources.json holds the source the contract
+// gives for every page the judge exports, written by `diagrove-mermaidjudge
+// export-sources`. What upstream reads from each goes to export/upstream.json; a
+// source upstream refuses is recorded as such, and the judge reports it.
+const exportedAt = path.join(corpus, 'export', 'sources.json');
+const upstreamAt = path.join(corpus, 'export', 'upstream.json');
+let exportedBody = null;
+let exportedRefused = 0;
+if (fs.existsSync(exportedAt)) {
+  const sources = JSON.parse(fs.readFileSync(exportedAt, 'utf8'));
+  const result = {};
+  for (const name of Object.keys(sources).sort()) {
+    try {
+      const { structure, other } = await read(sources[name]);
+      if (structure && structure.type === 'flowchart') {
+        result[name] = structure;
+      } else {
+        result[name] = { refused: `upstream reads a ${other ?? structure.type} diagram` };
+        exportedRefused += 1;
+      }
+    } catch (e) {
+      result[name] = { refused: (e.shortMessage ?? e.message).split('\n')[0] };
+      exportedRefused += 1;
+    }
+  }
+  exportedBody = JSON.stringify(result, null, 1) + '\n';
+  console.log(`${Object.keys(result).length} exported sources, ${exportedRefused} that upstream refuses`);
+}
+
 const out = path.join(corpus, 'expected');
+if (exportedBody !== null) {
+  if (check) {
+    if (!fs.existsSync(upstreamAt) || fs.readFileSync(upstreamAt, 'utf8') !== exportedBody) fail('export/upstream.json is not what upstream gives');
+  } else {
+    fs.writeFileSync(upstreamAt, exportedBody);
+  }
+}
 if (check) {
   for (const [file, body] of written) {
     const at = path.join(out, file);

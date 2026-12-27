@@ -1,5 +1,6 @@
 //! Runs `diagrove`: the only way the judge reaches the implementation. `mermaid` for
-//! M1 to M3; `mermaid --block`, `convert`, `apply` and `export` as well for M4.
+//! M1 to M3; `mermaid --block`, `convert`, `apply` and `export` as well for M4; `to-mermaid`
+//! for M5.
 
 use std::ffi::OsString;
 use std::io::Read;
@@ -127,6 +128,26 @@ impl Driver {
     /// `diagrove export <in> -o <out.png>`.
     pub fn export(&self, input: &Path, output: &Path, timeout: Duration) -> Result<Ran, String> {
         let args: Vec<OsString> = vec!["export".into(), input.into(), "-o".into(), output.into()];
+        self.run(&args, timeout)
+    }
+
+    /// `diagrove to-mermaid <in> [--page <n>] [-o <out.mmd>]`.
+    pub fn to_mermaid(
+        &self,
+        input: &Path,
+        page: Option<&str>,
+        output: Option<&Path>,
+        timeout: Duration,
+    ) -> Result<Ran, String> {
+        let mut args: Vec<OsString> = vec!["to-mermaid".into(), input.into()];
+        if let Some(p) = page {
+            args.push("--page".into());
+            args.push(p.into());
+        }
+        if let Some(o) = output {
+            args.push("-o".into());
+            args.push(o.into());
+        }
         self.run(&args, timeout)
     }
 

@@ -1684,9 +1684,86 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 | M3 | Bad source fails cleanly | Fuzzing of the parsers | None. Invariants: no panic; an error names a line; a live block with bad source keeps its last good geometry | Crashes | Zero open |
 
 | M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; judge built (M5-11), not yet run against the builders' work |
-| M5 | Native shapes export to a flowchart source as the contract says | `.drawio` files written for the judge through `diagrove to-mermaid`, the result read by `diagrove mermaid --structure` and by upstream Mermaid | The rules of 06 "Contract (M5, fourth round)": what is exported, IDs, text and escaping, the source form, shapes and links, what holds, exit statuses and determinism | Cases passing | All; judge being built (M5-13) |
+| M5 | Native shapes export to a flowchart source as the contract says | `.drawio` files written for the judge through `diagrove to-mermaid`, the result read by `diagrove mermaid --structure` and by upstream Mermaid | The rules of 06 "Contract (M5, fourth round)": what is exported, IDs, text and escaping, the source form, shapes and links, what holds, exit statuses and determinism | Cases passing | All; judge built (M5-13), not yet run against the builder's work |
 
 Against the build (2026-12-25): 6647 of 6647 (M4 3335 of 3335; 6371 on first contact).
+
+Fourth round (06 "Contract (M5, fourth round): export of native shapes", 2026-12-27):
+stage M5 is judged by the same judge, from that section alone and through the command
+line only (M5-13). It has 4288 cases in 23 areas, which brings the judge to 16532:
+
+```bash
+cargo build --release -p diagrove-cli -p diagrove-mermaidjudge
+target/release/diagrove-mermaidjudge run --diagrove target/release/diagrove --only M5
+```
+
+`--only` also takes an area of the table below or part of a case name; `--only earlier`
+and `--only third` are M1 to M4 as before and leave M5 out.
+
+The contract fixes the bytes, so the main check is exact. The judge exports 533 pages
+it holds itself and compares the output byte for byte with the source its own
+implementation of the rules gives (`crates/mermaidjudge/src/stub/export.rs`, written
+from the contract, reading the file with the judge's own reader). 37 pages are files
+written by hand with the source expected beside them
+(`corpus/judge/mermaid/export/*.drawio`, `.mmd`, `.err`), and 306 are made from tables
+written by hand in the judge (every row of the shape table and every pair of rows in
+both orders, every combination of `dashed`, `startArrow` and `endArrow` over eleven
+arrow names, 156 labels with the text each must give on a node, a group and an edge);
+`cargo test` holds the implementation to both. The other 190 take their expected
+source from the implementation alone: 70 pages on one rule each, and 120 mixed from a
+fixed seed (layers, nested groups, label shapes, live blocks, hidden and collapsed
+elements, edges with every kind of end, edges and label shapes anywhere in the
+document order). Each page gives one case in the area of its rule and one in
+each of six areas that hold for every page.
+
+| Area | Cases | What is judged |
+|---|---|---|
+| `x-classify` | 32 | label shapes, groups, nodes, shapes whose only children are edges, live blocks (as the document holds them and in their file form), layers, hidden and collapsed elements, nesting to 40 levels |
+| `x-ids` | 9 | `n1`, `g1` in document order, nodes and groups counted apart, the IDs of the file not used |
+| `x-form` | 12 | the first line, indentation, edges after everything in document order, an empty page |
+| `x-shapes` | 99 | every row of the shape table and its first-match order |
+| `x-links` | 52 | every link form, dotted lines, stroke width not looked at, edges written the other way round |
+| `x-left-out` | 21 | every kind of edge that is left out, and the ones that are not (to a group, to itself) |
+| `x-edge-text` | 19 | an edge's own text and its label shapes' in document order, empty ones skipped |
+| `x-html` | 76 | each construct of an HTML label, the references, and labels that are not HTML |
+| `x-space` | 37 | spaces, tabs, line breaks, control characters, empty texts |
+| `x-escape` | 55 | every escaped character on a node, a group and an edge, and characters that stay |
+| `x-mixed` | 121 | the pages mixed from a seed, and a hand-written flowchart |
+| `x-stderr` | 533 | standard error is the `left out edge <id>` lines in document order and nothing else |
+| `x-readback` | 533 | `diagrove mermaid --structure` reads from the output the structure "What holds" describes |
+| `x-upstream` | 504 | upstream Mermaid 13.0.0 read the same structure from the expected source |
+| `x-same` | 533 | a second run gives the same bytes |
+| `x-lines` | 533 | UTF-8, every line ended by a line feed, no trailing spaces, the first line |
+| `x-output` | 533 | `-o` writes the bytes that are printed without it |
+| `x-command` | 20 | `--page` on a file of three pages, pages that do not exist, files that cannot be read: exit status 1, nothing on standard output, no file written or written over |
+| `x-roundtrip` | 156 | each flowchart of the corpus the last bullet of "What holds" covers, through `diagrove mermaid -o` and `to-mermaid`, compared by labels, containment, lines and marks |
+| `x-roundtrip-shapes` | 156 | the same, by node shape |
+| `x-roundtrip-detached` | 156 | the same after `diagrove mermaid --block` and `diagrove apply` with `Detach` |
+| `x-robust` | 89 | malformed files: answered with exit status 0 and a well-formed source that `mermaid --structure` accepts, or 1 with a message; never a crash or a panic |
+| `x-huge` | 9 | pages of megabytes (20,000 nodes and edges, nesting 3,000 deep, a label of 2 MB): answered within 30 s |
+
+The upstream oracle is the script of M1: `diagrove-mermaidjudge export-sources` writes
+the expected source of every page to `corpus/judge/mermaid/export/sources.json`,
+`scripts/reference/mermaid/run.sh` gives each to upstream in the container and writes
+what it extracts to `export/upstream.json`, and both files are kept, so a run needs no
+container. Upstream refuses none of the 533 sources. For 29 pages it cannot be the
+oracle: they have a link with two different marks (`o--x`, `<--o`), which upstream
+reads without the mark at the start and one unit longer, so those pages have no case
+in `x-upstream`. `main`'s own parser reads all 533 as the contract says.
+
+The reference stub answers `to-mermaid` too, and 119 seeded faults, each bending one
+rule of the fourth round and caught by a case of M5, bring the total to 475. Against
+`main` before the builder's work (2026-12-27), where the export prints the first line
+alone: 2145 of 4288, the cases a source without nodes passes (lines, the same bytes
+twice, `-o`, an empty standard error, failures, malformed and huge files); M1 to M4
+stay at 12244 of 12244.
+
+Not judged, because the contract leaves it open (the questions are in the pull request
+of M5-13): a live block with ordinary shape children; shapes below a label shape;
+upper-case tags, tags that are never closed and references without `;` in an HTML
+label; a literal no-break space; control characters past U+007F; a style key given
+twice; whether standard output is empty with `-o`. Compressed pages are not judged
+either: the judge's reader reads plain pages.
 
 Third round (06 "Contract (M5, third round)", 2026-12-26): M1 to M4 are extended to
 class, state and ER diagrams by the same judge, from that section alone (M5-12). The

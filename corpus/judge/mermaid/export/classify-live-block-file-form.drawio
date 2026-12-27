@@ -1,0 +1,42 @@
+<mxfile host="judge">
+  <diagram id="hand" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" page="1" pageWidth="850" pageHeight="1100">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="before" value="Before" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <object label="" mermaid="block" mermaid-source="flowchart TD&#10;  x[One] --> y[Two]" id="blk">
+          <mxCell style="fillColor=none;strokeColor=none;" vertex="1" parent="1">
+            <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+          </mxCell>
+        </object>
+        <object label="One" mermaid="node:x" id="blk-x">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="blk">
+            <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+          </mxCell>
+        </object>
+        <object label="Two" mermaid="node:y" id="blk-y">
+          <mxCell style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="blk">
+            <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+          </mxCell>
+        </object>
+        <object label="" mermaid="edge:0" id="blk-e">
+          <mxCell style="endArrow=classic;html=1;" edge="1" parent="blk" source="blk-x" target="blk-y">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <mxCell id="after" value="After" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="before" target="blk-y">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="blk" target="after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
