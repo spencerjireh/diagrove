@@ -63,7 +63,10 @@ pub const PAGE_AREAS: &[&str] = &[
 ];
 
 /// The hand-written pages: `export/<area>-<name>.drawio` with the source expected in
-/// `.mmd` and, when edges are left out, their lines in `.err`.
+/// `.mmd` and, when edges are left out, their lines in `.err`. A page that is not in
+/// the form Diagrove writes (a live block written by hand) is named `.page` instead:
+/// the workspace's corpus test holds every `.drawio` to a byte round trip, which 06
+/// promises only for files Diagrove wrote.
 pub fn hand(dir: &Path) -> Result<Vec<Page>, String> {
     let at = dir.join("export");
     let mut names: Vec<String> = std::fs::read_dir(&at)
@@ -71,9 +74,12 @@ pub fn hand(dir: &Path) -> Result<Vec<Page>, String> {
         .filter_map(|e| e.ok())
         .filter_map(|e| {
             let p = e.path();
-            (p.extension().and_then(|x| x.to_str()) == Some("drawio"))
-                .then(|| p.file_stem().and_then(|s| s.to_str()).map(str::to_owned))
-                .flatten()
+            matches!(
+                p.extension().and_then(|x| x.to_str()),
+                Some("drawio" | "page")
+            )
+            .then(|| p.file_stem().and_then(|s| s.to_str()).map(str::to_owned))
+            .flatten()
         })
         .collect();
     names.sort();
@@ -81,7 +87,12 @@ pub fn hand(dir: &Path) -> Result<Vec<Page>, String> {
         |p: PathBuf| std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()));
     let mut out = Vec::new();
     for name in names {
-        let drawio = read(at.join(format!("{name}.drawio")))?;
+        let file = at.join(format!("{name}.drawio"));
+        let drawio = read(if file.exists() {
+            file
+        } else {
+            at.join(format!("{name}.page"))
+        })?;
         let source = read(at.join(format!("{name}.mmd")))?;
         let err = at.join(format!("{name}.err"));
         let left_out: Vec<String> = if err.exists() {
