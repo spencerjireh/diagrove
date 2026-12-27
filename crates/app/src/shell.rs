@@ -57,6 +57,8 @@ enum Action {
     Save,
     /// Always a download, whatever the origin.
     Download,
+    /// Download the page shown as a Mermaid flowchart source.
+    ExportMermaid,
     /// Arrow keys: move the selection by this many page units.
     Nudge(f64, f64),
     /// Ctrl+arrow keys: change the size of the selection.
@@ -122,7 +124,7 @@ pub fn key_command(
         Action::Run(command) => Some(command),
         Action::Nudge(dx, dy) => Some(Command::Nudge { dx, dy, now_ms }),
         Action::Grow(dx, dy) => Some(Command::ResizeBy { dx, dy, now_ms }),
-        Action::OpenFile | Action::Save | Action::Download => None,
+        Action::OpenFile | Action::Save | Action::Download | Action::ExportMermaid => None,
     }
 }
 
@@ -384,6 +386,7 @@ impl Shell {
             Action::OpenFile => self.requests.open_file = true,
             Action::Save => self.save(),
             Action::Download => self.download(),
+            Action::ExportMermaid => self.export_mermaid(),
             Action::Nudge(dx, dy) => self.editor.apply(Command::Nudge {
                 dx,
                 dy,
@@ -438,6 +441,27 @@ impl Shell {
         // A download of a server document leaves the server copy unsaved.
         if self.account.opened.is_none() {
             self.editor.apply(Command::MarkSaved);
+        }
+    }
+
+    /// True when "Export structure as Mermaid" is offered: whenever a document is
+    /// open, whatever is selected and whether or not it can be edited.
+    pub fn can_export_mermaid(&self) -> bool {
+        self.mermaid_export().is_some()
+    }
+
+    /// What "Export structure as Mermaid" hands to the user: the file's name and
+    /// the page shown as a Mermaid flowchart source.
+    pub fn mermaid_export(&self) -> Option<(String, String)> {
+        let name = crate::mermaid::export_name(self.editor.document_name()?);
+        Some((name, crate::mermaid::export_source(self.editor.page()?)))
+    }
+
+    /// Asks the host to hand the page shown to the user as a Mermaid source. The
+    /// document is only read: nothing is saved, and it stays as unsaved as it was.
+    pub fn export_mermaid(&mut self) {
+        if let Some((name, text)) = self.mermaid_export() {
+            self.requests.download = Some((name, "text/plain".to_owned(), text.into_bytes()));
         }
     }
 
@@ -790,7 +814,7 @@ impl Shell {
         egui::MenuBar::new().ui(ui, |ui| {
             ui.label(egui::RichText::new(t::APP_NAME).font(theme::bold(13.0)));
             ui.add_space(6.0);
-            ui.menu_button(t::MENU_FILE, |ui| {
+            let file = ui.menu_button(t::MENU_FILE, |ui| {
                 self.menu_item(ui, t::OPEN, Action::OpenFile, true);
                 let saveable = open
                     && self
@@ -800,6 +824,8 @@ impl Shell {
                         .is_none_or(crate::account::Opened::can_edit);
                 self.menu_item(ui, t::SAVE, Action::Save, saveable);
                 self.menu_item(ui, t::DOWNLOAD_COPY, Action::Download, open);
+                let exportable = self.can_export_mermaid();
+                self.menu_item(ui, t::MERMAID_EXPORT, Action::ExportMermaid, exportable);
                 let facts = EditorFacts {
                     has_document: open,
                     dirty: open && self.editor.is_dirty(),
@@ -849,9 +875,13 @@ impl Shell {
                     editable,
                 );
             });
-            for (label, menu) in [(t::MENU_ARRANGE, arrange), (t::MENU_INSERT, insert)] {
-                self.targets
-                    .push((format!("menu:{label}"), menu.response.rect));
+            let menus = [
+                (t::MENU_FILE, file.response.rect),
+                (t::MENU_ARRANGE, arrange.response.rect),
+                (t::MENU_INSERT, insert.response.rect),
+            ];
+            for (label, rect) in menus {
+                self.targets.push((format!("menu:{label}"), rect));
             }
             ui.menu_button(t::MENU_VIEW, |ui| {
                 for (on, label, action) in [
@@ -1772,4 +1802,163 @@ fn arrange_tab(ui: &mut egui::Ui, element: &Element, palette: &Palette) {
         rows.push(("collapsed", "yes".to_owned()));
     }
     key_values(ui, (&element.id, "arrange"), rows.into_iter(), palette);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two pages; the second has a group, three nodes and two edges.
+    const TWO_PAGES: &str = "<mxfile>\
+        <diagram id=\"p1\" name=\"First\"><mxGraphModel><root>\
+        <mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>\
+        <mxCell id=\"a\" value=\"Alone\" style=\"rounded=1;\" vertex=\"1\" parent=\"1\">\
+        <mxGeometry x=\"20\" y=\"20\" width=\"80\" height=\"40\" as=\"geometry\"/></mxCell>\
+        </root></mxGraphModel></diagram>\
+        <diagram id=\"p2\" name=\"Second\"><mxGraphModel><root>\
+        <mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>\
+        <mxCell id=\"s\" value=\"Start\" vertex=\"1\" parent=\"1\">\
+        <mxGeometry x=\"20\" y=\"20\" width=\"80\" height=\"40\" as=\"geometry\"/></mxCell>\
+        <mxCell id=\"g\" value=\"Checks\" style=\"swimlane;\" vertex=\"1\" parent=\"1\">\
+        <mxGeometry x=\"160\" y=\"20\" width=\"240\" height=\"160\" as=\"geometry\"/></mxCell>\
+        <mxCell id=\"v\" value=\"Valid?\" style=\"rhombus;\" vertex=\"1\" parent=\"g\">\
+        <mxGeometry x=\"20\" y=\"40\" width=\"80\" height=\"80\" as=\"geometry\"/></mxCell>\
+        <mxCell id=\"d\" value=\"Done\" style=\"ellipse;\" vertex=\"1\" parent=\"g\">\
+        <mxGeometry x=\"140\" y=\"60\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell>\
+        <mxCell id=\"e1\" edge=\"1\" parent=\"1\" source=\"s\" target=\"v\">\
+        <mxGeometry relative=\"1\" as=\"geometry\"/></mxCell>\
+        <mxCell id=\"e2\" value=\"yes\" style=\"dashed=1;\" edge=\"1\" parent=\"g\" source=\"v\" target=\"d\">\
+        <mxGeometry relative=\"1\" as=\"geometry\"/></mxCell>\
+        </root></mxGraphModel></diagram></mxfile>";
+
+    fn opened(name: &str) -> Shell {
+        let mut shell = Shell::new();
+        shell.editor.set_canvas_size(800.0, 600.0);
+        shell.open_local(name.to_owned(), TWO_PAGES.as_bytes().to_vec());
+        assert!(shell.editor.error().is_none(), "{:?}", shell.editor.error());
+        shell
+    }
+
+    /// The download asked for, as text.
+    fn asked(shell: &mut Shell) -> Option<(String, String, String)> {
+        let (name, mime, bytes) = shell.requests.download.take()?;
+        Some((name, mime, String::from_utf8(bytes).unwrap()))
+    }
+
+    fn expected(shell: &Shell, page: usize) -> String {
+        let text = shell.editor.export().unwrap();
+        let document = diagrove_compat_drawio::import(text.as_bytes())
+            .unwrap()
+            .document;
+        diagrove_mermaid::export::flowchart(&document.pages[page]).source
+    }
+
+    #[test]
+    fn the_mermaid_export_is_offered_whenever_a_document_is_open() {
+        let mut shell = Shell::new();
+        assert!(!shell.can_export_mermaid());
+        shell.perform(Action::ExportMermaid);
+        assert!(shell.requests.download.is_none() && shell.requests.save.is_none());
+
+        let mut shell = opened("two.drawio");
+        assert!(shell.can_export_mermaid());
+        // Whatever is selected, and in a document that cannot be edited.
+        shell.editor.apply(Command::SelectAll);
+        assert!(shell.can_export_mermaid());
+        shell.editor.apply(Command::SelectNone);
+        shell.editor.apply(Command::SetReadOnly(true));
+        assert!(shell.can_export_mermaid());
+        shell.perform(Action::ExportMermaid);
+        assert!(asked(&mut shell).is_some());
+    }
+
+    #[test]
+    fn the_mermaid_export_is_named_after_the_document() {
+        for (document, file) in [
+            ("two.drawio", "two.mmd"),
+            ("two", "two.mmd"),
+            ("two.xml", "two.xml.mmd"),
+        ] {
+            let mut shell = opened(document);
+            shell.perform(Action::ExportMermaid);
+            let (name, mime, _) = asked(&mut shell).unwrap();
+            assert_eq!((name.as_str(), mime.as_str()), (file, "text/plain"));
+        }
+    }
+
+    #[test]
+    fn the_mermaid_export_is_the_page_shown() {
+        let mut shell = opened("two.drawio");
+        for page in [0, 1, 0] {
+            shell.editor.apply(Command::SetPage(page));
+            assert_eq!(shell.editor.page_index(), page);
+            shell.perform(Action::ExportMermaid);
+            let (_, _, text) = asked(&mut shell).unwrap();
+            let own = diagrove_mermaid::export::flowchart(shell.editor.page().unwrap()).source;
+            assert_eq!(text, own);
+            // The same as for that page of the file Save would write.
+            assert_eq!(text, expected(&shell, page));
+            assert!(text.starts_with(diagrove_mermaid::export::HEADER));
+            assert!(text.ends_with('\n'));
+        }
+    }
+
+    #[test]
+    fn the_mermaid_export_ignores_the_selection() {
+        let mut shell = opened("two.drawio");
+        shell.editor.apply(Command::SetPage(1));
+        shell.perform(Action::ExportMermaid);
+        let none = asked(&mut shell).unwrap();
+        shell
+            .editor
+            .apply(Command::SelectElements(vec!["s".to_owned()]));
+        assert_eq!(shell.editor.selection().len(), 1);
+        shell.perform(Action::ExportMermaid);
+        assert_eq!(asked(&mut shell).unwrap(), none);
+        assert_eq!(shell.editor.selection().len(), 1);
+        shell.editor.apply(Command::SelectAll);
+        shell.perform(Action::ExportMermaid);
+        assert_eq!(asked(&mut shell).unwrap(), none);
+    }
+
+    #[test]
+    fn the_mermaid_export_changes_nothing_in_the_document() {
+        let mut shell = opened("two.drawio");
+        shell.editor.apply(Command::SetPage(1));
+        let facts = |shell: &Shell| {
+            (
+                shell.editor.export(),
+                shell.editor.is_dirty(),
+                shell.editor.can_undo(),
+                shell.editor.can_redo(),
+                shell.editor.save_position(),
+                shell.editor.page_index(),
+                shell.editor.selection().to_vec(),
+                shell.last_saved.clone(),
+            )
+        };
+
+        // A document as it was opened: still saved, nothing to undo.
+        let before = facts(&shell);
+        assert!(!before.1 && !before.2 && before.7.is_none());
+        shell.perform(Action::ExportMermaid);
+        assert!(asked(&mut shell).is_some());
+        assert!(shell.requests.save.is_none());
+        assert_eq!(facts(&shell), before);
+
+        // A document with an unsaved edit stays unsaved, with the same undo step.
+        shell.editor.apply(Command::SelectAll);
+        shell.editor.apply(Command::Nudge {
+            dx: 10.0,
+            dy: 0.0,
+            now_ms: 0.0,
+        });
+        let before = facts(&shell);
+        assert!(before.1 && before.2);
+        shell.perform(Action::ExportMermaid);
+        let (_, _, text) = asked(&mut shell).unwrap();
+        assert_eq!(text, expected(&shell, 1));
+        assert!(shell.requests.save.is_none());
+        assert_eq!(facts(&shell), before);
+    }
 }
