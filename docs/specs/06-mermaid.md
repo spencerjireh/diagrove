@@ -761,13 +761,16 @@ Links, by the edge's style:
   `startArrow` in the same way, except that no `startArrow` at all is no mark.
 - An edge with a mark at its start and none at its end is written the other way
   round, from its target to its source, with that mark at the end.
+- An edge with marks of two different kinds at its ends (an arrow and a circle, say)
+  is written with its end mark alone, as if it had no mark at its start: upstream
+  Mermaid reads a start mark only when it is of the end's kind.
 - The link is written as Mermaid writes it, with one space on each side:
 
 | Start | End | Normal | Dotted |
 |---|---|---|---|
 | none | none | `---` | `-.-` |
 | none | arrow, circle, cross | `-->`, `--o`, `--x` | `-.->`, `-.-o`, `-.-x` |
-| arrow, circle, cross | arrow, circle, cross | `<`, `o` or `x`, then `--`, then `>`, `o` or `x` (`<-->`, `o--x`) | the same around `-.-` (`<-.->`, `o-.-x`) |
+| the same kind as the end: arrow, circle, cross | arrow, circle, cross | `<-->`, `o--o`, `x--x` | `<-.->`, `o-.-o`, `x-.-x` |
 
 ### What holds
 
@@ -813,6 +816,12 @@ Readings asked for by the judge; they bind the builders too.
   rules all the same.
 - A quoted text that ends in `=` (`n1["a="]`) is read as upstream reads it, as the
   text `a=`; the flowchart parser is corrected for it in this round.
+- Marks of two different kinds (settled 2026-12-27, replacing the first form of the
+  link table, which wrote both, `o--x`): the start mark is not written. The flowchart
+  parser itself still reads `o--x` with both marks where upstream reads the end mark
+  alone and a longer link; that is a first-round difference, open.
+- The round trip leaves out a source whose edge style sets `stroke-dasharray` (first
+  round: it is drawn dashed, so it exports as a dotted link).
 - Not stated and not judged: upper-case tags, elements never closed, a `<` that starts
   no tag, references without `;` or to invalid code points, HTML comments, a literal
   U+00A0 and other Unicode spaces, U+0080 to U+009F, a style key given twice or in
