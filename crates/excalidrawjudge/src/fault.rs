@@ -1225,6 +1225,16 @@ pub const FAULTS: &[Fault] = &[
     f("order", "seed-1e9-rule", "a seed above 1e9 is dropped"),
     f(
         "order",
+        "seed-2-53-dropped",
+        "a seed of exactly 2^53 in size is dropped",
+    ),
+    f(
+        "order",
+        "seed-above-2-53-kept",
+        "a seed above 2^53 in size is kept",
+    ),
+    f(
+        "order",
         "id-controls-kept",
         "control characters stay in excalidrawId",
     ),

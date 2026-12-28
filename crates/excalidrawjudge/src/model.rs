@@ -784,24 +784,28 @@ fn font_keys(cx: &Ctx, st: &mut Style, t: &Map<String, Value>, bad: &mut usize) 
     st.kv("fontFamily", font_family(cx, t));
 }
 
-/// A seed that is an integer: whole and at most 2^53 in size.
+/// A seed that is an integer: whole and at most 2^53 in size. The number is taken as
+/// the double it reads as, so `9007199254740993` (not a double) is 2^53 and kept, and
+/// the next double above, `9007199254740994`, is not.
 fn seed_text(cx: &Ctx, v: &Value) -> Option<String> {
-    const MOST: u64 = 1 << 53;
+    const MOST: f64 = 9_007_199_254_740_992.0;
     let Value::Number(n) = v else { return None };
     let f = n.as_f64()?;
     if cx.on("seed-1e9-rule") && f.abs() > 1e9 {
         return None;
     }
-    if let Some(i) = n.as_i64() {
-        return (i.unsigned_abs() <= MOST).then(|| i.to_string());
-    }
-    if let Some(u) = n.as_u64() {
-        return (u <= MOST).then(|| u.to_string());
-    }
     if f.fract() != 0.0 {
         return cx.on("seed-any-number").then(|| n.to_string());
     }
-    if f.abs() > MOST as f64 || cx.on("seed-float-refused") {
+    let most = if cx.on("seed-above-2-53-kept") {
+        MOST * 2.0
+    } else {
+        MOST
+    };
+    if f.abs() > most || (f.abs() == MOST && cx.on("seed-2-53-dropped")) {
+        return None;
+    }
+    if !(n.is_i64() || n.is_u64()) && cx.on("seed-float-refused") {
         return None;
     }
     Some(format!("{}", f as i64))

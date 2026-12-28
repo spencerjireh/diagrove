@@ -33,7 +33,8 @@ own reader (`src/input.rs`).
   exact has one text.
 - Left open by the contract and accepted either way: a group cell as a plain `mxCell`
   or as an `object` without `excalidrawId`; no background attribute or `none`; a
-  geometry attribute that is zero may be absent.
+  geometry attribute that is zero may be absent; a missing `label` on the `object`
+  wrapper (or `value` on a plain cell) or an empty one; the order of attributes.
 
 ## Areas
 
