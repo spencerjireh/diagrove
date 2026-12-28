@@ -1,6 +1,6 @@
 # 07 Excalidraw
 
-Status: import contract fixed (2026-12-28); look, fonts and export are later rounds
+Status: import built and judged (2026-12-28); look, fonts and export are later rounds
 
 Covers D11, A8.
 
@@ -363,6 +363,13 @@ Rulings on points raised by the sessions; they are part of the contract.
 21. Left open to the writer: whether a group cell is a plain `mxCell` or an `object`
     without `excalidrawId`; whether a page without background has no attribute or
     `none`; geometry attributes that are 0 may be absent.
+
+22. Also left open to the writer: a missing `label` on the `object` wrapper (or
+    `value` on a plain `mxCell`) means an empty label; the order of attributes is not
+    fixed.
+23. A `seed` is taken as the double its JSON number reads as: `9007199254740993`
+    reads as 2^53, is kept and is written `9007199254740992`; the next double above
+    is not kept.
 
 ## Export (best effort)
 

@@ -50,7 +50,7 @@ types; 12240 on first contact). Not released to production. Open after this roun
 underline is not drawn (static members), a note in a left-to-right state diagram sits
 above rather than beside its state, cardinality texts get no layout room of their own,
 and how `style` and `classes` show in the file for the three types is not judged.
-Structure-only Mermaid export (M5-9) is built and merged (2026-12-27) to 06 "Contract (M5, fourth round)": `diagrove to-mermaid` and the editor's "Export structure as Mermaid"; the judge passes 16614 of 16614 (4370 on the export) on first contact. A quoted flowchart text ending in `=` is now read as upstream reads it. Open after this round: the flowchart layout drops the label of an edge between a subgraph and a node inside it; the flowchart parser reads marks of two kinds (`o--x`) where upstream reads the end mark alone; texts with icon forms and groups nested deeper than 100 export but do not read back; compressed pages are not judged for the export. M5 is complete except for those open points. M6 started 2026-12-28 with the import: contract in 07, stub crate `excalidraw` and `diagrove from-excalidraw`; builder, editor entry and judge run in parallel.
+Structure-only Mermaid export (M5-9) is built and merged (2026-12-27) to 06 "Contract (M5, fourth round)": `diagrove to-mermaid` and the editor's "Export structure as Mermaid"; the judge passes 16614 of 16614 (4370 on the export) on first contact. A quoted flowchart text ending in `=` is now read as upstream reads it. Open after this round: the flowchart layout drops the label of an edge between a subgraph and a node inside it; the flowchart parser reads marks of two kinds (`o--x`) where upstream reads the end mark alone; texts with icon forms and groups nested deeper than 100 export but do not read back; compressed pages are not judged for the export. M5 is complete except for those open points. M6 import (M6-1, M6-2, M6-5, M6-7) is built and merged (2026-12-28): `diagrove from-excalidraw`, opening and pasting scenes in the editor, judge 8041 of 8041. Next in M6: sketch drawing (M6-6), hand-drawn fonts (M6-3), then export (M6-4).
 
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
 and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
@@ -69,7 +69,7 @@ listed under "State of the partly done items". Readiness thresholds are still to
 | M3 | Collaboration | Server, accounts, real-time co-editing, version history | In progress: accounts first |
 | M4 | Agent API | HTTP API and MCP server | In progress: server built, layout and judge open |
 | M5 | Mermaid | Rust Mermaid port and live blocks | Not started |
-| M6 | Excalidraw | Import and best-effort export | Import in progress |
+| M6 | Excalidraw | Import and best-effort export | Import built; look, fonts, export open |
 | M7 | Release | Packaging, docs, legal review, public release | Not started |
 | EV | Evals | Verification plan, scorecard and gates for every stage; runs alongside all milestones | In progress |
 
@@ -281,17 +281,19 @@ collaboratively, and detach to shapes.
 
 Exit: typical Excalidraw scenes import with the right shapes, bindings and look.
 
-First round (2026-12-28): import to 07 "Contract (M6, first round): import". The look
-(sketch drawing, fonts) and the export are later rounds.
+First round (2026-12-28): import to 07 "Contract (M6, first round): import", built and
+merged; the judge passes 8041 of 8041. Imported scenes are drawn with clean lines,
+plain fills and a fallback font until M6-6 and M6-3. Not covered by tests: dropping a
+file on the editor, and paste while a text field has the keyboard.
 
-- [~] M6-1 Scene parser, including embedded SVG and PNG forms
-- [~] M6-2 Element and style mapping
+- [x] M6-1 Scene parser, including embedded SVG and PNG forms
+- [x] M6-2 Element and style mapping
 - [ ] M6-3 Hand-drawn fonts with clear licences (EX2)
 - [ ] M6-4 Best-effort export
-- [~] M6-5 Open in the editor and paste from the Excalidraw clipboard
+- [x] M6-5 Open in the editor and paste from the Excalidraw clipboard
 - [ ] M6-6 Sketch drawing: rough strokes and hatched fills for `sketch=1` (EX1); today
       such shapes are drawn clean with a note
-- [~] M6-7 Independent judge for the import (evals X1, X3)
+- [x] M6-7 Independent judge for the import (evals X1, X3)
 
 ## M7 Release
 
@@ -410,6 +412,7 @@ IDs refer to the "Open questions" sections of the specs.
 | 2026-12-27 | M5-9 and M5-13 integrated: export of native shapes to a flowchart source (`crates/mermaid/src/export`, `diagrove to-mermaid`), the editor's File menu entry, and stage M5 of `mermaidjudge` (4370 cases). The contract gained "Settled before integration": live blocks and shapes below label shapes, references and control characters, links with marks of two kinds written with the end mark alone (upstream reads no other form), what the read-back does not cover. The flowchart parser reads a quoted text ending in `=`. Judge 16614 of 16614; workspace tests 1002 passed; scorecard 546 pages, no regressions; browser tests export 6, mermaid 16, edit 14, live 10 on both renderers. |
 | 2026-12-27 | M5-9 started: 06 gains "Contract (M5, fourth round): export of native shapes" (`diagrove to-mermaid`, node and group naming, text and escaping, shape and link tables, what holds on reading the source back); stub `diagrove_mermaid::export` and the command; M5-13 added for its judge. |
 | 2026-12-28 | M6 started: 07 gains "Contract (M6, first round): import"; stub crate `excalidraw` and `diagrove from-excalidraw`; M6-5 widened to opening files in the editor; M6-6 (sketch drawing) and M6-7 (judge) added |
+| 2026-12-28 | M6 import merged: crate `excalidraw`, `diagrove from-excalidraw`, opening and pasting scenes in the editor, judge `excalidrawjudge` (8041 of 8041 on the second run; first run 6024, from control characters kept in `excalidrawId` and `link` by the import and a seed boundary in the judge); rulings 1 to 23 in 07 |
 | 2026-12-26 | M5-8 integration: #40 state diagram, #41 class and ER diagrams, #42 judge, combined. The judge against the build: 12240 of 12244 on first contact, 12244 of 12244 after one fix by each builder (a composite's descriptions drawn; an unclosed quote refused) and one ruling (a state's descriptions as one part per description or one part with a line each). A live block now scales `startSize` and the `spacing` keys with its diagram (06, "Settled before integration"). Workspace tests, viewer scorecard (546 pages, no regressions) and the editor's browser tests pass on the combination. |
 | 2026-12-26 | M5-8, state diagram. `crates/mermaid/src/state`: a hand-written parser (start and end ids, texts and descriptions, choice, fork and join, nested composites, both note forms, `classDef`, `class`, `:::` and `style`; concurrent regions, floating notes, Markdown strings and nesting past 64 refused with their line) and a layout on `graphlayout::compound` (composites as containers, notes kept on their side by placing a state with its notes as one box, bars across the direction). Own code, nothing ported. A 1 MB source: structure in 0.4 s, drawn in 4 s (debug build). |
 | 2026-12-26 | M5-8, class and ER diagrams (builder). `crates/mermaid/src/class` and `er`: hand-written line parsers to the third-round structures (members with visibility, classifiers and generics, annotations, relations with ends and cardinalities, namespaces, notes; entities with attributes, keys and comments, the four cardinalities at each end; `classDef`, `cssClass`/`class`, `:::` and `style`; what is read and ignored, and what is refused), and layouts on `graphlayout::compound`: a class and an entity are a `swimlane` with a row per member or attribute, a namespace a container, a note joined to its class, cardinality texts beside the ends, the named arrows. 48 new tests (structure, layout rules on generated diagrams in the four directions, byte-identical files, 1 MB in time, no panic on random text); a live block holds both types. Open: in a scaled live block the head height (`startSize`), arrow sizes and spacing keep their natural size, because `live` scales font sizes only; underlined (static) members are not drawn underlined by the renderer yet. |

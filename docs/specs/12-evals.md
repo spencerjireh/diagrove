@@ -53,7 +53,7 @@ invariants.
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
-| Excalidraw import | M6 | Judge built (X1, X3; `crates/excalidrawjudge`), proven on a stand-in with seeded faults; not yet run against the built import. X2 waits for the look round |
+| Excalidraw import | M6 | Judge built (X1, X3; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (334 of 334 caught); against the built import 8041 of 8041 (2026-12-28, second run; first run 6024). X2 waits for the look round |
 
 ## Viewer
 
@@ -1684,7 +1684,7 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 | M3 | Bad source fails cleanly | Fuzzing of the parsers | None. Invariants: no panic; an error names a line; a live block with bad source keeps its last good geometry | Crashes | Zero open |
 
 | M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; judge built (M5-11), not yet run against the builders' work |
-| M5 | Native shapes export to a flowchart source as the contract says | `.drawio` files written for the judge through `diagrove to-mermaid`, the result read by `diagrove mermaid --structure` and by upstream Mermaid | The rules of 06 "Contract (M5, fourth round)": what is exported, IDs, text and escaping, the source form, shapes and links, what holds, exit statuses and determinism | Cases passing | All; judge built (M5-13), not yet run against the builder's work |
+| M5 | Native shapes export to a flowchart source as the contract says | `.drawio` files written for the judge through `diagrove to-mermaid`, the result read by `diagrove mermaid --structure` and by upstream Mermaid | The rules of 06 "Contract (M5, fourth round)": what is exported, IDs, text and escaping, the source form, shapes and links, what holds, exit statuses and determinism | Cases passing | All; judge built (M5-13); 16614 of 16614 against the build (2026-12-27) |
 
 Against the build (2026-12-25): 6647 of 6647 (M4 3335 of 3335; 6371 on first contact).
 
