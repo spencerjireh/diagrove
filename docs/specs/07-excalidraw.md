@@ -342,6 +342,28 @@ Rulings on points raised by the sessions; they are part of the contract.
     warnings; an unreadable scene shows in the error banner and changes nothing.
     Other pasted text does nothing, as before. An opened scene counts as modified.
 
+12. Input that contains the SVG payload-type marker but no `payload-start` and
+    `payload-end` pair after it is unreadable, even if it would parse as JSON.
+13. The SVG payload's base64: ASCII white space inside it is ignored and padding may
+    be missing; anything else that is not base64 is unreadable.
+14. Plain JSON that is an envelope (it has `encoded` and no `elements`) is unreadable:
+    form 3 is the scene itself. A scene `type` that is not a string is unreadable.
+15. An empty `type` is written `?` in the note, like a missing one.
+16. The radius `r` uses the sizes after they are made positive.
+17. A `points` entry with more than two members is skipped, like any entry that is
+    not exactly two numbers.
+18. The `backgroundColor` of a line is judged for `colour not understood` whatever
+    its number of points. Members the result does not use never give the note.
+19. `roundness` that is an object without a usable `type` (for example `{}`) is
+    non-null with "any other type". A text may be bound to a container that comes
+    later in scene order. A binding may name any element that becomes a shape,
+    frames and standalone texts included; a bound text is not a shape.
+20. Points turn clockwise on screen: `x' = cx + dx cos a - dy sin a`,
+    `y' = cy + dx sin a + dy cos a`.
+21. Left open to the writer: whether a group cell is a plain `mxCell` or an `object`
+    without `excalidrawId`; whether a page without background has no attribute or
+    `none`; geometry attributes that are 0 may be absent.
+
 ## Export (best effort)
 
 Native sketch-style shapes map back to Excalidraw elements. Content with no equivalent
