@@ -16,7 +16,7 @@ pub fn render_file(fonts: &Fonts, path: &Path) -> Result<Vec<PageRender>, String
     let outcome = catch_unwind(AssertUnwindSafe(|| {
         let import = crate::load(path)?;
         let pages = import.document.pages.iter().map(|p| {
-            let scene = diagrove_scene::build(p, fonts);
+            let scene = diagrove_scene::build_for_export(p, fonts);
             let result = diagrove_render::to_png(&scene, PngOptions::default())
                 .map(|png| Rendered {
                     png,

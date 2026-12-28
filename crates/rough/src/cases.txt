@@ -1,0 +1,37 @@
+# Cases for the comparison with the original generator (see tests.rs).
+# name | shape | options (key=value, comma separated; draw.io's fixed options
+# preserveVertices=true is not implied)
+rect-plain | rect 40 40 120 60 | seed=7
+rect-hachure | rect 40 40 120 60 | seed=3521,fill=1,preserveVertices=1
+rect-solid | rect 10.5 20.25 80 45 | seed=-99123,fill=1,fillStyle=solid,preserveVertices=1,roughness=2
+rect-cross | rect 0 0 200 100 | seed=42,fill=1,fillStyle=cross-hatch,preserveVertices=1,hachureGap=7.5
+rect-zigzag | rect 5 5 90 70 | seed=1717,fill=1,fillStyle=zigzag,preserveVertices=1,hachureAngle=20
+rect-dashed | rect 5 5 90 70 | seed=555,fill=1,fillStyle=dashed,preserveVertices=1,dashGap=3,dashOffset=6
+rect-zigzag-line | rect 5 5 190 70 | seed=901,fill=1,fillStyle=zigzag-line,preserveVertices=1,strokeWidth=2
+rect-nomulti | rect 5 5 90 70 | seed=12,fill=1,disableMultiStroke=1,disableMultiStrokeFill=1,preserveVertices=1
+rect-long | rect 0 0 620 340 | seed=88,fill=1,preserveVertices=1,roughness=2,fillWeight=3
+rect-rough0 | rect 0 0 100 50 | seed=5,fill=1,roughness=0,preserveVertices=1
+rect-smallgap | rect 0 0 30 20 | seed=31,fill=1,hachureGap=0.3,preserveVertices=1
+rect-bowing | rect 0 0 300 20 | seed=1234567,bowing=3,roughness=1.5
+ellipse-plain | ellipse 100 60 120 60 | seed=7,preserveVertices=1
+ellipse-hachure | ellipse 100 60 120 60 | seed=-2001,fill=1,preserveVertices=1,curveFitting=1,roughness=2
+ellipse-solid | ellipse 50 50 80 80 | seed=77,fill=1,fillStyle=solid,preserveVertices=1
+ellipse-rough0 | ellipse 50 50 80 40 | seed=77,fill=1,roughness=0
+ellipse-big | ellipse 300 200 500 320 | seed=4,fill=1,fillStyle=cross-hatch,curveFitting=0.8,disableMultiStroke=1
+ellipse-tiny | ellipse 3 3 4 2 | seed=19,fill=1,preserveVertices=1
+path-diamond | path M 240 130 L 280 170 L 240 210 L 200 170 Z | seed=600,fill=1,preserveVertices=1
+path-diamond-solid | path M 240 130 L 280 170 L 240 210 L 200 170 Z | seed=600,fill=1,fillStyle=solid,preserveVertices=1,roughness=2
+path-roundrect | path M 209 40 L 311 40 Q 320 40 320 49 L 320 91 Q 320 100 311 100 L 209 100 Q 200 100 200 91 L 200 49 Q 200 40 209 40 | seed=1900,fill=1,fillStyle=solid,preserveVertices=1,roughness=2,curveFitting=1
+path-roundrect-hachure | path M 209 40 L 311 40 Q 320 40 320 49 L 320 91 Q 320 100 311 100 L 209 100 Q 200 100 200 91 L 200 49 Q 200 40 209 40 | seed=1901,fill=1,preserveVertices=1
+path-line | path M 10 10 L 200 90 | seed=8,preserveVertices=1
+path-curve | path M 10 80 C 40 10 65 10 95 80 C 125 150 150 150 180 80 | seed=15,fill=1,preserveVertices=1
+path-two | path M 0 0 L 50 0 L 50 50 L 0 50 Z M 70 10 L 120 10 L 95 60 Z | seed=321,fill=1,fillStyle=solid,preserveVertices=1
+path-two-hachure | path M 0 0 L 50 0 L 50 50 L 0 50 Z M 70 10 L 120 10 L 95 60 Z | seed=322,fill=1,preserveVertices=1,hachureAngle=0
+path-simplify | path M 10 80 C 40 10 65 10 95 80 C 125 150 150 150 180 80 L 180 200 Z | seed=16,fill=1,preserveVertices=1,simplification=0.5
+path-noverts | path M 10 80 Q 52.5 10 95 80 L 180 80 Z | seed=17,fill=1,roughness=3
+path-arrow | path M 300.5 70.5 L 293.5 67 L 295.25 70.5 L 293.5 74 Z | seed=-1465229,fill=1,preserveVertices=1
+path-fillonly | path M 0 0 L 100 0 L 100 40 L 0 40 Z | seed=2,fill=1,stroke=0,preserveVertices=1
+path-angle90 | path M 0 0 L 100 0 L 100 40 L 0 40 Z | seed=2,fill=1,hachureAngle=-90,preserveVertices=1
+line-plain | line 0 0 300 120 | seed=64
+polygon-tri | polygon 0 0 100 50 0 100 | seed=65,fill=1,fillStyle=zigzag
+linear-three | linear 0 0 50 50 100 0 | seed=66

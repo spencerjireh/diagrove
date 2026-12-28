@@ -147,6 +147,22 @@ pub struct Part {
     pub dashed: Option<bool>,
     /// The cell's image goes here; `path` is empty and nothing else is painted.
     pub image: Option<ImageBox>,
+    /// The canvas call `path` came from, when it was not built from segments.
+    pub prim: Option<Prim>,
+    /// draw.io's painter of this shape first moves the canvas to the cell's corner
+    /// and draws from there (`c.translate(x, y)`). Only the sketch style can tell.
+    pub local: bool,
+}
+
+/// A whole-figure call of draw.io's canvas (`rect`, `ellipse`, `roundrect`). The
+/// sketch style draws these from their measures, not from the path
+/// (docs/specs/05-rendering-and-text.md, "Sketch").
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Prim {
+    Rect(Rect),
+    Ellipse(Rect),
+    /// A rectangle with corners of the given radius.
+    RoundRect(Rect, f64),
 }
 
 impl Part {
@@ -159,11 +175,79 @@ impl Part {
             stroke_color: None,
             dashed: None,
             image: None,
+            prim: None,
+            local: false,
+        }
+    }
+
+    /// A part that is both filled and stroked, made by the canvas call `prim`.
+    pub(crate) fn of(path: Path, prim: Prim) -> Part {
+        Part {
+            prim: Some(prim),
+            ..Part::new(path, true, true)
         }
     }
 }
 
 impl ShapeKind {
+    /// Whether draw.io's painter moves the canvas to the cell's corner first. A
+    /// table does when it is painted as a swimlane, which its style decides.
+    ///
+    /// `mxActor`, `mxCylinder`, `mxSwimlane` and the painters in Shapes.js that
+    /// call `c.translate(x, y)` do, and then draw in coordinates from that corner;
+    /// the rectangle, the ellipse, the rhombus and the painters built on them draw
+    /// at page positions. The list was checked shape by shape against draw.io's
+    /// sketch output, the only place the difference shows
+    /// (docs/specs/05-rendering-and-text.md, "Sketch").
+    pub fn paints_from_corner(&self) -> bool {
+        use ShapeKind::*;
+        matches!(
+            self,
+            Actor
+                | Callout
+                | Card
+                | Cloud
+                | Component
+                | Corner
+                | Cross
+                | Crossbar
+                | Cube
+                | CurlyBracket
+                | Cylinder
+                | Cylinder1
+                | Cylinder2
+                | DataStorage
+                | DataStore
+                | Delay
+                | Display
+                | Document
+                | DoubleArrow
+                | Folder
+                | Hexagon
+                | Lollipop
+                | LoopLimit
+                | ManualInput
+                | Message
+                | Module
+                | Note
+                | OffPageConnector
+                | Or
+                | Parallelogram
+                | SingleArrow
+                | Step
+                | Swimlane
+                | Tape
+                | Tee
+                | Trapezoid
+                | Triangle
+                | UmlActor
+                | UmlBoundary
+                | UmlControl
+                | UmlDestroy
+                | Xor
+        )
+    }
+
     /// Resolves the shape of a vertex from its style: an explicit `shape=` wins,
     /// otherwise the named-style tokens decide, otherwise it is a rectangle.
     pub fn from_style(style: &Style) -> ShapeKind {
@@ -372,8 +456,23 @@ pub const SHAPE_NAMES: &[&str] = &[
 
 /// Builds the paint parts for `kind` inside `r`, in unrotated coordinates.
 pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
+    let mut parts = build_parts(kind, r, style);
+    let local = match kind {
+        // A table is painted as a swimlane only when it has a title.
+        ShapeKind::Table | ShapeKind::TableRow => containers::table_is_lane(style),
+        _ => kind.paints_from_corner(),
+    };
+    if local {
+        for part in &mut parts {
+            part.local = true;
+        }
+    }
+    parts
+}
+
+fn build_parts(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
     use canvas::Canvas;
-    let mut c = Canvas::new();
+    let mut c = Canvas::for_style(style);
     let (x, y, w, h) = (r.x, r.y, r.width, r.height);
     let sw = style.f64_or("strokeWidth", 1.0).max(0.0);
     match kind {
@@ -387,13 +486,13 @@ pub fn build(kind: &ShapeKind, r: Rect, style: &Style) -> Vec<Part> {
             return parts;
         }
         ShapeKind::None => return basic::rectangle(r, style),
-        ShapeKind::Ellipse => return solid(Path::ellipse(r)),
+        ShapeKind::Ellipse => return vec![Part::of(Path::ellipse(r), Prim::Ellipse(r))],
         ShapeKind::Rhombus => return basic::rhombus(r, style),
         ShapeKind::Triangle => return basic::triangle(r, style),
         ShapeKind::Hexagon => return basic::hexagon(r, style),
         ShapeKind::Parallelogram => return basic::parallelogram(r, style),
         ShapeKind::Cylinder => return cylinder::cylinder3(r, style),
-        ShapeKind::Unknown(_) => return solid(Path::rect(r)),
+        ShapeKind::Unknown(_) => return vec![Part::of(Path::rect(r), Prim::Rect(r))],
         ShapeKind::Empty => return Vec::new(),
 
         ShapeKind::Swimlane => containers::swimlane(&mut c, x, y, w, h, style),
@@ -512,6 +611,49 @@ mod tests {
 
     fn kind(s: &str) -> ShapeKind {
         ShapeKind::from_style(&Style::parse(s))
+    }
+
+    #[test]
+    fn parts_say_whether_the_painter_draws_from_the_corner() {
+        let local = |style: &str| {
+            let style = Style::parse(style);
+            let parts = build(&ShapeKind::from_style(&style), R, &style);
+            assert!(!parts.is_empty());
+            parts.iter().all(|p| p.local)
+        };
+        assert!(!local("rounded=0;"));
+        assert!(!local("ellipse;"));
+        assert!(!local("rhombus;"));
+        assert!(!local("shape=process;"));
+        assert!(local("shape=callout;"));
+        assert!(local("shape=cylinder3;"));
+        assert!(local("swimlane;"));
+        // A table is the swimlane's painter only with a title.
+        assert!(local("shape=table;startSize=30;"));
+        assert!(!local("shape=table;startSize=0;"));
+    }
+
+    #[test]
+    fn a_sketched_datastore_has_its_three_lines_in_one_place() {
+        let lines = |style: &str| {
+            let style = Style::parse(style);
+            let parts = build(&ShapeKind::DataStore, R, &style);
+            let starts: Vec<f64> = parts[1]
+                .path
+                .els
+                .iter()
+                .filter_map(|el| match el {
+                    diagrove_geom::PathEl::MoveTo(p) => Some(p.y),
+                    _ => None,
+                })
+                .collect();
+            starts
+        };
+        let plain = lines("shape=datastore;");
+        assert_eq!(plain.len(), 3);
+        assert!(plain[0] < plain[1] && plain[1] < plain[2]);
+        let rough = lines("shape=datastore;sketch=1;");
+        assert_eq!(rough, vec![plain[0]; 3]);
     }
 
     #[test]

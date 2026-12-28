@@ -15,6 +15,7 @@ diagrove-image.workspace = true
 diagrove-style.workspace = true
 diagrove-mermaid.workspace = true
 diagrove-model.workspace = true
+diagrove-rough.workspace = true
 diagrove-shapes.workspace = true
 diagrove-routing.workspace = true
 diagrove-text.workspace = true

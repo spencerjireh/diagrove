@@ -15,6 +15,7 @@ use diagrove_model::{Element, ElementKind};
 use diagrove_shapes::ShapeKind;
 use diagrove_style::Style;
 
+use crate::sketch::{Figure, Sketch};
 use crate::{Builder, Item, Stroke};
 
 /// One table cell as `visitTableCells` hands it to its visitor.
@@ -191,6 +192,7 @@ pub(crate) fn push_lines(
     rect: Rect,
     stroke: Option<&Stroke>,
     offset: f64,
+    mut sketch: Option<&mut Sketch>,
 ) {
     let style = &element.style;
     let Some(stroke) = stroke else {
@@ -206,7 +208,9 @@ pub(crate) fn push_lines(
         return;
     }
     let on = |key: &str| style.get(key).is_none_or(|v| v.trim() != "0");
-    let (dx, dy) = (rect.x + offset, rect.y + offset);
+    // A sketched table draws its lines rough, from the unshifted points.
+    let shift = if sketch.is_some() { 0.0 } else { offset };
+    let (dx, dy) = (rect.x + shift, rect.y + shift);
     for line in lines(builder, element, on("rowLines"), on("columnLines")) {
         let mut path = Path::new();
         let mut last: Option<Point> = None;
@@ -222,14 +226,27 @@ pub(crate) fn push_lines(
             }
             last = point;
         }
-        if drawn {
-            builder.scene.items.push(Item {
+        if !drawn {
+            continue;
+        }
+        match sketch.as_deref_mut() {
+            Some(sketch) => sketch.draw(
+                &mut builder.scene.items,
+                &element.id,
+                &Figure::Path(&path),
+                None,
+                Some(stroke),
+                &Affine::IDENTITY,
+                offset,
+                None,
+            ),
+            None => builder.scene.items.push(Item {
                 path,
                 fill: None,
                 stroke: Some(stroke.clone()),
                 element: element.id.clone(),
                 ..Item::default()
-            });
+            }),
         }
     }
 }
@@ -243,6 +260,8 @@ pub(crate) fn push_cell_lines(
     rect: Rect,
     stroke: Option<&Stroke>,
     transform: &Affine,
+    offset: f64,
+    mut sketch: Option<&mut Sketch>,
 ) {
     let style = &element.style;
     let Some(stroke) = stroke else {
@@ -309,15 +328,28 @@ pub(crate) fn push_cell_lines(
         let mut path = Path::new();
         path.move_to(ax, ay);
         path.line_to(bx, by);
-        builder.scene.items.push(Item {
-            path: path.transformed(transform),
-            fill: None,
-            stroke: Some(Stroke {
-                dash: Vec::new(),
-                ..stroke.clone()
+        let stroke = Stroke {
+            dash: Vec::new(),
+            ..stroke.clone()
+        };
+        match sketch.as_deref_mut() {
+            Some(sketch) => sketch.draw(
+                &mut builder.scene.items,
+                &element.id,
+                &Figure::Path(&path),
+                None,
+                Some(&stroke),
+                transform,
+                offset,
+                None,
+            ),
+            None => builder.scene.items.push(Item {
+                path: path.transformed(&transform.then(&Affine::translate(offset, offset))),
+                fill: None,
+                stroke: Some(stroke),
+                element: element.id.clone(),
+                ..Item::default()
             }),
-            element: element.id.clone(),
-            ..Item::default()
-        });
+        }
     }
 }
