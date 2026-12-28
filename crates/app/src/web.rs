@@ -22,6 +22,8 @@ enum Incoming {
     },
     Error(String),
     Script(String),
+    /// Text as if pasted from the clipboard onto the canvas.
+    Paste(String),
     /// The answer to an account request.
     Http {
         id: u64,
@@ -95,7 +97,7 @@ fn pick_file() {
         return;
     };
     input.set_type("file");
-    input.set_accept(".drawio,.dio,.xml");
+    input.set_accept(crate::text::OPEN_ACCEPT);
     let chosen = input.clone();
     let on_change = Closure::once_into_js(move || {
         if let Some(file) = chosen.files().and_then(|files| files.get(0)) {
@@ -403,6 +405,7 @@ impl WebApp {
                 }
             }
             ("notes", _) => editor.apply(Command::TogglePanel(Panel::Notes)),
+            ("dismiss-error", _) => editor.apply(Command::DismissError),
             ("bench", Some(kind)) => self.shell.start_bench(kind),
             // Live Mermaid blocks, for the browser checks.
             ("mermaid", Some(what)) => match (what, words.next()) {
@@ -670,6 +673,8 @@ impl WebApp {
             )
         };
         let notes = editor.view().map_or(0, |v| v.scene.notes.len());
+        // What the Notes panel lists about the opened file and pasted drawings.
+        let warnings = list(editor.import_warnings().iter().map(|w| quote(w)).collect());
         // Hover arrows and the handles of the selected edge, as page rectangles and
         // points, for the browser checks.
         let arrows = list(
@@ -744,7 +749,7 @@ impl WebApp {
              \"selection\":{},\"hover\":{},\"error\":{},\"notes\":{},\"bounds\":{},\
              \"image_px\":{},\"canvas_px\":{},\"scale\":{},\"tiles\":{},\"missing\":{},\
              \"background\":{},\"frames\":{},\"backend\":{},\"bench_running\":{},\
-             \"captured\":{},\"grid\":{},\"panels\":[{},{},{}],\"arrows\":{},\"bends\":{},\"mermaid\":{},\"badges\":{},\"targets\":{},\"account\":{}}}",
+             \"captured\":{},\"grid\":{},\"panels\":[{},{},{}],\"arrows\":{},\"bends\":{},\"mermaid\":{},\"badges\":{},\"targets\":{},\"account\":{},\"warnings\":{}}}",
             editor.is_dirty(),
             editor.can_undo(),
             editor.can_redo(),
@@ -782,6 +787,7 @@ impl WebApp {
             badges,
             targets,
             account,
+            warnings,
         )
     }
 }
@@ -831,6 +837,7 @@ impl eframe::App for WebApp {
                     });
                 }
                 Incoming::Script(line) => self.script(&ctx, &line),
+                Incoming::Paste(text) => self.shell.paste_text(text),
             }
         }
         self.shell.ui(ui);
@@ -961,9 +968,22 @@ impl WebHandle {
         self.runner.panic_summary().map(|s| s.message())
     }
 
-    /// Opens `.drawio` bytes under a display name.
+    /// Opens the bytes of a file under its name, as the open dialog and a drop
+    /// do: a `.drawio` file or an Excalidraw scene.
     pub fn open(&self, name: String, bytes: Vec<u8>) {
         deliver(Incoming::File { name, bytes });
+    }
+
+    /// Pastes text onto the canvas, as a paste from the clipboard does while no
+    /// text field has the keyboard.
+    pub fn paste(&self, text: String) {
+        deliver(Incoming::Paste(text));
+    }
+
+    /// The file types the open dialog offers.
+    #[wasm_bindgen(js_name = openAccept)]
+    pub fn open_accept(&self) -> String {
+        crate::text::OPEN_ACCEPT.to_owned()
     }
 
     /// Runs one line of the check script (see `WebApp::script`).

@@ -562,6 +562,7 @@ impl Shell {
 
         self.account_effects(&ctx);
         self.dropped_files(&ctx);
+        self.pasted(&ctx);
         self.keys(&ctx);
         self.drive_bench(&ctx);
         self.live_frame(&ctx, crate::now_ms());
@@ -713,6 +714,31 @@ impl Shell {
             Ok(bytes) => self.open_local(file.path().display().to_string(), bytes),
             Err(error) => log_error(&error),
         }
+    }
+
+    /// Text pasted while no text field has the keyboard goes to the document.
+    fn pasted(&mut self, ctx: &egui::Context) {
+        if ctx.egui_wants_keyboard_input() {
+            return;
+        }
+        let texts: Vec<String> = ctx.input(|i| {
+            i.events
+                .iter()
+                .filter_map(|event| match event {
+                    egui::Event::Paste(text) => Some(text.clone()),
+                    _ => None,
+                })
+                .collect()
+        });
+        for text in texts {
+            self.paste_text(text);
+        }
+    }
+
+    /// Text from the clipboard, pasted onto the canvas: an Excalidraw scene is
+    /// inserted as shapes (07, "Editor"); any other text does nothing.
+    pub fn paste_text(&mut self, text: String) {
+        self.editor.apply(Command::Paste(text));
     }
 
     fn keys(&mut self, ctx: &egui::Context) {

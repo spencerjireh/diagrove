@@ -16,6 +16,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 diagrove-compat-drawio.workspace = true
+diagrove-excalidraw.workspace = true
 diagrove-geom.workspace = true
 diagrove-mermaid.workspace = true
 diagrove-model.workspace = true

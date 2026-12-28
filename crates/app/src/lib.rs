@@ -10,6 +10,7 @@ pub mod connect;
 pub mod edges;
 pub mod edit;
 pub mod editor;
+pub mod excalidraw;
 pub mod geometry;
 pub mod guides;
 pub mod hit;
