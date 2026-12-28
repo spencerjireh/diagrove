@@ -1909,11 +1909,11 @@ limit) and a 16 MiB one (readable).
 | `edges` | X1 | Points, turn, curved, arrowheads, bindings, line fill | 569 | 46 | 46 |
 | `images` | X1 | Data URLs, left out, crop, scale | 257 | 16 | 16 |
 | `frames` | X1 | Frames, groups, parents, relative geometry | 565 | 28 | 28 |
-| `order` | X1 | Order, IDs, attributes, page | 471 | 25 | 25 |
+| `order` | X1 | Order, IDs, attributes, page | 471 | 27 | 27 |
 | `notes` | X1 | Wording and order of notes | 358 | 16 | 16 |
 | `holds` | X1 | Every element accounted for; `info` and `convert` accept the output; three forms, one result | 350 | 7 | 7 |
 | `robust` | X3 | Hostile input | 2839 | 12 | 12 |
-| All | | | 8041 | 332 | 332 |
+| All | | | 8041 | 334 | 334 |
 
 Of the cases, 133 are hand-written with their expected cells and notes written out by
 hand (`corpus/judge/excalidraw/hand`), 10 are SVG and PNG files exported by the
@@ -1926,7 +1926,7 @@ rest are generated at run time from seeds. The corpus is self-authored.
 The crate holds a stand-in for `diagrove` that implements the contract and takes one
 fault at a time. `run --stub` must pass every case; `run --seeded-faults` runs each
 fault on the cases of its area and every fault must be caught. Result on 2026-12-28:
-the stand-in without a fault passes 8041 of 8041; 332 faults seeded, 332 caught.
+the stand-in without a fault passes 8041 of 8041; 334 faults seeded, 334 caught.
 `cargo test -p diagrove-excalidrawjudge` repeats both on a reduced share of the
 generated cases and holds the judge's model to the hand-written cases.
 
@@ -1936,7 +1936,8 @@ generated cases and holds the judge's model to the hand-written cases.
   in the model is seen only where a hand-written case or a reference file covers it.
 - What the contract leaves open is accepted either way: a group cell as a plain cell
   or as an `object` without `excalidrawId`; no background attribute or `none`; an
-  absent geometry attribute that is zero.
+  absent geometry attribute that is zero; a missing `label` on the wrapper (or `value`
+  on a plain cell) or an empty one; the order of attributes.
 - How the result looks (X2), and the editor's opening and pasting of scenes.
 - Against the product: not yet run on the built import; the integrator runs it at
   merge.
