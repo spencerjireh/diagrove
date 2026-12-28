@@ -1,0 +1,16 @@
+{
+  "name": "diagrove-excalidraw-reference",
+  "private": true,
+  "description": "Exports the judge's own scenes with the published Excalidraw package",
+  "type": "module",
+  "scripts": {
+    "export": "node export.mjs"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

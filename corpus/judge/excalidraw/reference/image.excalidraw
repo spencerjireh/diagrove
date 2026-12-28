@@ -1,0 +1,88 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://reference.invalid",
+  "elements": [
+    {
+      "id": "im",
+      "type": "image",
+      "x": 20,
+      "y": 20,
+      "width": 64,
+      "height": 64,
+      "fileId": "file-one",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 501,
+      "version": 2,
+      "versionNonce": 1802798694,
+      "index": "a0",
+      "isDeleted": false,
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "boundElements": [],
+      "updated": 1798442668036,
+      "link": null,
+      "locked": false,
+      "crop": null
+    },
+    {
+      "id": "cap",
+      "type": "text",
+      "x": 20,
+      "y": 100,
+      "width": 120,
+      "height": 25,
+      "text": "one pixel",
+      "originalText": "one pixel",
+      "seed": 502,
+      "version": 2,
+      "versionNonce": 415890170,
+      "index": "a1",
+      "isDeleted": false,
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "boundElements": [],
+      "updated": 1798442668036,
+      "link": null,
+      "locked": false,
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": null
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {
+    "file-one": {
+      "id": "file-one",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGN4YGj4HwAFeQJC2xsEUgAAAABJRU5ErkJggg==",
+      "created": 1
+    }
+  }
+}
