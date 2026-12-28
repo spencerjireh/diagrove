@@ -1323,11 +1323,47 @@ fn characters_the_file_cannot_hold() {
            {"id":"t","type":"text","text":"x\u0003y￾z"}"##,
     );
     let a = &cells(&r)[0];
-    assert_eq!(a.metadata[0].1, "a?b\tc?");
+    assert_eq!(a.metadata[0].1, "a?b?c?");
     assert_eq!(a.metadata[1].1, "https://example.com/?x");
     assert_eq!(cell(&r, "t").label, "xyz");
     let xml = drawio(&r);
     let back = diagrove_compat_drawio::import_str(&xml).unwrap();
     assert_eq!(back.document.pages[0].elements().len(), 4);
     assert_eq!(back.document.pages[0].elements()[2].metadata, a.metadata);
+}
+
+#[test]
+fn control_characters_in_ids_and_links_are_written_as_question_marks() {
+    // Tab and the line breaks too. The ids themselves stay as given for telling
+    // elements apart: these two differ only in a control character.
+    let r = elements(
+        r##"{"id":"nl\n1\ttab","type":"rectangle","link":"https://x.test/a?b\tc?d?"},
+           {"id":"nl\r1\ttab","type":"ellipse","link":"mailto:a\r\nb@x.test"},
+           {"id":"t","type":"text","containerId":"nl\r1\ttab","text":"label"},
+           {"id":"e","type":"arrow","points":[[0,0],[1,1]],"startBinding":{"elementId":"nl\n1\ttab"},
+            "endBinding":{"elementId":"nl\r1\ttab"}}"##,
+    );
+    assert!(r.notes.is_empty(), "{:?}", r.notes);
+    let all = cells(&r);
+    assert_eq!(all.len(), 3);
+    let meta = |n: usize| {
+        all[n]
+            .metadata
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        meta(0),
+        ["excalidrawId=nl?1?tab", "link=https://x.test/a?b?c?d?"]
+    );
+    assert_eq!(
+        meta(1),
+        ["excalidrawId=nl?1?tab", "link=mailto:a??b@x.test"]
+    );
+    assert!(all[0].style.get("rounded").is_some());
+    assert!(all[1].style.has_token("ellipse"));
+    assert_eq!(all[1].label, "label");
+    assert_eq!(all[2].source.as_deref(), Some("x1"));
+    assert_eq!(all[2].target.as_deref(), Some("x2"));
 }
