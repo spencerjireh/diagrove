@@ -16,6 +16,7 @@ diagrove-geom = { path = "crates/geom" }
 diagrove-style = { path = "crates/style" }
 diagrove-graphlayout = { path = "crates/graphlayout" }
 diagrove-layout = { path = "crates/layout" }
+diagrove-excalidraw = { path = "crates/excalidraw" }
 diagrove-mermaid = { path = "crates/mermaid" }
 diagrove-model = { path = "crates/model" }
 diagrove-compat-drawio = { path = "crates/compat-drawio" }

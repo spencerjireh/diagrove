@@ -1,0 +1,47 @@
+//! Excalidraw scenes to native elements (docs/specs/07-excalidraw.md,
+//! "Contract (M6, first round): import").
+//!
+//! `import` reads a scene in any of its three forms (JSON, SVG with an embedded scene,
+//! PNG with an embedded scene) and gives a document with one page of ordinary shapes
+//! and edges. Nothing of Excalidraw is run anywhere. This file is the interface the
+//! command line and the editor share.
+
+use std::fmt;
+
+use diagrove_model::Document;
+
+/// A scene imported.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Imported {
+    /// One page (`Page-1`) with a root, one layer and the cells.
+    pub document: Document,
+    /// The lines for elements left out or approximated, in the contract's order and
+    /// wording (07, "Notes"), without line ends.
+    pub notes: Vec<String>,
+}
+
+/// The input cannot be read (07, "Input"). The message is one line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Error(pub String);
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// Whether `bytes` look like one of the three input forms: a PNG with the scene's
+/// chunk keyword, text with the SVG payload marker, or a JSON object with an
+/// `elements` array and an accepted `type`. For choosing between this import and the
+/// `.drawio` reader when a file is opened; `import` is the final word.
+pub fn is_scene(_bytes: &[u8]) -> bool {
+    false
+}
+
+/// The document for a scene. Depends only on the bytes: the same input gives the
+/// same document and notes.
+pub fn import(_bytes: &[u8]) -> Result<Imported, Error> {
+    Err(Error("the Excalidraw import is not built yet".to_owned()))
+}
