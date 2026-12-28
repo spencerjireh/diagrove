@@ -17,6 +17,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
+use diagrove_compat_drawio::clipboard::Paste;
 use diagrove_geom::{Point, Rect};
 use diagrove_model::{Element, ElementKind, Page};
 use diagrove_replica::{Change, Fields, Op, Replica};
@@ -24,6 +25,7 @@ use diagrove_text::Fonts;
 
 use crate::edges::{self, EdgeDrag, Handles, Hover, Probe};
 use crate::edit::{self, Gesture, Mods, Target};
+use crate::excalidraw::{self, Reader};
 use crate::geometry::{rotation_handle, Draft, Handle, Model, GRID};
 use crate::hit;
 use crate::mermaid::{self, Blocks, Splice};
@@ -71,7 +73,9 @@ pub enum SelectMode {
 /// Everything the shell can ask the editor to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Command {
-    /// Open `.drawio` bytes under a display name.
+    /// Open the bytes of a file under a display name: a `.drawio` file, or an
+    /// Excalidraw scene (found by content), which opens as a new document named
+    /// after the file with `.drawio` as extension.
     Open {
         name: String,
         bytes: Vec<u8>,
@@ -130,6 +134,10 @@ pub enum Command {
         include_edges: bool,
     },
     Duplicate,
+    /// Text pasted from the clipboard. An Excalidraw scene is inserted as cells
+    /// in the middle of the view, selected, as one undo step; any other text
+    /// does nothing.
+    Paste(String),
     ToFront,
     ToBack,
     Group,
@@ -342,6 +350,7 @@ fn changes_document(command: &Command) -> bool {
             | Command::Redo
             | Command::Delete { .. }
             | Command::Duplicate
+            | Command::Paste(_)
             | Command::ToFront
             | Command::ToBack
             | Command::Group
@@ -662,6 +671,47 @@ impl Editor {
         }
     }
 
+    /// Pasted text: a scene is imported and its cells inserted; anything else is
+    /// left alone, as before there was a paste.
+    fn paste(&mut self, text: &str) {
+        if !self.has_document() || !excalidraw::is_pasted_scene(text) {
+            return;
+        }
+        match diagrove_excalidraw::import(text.as_bytes()) {
+            Ok(imported) => {
+                let paste = excalidraw::as_paste(&imported.document);
+                self.insert_paste(paste, imported.notes);
+            }
+            Err(e) => self.error = Some(format!("{}: {e}", crate::text::PASTE_REFUSED)),
+        }
+    }
+
+    /// Inserts pasted cells with their bounding box centred in the view (at whole
+    /// units), on top of the layer new cells go into, selects them, and adds
+    /// `notes` to the document's warnings. One undo step.
+    pub(crate) fn insert_paste(&mut self, mut paste: Paste, notes: Vec<String>) {
+        self.cancel_gesture();
+        if let Some(bounds) = paste.bounds() {
+            let (from, to) = (bounds.center(), self.visible_area().center());
+            paste.translate((to.x - from.x).round(), (to.y - from.y).round());
+        }
+        let (Some(page), Some(key)) = (self.page(), self.page_key()) else {
+            return;
+        };
+        let Some(layer) = edit::insert_layer(page) else {
+            return;
+        };
+        let outcome = edit::paste_ops(page, &key, &layer.id, &paste);
+        if self.run(outcome.ops) {
+            self.note_edit();
+            self.selection = outcome.select.unwrap_or_default();
+            self.keep_selection_that_exists();
+        }
+        if let Some(loaded) = self.loaded.as_mut() {
+            loaded.warnings.extend(notes);
+        }
+    }
+
     fn open_source_at(&mut self, point: Point) {
         let tolerance = self.hit_tolerance();
         let Some(id) = self.pick(point, tolerance) else {
@@ -944,6 +994,7 @@ impl Editor {
                     edit::duplicate_ops(m, key, selection, &ends)
                 });
             }
+            Command::Paste(text) => self.paste(&text),
             Command::ToFront | Command::ToBack => {
                 let front = command == Command::ToFront;
                 self.edit(|m, key, selection, _| edit::Outcome {
@@ -1872,31 +1923,52 @@ impl Editor {
     // ---- commands ----------------------------------------------------------
 
     fn open(&mut self, name: String, bytes: &[u8]) {
-        let import = match diagrove_compat_drawio::import(bytes) {
-            Ok(import) if import.document.pages.is_empty() => {
-                self.error = Some(format!("{name}: the file contains no pages"));
-                return;
+        // A scene is found by its content and opens as a new document: named
+        // after the file, never saved, with the import's notes as its warnings.
+        let scene = excalidraw::reader(bytes) == Reader::Excalidraw;
+        let (document, warnings) = if scene {
+            match diagrove_excalidraw::import(bytes) {
+                Ok(imported) => (imported.document, imported.notes),
+                Err(e) => {
+                    self.error = Some(format!("{name}: {e}"));
+                    return;
+                }
             }
-            Ok(import) => import,
-            Err(e) => {
-                self.error = Some(format!("{name}: {e}"));
-                return;
+        } else {
+            match diagrove_compat_drawio::import(bytes) {
+                Ok(import) => {
+                    let warnings = import
+                        .warnings
+                        .iter()
+                        .map(|w| format!("page {}: {}", w.page + 1, w.message))
+                        .collect();
+                    (import.document, warnings)
+                }
+                Err(e) => {
+                    self.error = Some(format!("{name}: {e}"));
+                    return;
+                }
             }
+        };
+        if document.pages.is_empty() {
+            self.error = Some(format!("{name}: the file contains no pages"));
+            return;
+        }
+        let name = if scene {
+            excalidraw::document_name(&name)
+        } else {
+            name
         };
         // The peer only has to differ between replicas that exchange updates.
         let peer = (crate::now_ms() as u64).max(1);
-        match Replica::from_document(&import.document, peer) {
+        match Replica::from_document(&document, peer) {
             Ok(replica) => {
                 self.cancel_gesture();
                 self.close_nudge();
                 let keys: Vec<String> = replica.page_keys().map(str::to_owned).collect();
                 self.loaded = Some(Loaded {
                     name,
-                    warnings: import
-                        .warnings
-                        .iter()
-                        .map(|w| format!("page {}: {}", w.page + 1, w.message))
-                        .collect(),
+                    warnings,
                     views: keys.iter().map(|_| None).collect(),
                     keys,
                     replica,
@@ -1904,7 +1976,8 @@ impl Editor {
                 self.page = 0;
                 self.error = None;
                 self.position = 0;
-                self.saved = Some(0);
+                // An imported scene has not been saved as a `.drawio` file yet.
+                self.saved = (!scene).then_some(0);
                 self.read_only = false;
                 self.blocks.clear();
                 self.source_panel = None;
