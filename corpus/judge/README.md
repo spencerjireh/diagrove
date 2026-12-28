@@ -36,6 +36,7 @@ Rules:
 | `images/` | 21 | 21 | Image cells with PNG, JPEG and SVG data URIs, aspect kept and stretched (`imageAspect`), `imageAlign`, `imageVerticalAlign`, label positions, `imageBorder` and `imageBackground`, rotated, flipped, opacity, transparency over other cells, scaling up and down, edges ending on images, shadows; the `label` shape with an image, its size and alignment keys |
 | `edges2/` | 54 | 54 | Curved edges on every edge style with waypoints; the ER arrowheads at the start, both ends, sized, thick, at angles; `manyOptional` and the two Mermaid markers; every arrowhead at the start unfilled, sized and on thick strokes; edge label cells (positions along the edge, offsets, several per edge, backgrounds and borders, on curved and orthogonal edges, wrapping); `flexArrow`, `link` and `arrow` edge shapes with their width keys, `filledEdge`, `pipe`, `wire`; line jumps (`arc`, `gap`, `sharp`, `line`, `jumpSize`, drawing order); parallel edges; unknown edge style, shape, marker and jump names |
 | `paint/` | 43 | 43 | Gradients in every direction including radial on twelve shapes, with opacity, rotation and flips; shadows on vertices and edges with opacity, no fill, rotation and the shadow colour, offset and blur keys; rounding on twenty polygon shapes with relative and absolute arc sizes; `glass=1`; dash patterns with stroke widths and `fixDash`; `fillOpacity` and `strokeOpacity`; colour forms (`default`, `none`, `inherit`, `light-dark(...)`, named colours, short and eight-digit hex, `rgb(...)`) |
+| `sketch/` | 132 | 132 | draw.io's sketch style (`sketch=1`, drawn with its bundled rough.js): the basic shapes and twenty-two further shapes without fill, with the default fill, hatched, solid and as the editor's Sketch checkbox writes them; rounding; `fillStyle` (auto, hachure, solid, zigzag, cross-hatch, dots, dashed, zigzag-line, unknown names), `fillWeight`, `hachureGap`, `hachureAngle`, `dashOffset`, `dashGap`, `zigzagOffset`, gradients, opacity, colour forms; stroke widths, colours, dash patterns with and without `fixDash`, `jiggle`, `curveFitting`, `simplification`, `bowing`, `disableMultiStroke`, `disableMultiStrokeFill`, stroke `none`, values of the `sketch` key; the comic style; edges (straight, waypoints, orthogonal, curved, rounded, every arrowhead filled and unfilled, at the start, sized, dashed, thick, labels, edge shapes, self-loop, line jumps); rotation, flips, `direction`, tiny, large and extreme-aspect sizes, negative and fractional positions; sketch next to clean shapes, containers, swimlanes, pools, groups, tables, shadows, glass, opacity, labels, images; whether the roughness depends on id, position or order; what the Excalidraw import writes |
 
 `roundtrip/` is a different kind of judging file: 150 files an exporter is scored on,
 measured by `diagrove roundtrip`, not by the viewer's parity run. It has its own
@@ -67,6 +68,20 @@ Scaled raster images are smoothed by the browser that renders the reference, so 
 `images/` files with a picture drawn larger or smaller than its pixel size measure
 that smoothing as well.
 
+In `sketch/`, the roughness of a cell is seeded from its id (draw.io hashes the id into
+the seed it gives rough.js), so a file renders the same every time and every reference
+was rendered twice and compared byte for byte. The `stable-` files hold the same four
+shapes and one edge: with other ids (`stable-ids-`: a different drawing), moved
+(`stable-position-`: the same drawing; a fractional shift moves the hatching, which
+rough.js rounds to whole units), in another document order and inside a group (the same
+drawing). `sketch/unstable/` holds three comic-style files draw.io renders differently
+each time (it has its own `README.md` and `.no-viewer-parity`). The `import-` files are
+what `diagrove from-excalidraw` wrote for the judge's own scenes in
+`sketch/import-sources/`; the `fontFamily` key of the two text cells in
+`import-angles-opacity-text` was removed, because the hand-drawn families the import
+names (`Excalifont`, `Virgil`) are not installed in the reference container and the
+reference would measure its fallback font.
+
 Some files go past what Diagrove claims today (gradients, shadows, the less common
 arrowheads and edge shapes, `direction`). They are here so the claim can grow without
 the builder writing its own test.
@@ -86,5 +101,5 @@ cargo run --release -p diagrove-cli -- parity corpus/judge/edges --out parity-ou
 ```
 
 ```bash
-for f in containers shapes2 images edges2 paint; do cargo run --release -p diagrove-cli -- parity corpus/judge/$f --out parity-out/judge-$f; done
+for f in containers shapes2 images edges2 paint sketch; do cargo run --release -p diagrove-cli -- parity corpus/judge/$f --out parity-out/judge-$f; done
 ```
