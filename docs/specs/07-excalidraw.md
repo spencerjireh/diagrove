@@ -384,6 +384,7 @@ Excalidraw clients; its end-to-end encrypted share links.
 
 ## Open questions
 
-- EX1: Whether the sketch renderer should match Excalidraw's rough output or draw.io's
-  sketch output, since one renderer serves both. draw.io parity takes priority (D6).
+- EX1 (settled 2026-12-28): the sketch renderer matches draw.io's sketch output for
+  the same file (D6). An imported scene then looks as it would in draw.io; closeness to
+  Excalidraw's own rendering is not a separate target.
 - EX2: Font licensing for the hand-drawn families.
