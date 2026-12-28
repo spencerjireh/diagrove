@@ -53,7 +53,7 @@ invariants.
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
-| Excalidraw import | M6 | Specified only |
+| Excalidraw import | M6 | Being built (X1, X3); X2 waits for the look round |
 
 ## Viewer
 
@@ -1869,7 +1869,10 @@ M2 54, M3 21): `diagrove-mermaidjudge run --seeded-faults` prints the table, and
 its group. Against `diagrove mermaid`: not yet run; the parsers did not exist when the
 judge was written, and the integrator runs it at merge.
 
-## Excalidraw import (specified only)
+## Excalidraw import (X1 and X3 being built)
+
+Judged against 07 "Contract (M6, first round): import" by an independent suite
+(M6-7). X2 waits for the sketch drawing round (M6-6).
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|

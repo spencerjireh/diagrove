@@ -3,6 +3,7 @@
 mod apply;
 mod edits;
 mod export;
+mod from_excalidraw;
 mod interact;
 mod interactions;
 mod layout;
@@ -295,6 +296,10 @@ enum Command {
     /// texts and containment only (docs/specs/06-mermaid.md, "Contract (M5, fourth
     /// round)"). Edges left out are named on standard error
     ToMermaid(to_mermaid::Args),
+    /// Convert an Excalidraw scene (.excalidraw, or an SVG or PNG with the scene
+    /// embedded) to a .drawio file; elements left out or approximated are listed on
+    /// standard error
+    FromExcalidraw(from_excalidraw::Args),
     /// List the built-in shape catalogue as tab-separated text (id, category,
     /// name, kind, width, height, style), or the entries a search finds, best first
     Shapes {
@@ -669,6 +674,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
         }),
         Command::Mermaid(args) => mermaid::run(&args),
         Command::ToMermaid(args) => to_mermaid::run(&args),
+        Command::FromExcalidraw(args) => from_excalidraw::run(&args),
         Command::OpsSchema => {
             println!("{}", apply::schema());
             Ok(ExitCode::SUCCESS)

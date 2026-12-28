@@ -1047,6 +1047,7 @@ dependencies = [
  "clap",
  "diagrove-app",
  "diagrove-compat-drawio",
+ "diagrove-excalidraw",
  "diagrove-export",
  "diagrove-geom",
  "diagrove-layout",
@@ -1095,6 +1096,20 @@ dependencies = [
  "loro",
  "serde_json",
  "sha1 0.11.0",
+]
+
+[[package]]
+name = "diagrove-excalidraw"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "diagrove-compat-drawio",
+ "diagrove-geom",
+ "diagrove-model",
+ "diagrove-style",
+ "flate2",
+ "proptest",
+ "serde_json",
 ]
 
 [[package]]

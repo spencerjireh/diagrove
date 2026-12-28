@@ -27,6 +27,7 @@ schemars.workspace = true
 diagrove-library.workspace = true
 diagrove-export.workspace = true
 diagrove-layout.workspace = true
+diagrove-excalidraw.workspace = true
 diagrove-mermaid.workspace = true
 
 [dev-dependencies]
