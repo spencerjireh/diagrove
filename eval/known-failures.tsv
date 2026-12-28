@@ -13,5 +13,8 @@ unit	paint-gradient-rotated	a region of 319 differing pixels outside text
 unit	paint-line-joins-slanted	a region of 287 differing pixels outside text
 unit	paint-shadow-rotated	a region of 317 differing pixels outside text
 unit	paint-stroke-widths	a region of 48 differing pixels outside text
+unit	sketch-edge-shapes	a region of 148 differing pixels outside text
+unit	sketch-thick-strokes	a region of 404 differing pixels outside text
+unit	sketch-transforms	a region of 691 differing pixels outside text
 unit	text-rotated	a region of 316 differing pixels outside text
 unit	transform-rotation-30	a region of 316 differing pixels outside text

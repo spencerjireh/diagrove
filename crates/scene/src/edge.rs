@@ -19,6 +19,7 @@ use diagrove_routing::marker::{self, MarkerFill};
 use diagrove_routing::{along, arrow, curve, jumps, polyline, EdgeStyle, Terminal};
 use diagrove_style::{Color, ColorValue, Style};
 
+use crate::sketch::{self, Figure, FillPaint, Sketch};
 use crate::{label, screen_offset, Builder, Item, Stroke};
 
 /// What the builder remembers about the edges it has painted.
@@ -382,6 +383,8 @@ impl<'a> Builder<'a> {
         }
 
         let offset = Affine::translate(screen_offset(sw), screen_offset(sw));
+        let mut sketch = edge_sketch(element, route);
+        self.sketched |= sketch.is_some();
         let arc_size = style.f64_or("arcSize", polyline::LINE_ARC_SIZE) / 2.0;
         // draw.io's default edge style (styles/default.xml) has rounded=1.
         let rounded = style.flag("rounded", true);
@@ -447,7 +450,17 @@ impl<'a> Builder<'a> {
                         .edge_color(style, fill_color_key, "fillOpacity")
                         .unwrap_or(marker_fill);
                     let own_stroke = self.edge_color(style, stroke_color_key, "strokeOpacity");
-                    markers.push((m, fill, own_stroke));
+                    // The marker fill as the style writes it, for the sketch fill.
+                    let fill_text = style
+                        .get(fill_color_key)
+                        .or(style.get("strokeColor"))
+                        .unwrap_or("#000000");
+                    markers.push((
+                        m,
+                        fill,
+                        own_stroke,
+                        sketch::background_fill(Some(fill_text)),
+                    ));
                 }
             }
 
@@ -470,26 +483,45 @@ impl<'a> Builder<'a> {
             if pass == 0 {
                 painted = curve::svg_bounds(&path);
             }
-            let path = path.transformed(&offset);
-            self.scene.items.push(Item {
-                path: path.clone(),
-                fill: None,
-                stroke: Some(line_stroke),
-                element: element.id.clone(),
-                shadow: paint.shadow,
-                ..Item::default()
-            });
-            if let Some(overlay) = wire_overlay.take() {
+            let shift = screen_offset(sw);
+            if let Some(sketch) = sketch.as_mut() {
+                // Each pass is a stroke of the canvas with the pass's width.
+                sketch.set_stroke_width(line_stroke.width);
+                let figure = Figure::Path(&path);
+                for stroke in std::iter::once(&line_stroke).chain(wire_overlay.take().as_ref()) {
+                    sketch.draw(
+                        &mut self.scene.items,
+                        &element.id,
+                        &figure,
+                        None,
+                        Some(stroke),
+                        &Affine::IDENTITY,
+                        shift,
+                        paint.shadow,
+                    );
+                }
+            } else {
+                let path = path.transformed(&offset);
                 self.scene.items.push(Item {
-                    path,
+                    path: path.clone(),
                     fill: None,
-                    stroke: Some(overlay),
+                    stroke: Some(line_stroke),
                     element: element.id.clone(),
                     shadow: paint.shadow,
                     ..Item::default()
                 });
+                if let Some(overlay) = wire_overlay.take() {
+                    self.scene.items.push(Item {
+                        path,
+                        fill: None,
+                        stroke: Some(overlay),
+                        element: element.id.clone(),
+                        shadow: paint.shadow,
+                        ..Item::default()
+                    });
+                }
             }
-            for (m, fill, own_stroke) in markers {
+            for (m, fill, own_stroke, fill_is_background) in markers {
                 let stroke = Stroke {
                     color: own_stroke.unwrap_or(marker_stroke.color),
                     ..marker_stroke.clone()
@@ -500,7 +532,6 @@ impl<'a> Builder<'a> {
                             painted = Some(painted.map_or(b, |p| p.union(&b)));
                         }
                     }
-                    let path = part.path.transformed(&offset);
                     let fill = match part.fill {
                         MarkerFill::None => None,
                         MarkerFill::Marker => Some(fill),
@@ -508,6 +539,39 @@ impl<'a> Builder<'a> {
                         MarkerFill::White => Some(Color::WHITE),
                         MarkerFill::Shape => fill_color,
                     };
+                    if let Some(sketch) = sketch.as_mut() {
+                        let background = match part.fill {
+                            MarkerFill::None => false,
+                            MarkerFill::Marker => fill_is_background,
+                            MarkerFill::Stroke => sketch::background_fill(Some(
+                                style.get("strokeColor").unwrap_or("#000000"),
+                            )),
+                            MarkerFill::White => true,
+                            MarkerFill::Shape => sketch::background_fill(style.get("fillColor")),
+                        };
+                        let fill_paint = fill.map(|color| FillPaint {
+                            color,
+                            painted: true,
+                            gradient: None,
+                            background,
+                        });
+                        let figure = match sketch::ellipse_of(&part.path) {
+                            Some(r) => Figure::Prim(diagrove_shapes::Prim::Ellipse(r)),
+                            None => Figure::Path(&part.path),
+                        };
+                        sketch.draw(
+                            &mut self.scene.items,
+                            &element.id,
+                            &figure,
+                            fill_paint.as_ref(),
+                            Some(&stroke),
+                            &Affine::IDENTITY,
+                            shift,
+                            paint.shadow,
+                        );
+                        continue;
+                    }
+                    let path = part.path.transformed(&offset);
                     let stroke_path = part
                         .path
                         .stroke_outline()
@@ -528,6 +592,10 @@ impl<'a> Builder<'a> {
         let stroke_offset = if sw > 0.0 { screen_offset(sw) } else { 0.0 };
         // A curved connector takes the box of what was painted
         // (mxConnector.updateBoundingBox, mxShape.getSvgBoundingBox).
+        let sketched = sketch.as_ref().and_then(Sketch::painted);
+        if sketch.is_some() {
+            painted = sketched;
+        }
         let svg_box =
             painted.filter(|b| style.flag("curved", false) && b.width > 0.0 && b.height > 0.0);
         // The shadow's reach is added before the stroke and the markers
@@ -548,7 +616,12 @@ impl<'a> Builder<'a> {
                 if has_marker(style, "endArrow", "classic") {
                     allowance = allowance.max(style.f64_or("endSize", 6.0)) + 1.0;
                 }
-                shadowed(points_box(route)).grow(allowance).grow(sw / 2.0)
+                let bounds = shadowed(points_box(route)).grow(allowance).grow(sw / 2.0);
+                // A sketched edge's box also holds what was painted.
+                match sketched {
+                    Some(b) => bounds.union(&shadowed(b.grow(sw / 2.0))),
+                    None => bounds,
+                }
             }
         };
         self.grow_bounds(element, bounds, stroke_offset);
@@ -603,9 +676,38 @@ impl<'a> Builder<'a> {
         };
         let offset = Affine::translate(screen_offset(sw), screen_offset(sw));
         let mut painted = curve::svg_bounds(&outline.body);
-        let body = outline.body.transformed(&offset);
         let fill = if outline.open { None } else { paint.fill };
-        if fill.is_some() || paint.stroke.is_some() {
+        let mut sketch = edge_sketch(element, points);
+        self.sketched |= sketch.is_some();
+        if let Some(sketch) = sketch.as_mut() {
+            let fill_paint = fill.map(|color| FillPaint {
+                color,
+                painted: true,
+                gradient: paint.gradient.is_some().then_some(paint),
+                background: sketch::background_fill(style.get("fillColor")),
+            });
+            let figures = std::iter::once((&outline.body, fill_paint.as_ref()))
+                .chain(outline.heads.iter().map(|head| (head, None)));
+            for (path, fill) in figures {
+                if fill.is_none() && paint.stroke.is_none() {
+                    continue;
+                }
+                sketch.draw(
+                    &mut self.scene.items,
+                    &element.id,
+                    &Figure::Path(path),
+                    fill,
+                    paint.stroke.as_ref(),
+                    &Affine::IDENTITY,
+                    screen_offset(sw),
+                    paint.shadow,
+                );
+            }
+            painted = sketch.painted();
+        }
+        let sketched = sketch.is_some();
+        let body = outline.body.transformed(&offset);
+        if !sketched && (fill.is_some() || paint.stroke.is_some()) {
             self.scene.items.push(Item {
                 path: body,
                 fill,
@@ -615,7 +717,7 @@ impl<'a> Builder<'a> {
                 ..Item::default()
             });
         }
-        if let Some(stroke) = &paint.stroke {
+        if let Some(stroke) = paint.stroke.as_ref().filter(|_| !sketched) {
             for head in outline.heads {
                 if let Some(b) = curve::svg_bounds(&head) {
                     painted = Some(painted.map_or(b, |p| p.union(&b)));
@@ -669,7 +771,28 @@ impl<'a> Builder<'a> {
             return;
         };
         let offset = Affine::translate(screen_offset(sw), screen_offset(sw));
-        if paint.fill.is_some() || paint.stroke.is_some() {
+        let mut sketch = edge_sketch(element, route);
+        self.sketched |= sketch.is_some();
+        if paint.fill.is_none() && paint.stroke.is_none() {
+            // Nothing is painted.
+        } else if let Some(sketch) = sketch.as_mut() {
+            let fill_paint = paint.fill.map(|color| FillPaint {
+                color,
+                painted: true,
+                gradient: paint.gradient.is_some().then_some(paint),
+                background: sketch::background_fill(style.get("fillColor")),
+            });
+            sketch.draw(
+                &mut self.scene.items,
+                &element.id,
+                &Figure::Path(&path),
+                fill_paint.as_ref(),
+                paint.stroke.as_ref(),
+                &Affine::IDENTITY,
+                screen_offset(sw),
+                paint.shadow,
+            );
+        } else {
             self.scene.items.push(Item {
                 path: path.transformed(&offset),
                 fill: paint.fill,
@@ -687,18 +810,20 @@ impl<'a> Builder<'a> {
         } else {
             0.0
         };
-        self.grow_bounds(
-            element,
-            paint
-                .shadow_extent
-                .map_or(points_box(route), |extent| {
-                    extent.augment(points_box(route))
-                })
-                .grow(grow)
-                .grow(w / 2.0 + sw),
-            stroke_offset,
-        );
+        let shadowed = |b: Rect| paint.shadow_extent.map_or(b, |extent| extent.augment(b));
+        let mut bounds = shadowed(points_box(route)).grow(grow).grow(w / 2.0 + sw);
+        if let Some(b) = sketch.as_ref().and_then(Sketch::painted) {
+            bounds = bounds.union(&shadowed(b.grow(grow)));
+        }
+        self.grow_bounds(element, bounds, stroke_offset);
     }
+}
+
+/// The sketch options of an edge, when it is drawn rough. The fill limit takes the
+/// box of its points.
+fn edge_sketch(element: &Element, points: &[Point]) -> Option<Sketch> {
+    let b = points_box(points);
+    Sketch::new(&element.id, &element.style, (b.width, b.height))
 }
 
 /// The box around the points of an edge, each counted as a 1x1 box

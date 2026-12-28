@@ -17,6 +17,7 @@ mod edge;
 mod label;
 mod paint;
 mod placeholders;
+mod sketch;
 mod table;
 mod vertex;
 #[cfg(test)]
@@ -165,10 +166,47 @@ impl Scene {
 }
 
 /// Builds the display list for `page`.
+///
+/// Sketched cells are drawn as draw.io draws them in a view that is not moved
+/// (view translate 0). Each cell's drawing then depends on that cell alone, which
+/// the editor's partial rebuilds rely on. See [`build_for_export`].
 pub fn build(page: &Page, fonts: &Fonts) -> Scene {
     // Live blocks are drawn as their generated shapes (06, "Live blocks").
     let expanded = diagrove_mermaid::live::expand(page);
+    build_pass(&expanded.page, fonts, (0.0, 0.0)).scene
+}
+
+/// Builds the display list for `page` as draw.io's export server draws it.
+///
+/// The export page draws a diagram untranslated, measures it and draws it again
+/// moved to the origin (js/export.js). Only the sketch style's output depends on
+/// the move, and only the ends of hatch lines of some shapes
+/// (docs/specs/05-rendering-and-text.md, "Sketch"); a page without a sketched cell
+/// gives what [`build`] gives.
+pub fn build_for_export(page: &Page, fonts: &Fonts) -> Scene {
+    let expanded = diagrove_mermaid::live::expand(page);
     let page = &*expanded.page;
+    let first = build_pass(page, fonts, (0.0, 0.0));
+    let shift = sketch::view_shift(first.graph_bounds);
+    if !first.sketched || shift == (0.0, 0.0) {
+        return first.scene;
+    }
+    let mut second = build_pass(page, fonts, shift);
+    // The exported area starts where the first pass put it and has the size of
+    // what the second pass drew.
+    if let (Some(a), Some(b)) = (first.graph_bounds, second.graph_bounds) {
+        let (x0, y0) = (a.x.floor(), a.y.floor());
+        second.scene.bounds = Rect::new(
+            x0,
+            y0,
+            (b.width.ceil() + 1.0 + (b.x - x0)).ceil(),
+            (b.height.ceil() + 1.0 + (b.y - y0)).ceil(),
+        );
+    }
+    second.scene
+}
+
+fn build_pass<'a>(page: &'a Page, fonts: &'a Fonts, sketch_shift: (f64, f64)) -> Builder<'a> {
     let mut builder = Builder {
         page,
         fonts: Some(fonts),
@@ -177,6 +215,8 @@ pub fn build(page: &Page, fonts: &Fonts) -> Scene {
         graph_bounds: None,
         images: HashMap::new(),
         edges: edge::Edges::default(),
+        sketch_shift,
+        sketched: false,
     };
     for element in page.elements() {
         if let Some(parent) = element.parent.as_deref() {
@@ -188,7 +228,7 @@ pub fn build(page: &Page, fonts: &Fonts) -> Scene {
     }
     builder.scene.bounds = export_bounds(builder.graph_bounds);
     builder.scene.graph_bounds = builder.graph_bounds;
-    builder.scene
+    builder
 }
 
 /// The route of an edge as draw.io's view computes it (`mxCellState.absolutePoints`):
@@ -208,6 +248,8 @@ pub fn edge_route(page: &Page, id: &str) -> Option<Vec<Point>> {
         graph_bounds: None,
         images: HashMap::new(),
         edges: edge::Edges::default(),
+        sketch_shift: (0.0, 0.0),
+        sketched: false,
     };
     builder.route_of(element)
 }
@@ -240,6 +282,8 @@ fn bare_builder(page: &Page) -> Builder<'_> {
         graph_bounds: None,
         images: HashMap::new(),
         edges: edge::Edges::default(),
+        sketch_shift: (0.0, 0.0),
+        sketched: false,
     }
 }
 
@@ -280,6 +324,11 @@ struct Builder<'a> {
     images: HashMap<String, Result<diagrove_image::Image, diagrove_image::Error>>,
     /// Painted edges, see [`edge`].
     edges: edge::Edges,
+    /// The export's view translate, which the sketch style's generator sees
+    /// (`sketch::view_shift`).
+    sketch_shift: (f64, f64),
+    /// Whether a cell was drawn in the sketch style.
+    sketched: bool,
 }
 
 impl<'a> Builder<'a> {
@@ -370,9 +419,13 @@ impl<'a> Builder<'a> {
         default_stroke: Option<Color>,
     ) -> Paint {
         let style = &element.style;
-        let sketch = style.get("sketch").is_some_and(|v| v != "0" && v != "none");
-        if sketch {
-            self.note(element, "sketch style is not rendered yet");
+        if sketch::wanted(style) && sketch::comic(style) {
+            // draw.io draws this look with unseeded random numbers: no two of its
+            // own renders agree, so there is nothing to match.
+            self.note(
+                element,
+                "sketchStyle=comic is not rendered; drew clean lines",
+            );
         }
         Paint::resolve(style, default_fill, default_stroke)
     }
@@ -444,7 +497,16 @@ impl<'a> Builder<'a> {
         } else {
             screen_offset(sw)
         };
+        // The shape's own transform, before the half-pixel shift.
+        let unshifted = transform;
         transform = transform.then(&Affine::translate(offset, offset));
+        // The placeholder of an unknown shape stays clean.
+        let mut sketch = if matches!(kind, ShapeKind::Unknown(_)) {
+            None
+        } else {
+            sketch::Sketch::new(&element.id, style, (rect.width, rect.height))
+        };
+        self.sketched |= sketch.is_some();
         if let Some(stroke) = &mut paint.stroke {
             stroke.hairline_factor = paint::hairline_factor(rotation);
             // The reference draws these two as `rect` and `ellipse` elements, and
@@ -473,6 +535,55 @@ impl<'a> Builder<'a> {
             if fill.is_none() && stroke.is_none() {
                 continue;
             }
+            if let Some(sketch) = sketch.as_mut() {
+                let own_fill = part.fill_color.is_none();
+                let fill_paint = fill.map(|color| sketch::FillPaint {
+                    color,
+                    painted: true,
+                    gradient: (own_fill && paint.gradient.is_some()).then_some(&paint),
+                    background: match part.fill_color {
+                        None => sketch::background_fill(style.get("fillColor")),
+                        Some(diagrove_shapes::FillColor::Stroke) => {
+                            sketch::background_fill(style.get("strokeColor").or(Some("#000000")))
+                        }
+                        Some(_) => (color.r, color.g, color.b) == (255, 255, 255),
+                    },
+                });
+                // A stroked `rect` or `ellipse` of a filled cell (see `painted`).
+                let unpainted = match (fill, part.prim, paint.fill) {
+                    (
+                        None,
+                        Some(diagrove_shapes::Prim::Rect(_) | diagrove_shapes::Prim::Ellipse(_)),
+                        Some(color),
+                    ) => Some(sketch::FillPaint {
+                        color,
+                        painted: false,
+                        gradient: paint.gradient.is_some().then_some(&paint),
+                        background: sketch::background_fill(style.get("fillColor")),
+                    }),
+                    _ => None,
+                };
+                let fill_paint = fill_paint.or(unpainted);
+                let figure = match part.prim {
+                    Some(prim) => sketch::Figure::Prim(prim),
+                    None => sketch::Figure::Path(&part.path),
+                };
+                sketch.set_local(
+                    part.local
+                        .then_some((Point::new(paint_rect.x, paint_rect.y), self.sketch_shift)),
+                );
+                sketch.draw(
+                    &mut self.scene.items,
+                    &element.id,
+                    &figure,
+                    fill_paint.as_ref(),
+                    stroke.as_ref(),
+                    &unshifted,
+                    offset,
+                    paint.shadow,
+                );
+                continue;
+            }
             let stroke_path = stroke
                 .as_ref()
                 .and_then(|_| part.path.stroke_outline())
@@ -492,13 +603,32 @@ impl<'a> Builder<'a> {
                 shadow: paint.shadow,
             });
         }
+        // The lines below are painted at page positions.
+        if let Some(sketch) = sketch.as_mut() {
+            sketch.set_local(None);
+        }
         if kind == ShapeKind::Table {
-            table::push_lines(self, element, rect, paint.stroke.as_ref(), offset);
+            table::push_lines(
+                self,
+                element,
+                rect,
+                paint.stroke.as_ref(),
+                offset,
+                sketch.as_mut(),
+            );
         }
         let filled_lane = kind.is_swimlane()
             && (paint.fill.is_some() || vertex::paints_color(style.color("swimlaneFillColor")));
         if filled_lane || (kind == ShapeKind::PartialRectangle && paint.fill.is_some()) {
-            table::push_cell_lines(self, element, paint_rect, paint.stroke.as_ref(), &transform);
+            table::push_cell_lines(
+                self,
+                element,
+                paint_rect,
+                paint.stroke.as_ref(),
+                &unshifted,
+                offset,
+                sketch.as_mut(),
+            );
         }
         // The highlight of `glass=1`, over a filled shape.
         if paint.glass && paint.fill.is_some() {
@@ -527,11 +657,16 @@ impl<'a> Builder<'a> {
         let stroke_offset = if outlined && sw > 0.0 { offset } else { 0.0 };
         // The shadow widens the box before the stroke and the rotation do.
         let shadowed = |r: Rect| paint.shadow_extent.map_or(r, |extent| extent.augment(r));
-        let bounding = if turn == 0.0 {
+        let mut bounding = if turn == 0.0 {
             shadowed(rect).grow(grow).rotated_bounds(rotation)
         } else {
             vertex::turned_bounds(shadowed(paint_rect).grow(grow), rotation + turn)
         };
+        // A sketched cell's box also holds what was painted, which overshoots the
+        // cell's bounds (the mxShape.updateBoundingBox of the hand-drawn styles).
+        if let Some(painted) = sketch.as_ref().and_then(|s| s.painted()) {
+            bounding = bounding.union(&shadowed(painted.grow(grow)));
+        }
         self.grow_bounds(element, bounding, stroke_offset);
 
         // A live block's label is its source, never drawn (06, "The block").
@@ -834,11 +969,89 @@ mod tests {
         );
         let messages: Vec<_> = scene.notes.iter().map(|n| n.message.as_str()).collect();
         assert!(messages.iter().any(|m| m.contains("placeholder")));
-        assert!(messages.iter().any(|m| m.contains("sketch")));
+        // The sketch style is drawn, and not on the placeholder of an unknown shape.
+        assert!(!messages.iter().any(|m| m.contains("sketch")));
         assert!(messages.iter().any(|m| m.contains("router")));
         // Every arrowhead draw.io has a painter for is drawn.
         assert!(!messages.iter().any(|m| m.contains("arrowhead")));
         assert!(messages.iter().any(|m| m.contains("perimeter")));
+    }
+
+    fn item_points(scene: &Scene) -> Vec<Vec<diagrove_geom::PathEl>> {
+        scene.items.iter().map(|i| i.path.els.clone()).collect()
+    }
+
+    #[test]
+    fn sketch_is_the_same_every_time_and_leaves_plain_cells_alone() {
+        let fonts = Fonts::bundled();
+        let plain = "shape=callout;fillColor=#dae8fc;";
+        let rough = "shape=callout;fillColor=#dae8fc;sketch=1;";
+        let a = build(&page_with(vec![boxed("a", 43.0, 47.0, rough)]), &fonts);
+        let b = build(&page_with(vec![boxed("a", 43.0, 47.0, rough)]), &fonts);
+        assert_eq!(item_points(&a), item_points(&b));
+        assert_eq!(a.bounds, b.bounds);
+        // A hatch, and an outline drawn twice.
+        assert!(a.items.len() >= 2);
+        assert!(a.items.iter().all(|i| i.element == "a"));
+        // Another id is another seed.
+        let c = build(&page_with(vec![boxed("c", 43.0, 47.0, rough)]), &fonts);
+        assert_ne!(item_points(&a), item_points(&c));
+        // A plain cell beside a sketched one is what it is alone, although the
+        // page is built twice.
+        let alone = build(&page_with(vec![boxed("p", 300.0, 47.0, plain)]), &fonts);
+        let beside = build(
+            &page_with(vec![
+                boxed("a", 43.0, 47.0, rough),
+                boxed("p", 300.0, 47.0, plain),
+            ]),
+            &fonts,
+        );
+        let of_p = |scene: &Scene| -> Vec<Vec<diagrove_geom::PathEl>> {
+            scene
+                .items
+                .iter()
+                .filter(|i| i.element == "p")
+                .map(|i| i.path.els.clone())
+                .collect()
+        };
+        assert_eq!(of_p(&alone), of_p(&beside));
+    }
+
+    #[test]
+    fn sketch_hatch_of_a_corner_painter_follows_the_export_origin() {
+        // The callout's painter draws from the cell's corner, so its generator
+        // sees the export's view translate; the rectangle's does not. Outside an
+        // export nothing is translated and a cell does not depend on its page.
+        let fonts = Fonts::bundled();
+        type Build = fn(&Page, &Fonts) -> Scene;
+        let moved = |style: &str, build: Build| {
+            let near = build(&page_with(vec![boxed("a", 43.0, 47.0, style)]), &fonts);
+            let far = build(
+                &page_with(vec![
+                    boxed("a", 43.0, 47.0, style),
+                    boxed("z", 36.0, 47.0, "fillColor=#dae8fc;"),
+                ]),
+                &fonts,
+            );
+            let of_a = |scene: &Scene| -> Vec<Vec<diagrove_geom::PathEl>> {
+                scene
+                    .items
+                    .iter()
+                    .filter(|i| i.element == "a")
+                    .map(|i| i.path.els.clone())
+                    .collect()
+            };
+            of_a(&near) != of_a(&far)
+        };
+        let callout = "shape=callout;fillColor=#dae8fc;sketch=1;";
+        assert!(!moved("fillColor=#dae8fc;sketch=1;", build_for_export));
+        assert!(moved(callout, build_for_export));
+        assert!(!moved(callout, build));
+        // Without a sketched cell the two builders agree.
+        let plain = page_with(vec![boxed("p", 43.2, 47.6, "shape=callout;")]);
+        let (a, b) = (build(&plain, &fonts), build_for_export(&plain, &fonts));
+        assert_eq!(item_points(&a), item_points(&b));
+        assert_eq!(a.bounds, b.bounds);
     }
 
     fn edge_line(style: &str, target: (f64, f64)) -> (Vec<diagrove_geom::PathEl>, Vec<Note>) {

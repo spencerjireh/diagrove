@@ -18,7 +18,7 @@ use crate::{limit, num, Part};
 
 /// CylinderShape3 (`shape=cylinder3`), with the `size` and `lid` styles.
 pub(crate) fn cylinder3(r: Rect, style: &Style) -> Vec<Part> {
-    let mut c = Canvas::new();
+    let mut c = Canvas::for_style(style);
     let (w, h) = (r.width, r.height);
     let size = limit(num(style, "size", 15.0), h * 0.5);
     let lid = style.flag("lid", true);
@@ -109,7 +109,14 @@ pub(crate) fn datastore(c: &mut Canvas, x: f64, y: f64, w: f64, h: f64, _style: 
     c.fill_and_stroke();
     c.begin();
     for i in 0..3 {
-        let o = f64::from(i) * dy / 2.0;
+        // Upstream moves the canvas down between the three curves. The rough canvas
+        // builds its path without the canvas translate, so a sketched datastore has
+        // all three in the first one's place.
+        let o = if c.is_rough() {
+            0.0
+        } else {
+            f64::from(i) * dy / 2.0
+        };
         c.move_to(0.0, dy + o);
         c.curve_to(0.0, 2.0 * dy + o, w, 2.0 * dy + o, w, dy + o);
     }

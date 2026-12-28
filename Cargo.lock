@@ -1319,6 +1319,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "diagrove-rough"
+version = "0.1.0"
+
+[[package]]
 name = "diagrove-routing"
 version = "0.1.0"
 dependencies = [
@@ -1333,6 +1337,7 @@ dependencies = [
  "diagrove-image",
  "diagrove-mermaid",
  "diagrove-model",
+ "diagrove-rough",
  "diagrove-routing",
  "diagrove-shapes",
  "diagrove-style",

@@ -1,0 +1,384 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "diagrove-judge",
+ "elements": [
+  {
+   "id": "crate",
+   "type": "rectangle",
+   "x": 20,
+   "y": 40,
+   "width": 140,
+   "height": 70,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "#d0bfff",
+   "fillStyle": "hachure",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 2591,
+   "version": 1,
+   "versionNonce": 543,
+   "isDeleted": false,
+   "boundElements": [
+    {
+     "id": "ar1",
+     "type": "arrow"
+    },
+    {
+     "id": "ar2",
+     "type": "arrow"
+    }
+   ],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a043"
+  },
+  {
+   "id": "barrel",
+   "type": "ellipse",
+   "x": 340,
+   "y": 20,
+   "width": 140,
+   "height": 90,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "#99e9f2",
+   "fillStyle": "cross-hatch",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 2628,
+   "version": 1,
+   "versionNonce": 544,
+   "isDeleted": false,
+   "boundElements": [
+    {
+     "id": "ar1",
+     "type": "arrow"
+    },
+    {
+     "id": "ar4",
+     "type": "arrow"
+    }
+   ],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a044"
+  },
+  {
+   "id": "lantern",
+   "type": "diamond",
+   "x": 180,
+   "y": 220,
+   "width": 130,
+   "height": 110,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "#ffd8a8",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 2665,
+   "version": 1,
+   "versionNonce": 545,
+   "isDeleted": false,
+   "boundElements": [
+    {
+     "id": "ar2",
+     "type": "arrow"
+    },
+    {
+     "id": "ar3",
+     "type": "arrow"
+    }
+   ],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a045"
+  },
+  {
+   "id": "ladder",
+   "type": "rectangle",
+   "x": 480,
+   "y": 230,
+   "width": 140,
+   "height": 70,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 2,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": {
+    "type": 3
+   },
+   "seed": 2702,
+   "version": 1,
+   "versionNonce": 546,
+   "isDeleted": false,
+   "boundElements": [
+    {
+     "id": "ar3",
+     "type": "arrow"
+    },
+    {
+     "id": "ar4",
+     "type": "arrow"
+    }
+   ],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a046"
+  },
+  {
+   "id": "ar1",
+   "type": "arrow",
+   "x": 168,
+   "y": 72,
+   "width": 164,
+   "height": 6,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 2739,
+   "version": 1,
+   "versionNonce": 547,
+   "isDeleted": false,
+   "boundElements": [],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a047",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     164,
+     -6
+    ]
+   ],
+   "lastCommittedPoint": null,
+   "startBinding": {
+    "elementId": "crate",
+    "focus": 0.1,
+    "gap": 8
+   },
+   "endBinding": {
+    "elementId": "barrel",
+    "focus": -0.1,
+    "gap": 8
+   },
+   "startArrowhead": null,
+   "endArrowhead": "arrow",
+   "elbowed": false
+  },
+  {
+   "id": "ar2",
+   "type": "arrow",
+   "x": 100,
+   "y": 118,
+   "width": 96,
+   "height": 122,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": {
+    "type": 2
+   },
+   "seed": 2776,
+   "version": 1,
+   "versionNonce": 548,
+   "isDeleted": false,
+   "boundElements": [],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a048",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     40,
+     80
+    ],
+    [
+     96,
+     122
+    ]
+   ],
+   "lastCommittedPoint": null,
+   "startBinding": {
+    "elementId": "crate",
+    "focus": 0,
+    "gap": 8
+   },
+   "endBinding": {
+    "elementId": "lantern",
+    "focus": 0,
+    "gap": 6
+   },
+   "startArrowhead": null,
+   "endArrowhead": "triangle",
+   "elbowed": false
+  },
+  {
+   "id": "ar3",
+   "type": "arrow",
+   "x": 318,
+   "y": 276,
+   "width": 154,
+   "height": 8,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "dashed",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 2813,
+   "version": 1,
+   "versionNonce": 549,
+   "isDeleted": false,
+   "boundElements": [],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a049",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     154,
+     -8
+    ]
+   ],
+   "lastCommittedPoint": null,
+   "startBinding": {
+    "elementId": "lantern",
+    "focus": 0,
+    "gap": 8
+   },
+   "endBinding": {
+    "elementId": "ladder",
+    "focus": 0,
+    "gap": 8
+   },
+   "startArrowhead": "dot",
+   "endArrowhead": "bar",
+   "elbowed": false
+  },
+  {
+   "id": "ar4",
+   "type": "arrow",
+   "x": 420,
+   "y": 118,
+   "width": 130,
+   "height": 104,
+   "angle": 0,
+   "strokeColor": "#c2255c",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 0,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 2850,
+   "version": 1,
+   "versionNonce": 550,
+   "isDeleted": false,
+   "boundElements": [],
+   "updated": 1700000000000,
+   "link": null,
+   "locked": false,
+   "index": "a050",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     60
+    ],
+    [
+     130,
+     60
+    ],
+    [
+     130,
+     104
+    ]
+   ],
+   "lastCommittedPoint": null,
+   "startBinding": {
+    "elementId": "barrel",
+    "focus": 0,
+    "gap": 8
+   },
+   "endBinding": {
+    "elementId": "ladder",
+    "focus": 0,
+    "gap": 8
+   },
+   "startArrowhead": null,
+   "endArrowhead": "arrow",
+   "elbowed": true
+  }
+ ],
+ "appState": {
+  "gridSize": 20,
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}
