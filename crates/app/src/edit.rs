@@ -16,6 +16,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use diagrove_compat_drawio::clipboard::Paste;
 use diagrove_geom::{Point, Rect};
 use diagrove_model::{Element, ElementKind, Geometry, Page};
 use diagrove_replica::{ElementInit, End, Op, Place, StyleValue};
@@ -543,6 +544,71 @@ pub fn fresh_id(page: &Page, taken: &HashSet<String>) -> String {
             return id;
         }
         n += 1;
+    }
+}
+
+/// The layer new cells go into: the first that is shown and not locked, else the
+/// first.
+pub fn insert_layer(page: &Page) -> Option<&Element> {
+    let layers = page.layers();
+    layers
+        .iter()
+        .find(|l| l.visible && !crate::hit::is_locked(l))
+        .or(layers.first())
+        .copied()
+}
+
+/// Inserts pasted cells where they are: each gets an ID no element of the page
+/// has, parents and edge terminals among them follow, a cell without a parent
+/// goes on top of `layer`, in the order given, and those cells are selected
+/// afterwards. A cell whose parent is not among the pasted ones (one of several
+/// pasted layers) goes on `layer` too; a terminal that is not pasted is dropped.
+pub fn paste_ops(page: &Page, key: &str, layer: &str, paste: &Paste) -> Outcome {
+    let mut taken = HashSet::new();
+    let mut map: HashMap<&str, String> = HashMap::new();
+    for e in &paste.elements {
+        let id = fresh_id(page, &taken);
+        taken.insert(id.clone());
+        map.insert(e.id.as_str(), id);
+    }
+    let mut ops = Vec::new();
+    let mut select = Vec::new();
+    for e in &paste.elements {
+        let Some(id) = map.get(e.id.as_str()) else {
+            continue;
+        };
+        let parent = e.parent.as_deref().and_then(|p| map.get(p));
+        if parent.is_none() {
+            select.push(id.clone());
+        }
+        let end = |end: &Option<String>| {
+            end.as_deref()
+                .filter(|_| e.kind == ElementKind::Edge)
+                .and_then(|s| map.get(s).cloned())
+        };
+        ops.push(Op::CreateElement {
+            page: key.to_owned(),
+            id: Some(id.clone()),
+            parent: parent.cloned().unwrap_or_else(|| layer.to_owned()),
+            place: Place::Top,
+            init: Box::new(ElementInit {
+                kind: e.kind,
+                label: e.label.clone(),
+                style: e.style.to_string(),
+                geometry: e.geometry.clone(),
+                source: end(&e.source),
+                target: end(&e.target),
+                visible: e.visible,
+                connectable: e.connectable,
+                collapsed: e.collapsed,
+                properties: e.metadata.clone(),
+                passthrough: e.passthrough.clone(),
+            }),
+        });
+    }
+    Outcome {
+        select: (!select.is_empty()).then_some(select),
+        ops,
     }
 }
 

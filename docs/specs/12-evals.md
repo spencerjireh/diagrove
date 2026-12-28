@@ -53,7 +53,7 @@ invariants.
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
-| Excalidraw import | M6 | Being built (X1, X3); X2 waits for the look round |
+| Excalidraw import | M6 | Judge built (X1, X3; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (334 of 334 caught); against the built import 8041 of 8041 (2026-12-28, second run; first run 6024). X2 waits for the look round |
 
 ## Viewer
 
@@ -1684,7 +1684,7 @@ fault on its group. Against the server (2026-12-24): 119 of 119.
 | M3 | Bad source fails cleanly | Fuzzing of the parsers | None. Invariants: no panic; an error names a line; a live block with bad source keeps its last good geometry | Crashes | Zero open |
 
 | M4 | Live blocks expand, round-trip and detach as the contract says | Files with live blocks through `diagrove convert`, `export`, `apply` and `mermaid --block` | The rules of 06 "Contract (M5, second round)": expansion (fit, tree, roles, refused source), the file form and its reading, `Detach`, determinism, limits | Cases passing | All; judge built (M5-11), not yet run against the builders' work |
-| M5 | Native shapes export to a flowchart source as the contract says | `.drawio` files written for the judge through `diagrove to-mermaid`, the result read by `diagrove mermaid --structure` and by upstream Mermaid | The rules of 06 "Contract (M5, fourth round)": what is exported, IDs, text and escaping, the source form, shapes and links, what holds, exit statuses and determinism | Cases passing | All; judge built (M5-13), not yet run against the builder's work |
+| M5 | Native shapes export to a flowchart source as the contract says | `.drawio` files written for the judge through `diagrove to-mermaid`, the result read by `diagrove mermaid --structure` and by upstream Mermaid | The rules of 06 "Contract (M5, fourth round)": what is exported, IDs, text and escaping, the source form, shapes and links, what holds, exit statuses and determinism | Cases passing | All; judge built (M5-13); 16614 of 16614 against the build (2026-12-27) |
 
 Against the build (2026-12-25): 6647 of 6647 (M4 3335 of 3335; 6371 on first contact).
 
@@ -1869,16 +1869,78 @@ M2 54, M3 21): `diagrove-mermaidjudge run --seeded-faults` prints the table, and
 its group. Against `diagrove mermaid`: not yet run; the parsers did not exist when the
 judge was written, and the integrator runs it at merge.
 
-## Excalidraw import (X1 and X3 being built)
+## Excalidraw import (X1 and X3 built)
 
-Judged against 07 "Contract (M6, first round): import" by an independent suite
-(M6-7). X2 waits for the sketch drawing round (M6-6).
+Judged against 07 "Contract (M6, first round): import", with the rulings of "Settled
+before integration (2026-12-28)", by an independent suite (M6-7,
+`crates/excalidrawjudge`). X2 waits for the sketch drawing round (M6-6).
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
-| X1 | Imported scenes keep their content | Import of sample scenes, compared structurally | The source scene: element count, kinds, text, bindings, grouping, order | Elements preserved | Threshold to be set after baseline |
+| X1 | Imported scenes keep their content | `diagrove from-excalidraw` on hand-written, generated and Excalidraw-exported scenes; the written file compared cell by cell and the notes line by line | The judge's own model of the contract, hand-written expected results, and Excalidraw's own JSON form for its SVG and PNG exports | Cases passing | All pass |
 | X2 | Imported scenes look like the source | Image comparison against Excalidraw's own export | Excalidraw's PNG export. Hand-drawn strokes are randomised, so comparison is by position, bounds and colour, not strict diff | Elements within tolerance | Threshold to be set after baseline |
-| X3 | Bad input fails cleanly | Fuzzing of the JSON reader | None. Invariants: no panic; unknown element types are preserved or reported | Crashes | Zero open |
+| X3 | Bad input fails cleanly | Cut, flipped, random and hostile input to the three input forms | None. Invariants: exit 0 with a well-formed file and only notes on standard error, or exit 1 with one line and no output; never a crash, a hang or another exit status | Cases passing | All pass |
+
+### The judge (X1, X3)
+
+The judge is black-box: it runs the `diagrove` binary it is given, and reads the
+written file, standard output, standard error and the exit status. It does not link
+against `diagrove-excalidraw` and was written from the contract and Excalidraw's
+published file format alone. It reads the output with its own reader.
+
+```
+cargo build --release -p diagrove-cli -p diagrove-excalidrawjudge
+target/release/diagrove-excalidrawjudge run --diagrove target/release/diagrove --out <dir> --jobs 8
+```
+
+`--only <area>` runs one area. The time limit is 10 seconds per command
+(`--time-limit`); a command that does not end in that time fails its case. The
+largest inputs are a 300 MiB scene in a compressed envelope (unreadable by the 256 MiB
+limit) and a 16 MiB one (readable).
+
+| Area | Row | What | Cases | Faults seeded | Caught |
+|---|---|---|---|---|---|
+| `command` | X1 | Exit status, standard output or `-o`, messages, missing file | 80 | 14 | 14 |
+| `forms` | X1 | PNG, SVG and JSON by content; envelope; limits; unreadable input; Excalidraw's own exports | 688 | 42 | 42 |
+| `elements` | X1 | No id, deleted, duplicate, unknown type, defaults, 1e9 | 473 | 34 | 34 |
+| `shapes` | X1 | Rectangle, stickynote, ellipse, diamond, embeds; radius; geometry | 411 | 24 | 24 |
+| `style` | X1 | Colours, fill, dash, sketch, opacity, rotation, number form | 510 | 33 | 33 |
+| `text` | X1 | Bound and standalone text, fonts, alignment, HTML labels | 470 | 35 | 35 |
+| `edges` | X1 | Points, turn, curved, arrowheads, bindings, line fill | 569 | 46 | 46 |
+| `images` | X1 | Data URLs, left out, crop, scale | 257 | 16 | 16 |
+| `frames` | X1 | Frames, groups, parents, relative geometry | 565 | 28 | 28 |
+| `order` | X1 | Order, IDs, attributes, page | 471 | 27 | 27 |
+| `notes` | X1 | Wording and order of notes | 358 | 16 | 16 |
+| `holds` | X1 | Every element accounted for; `info` and `convert` accept the output; three forms, one result | 350 | 7 | 7 |
+| `robust` | X3 | Hostile input | 2839 | 12 | 12 |
+| All | | | 8041 | 334 | 334 |
+
+Of the cases, 133 are hand-written with their expected cells and notes written out by
+hand (`corpus/judge/excalidraw/hand`), 10 are SVG and PNG files exported by the
+published `@excalidraw/excalidraw` package from the judge's own scenes
+(`corpus/judge/excalidraw/reference`, made by `scripts/reference/excalidraw`), and the
+rest are generated at run time from seeds. The corpus is self-authored.
+
+### Seeded faults
+
+The crate holds a stand-in for `diagrove` that implements the contract and takes one
+fault at a time. `run --stub` must pass every case; `run --seeded-faults` runs each
+fault on the cases of its area and every fault must be caught. Result on 2026-12-28:
+the stand-in without a fault passes 8041 of 8041; 334 faults seeded, 334 caught.
+`cargo test -p diagrove-excalidrawjudge` repeats both on a reduced share of the
+generated cases and holds the judge's model to the hand-written cases.
+
+### What this cannot detect
+
+- The stand-in and the expectations share one model, so a misreading of the contract
+  in the model is seen only where a hand-written case or a reference file covers it.
+- What the contract leaves open is accepted either way: a group cell as a plain cell
+  or as an `object` without `excalidrawId`; no background attribute or `none`; an
+  absent geometry attribute that is zero; a missing `label` on the wrapper (or `value`
+  on a plain cell) or an empty one; the order of attributes.
+- How the result looks (X2), and the editor's opening and pasting of scenes.
+- Against the product: not yet run on the built import; the integrator runs it at
+  merge.
 
 ## Open questions
 

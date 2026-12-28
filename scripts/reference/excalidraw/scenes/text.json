@@ -1,0 +1,71 @@
+{
+ "type": "excalidraw",
+ "version": 2,
+ "source": "diagrove-judge",
+ "elements": [
+  {
+   "id": "box",
+   "type": "rectangle",
+   "x": 20,
+   "y": 20,
+   "width": 220,
+   "height": 90,
+   "boundElements": [
+    {
+     "id": "label",
+     "type": "text"
+    }
+   ],
+   "seed": 201
+  },
+  {
+   "id": "label",
+   "type": "text",
+   "x": 60,
+   "y": 50,
+   "width": 140,
+   "height": 25,
+   "text": "Café & <tags>\nline two",
+   "originalText": "Café & <tags>\nline two",
+   "containerId": "box",
+   "fontSize": 20,
+   "fontFamily": 5,
+   "textAlign": "center",
+   "verticalAlign": "middle",
+   "seed": 202
+  },
+  {
+   "id": "free",
+   "type": "text",
+   "x": 20,
+   "y": 140,
+   "width": 200,
+   "height": 50,
+   "text": "日本語 ✓ 🙂",
+   "originalText": "日本語 ✓ 🙂",
+   "fontSize": 28,
+   "fontFamily": 6,
+   "textAlign": "left",
+   "strokeColor": "#e03131",
+   "seed": 203
+  },
+  {
+   "id": "mono",
+   "type": "text",
+   "x": 20,
+   "y": 220,
+   "width": 180,
+   "height": 25,
+   "text": "let x = 1;",
+   "originalText": "let x = 1;",
+   "fontSize": 16,
+   "fontFamily": 8,
+   "autoResize": false,
+   "seed": 204
+  }
+ ],
+ "appState": {
+  "viewBackgroundColor": "#ffffff"
+ },
+ "files": {}
+}

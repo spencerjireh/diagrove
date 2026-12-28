@@ -12,6 +12,9 @@ pub const MENU_VIEW: &str = "View";
 pub const MENU_HELP: &str = "Help";
 
 pub const OPEN: &str = "Open\u{2026}";
+/// What the open dialog offers: `.drawio` files, and Excalidraw scenes as JSON
+/// or embedded in an SVG or a PNG. What a file is, is found from its content.
+pub const OPEN_ACCEPT: &str = ".drawio,.dio,.xml,.excalidraw,.svg,.png";
 pub const SAVE: &str = "Save";
 pub const MENU_ARRANGE: &str = "Arrange";
 pub const DELETE: &str = "Delete";
@@ -90,6 +93,7 @@ pub const DISMISS: &str = "Dismiss";
 pub const RASTERISING: &str = "sharpening";
 
 pub const EDIT_REFUSED: &str = "The change could not be applied";
+pub const PASTE_REFUSED: &str = "The pasted drawing could not be read";
 
 // ---- accounts (docs/specs/10-ui.md, "Accounts") ----------------------------
 

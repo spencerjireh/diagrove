@@ -1001,6 +1001,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "diagrove-compat-drawio",
+ "diagrove-excalidraw",
  "diagrove-geom",
  "diagrove-mermaid",
  "diagrove-model",
@@ -1109,6 +1110,18 @@ dependencies = [
  "diagrove-style",
  "flate2",
  "proptest",
+ "serde_json",
+]
+
+[[package]]
+name = "diagrove-excalidrawjudge"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "clap",
+ "flate2",
+ "roxmltree",
+ "serde",
  "serde_json",
 ]
 

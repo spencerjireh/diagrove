@@ -6,6 +6,11 @@
 //! and edges. Nothing of Excalidraw is run anywhere. This file is the interface the
 //! command line and the editor share.
 
+mod input;
+mod json;
+mod map;
+mod text;
+
 use std::fmt;
 
 use diagrove_model::Document;
@@ -36,12 +41,15 @@ impl std::error::Error for Error {}
 /// chunk keyword, text with the SVG payload marker, or a JSON object with an
 /// `elements` array and an accepted `type`. For choosing between this import and the
 /// `.drawio` reader when a file is opened; `import` is the final word.
-pub fn is_scene(_bytes: &[u8]) -> bool {
-    false
+///
+/// For JSON a missing `type` is accepted, as `import` accepts it.
+pub fn is_scene(bytes: &[u8]) -> bool {
+    input::is_scene(bytes)
 }
 
 /// The document for a scene. Depends only on the bytes: the same input gives the
 /// same document and notes.
-pub fn import(_bytes: &[u8]) -> Result<Imported, Error> {
-    Err(Error("the Excalidraw import is not built yet".to_owned()))
+pub fn import(bytes: &[u8]) -> Result<Imported, Error> {
+    let scene = input::scene(bytes)?;
+    Ok(map::build(&scene))
 }
