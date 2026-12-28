@@ -435,18 +435,23 @@ fn paint_separator(c: &mut Canvas, w: f64, h: f64, start: f64, r: f64, style: &S
 /// The collapsed rendering (`tableRender=collapsed`) and the stripe colours are
 /// not drawn.
 pub(crate) fn table(c: &mut Canvas, x: f64, y: f64, w: f64, h: f64, style: &Style) {
-    let start = title_size(style);
+    if table_is_lane(style) {
+        swimlane_with(c, x, y, w, h, style, false, false);
+    } else if rounded(style) {
+        c.roundrect(x, y, w, h, arc_size(style, w, h));
+        c.fill_and_stroke();
+    } else {
+        partial_rectangle(c, x, y, w, h, style);
+    }
+}
+
+/// Whether a table is painted by the swimlane's painter: it has a title, or its
+/// header is fixed (TableShape.paintVertexShape).
+pub(crate) fn table_is_lane(style: &Style) -> bool {
     let fixed_header = style
         .get("fixedHeader")
         .is_some_and(|v| !matches!(v.trim(), "0" | "false"));
-    if start == 0.0 && rounded(style) {
-        c.roundrect(x, y, w, h, arc_size(style, w, h));
-        c.fill_and_stroke();
-    } else if start == 0.0 && !fixed_header {
-        partial_rectangle(c, x, y, w, h, style);
-    } else {
-        swimlane_with(c, x, y, w, h, style, false, false);
-    }
+    title_size(style) != 0.0 || (fixed_header && !rounded(style))
 }
 
 /// PartialRectangleShape: a filled rectangle whose sides are stroked one by one
@@ -465,7 +470,12 @@ pub(crate) fn partial_rectangle(c: &mut Canvas, x: f64, y: f64, w: f64, h: f64, 
     ];
     let corners = [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)];
     // The square caps reach half a stroke width past each end of a run of sides.
-    let cap = num(style, "strokeWidth", 1.0).max(0.0) / 2.0;
+    // The sketch style draws the plain lines, with its own caps.
+    let cap = if c.is_rough() {
+        0.0
+    } else {
+        num(style, "strokeWidth", 1.0).max(0.0) / 2.0
+    };
     let extend = |from: (f64, f64), to: (f64, f64)| {
         let (dx, dy) = (to.0 - from.0, to.1 - from.1);
         let len = (dx * dx + dy * dy).sqrt();

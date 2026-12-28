@@ -195,7 +195,7 @@ style with a seeded generator so renders are stable across clients.
 
 What the reference does, from its source at the pinned commit and from measured
 renders, and what `crates/scene/src/paint.rs`, `crates/shapes/src/rounding.rs` and
-`crates/render` do to match. Sketch is not done.
+`crates/render` do to match. The sketch style has its own part below.
 
 - Colours (`crates/style/src/css.rs`): `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`,
   `rgb()`, `rgba()`, `hsl()`, `hsla()`, the 148 CSS names, `transparent`, all without
@@ -260,6 +260,119 @@ but the differences along one long edge share a sign, which the strict diff's
 imbalance rule fails. An exact area-coverage rasteriser was tried and scored worse
 (unit 141 against 142, judging tier 192 against 198), because the reference is not
 exact either. Closing this needs the reference's own scan converter.
+
+### Sketch
+
+`sketch=1` draws a cell with a hand-drawn generator. The target is draw.io's own
+sketch output for the same file (07, EX1). What follows was read from draw.io's
+source at the pinned commit (`js/diagramly/Editor.js`, `js/grapheditor/Shapes.js`,
+`js/export.js`) and from the bundled generator (`js/rough/rough.min.js`, rough.js
+4.6), and checked number by number against the paths in draw.io's own SVG for the
+pages listed under "Checked".
+
+Where it lives: `crates/rough` (`diagrove-rough`) is a line-by-line port of the
+generator with no dependencies; `crates/scene/src/sketch.rs` is draw.io's rough canvas,
+which decides what the generator is asked; `crates/shapes` tells it how each part of a
+shape was painted (`Part::prim`, `Part::local`).
+
+- **When.** `sketch` set to anything but a zero, on shapes and edges. `sketchStyle`
+  is `rough` unless it says `comic`.
+- **Seed.** From the cell's ID: `seed = 1`, then for each UTF-16 unit of the ID
+  `seed = ((seed << 5) - seed + unit)` in 32 bits. Every canvas call of the cell
+  starts the sequence again from that seed. The generator's numbers are
+  `seed = imul(48271, seed)`, taken as `(seed & 0x7fffffff) / 2^31`. A seed of 0 makes
+  the original fall back to `Math.random`; Diagrove uses a fixed seed there instead, so
+  such a cell (an ID that hashes to 0) is stable but not draw.io's.
+- **Options** and their defaults: `jiggle` is the roughness (1), `curveFitting`
+  (0.95), `bowing` (1), `hachureAngle` (-41), `hachureGap` (-1: four stroke widths),
+  `dashGap`, `dashOffset` and `zigzagOffset` (default to `hachureGap`), `fillWeight`
+  (-1: half the stroke width), `simplification`, `disableMultiStroke`,
+  `disableMultiStrokeFill`; `preserveVertices` is always on. A value that is not a
+  number (`auto`) is the default. The editor's own defaults for new sketch shapes
+  (`jiggle=2`, `curveFitting=1`) are written into the style by the editor and are not
+  defaults of the renderer.
+- **Fill style.** `fillStyle` is one of `hachure`, `solid`, `zigzag`, `cross-hatch`,
+  `dashed`, `zigzag-line`. `auto`, no value and `dots` (switched off upstream) pick
+  by the fill: solid when the cell has a gradient or its fill colour is the default
+  or the text `#ffffff` (compared as text: `#fff` and `white` are hatched), hachure
+  otherwise. Very large fills are thinned or made solid (`limitFill`: more than
+  200,000 for width plus height, or more than 100,000 lines).
+- **What is roughened.** Every canvas call of the shape or edge painter: `rect` and
+  `ellipse` go to the generator's rectangle and ellipse; `roundrect` and every path
+  go to its path function (a rounded rectangle as lines and quadratic corners, an
+  arc as the cubic curves of `arcToCurves`). Coordinates are handed over with two
+  decimals and the generator's output is written with two decimals. That covers
+  shape outlines and inner lines, table and swimlane lines, edge lines, every pass
+  of `filledEdge`, `pipe` and `wire`, `flexArrow`, `link` and `arrow`, and markers
+  (a marker is a path, an oval marker an ellipse). A solid fill is a filled path; a
+  hatch is stroked in the fill colour at the fill opacity, undashed, as wide as
+  `fillWeight`; the outline is stroked with the cell's stroke, dashes included.
+  Fills come before the outline. Line caps and joins are round unless the style
+  names them. Opacity, rotation, flips and `direction` apply as for clean cells.
+- **What stays clean.** Labels, images, the glass highlight, shadows' own blur (the
+  shadow follows the rough paths), the placeholder of an unknown shape, and
+  everything of a cell without `sketch=1`.
+- **Generator input and the page origin.** The rough canvas hands the generator the
+  coordinates the painter passes, less the view translate. A painter that draws at
+  page positions (rectangle, ellipse, rhombus, process, edges, markers, table lines)
+  therefore gives diagram coordinates whatever the translate. A painter that first
+  moves the canvas to the cell's corner (`mxActor`, `mxCylinder`, `mxSwimlane` and
+  the Shapes.js painters that call `c.translate(x, y)`) passes coordinates from that
+  corner, so the generator sees corner coordinates less the view translate. The
+  hatch fills round to whole units in turned coordinates, so for those shapes the
+  ends of the hatch lines move with the translate. The export page draws the diagram
+  once untranslated, measures it, and draws it again translated by the floored
+  origin of its bounds; `diagrove_scene::build_for_export` does the same two passes
+  when a page has a sketched cell (`sketch::view_shift`). `diagrove render` and the
+  parity measure use it. `diagrove_scene::build`, which the editor, the viewer, the
+  export dialog's formats and the agent image API use, applies no translate, as
+  draw.io's editor does at its default view: a cell's drawing then depends on that
+  cell alone, which the editor's partial rebuilds need. The two differ only in
+  where hatch lines of corner painters end, by less than a pixel. Which painter is which is
+  `ShapeKind::paints_from_corner`, checked for every shape kind against draw.io's
+  output. Outlines do not depend on the translate.
+- **Quirks kept.** (1) A `rect` or `ellipse` call that only strokes, on a cell with
+  a fill colour, still has its fill generated; a solid fill's outline is then
+  stroked as an extra line (seen on `endState`, `doubleEllipse`), a hatch is
+  dropped. (2) The rough canvas builds a path without the canvas translate, so the
+  three lines of a `datastore`, which the painter separates by moving the canvas,
+  are drawn in one place. (3) After an arc the rough canvas leaves the pen exactly
+  on the arc's end, where the plain canvas leaves it on the computed end; a
+  following quarter arc is one curve, not two (`cylinder3`).
+- **Bounds.** A sketched cell's bounding box also holds what was painted
+  (`mxShape.updateBoundingBox` in Shapes.js adds the SVG box of the node: each
+  piece's own box through the cell's transform, grown by half the stroke width), so
+  the exported image is a little larger than for the clean cell and its size
+  depends on the seed.
+- **Stability.** No clock, no global state, no hash maps on the path: the same file
+  gives the same display list on every run and machine. Native and wasm share the
+  code; their `sin`, `cos` and `atan` may differ in the last bit, which the two
+  decimals written hide except on an exact rounding tie.
+
+Not drawn, each with a note or documented here:
+
+- `sketchStyle=comic` (the older `HandJiggle` look) draws with unseeded
+  `Math.random` upstream, so there is no output to match. The cell is drawn clean
+  with the note "sketchStyle=comic is not rendered; drew clean lines".
+- The dots fill: upstream turns `fillStyle=dots` into `auto`; so does Diagrove.
+- Scale: the generator runs at scale 1 and the result is scaled. draw.io at another
+  export scale feeds scaled coordinates to the generator, which gives a drawing that
+  is less rough for its size. Parity is measured at scale 1.
+- Square caps on a sketched partial rectangle's lines (upstream sets them after the
+  rough canvas set round ones); Diagrove draws them round. Half a pixel at line ends.
+- Thick (2 px and more) and turned rough strokes share the rasteriser limit under
+  "Paint" above: the geometry is draw.io's, the coverage along the edge is not, so
+  such pages pass the tolerant diff and fail the strict one.
+
+Checked. `crates/rough/src/tests.rs` compares the port with the real rough.js on 34
+cases (every fill style, options, degenerate input). `corpus/unit/sketch-*.drawio`
+are 18 self-authored pages with draw.io references: every shape kind, fill styles
+and options, generator options, paint, rounded shapes, containers and tables, edges,
+markers, edge shapes, transforms, and a scene imported from Excalidraw. 15 pass the
+strict diff and all 18 the tolerant one; `sketch-thick-strokes`, `sketch-edge-shapes`
+and `sketch-transforms` hold the thick and turned strokes and are in
+`eval/known-failures.tsv`. For all 77 single-shape probes (every shape kind) the path
+numbers equal draw.io's SVG to the two decimals written.
 
 ## Backends
 

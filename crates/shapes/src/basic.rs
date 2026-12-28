@@ -11,13 +11,17 @@
 use diagrove_geom::{Path, Point, Rect};
 use diagrove_style::Style;
 
-use crate::{limit, solid, Part};
+use crate::{limit, solid, Part, Prim};
 
 pub(crate) fn rectangle(r: Rect, style: &Style) -> Vec<Part> {
     if style.flag("rounded", false) {
-        solid(Path::rounded_rect(r, radius(r, style)))
+        let radius = radius(r, style);
+        vec![Part::of(
+            Path::rounded_rect(r, radius),
+            Prim::RoundRect(r, radius),
+        )]
     } else {
-        solid(Path::rect(r))
+        vec![Part::of(Path::rect(r), Prim::Rect(r))]
     }
 }
 

@@ -11,9 +11,9 @@
 //! path and records one [`Part`].
 
 use diagrove_geom::{Path, Point, Rect};
-use diagrove_style::Color;
+use diagrove_style::{Color, Style};
 
-use crate::{FillColor, ImageBox, Part};
+use crate::{FillColor, ImageBox, Part, Prim};
 
 pub(crate) struct Canvas {
     parts: Vec<Part>,
@@ -26,6 +26,13 @@ pub(crate) struct Canvas {
     /// `setStrokeColor(null)`: strokes paint nothing until a colour is set again.
     stroke_off: bool,
     dashed: Option<bool>,
+    /// The whole-figure call the current path came from.
+    prim: Option<Prim>,
+    /// The cell is drawn through draw.io's rough canvas (the sketch style), which
+    /// differs from the plain canvas in a few ways the painters can see: `arc_to`
+    /// leaves the pen exactly on the arc's end, and a `translate` in the middle of
+    /// a path does not move the path's later points.
+    rough: bool,
 }
 
 /// One segment of a path given to [`Canvas::add_curved_path`]: a line to a point or
@@ -56,7 +63,27 @@ impl Canvas {
             stroke_color: None,
             stroke_off: false,
             dashed: None,
+            prim: None,
+            rough: false,
         }
+    }
+
+    /// A canvas for a cell with this style. A sketched cell is drawn through
+    /// draw.io's rough canvas, whose `arcTo` leaves the pen exactly on the arc's
+    /// end; the plain canvas leaves it on the last curve's computed end, which can
+    /// be one rounding step off and split the next quarter arc in two.
+    pub(crate) fn for_style(style: &Style) -> Self {
+        let mut c = Canvas::new();
+        let on = style
+            .get("sketch")
+            .is_some_and(|v| v.trim().parse::<f64>().ok() != Some(0.0));
+        c.rough = on && style.get("sketchStyle") != Some("comic");
+        c
+    }
+
+    /// Whether the cell is drawn through the rough canvas.
+    pub(crate) fn is_rough(&self) -> bool {
+        self.rough
     }
 
     pub(crate) fn finish(self) -> Vec<Part> {
@@ -70,6 +97,7 @@ impl Canvas {
 
     pub(crate) fn begin(&mut self) {
         self.path = Path::new();
+        self.prim = None;
     }
 
     pub(crate) fn move_to(&mut self, x: f64, y: f64) {
@@ -131,6 +159,9 @@ impl Canvas {
         for c in curves {
             self.curve_to(c[0], c[1], c[2], c[3], c[4], c[5]);
         }
+        if self.rough {
+            self.last = Point::new(x, y);
+        }
     }
 
     pub(crate) fn close(&mut self) {
@@ -138,15 +169,21 @@ impl Canvas {
     }
 
     pub(crate) fn rect(&mut self, x: f64, y: f64, w: f64, h: f64) {
-        self.path = Path::rect(Rect::new(x + self.dx, y + self.dy, w, h));
+        let r = Rect::new(x + self.dx, y + self.dy, w, h);
+        self.path = Path::rect(r);
+        self.prim = Some(Prim::Rect(r));
     }
 
     pub(crate) fn roundrect(&mut self, x: f64, y: f64, w: f64, h: f64, r: f64) {
-        self.path = Path::rounded_rect(Rect::new(x + self.dx, y + self.dy, w, h), r);
+        let rect = Rect::new(x + self.dx, y + self.dy, w, h);
+        self.path = Path::rounded_rect(rect, r);
+        self.prim = Some(Prim::RoundRect(rect, r));
     }
 
     pub(crate) fn ellipse(&mut self, x: f64, y: f64, w: f64, h: f64) {
-        self.path = Path::ellipse(Rect::new(x + self.dx, y + self.dy, w, h));
+        let r = Rect::new(x + self.dx, y + self.dy, w, h);
+        self.path = Path::ellipse(r);
+        self.prim = Some(Prim::Ellipse(r));
     }
 
     /// `setFillColor`: `None` restores the cell's own fill.
@@ -177,6 +214,7 @@ impl Canvas {
 
     fn push(&mut self, fill: bool, stroke: bool) {
         let path = std::mem::take(&mut self.path);
+        let prim = self.prim.take();
         if path.is_empty() {
             return;
         }
@@ -193,6 +231,8 @@ impl Canvas {
             stroke_color: self.stroke_color.filter(|_| stroke),
             dashed: self.dashed.filter(|_| stroke),
             image: None,
+            prim,
+            local: false,
         });
     }
 
@@ -221,6 +261,8 @@ impl Canvas {
                 rect: Rect::new(x + self.dx, y + self.dy, w, h),
                 aspect,
             }),
+            prim: None,
+            local: false,
         });
     }
 
@@ -534,6 +576,34 @@ mod tests {
         assert!(arc_to_curves(0.0, 0.0, f64::NAN, 5.0, 0.0, false, true, 5.0, 5.0).is_empty());
         let _ = arc_to_curves(0.0, 0.0, 5.0, 5.0, 0.0, false, true, 0.0, 0.0);
         let _ = arc_to_curves(0.0, 0.0, 1e-300, 1e300, 0.0, true, true, 1e300, 0.0);
+    }
+
+    #[test]
+    fn the_rough_canvas_leaves_the_pen_on_the_arc_end() {
+        // Two quarter arcs of a wide ellipse. On the plain canvas the pen is left
+        // on the first curve's computed end and the second arc can come out as
+        // two curves; on the rough canvas each arc is one curve.
+        let arcs = |style: &str| {
+            let mut c = Canvas::for_style(&Style::parse(style));
+            c.translate(190.0, 150.0);
+            c.begin();
+            c.move_to(0.0, 15.0);
+            c.arc_to(50.0, 15.0, 0.0, false, true, 50.0, 0.0);
+            c.arc_to(50.0, 15.0, 0.0, false, true, 100.0, 15.0);
+            c.stroke();
+            let parts = c.finish();
+            parts[0]
+                .path
+                .els
+                .iter()
+                .filter(|el| matches!(el, PathEl::CubicTo(..)))
+                .count()
+        };
+        assert_eq!(arcs("sketch=1;"), 2);
+        assert!(arcs("sketch=0;") >= 2);
+        assert!(arcs("sketch=1;sketchStyle=comic;") >= 2);
+        assert!(Canvas::for_style(&Style::parse("sketch=1;")).is_rough());
+        assert!(!Canvas::for_style(&Style::parse("")).is_rough());
     }
 
     #[test]

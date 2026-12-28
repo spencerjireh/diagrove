@@ -9,6 +9,10 @@ licensed under the Apache License, Version 2.0. Each ported file names its
 upstream source path and commit in its header and states that it was modified.
 The full list is maintained in docs/specs/01-licensing.md, section "Port ledger".
 
+crates/rough is ported to Rust from rough.js 4.6 (https://github.com/rough-stuff/rough),
+Copyright (c) 2019 Preet Shihn, licensed under the MIT License. The licence text is
+in the header of crates/rough/src/lib.rs.
+
 This product bundles the Liberation Fonts 2.1.5 (assets/fonts/liberation),
 Copyright (c) 2010 Google Corporation and (c) 2012 Red Hat, Inc., licensed under
 the SIL Open Font License, Version 1.1. See assets/fonts/liberation/LICENSE.

@@ -401,7 +401,10 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             background,
         } => {
             let import = load(&input)?;
-            let scene = diagrove_scene::build(page(&import.document, number)?, &Fonts::bundled());
+            let scene = diagrove_scene::build_for_export(
+                page(&import.document, number)?,
+                &Fonts::bundled(),
+            );
             let ext = output
                 .extension()
                 .and_then(|e| e.to_str())
