@@ -49,9 +49,10 @@ pub(crate) fn colour(value: &str) -> Option<String> {
     }
 }
 
-/// A character XML 1.0 cannot hold, whatever the escaping.
-fn outside_xml(c: char) -> bool {
-    (c.is_control() && !matches!(c, '\t' | '\n' | '\r')) || matches!(c, '\u{fffe}' | '\u{ffff}')
+/// A character that is never written: a control character (U+0000 to U+001F and
+/// U+007F to U+009F; tab and the line breaks included) or U+FFFE or U+FFFF.
+fn unwritten(c: char) -> bool {
+    c.is_control() || matches!(c, '\u{fffe}' | '\u{ffff}')
 }
 
 /// Text as an HTML label: `&`, `<` and `>` escaped, line breaks as `<br>`, other
@@ -71,18 +72,19 @@ pub(crate) fn label(text: &str) -> String {
                 out.push_str("<br>");
             }
             '\n' => out.push_str("<br>"),
-            c if c.is_control() || outside_xml(c) => {}
+            c if unwritten(c) => {}
             c => out.push(c),
         }
     }
     out
 }
 
-/// An element's id or link as an attribute of its cell: as given, except that a
-/// character the file format cannot hold is written as `?`.
+/// An element's id or link as an attribute of its cell: as given, except that every
+/// control character (tab, line feed and carriage return included), U+FFFE and
+/// U+FFFF is written as `?`.
 pub(crate) fn attribute(text: &str) -> String {
     text.chars()
-        .map(|c| if outside_xml(c) { '?' } else { c })
+        .map(|c| if unwritten(c) { '?' } else { c })
         .collect()
 }
 
@@ -197,7 +199,20 @@ mod tests {
 
     #[test]
     fn attributes_and_notes() {
-        assert_eq!(attribute("a\u{1}b\tc\nd\u{fffe}e"), "a?b\tc\nd?e");
+        assert_eq!(attribute("a\u{1}b\tc\nd\u{fffe}e"), "a?b?c?d?e");
+        assert_eq!(attribute("nl\n1\ttab"), "nl?1?tab");
+        assert_eq!(
+            attribute("https://x.test/a?b\tc?d?"),
+            "https://x.test/a?b?c?d?"
+        );
+        assert_eq!(
+            attribute("\r\u{0}\u{1f}\u{7f}\u{80}\u{9f}\u{ffff}"),
+            "???????"
+        );
+        assert_eq!(
+            attribute("\u{a0} \u{2028}\u{fffd}é"),
+            "\u{a0} \u{2028}\u{fffd}é"
+        );
         assert_eq!(in_note("a\u{1}b\tc\nd\u{fffe}e"), "a?b?c?d\u{fffe}e");
     }
 
