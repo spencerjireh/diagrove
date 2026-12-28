@@ -301,6 +301,47 @@ object with an `elements` array and `type` `excalidraw/clipboard` or `excalidraw
 inserts its cells as the paste of copied shapes does, with fresh IDs. An unreadable
 file shows an error and changes nothing.
 
+### Settled before integration (2026-12-28)
+
+Rulings on points raised by the sessions; they are part of the contract.
+
+1. Control characters, everywhere this section names them, are U+0000 to U+001F and
+   U+007F to U+009F. A `\u` escape in the JSON that is half of a surrogate pair on its
+   own is read as U+FFFD.
+2. Broken PNG: chunks are walked from the signature until the scene chunk is found. A
+   chunk on the way (the scene chunk included) that runs past the end of the file or
+   has a wrong CRC makes the file unreadable. Nothing after the scene chunk is
+   checked; `IHDR` and `IEND` are not required.
+3. `<type>` in `unknown element type <type>` is cut to 40 characters, then its control
+   characters are written as `?`.
+4. A `roundness` that is JSON null is null. The legacy `strokeSharpness` counts only
+   when `roundness` is missing, or is neither an object nor null.
+5. A `points` entry holding a number above 1e9 in size is skipped.
+6. `colour not understood` is given only for a string that is not a colour (a value of
+   another JSON type takes the default without a note), and only for members the
+   result uses: `strokeColor` of rectangle, stickynote, ellipse, diamond, embeds, text
+   (bound or not; the note carries the text's id), line, arrow and freedraw;
+   `backgroundColor` of rectangle, stickynote, ellipse, diamond, embeds and line. None
+   for image and frame.
+7. A freedraw's dash pattern uses the element's own `strokeWidth`, not the 2.5 times
+   value.
+8. JSON depth: an array or object at the top level is level 1; 128 levels are read,
+   129 are unreadable.
+9. `seed` is an integer when its value is whole and at most 2^53 in size (`12.0`
+   counts, and is written `12`); the 1e9 rule does not apply to it.
+10. In `excalidrawId` and `link`, control characters, U+FFFE and U+FFFF are written as
+    `?`. In labels they are removed (tab included; line breaks become `<br>` as said
+    above).
+11. Editor: the editor had no paste of copied shapes, so paste of a scene is defined
+    here. It acts on pasted text for which the import's scene test holds (a `type`
+    may be absent), and not while a text field has the keyboard. The cells get fresh
+    IDs with parents and terminals remapped, go on top of the first visible unlocked
+    layer, are selected, and make one undo step; their bounding box is centred on the
+    visible area, rounded to whole units. Read-only documents refuse the paste. The
+    scene's page background is ignored. Notes go to the Notes panel's import
+    warnings; an unreadable scene shows in the error banner and changes nothing.
+    Other pasted text does nothing, as before. An opened scene counts as modified.
+
 ## Export (best effort)
 
 Native sketch-style shapes map back to Excalidraw elements. Content with no equivalent
