@@ -387,4 +387,8 @@ Excalidraw clients; its end-to-end encrypted share links.
 - EX1 (settled 2026-12-28): the sketch renderer matches draw.io's sketch output for
   the same file (D6). An imported scene then looks as it would in draw.io; closeness to
   Excalidraw's own rendering is not a separate target.
-- EX2: Font licensing for the hand-drawn families.
+- EX2 (settled 2026-12-28): the seven families the import names besides Helvetica and
+  Liberation Sans (Excalifont, Virgil, Cascadia Code, Nunito, Lilita One, Comic Shanns,
+  Assistant) are shipped from their official sources, six under the SIL Open Font
+  License 1.1 and Comic Shanns under MIT. Files, sources and versions:
+  01-licensing, "Bundled fonts"; how they resolve: 05-rendering-and-text, "Fonts".

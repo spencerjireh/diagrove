@@ -9,6 +9,8 @@
 # installed exactly as scripts/build-web.sh does it. Set DIAGROVE_APP_PORT to serve
 # on another port. corpus/real is copied to dist-editor/samples so that the page
 # parameter ?file=samples/<name>.drawio opens a diagram without the file picker.
+# The fonts under assets/fonts are compiled into the module; their licence texts are
+# copied to dist-editor/licenses/fonts/<family>/ so that every copy carries them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,6 +41,12 @@ mkdir -p "$out/pkg" "$out/samples"
   target/wasm32-unknown-unknown/web/diagrove_app.wasm
 cp -R crates/app/web/. "$out/"
 cp corpus/real/*.drawio "$out/samples/"
+for dir in assets/fonts/*/; do
+  family="$(basename "$dir")"
+  mkdir -p "$out/licenses/fonts/$family"
+  find "$dir" -maxdepth 1 -type f ! -name '*.ttf' ! -name '*.woff2' \
+    -exec cp {} "$out/licenses/fonts/$family/" \;
+done
 
 wasm="$out/pkg/diagrove_app_bg.wasm"
 js="$out/pkg/diagrove_app.js"

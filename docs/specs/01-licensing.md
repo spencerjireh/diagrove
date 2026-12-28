@@ -139,6 +139,41 @@ Upstream paths are relative to `src/main/webapp/`.
 some distributions still ship is GPL-licensed with a font exception and must not be
 added here. The reference container installs these same files.
 
+The families an Excalidraw scene names (07-excalidraw, "Text") are bundled as well.
+The owner approved shipping exactly these on 2026-12-28. Every file was fetched on
+2026-12-28 from the source below and is byte-identical to it; nothing was converted,
+subset or merged. The licence was checked in the repository and in each font's name
+table. `assets/fonts/SHA256SUMS` lists the font files' checksums.
+
+| Folder under `assets/fonts/` | Font files | Version | Source | Licence, with its files alongside |
+|---|---|---|---|---|
+| `excalifont/` | `Excalifont-Regular.woff2` | 1.000 | `excalidraw/excalidraw` at `b479f3bd6553be5730e3b60beb8eee5bd9905b37`, `packages/excalidraw/fonts/woff2/Excalifont/` | OFL 1.1, no reserved name. `LICENSE` is the copyright line and the licence text of the font's own name table (IDs 0 and 13); the repository has no licence file for the font and repeats the same text in `packages/excalidraw/fonts/Excalifont/index.ts` |
+| `virgil/` | `Virgil-Regular.woff2` | 001.001 | `excalidraw/excalidraw` at `65d0ecd9010eb5aaba3e504ca7c5bf851e36489e`, `packages/excalidraw/fonts/Virgil/` | OFL 1.1, reserved name Virgil. `LICENSE.md` from `excalidraw/virgil` at `3d4c829dc85b455d4646631ac52bc1517df04217` |
+| `cascadia-code/` | `CascadiaCode-Regular.ttf` | 2407.024 | `microsoft/cascadia-code` release `v2407.24`, `CascadiaCode-2407.24.zip`, `ttf/static/` | OFL 1.1, reserved name Cascadia Code. `LICENSE` from the repository at tag `v2407.24` |
+| `nunito/` | `Nunito[wght].ttf` (variable; used at weights 400 and 700) | 3.602 | `google/fonts` at `d50d12f162efc7bde4ce60f64b03949c56c9f317`, `ofl/nunito/`; the same bytes as `googlefonts/nunito` at `8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f`, `fonts/variable/` | OFL 1.1, no reserved name. `OFL.txt` from `google/fonts`; `AUTHORS.txt` and `CONTRIBUTORS.txt` from `googlefonts/nunito` |
+| `lilita-one/` | `LilitaOne-Regular.ttf` | 1.002 | `google/fonts` at `d50d12f162efc7bde4ce60f64b03949c56c9f317`, `ofl/lilitaone/` | OFL 1.1, reserved name Lilita. `OFL.txt`, `FONTLOG.txt` |
+| `comic-shanns/` | `ComicShanns-Regular.ttf` (upstream file name `comic shanns 2.ttf`; renamed, bytes unchanged) | v2 | `shannpersand/comic-shanns` at `b98eee0894464de98754d6c89ffdfb8c29ce9e45`, `v2/` | MIT. `LICENSE` |
+| `assistant/` | `Assistant-Regular.ttf`, `Assistant-Bold.ttf` | 3.000 | `TypeNetwork/Assistant` at `2b5ffdccb0216ccbdbdc8a623f3b935fc5b5e04a`, `fonts/ttf/` (the upstream `google/fonts` names for `ofl/assistant`) | OFL 1.1, reserved name Source (of Source Sans Pro, which Assistant derives from and does not use). `OFL.txt`, `AUTHORS.txt`, `CONTRIBUTORS.txt` |
+
+Rules these files follow, and any later font must:
+
+- Fonts are shipped unmodified. The OFL lets a modified font keep its name only when
+  no name is reserved, and a change of format counts as a modification. Excalifont and
+  Virgil are published as WOFF2 only, so the WOFF2 files are shipped as they are and
+  decompressed in memory when first used (`wuff`, MIT, with `brotli-decompressor`,
+  BSD-3-Clause or MIT; both pass `deny.toml`). Current Excalidraw splits Excalifont
+  into seven subset files; the commit named above is the last one with the whole font
+  in one file, and it covers the same 561 characters as the seven together.
+- The licence text travels with every copy: beside the files here, and in a build
+  under `licenses/fonts/<family>/` of the editor's static files
+  (`scripts/build-app.sh`), which the Docker image serves. `NOTICE` names each family.
+- Cascadia Code's name table opens its licence field with Microsoft's general font
+  wording ("Any other use is prohibited") and then states that the licence based on
+  the SIL Open Font License applies and gives its terms; the licence URL field, the
+  repository's `LICENSE` and its README all say OFL 1.1, and the font's embedding
+  flags allow everything. It is shipped on the repository's licence. Listed for the
+  legal review (L4).
+
 ## Open items
 
 - L1: Resolved 2026-12-14. Readable source exists at the pinned commit:

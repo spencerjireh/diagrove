@@ -161,6 +161,32 @@ Liberation Serif; Courier and Courier New to Liberation Mono; unknown families f
 to Liberation Serif, as in the reference container. Every substitution of a family that
 is not one of these is reported as a note.
 
+The families an Excalidraw scene names are bundled and resolve to themselves, in any
+letter case, wherever a family list is read (the `fontFamily` style, `font-family`
+and `<font face>` in a label): `Excalifont`, `Virgil`, `Cascadia` or `Cascadia Code`,
+`Nunito`, `Lilita One`, `Comic Shanns`, `Assistant`. No note is reported for them.
+The reference container has none of these fonts and would draw them with Liberation
+Serif, so there is no reference picture to match: line metrics and advances are the
+fonts' own, taken the same way as for Liberation (ascent and descent rounded to whole
+pixels). A document that names none of these families is laid out and drawn exactly as
+before.
+
+- Faces: Nunito and Assistant have a regular and a bold face; the others have one face.
+  A bold or italic request a family cannot meet is drawn with the nearest face it has
+  (the regular one, or the bold one for bold italic). Nothing is synthesised, where a
+  browser would smear or slant the regular face.
+- Nunito is one variable file; regular is its weight 400 and bold its weight 700.
+- Excalifont and Virgil are kept as WOFF2 and decompressed when a label first uses
+  them, once per process. All fonts are compiled into the native binary and into each
+  WebAssembly module, the same in the command line, the exports, the editor and the
+  viewer. Text is drawn as outlines everywhere, so an exported SVG or PNG neither
+  embeds nor refers to a font file. Only the twelve Liberation faces are parsed when a
+  font set is made; the others are parsed when text first asks for them.
+- Cost (2026-12-28): 1,205,284 bytes of font files. The editor module grew from
+  23,665,703 to 25,172,683 bytes (7,848,773 to 8,531,366 gzipped) and the viewer module
+  from 9,021,161 to 10,531,134 (3,874,437 to 4,560,416 gzipped), fonts and
+  decompressor together.
+
 Not matched. The monospace substitution, clipping, images, floats and the other
 unsupported CSS are reported as notes on the cell; the border and opacity differences
 are not:
