@@ -176,6 +176,7 @@ Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Parts of the co
 are ported from draw.io, which is also Apache-2.0; each ported file says so in its
 header and [01-licensing](docs/specs/01-licensing.md) keeps the full list.
 
-The bundled Liberation fonts in `assets/fonts/` are under the SIL Open Font License
-1.1. draw.io's stencil libraries, icons and templates are not part of this repository
-and are not covered by its licence.
+The bundled fonts in `assets/fonts/` are under the SIL Open Font License 1.1, except
+Comic Shanns, which is MIT; each folder has its licence text. draw.io's stencil
+libraries, icons and templates are not part of this repository and are not covered by
+its licence.

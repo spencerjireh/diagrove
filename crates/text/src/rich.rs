@@ -519,6 +519,37 @@ mod tests {
     }
 
     #[test]
+    fn a_label_in_an_excalidraw_family_is_set_in_that_font() {
+        let fonts = Fonts::bundled();
+        let width = |family: &'static str| {
+            let font = LabelFont {
+                family,
+                ..helvetica()
+            };
+            let label = layout_label(&fonts, "Hand drawn", &font, &wrapping_box(400.0));
+            assert_eq!(label.notes, Vec::<String>::new(), "{family}");
+            assert!(!label.ops.is_empty(), "{family}");
+            label.words.iter().map(|w| w.rect.width).sum::<f64>()
+        };
+        let liberation = [width("Helvetica"), width("Times"), width("Courier")];
+        let mut seen = Vec::new();
+        for family in [
+            "Excalifont",
+            "Virgil",
+            "Cascadia",
+            "Nunito",
+            "Lilita One",
+            "Comic Shanns",
+            "Assistant",
+        ] {
+            let w = width(family);
+            assert!(!liberation.contains(&w), "{family} measures as Liberation");
+            assert!(!seen.contains(&w), "{family} measures as another family");
+            seen.push(w);
+        }
+    }
+
+    #[test]
     fn linefeeds_become_breaks() {
         assert_eq!(prepare_markup("a\nb"), "a<br/>b");
         assert_eq!(prepare_markup("a\n\n"), "a<div><br></div><div><br></div>");

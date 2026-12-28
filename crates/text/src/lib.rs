@@ -78,7 +78,8 @@ pub struct Layout {
 
 impl Fonts {
     /// Whether `family` (a CSS-style family list) resolves to a bundled family
-    /// the way the reference environment resolves it.
+    /// the way the reference environment resolves it, or names a bundled family
+    /// that environment does not have.
     pub fn has_family(family: &str) -> bool {
         family.trim().is_empty() || font::resolve_family(family).is_faithful()
     }
@@ -91,7 +92,7 @@ impl Fonts {
     /// spaces so that lines fit the width where possible.
     pub fn layout(&self, text: &str, style: &TextStyle, wrap_width: Option<f64>) -> Layout {
         let face_idx = Self::face_index(style);
-        let face = &self.faces[face_idx];
+        let face = self.face(face_idx);
         let scale = style.size / face.units_per_em;
 
         // Shaping runs in font units; positions are scaled afterwards.
@@ -225,7 +226,7 @@ impl Fonts {
     /// `anchor_x` is the left edge, centre or right edge of every line depending on
     /// `align`; `top` is the top of the first line box.
     pub fn outline(&self, layout: &Layout, anchor_x: f64, top: f64, align: Align) -> Path {
-        let face = &self.faces[layout.face];
+        let face = self.face(layout.face);
         let scale = layout.size / face.units_per_em;
         let outlines = face.font.outline_glyphs();
         // No size and no hinting: outlines come out in font units, exactly as stored,
@@ -377,5 +378,17 @@ mod tests {
         assert!(Fonts::has_family("Helvetica"));
         assert!(Fonts::has_family("Arial, sans-serif"));
         assert!(!Fonts::has_family("Comic Sans MS"));
+        for family in [
+            "Excalifont",
+            "Virgil",
+            "Cascadia",
+            "cascadia code",
+            "Nunito",
+            "Lilita One",
+            "Comic Shanns",
+            "ASSISTANT",
+        ] {
+            assert!(Fonts::has_family(family), "{family}");
+        }
     }
 }

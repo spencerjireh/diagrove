@@ -13,6 +13,26 @@ This product bundles the Liberation Fonts 2.1.5 (assets/fonts/liberation),
 Copyright (c) 2010 Google Corporation and (c) 2012 Red Hat, Inc., licensed under
 the SIL Open Font License, Version 1.1. See assets/fonts/liberation/LICENSE.
 
+This product bundles the following fonts, each with its licence text in its
+folder under assets/fonts:
+- Excalifont (assets/fonts/excalifont), Copyright (c) 2024 by Excalidraw, SIL
+  Open Font License, Version 1.1.
+- Virgil (assets/fonts/virgil), Copyright (c) 2021 - Present, Ellinor Rapp, with
+  Reserved Font Name Virgil, SIL Open Font License, Version 1.1.
+- Cascadia Code (assets/fonts/cascadia-code), Copyright (c) 2019 - Present,
+  Microsoft Corporation, with Reserved Font Name Cascadia Code, SIL Open Font
+  License, Version 1.1.
+- Nunito (assets/fonts/nunito), Copyright 2014 The Nunito Project Authors
+  (https://github.com/googlefonts/nunito), SIL Open Font License, Version 1.1.
+- Lilita One (assets/fonts/lilita-one), Copyright (c) 2011 Juan Montoreano, with
+  Reserved Font Name Lilita, SIL Open Font License, Version 1.1.
+- Comic Shanns (assets/fonts/comic-shanns), Copyright (c) 2018 Shannon Miwa,
+  MIT License.
+- Assistant (assets/fonts/assistant), Copyright 2020 The Assistant Project
+  Authors (https://github.com/hafontia/Assistant), Copyright 2010 The Source
+  Sans Pro Authors (https://github.com/adobe-fonts/source-sans-pro), with
+  Reserved Font Name 'Source', SIL Open Font License, Version 1.1.
+
 This repository does not contain draw.io icon sets, stencil libraries or
 diagram templates. Those are distributed by draw.io under separate terms and,
 when used with this software, remain subject to those terms.
