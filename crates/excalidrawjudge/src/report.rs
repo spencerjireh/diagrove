@@ -4,6 +4,9 @@ use crate::judge::{CaseResult, Outcome, AREAS};
 use std::fmt::Write as _;
 use std::path::Path;
 
+/// The rows of 12-evals the judge covers.
+pub const ROWS: [&str; 4] = ["X1", "X3", "X4", "X5"];
+
 pub fn escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -34,11 +37,11 @@ pub fn table(results: &[CaseResult]) -> String {
     let mut out = String::new();
     let _ = writeln!(
         out,
-        "{:<5}{:<10}{:<34}{:>6}{:>7}",
+        "{:<5}{:<13}{:<34}{:>6}{:>7}",
         "Row", "Area", "", "Pass", "Cases"
     );
     let counts = per_area(results);
-    for group in ["X1", "X3"] {
+    for group in ROWS {
         let (mut p, mut t) = (0, 0);
         for (a, (passed, total)) in AREAS.iter().zip(&counts) {
             if a.group != group {
@@ -47,7 +50,7 @@ pub fn table(results: &[CaseResult]) -> String {
             if *total > 0 {
                 let _ = writeln!(
                     out,
-                    "{:<5}{:<10}{:<34}{:>6}{:>7}",
+                    "{:<5}{:<13}{:<34}{:>6}{:>7}",
                     group, a.key, a.title, passed, total
                 );
             }
@@ -55,7 +58,7 @@ pub fn table(results: &[CaseResult]) -> String {
             t += total;
         }
         if t > 0 {
-            let _ = writeln!(out, "{:<5}{:<10}{:<34}{:>6}{:>7}", group, "all", "", p, t);
+            let _ = writeln!(out, "{:<5}{:<13}{:<34}{:>6}{:>7}", group, "all", "", p, t);
         }
     }
     let failures: Vec<&CaseResult> = results.iter().filter(|r| r.failed()).collect();
@@ -88,7 +91,7 @@ pub fn write(results: &[CaseResult], out: &Path, about: &str) -> Result<(), Stri
         "cases": results.len(),
         "passed": passed,
         "failed": results.len() - passed,
-        "rows": {"X1": group("X1"), "X3": group("X3")},
+        "rows": ROWS.iter().map(|g| ((*g).to_owned(), group(g))).collect::<serde_json::Map<_, _>>(),
         "areas": AREAS.iter().zip(&counts).map(|(a, (p, t))| serde_json::json!({
             "area": a.key, "row": a.group, "title": a.title, "cites": a.cite, "passed": p, "cases": t,
         })).collect::<Vec<_>>(),
@@ -106,11 +109,11 @@ pub fn write(results: &[CaseResult], out: &Path, about: &str) -> Result<(), Stri
     )?;
     put("table.txt", table(results))?;
     let mut html = String::from(
-        "<!doctype html>\n<meta charset=\"utf-8\">\n<title>Excalidraw import judge</title>\n<style>body{font:14px/1.4 sans-serif;margin:2em;max-width:1100px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:3px 8px;text-align:left}td.n{text-align:right}.bad{background:#fde8e8}.case{border-top:1px solid #ccc;margin-top:1em;padding-top:.5em}.cite{color:#555}code{background:#f6f6f6}</style>\n",
+        "<!doctype html>\n<meta charset=\"utf-8\">\n<title>Excalidraw judge</title>\n<style>body{font:14px/1.4 sans-serif;margin:2em;max-width:1100px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:3px 8px;text-align:left}td.n{text-align:right}.bad{background:#fde8e8}.case{border-top:1px solid #ccc;margin-top:1em;padding-top:.5em}.cite{color:#555}code{background:#f6f6f6}</style>\n",
     );
     let _ = write!(
         html,
-        "<h1>Excalidraw import judge</h1>\n<p>{}</p>\n<p><b>{}</b></p>\n<table>\n<tr><th>Row</th><th>Area</th><th>Pass</th><th>Cases</th><th>Checks</th></tr>\n",
+        "<h1>Excalidraw judge</h1>\n<p>{}</p>\n<p><b>{}</b></p>\n<table>\n<tr><th>Row</th><th>Area</th><th>Pass</th><th>Cases</th><th>Checks</th></tr>\n",
         escape(about),
         verdict(results)
     );

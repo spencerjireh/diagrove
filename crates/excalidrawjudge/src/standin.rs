@@ -1,6 +1,7 @@
-//! The stand-in `diagrove`: `from-excalidraw`, `info` and `convert` with the command
-//! lines of the product, built on the judge's own model, with one seeded fault at a
-//! time from the environment variable `DIAGROVE_EXCALIDRAWJUDGE_FAULT`.
+//! The stand-in `diagrove`: `from-excalidraw`, `to-excalidraw`, `info` and `convert`
+//! with the command lines of the product, built on the judge's own models, with one
+//! seeded fault at a time from the environment variable
+//! `DIAGROVE_EXCALIDRAWJUDGE_FAULT`.
 
 use crate::fault::Faulty;
 use crate::model::{self, Ctx};
@@ -179,4 +180,147 @@ pub fn convert(path: &Path, output: &Path) -> i32 {
             1
         }
     }
+}
+
+fn fail_export(fault: Faulty, why: &str, output: Option<&Path>) -> i32 {
+    let why = why.replace(['\n', '\r'], " ");
+    if !fault.on("x-stderr-empty-on-failure") {
+        eprintln!("cannot export: {why}");
+    }
+    if fault.on("x-stderr-two-lines") {
+        eprintln!("nothing was written");
+    }
+    if fault.on("x-stdout-on-failure") {
+        println!("cannot export: {why}");
+    }
+    if fault.on("x-file-on-failure") {
+        if let Some(path) = output {
+            let _ = std::fs::write(path, "");
+        }
+    }
+    if fault.on("x-exit-2-unreadable") {
+        2
+    } else {
+        1
+    }
+}
+
+/// `to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]`.
+pub fn to_excalidraw(
+    input_path: &Path,
+    page: Option<&str>,
+    output: Option<&Path>,
+    fault: Faulty,
+) -> i32 {
+    use crate::xmodel::{self, XCtx};
+    let bytes = match std::fs::read(input_path) {
+        Ok(b) => b,
+        Err(e) => {
+            if fault.on("x-missing-file-exit-0") {
+                return 0;
+            }
+            return fail_export(fault, &format!("{}: {e}", input_path.display()), output);
+        }
+    };
+    if fault.on("x-compressed-refused") && !bytes.windows(13).any(|w| w == b"<mxGraphModel") {
+        return fail_export(fault, "the pages are compressed", output);
+    }
+    let pages = match crate::xpage::read(&bytes) {
+        Ok(p) => p,
+        Err(e) => {
+            if fault.on("x-robust-exit-0-garbage") && e.contains("UTF-8") {
+                return 0;
+            }
+            let broken = e.contains("not XML");
+            if fault.on("x-robust-stdout-on-error") && broken {
+                println!("cannot export: {e}");
+                return 1;
+            }
+            if fault.on("x-robust-file-on-error") && broken {
+                if let Some(path) = output {
+                    let _ = std::fs::write(path, "{");
+                }
+            }
+            if fault.on("x-robust-two-lines") && broken {
+                eprintln!("the file is broken");
+            }
+            return fail_export(fault, &e, output);
+        }
+    };
+    if pages.is_empty() && fault.on("x-robust-exit-3") {
+        eprintln!("cannot export: the file has no pages");
+        return 3;
+    }
+    if pages.len() > 100 && fault.on("x-robust-slow") {
+        std::thread::sleep(std::time::Duration::from_secs(120));
+    }
+    let asked: Option<usize> = match page {
+        None => Some(1),
+        Some(p) => p.trim().parse().ok(),
+    };
+    let index = match asked {
+        _ if fault.on("x-page-ignored") => Some(0),
+        Some(n) if fault.on("x-page-zero-based") && page.is_some() => Some(n),
+        Some(0) if fault.on("x-page-0-is-first") => Some(0),
+        Some(n) if fault.on("x-page-beyond-last") && n > pages.len() => pages.len().checked_sub(1),
+        Some(n) => n.checked_sub(1),
+        None => None,
+    };
+    let empty = crate::xpage::XPage::new("none");
+    let chosen = match index.and_then(|i| pages.get(i)) {
+        Some(p) => p,
+        None if fault.on("x-page-missing-empty") => &empty,
+        None => {
+            return fail_export(
+                fault,
+                &format!("the file has no page {}", page.unwrap_or("1")),
+                output,
+            )
+        }
+    };
+    if chosen.cells.len() > 2000 && fault.on("x-robust-abort") {
+        std::process::abort();
+    }
+    let cx = XCtx { fault };
+    let exported = xmodel::export(chosen, &cx);
+    let stamp = fault.on("x-not-deterministic").then(|| {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos().to_string())
+            .unwrap_or_default()
+    });
+    let mut text = xmodel::scene_text(&exported, &cx, stamp.as_deref());
+    if fault.on("x-robust-bad-json") && chosen.cells.iter().any(|c| c.vertex && c.geom.is_none()) {
+        text = text.replacen("\"elements\": [", "\"elements\": [NaN, ", 1);
+    }
+    match output {
+        Some(path) => {
+            if let Err(e) = std::fs::write(path, &text) {
+                eprintln!("cannot write {}: {e}", path.display());
+                return 1;
+            }
+            if fault.on("x-stdout-with-o") {
+                print!("{text}");
+            }
+        }
+        None => {
+            if !fault.on("x-stdout-empty-without-o") {
+                print!("{text}");
+            }
+        }
+    }
+    for line in &exported.notes {
+        if fault.on("x-notes-on-stdout") {
+            println!("{line}");
+        } else {
+            eprintln!("{line}");
+        }
+    }
+    if fault.on("x-success-chatter") {
+        eprintln!("wrote {} elements", exported.elements.len());
+    }
+    if fault.on("x-exit-1-with-notes") && !exported.notes.is_empty() {
+        return 1;
+    }
+    0
 }

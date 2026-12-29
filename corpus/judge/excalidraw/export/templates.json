@@ -1,0 +1,85 @@
+{
+ "every": {
+  "version": 1,
+  "versionNonce": 0,
+  "isDeleted": false,
+  "updated": 1,
+  "locked": false,
+  "index": null,
+  "link": null,
+  "frameId": null,
+  "groupIds": [],
+  "boundElements": [],
+  "angle": 0,
+  "opacity": 100
+ },
+ "shape": {
+  "like": "every",
+  "strokeColor": "#000000",
+  "backgroundColor": "#ffffff",
+  "fillStyle": "solid",
+  "strokeWidth": 1,
+  "strokeStyle": "solid",
+  "roughness": 0,
+  "roundness": null
+ },
+ "text": {
+  "like": "every",
+  "strokeColor": "#000000",
+  "backgroundColor": "transparent",
+  "fillStyle": "solid",
+  "strokeWidth": 1,
+  "strokeStyle": "solid",
+  "roughness": 0,
+  "roundness": null,
+  "lineHeight": 1.25,
+  "autoResize": true,
+  "fontSize": 12,
+  "fontFamily": 2,
+  "textAlign": "center",
+  "verticalAlign": "middle"
+ },
+ "edge": {
+  "like": "every",
+  "strokeColor": "#000000",
+  "backgroundColor": "transparent",
+  "fillStyle": "solid",
+  "strokeWidth": 1,
+  "strokeStyle": "solid",
+  "roughness": 0,
+  "roundness": null,
+  "elbowed": false,
+  "lastCommittedPoint": null,
+  "startArrowhead": null,
+  "endArrowhead": "triangle",
+  "startBinding": null,
+  "endBinding": null
+ },
+ "frame": {
+  "like": "every",
+  "strokeColor": "#bbbbbb",
+  "backgroundColor": "transparent",
+  "fillStyle": "solid",
+  "strokeWidth": 2,
+  "strokeStyle": "solid",
+  "roughness": 0,
+  "roundness": null,
+  "name": null
+ },
+ "image": {
+  "like": "every",
+  "strokeColor": "transparent",
+  "backgroundColor": "transparent",
+  "fillStyle": "solid",
+  "strokeWidth": 1,
+  "strokeStyle": "solid",
+  "roughness": 0,
+  "roundness": null,
+  "status": "saved",
+  "scale": [
+   1,
+   1
+  ],
+  "crop": null
+ }
+}

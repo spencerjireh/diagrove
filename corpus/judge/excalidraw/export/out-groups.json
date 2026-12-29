@@ -1,0 +1,171 @@
+[
+ {
+  "name": "group-cell",
+  "cites": "Groups and frames: a group cell gives no element; its group id is its cell ID",
+  "cells": "<mxCell id=\"g\" value=\"\" style=\"group;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"200\" height=\"200\" as=\"geometry\"/></mxCell><mxCell id=\"p\" value=\"\" style=\"\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"10\" y=\"10\" width=\"50\" height=\"50\" as=\"geometry\"/></mxCell><mxCell id=\"q\" value=\"\" style=\"ellipse;\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"70\" y=\"10\" width=\"50\" height=\"50\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "p",
+    "type": "rectangle",
+    "seed": 4111221743,
+    "x": 110,
+    "y": 110,
+    "width": 50,
+    "height": 50,
+    "groupIds": [
+     "g"
+    ]
+   },
+   {
+    "like": "shape",
+    "id": "q",
+    "type": "ellipse",
+    "seed": 4094444124,
+    "x": 170,
+    "y": 110,
+    "width": 50,
+    "height": 50,
+    "groupIds": [
+     "g"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "container-shape",
+  "cites": "Groups and frames: a group that itself gives an element has its own group id first, and so has its bound text",
+  "cells": "<mxCell id=\"g\" value=\"\" style=\"group;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"400\" height=\"400\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"C\" style=\"\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"10\" y=\"10\" width=\"200\" height=\"200\" as=\"geometry\"/></mxCell><mxCell id=\"k\" value=\"\" style=\"\" vertex=\"1\" parent=\"c\"><mxGeometry x=\"5\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"lone\" value=\"\" style=\"\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"300\" y=\"300\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 10,
+    "y": 10,
+    "width": 200,
+    "height": 200,
+    "groupIds": [
+     "c",
+     "g"
+    ],
+    "boundElements": [
+     {
+      "id": "c-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "c-label",
+    "type": "text",
+    "seed": 1367588757,
+    "x": 106.4,
+    "y": 102.5,
+    "width": 7.2,
+    "height": 15,
+    "text": "C",
+    "originalText": "C",
+    "containerId": "c",
+    "groupIds": [
+     "c",
+     "g"
+    ]
+   },
+   {
+    "like": "shape",
+    "id": "k",
+    "type": "rectangle",
+    "seed": 3993778410,
+    "x": 15,
+    "y": 15,
+    "width": 20,
+    "height": 20,
+    "groupIds": [
+     "c",
+     "g"
+    ]
+   },
+   {
+    "like": "shape",
+    "id": "lone",
+    "type": "rectangle",
+    "seed": 3303858809,
+    "x": 300,
+    "y": 300,
+    "width": 10,
+    "height": 10,
+    "groupIds": [
+     "g"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "no-element-below",
+  "cites": "Groups and frames: at least one cell below it giving an element",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"100\" as=\"geometry\"/></mxCell><mxCell id=\"t\" value=\"\" style=\"text;\" vertex=\"1\" parent=\"c\"><mxGeometry x=\"5\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"h\" value=\"\" style=\"\" vertex=\"1\" parent=\"c\" visible=\"0\"><mxGeometry x=\"30\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 100
+   }
+  ],
+  "notes": [
+   "left out t: empty text"
+  ]
+ },
+ {
+  "name": "empty-text-still-a-group",
+  "cites": "Settled before integration (2026-12-30), ruling 11",
+  "cells": "<mxCell id=\"t\" value=\"\" style=\"text;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"10\" width=\"100\" height=\"100\" as=\"geometry\"/></mxCell><mxCell id=\"k\" value=\"\" style=\"\" vertex=\"1\" parent=\"t\"><mxGeometry x=\"5\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "k",
+    "type": "rectangle",
+    "seed": 3993778410,
+    "x": 15,
+    "y": 15,
+    "width": 20,
+    "height": 20,
+    "groupIds": [
+     "t"
+    ]
+   }
+  ],
+  "notes": [
+   "left out t: empty text"
+  ]
+ },
+ {
+  "name": "group-cell-with-nothing-below",
+  "cites": "Settled before integration (2026-12-30), ruling 11",
+  "cells": "<mxCell id=\"g\" value=\"\" style=\"group;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"10\" width=\"100\" height=\"100\" as=\"geometry\"/></mxCell><mxCell id=\"t\" value=\"\" style=\"text;\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"5\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 300,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [
+   "left out t: empty text"
+  ]
+ }
+]

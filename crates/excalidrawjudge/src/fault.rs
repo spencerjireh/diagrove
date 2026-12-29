@@ -18,14 +18,16 @@ impl Faulty {
     }
 
     pub fn named(name: &str) -> Option<Faulty> {
-        FAULTS
-            .iter()
-            .find(|f| f.name == name)
-            .map(|f| Faulty(Some(f.name)))
+        all().find(|f| f.name == name).map(|f| Faulty(Some(f.name)))
     }
 }
 
-const fn f(area: &'static str, name: &'static str, what: &'static str) -> Fault {
+/// Every seeded fault: those of the import, then those of the export.
+pub fn all() -> impl Iterator<Item = &'static Fault> {
+    FAULTS.iter().chain(crate::xfault::XFAULTS)
+}
+
+pub(crate) const fn f(area: &'static str, name: &'static str, what: &'static str) -> Fault {
     Fault { name, area, what }
 }
 

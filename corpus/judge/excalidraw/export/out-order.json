@@ -1,0 +1,150 @@
+[
+ {
+  "name": "frame-after-its-elements",
+  "cites": "Order and IDs: every frame is written after the last element whose `frameId` names it",
+  "cells": "<mxCell id=\"f\" value=\"F\" style=\"container=1;fillColor=#ff0000;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"300\" height=\"200\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"f\"><mxGeometry x=\"10\" y=\"10\" width=\"50\" height=\"50\" as=\"geometry\"/></mxCell><mxCell id=\"s\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"500\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 110,
+    "y": 110,
+    "width": 50,
+    "height": 50,
+    "frameId": "f"
+   },
+   {
+    "like": "frame",
+    "id": "f",
+    "type": "frame",
+    "seed": 3809224601,
+    "x": 100,
+    "y": 100,
+    "width": 300,
+    "height": 200,
+    "name": "F"
+   },
+   {
+    "like": "shape",
+    "id": "s",
+    "type": "rectangle",
+    "seed": 4127999362,
+    "x": 500,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "ids-given-once",
+  "cites": "Order and IDs: an id already given gets `-2`, `-3`, ... added, the first that is free",
+  "cells": "<object label=\"\" excalidrawId=\"d\" id=\"a\"><mxCell style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></object><object label=\"\" excalidrawId=\"d-2\" id=\"b\"><mxCell style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"20\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></object><object label=\"\" excalidrawId=\"d\" id=\"c\"><mxCell style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"40\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></object><object label=\"\" excalidrawId=\"\" id=\"d2\"><mxCell style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"60\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell></object>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "d",
+    "type": "rectangle",
+    "seed": 3775669363,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   },
+   {
+    "like": "shape",
+    "id": "d-2",
+    "type": "rectangle",
+    "seed": 571172824,
+    "x": 20,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   },
+   {
+    "like": "shape",
+    "id": "d-3",
+    "type": "rectangle",
+    "seed": 587950443,
+    "x": 40,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   },
+   {
+    "like": "shape",
+    "id": "d2",
+    "type": "rectangle",
+    "seed": 2266829395,
+    "x": 60,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "background-none",
+  "cites": "Settled before integration (2026-12-30), ruling 6",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [],
+  "background": "none",
+  "view": "#ffffff"
+ },
+ {
+  "name": "background-colour",
+  "cites": "The scene: the page's background when it is a colour",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [],
+  "background": "#ABC",
+  "view": "#aabbcc"
+ },
+ {
+  "name": "background-not-a-colour",
+  "cites": "Settled before integration (2026-12-30), ruling 6",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [],
+  "background": "red",
+  "view": "#ffffff"
+ }
+]

@@ -1869,11 +1869,13 @@ M2 54, M3 21): `diagrove-mermaidjudge run --seeded-faults` prints the table, and
 its group. Against `diagrove mermaid`: not yet run; the parsers did not exist when the
 judge was written, and the integrator runs it at merge.
 
-## Excalidraw import (X1 and X3 built)
+## Excalidraw import (X1, X3, X4 and X5 built)
 
 Judged against 07 "Contract (M6, first round): import", with the rulings of "Settled
 before integration (2026-12-28)", by an independent suite (M6-7,
-`crates/excalidrawjudge`). X2 waits for the sketch drawing round (M6-6).
+`crates/excalidrawjudge`). The export is judged by the same suite (M6-10) against 07
+"Contract (M6, third round): export"; see "The export (X4, X5)" below. X2 waits for
+the sketch drawing round (M6-6).
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
 |---|---|---|---|---|---|
@@ -1895,7 +1897,7 @@ cargo build --release -p diagrove-cli -p diagrove-excalidrawjudge
 target/release/diagrove-excalidrawjudge run --diagrove target/release/diagrove --out <dir> --jobs 8
 ```
 
-`--only <area>` runs one area. The time limit is 10 seconds per command
+`--only <area>` runs one area, `--only X4` one row. The time limit is 10 seconds per command
 (`--time-limit`); a command that does not end in that time fails its case. The
 largest inputs are a 300 MiB scene in a compressed envelope (unreadable by the 256 MiB
 limit) and a 16 MiB one (readable).
@@ -1923,7 +1925,7 @@ published `@excalidraw/excalidraw` package from the judge's own scenes
 (`corpus/judge/excalidraw/reference`, made by `scripts/reference/excalidraw`), and the
 rest are generated at run time from seeds. The corpus is self-authored.
 
-### Seeded faults
+### Seeded faults (import)
 
 The crate holds a stand-in for `diagrove` that implements the contract and takes one
 fault at a time. `run --stub` must pass every case; `run --seeded-faults` runs each
@@ -1931,6 +1933,57 @@ fault on the cases of its area and every fault must be caught. Result on 2026-12
 the stand-in without a fault passes 8041 of 8041; 334 faults seeded, 334 caught.
 `cargo test -p diagrove-excalidrawjudge` repeats both on a reduced share of the
 generated cases and holds the judge's model to the hand-written cases.
+
+### The export (X4, X5)
+
+The same binary and the same `run` command judge
+`diagrove to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]` against 07
+"Contract (M6, third round): export" with the rulings of "Settled before integration
+(2026-12-30)"; `--only X4` and `--only X5` run the two rows, `--only <area>` one area.
+The judge writes the `.drawio` pages itself, reads the scene with its own reader, and
+does not read or link the export.
+
+| Area | Row | What | Cases | Faults seeded | Caught |
+|---|---|---|---|---|---|
+| `out-command` | X4 | `--page`, `-o` or standard output, exit status, one line on failure, the same bytes twice | 113 | 18 | 18 |
+| `out-cells` | X4 | Which cell becomes which element; hidden cells; arrow or line | 408 | 21 | 21 |
+| `out-members` | X4 | Box, angle, colours, fill, stroke, opacity, roundness, seed, link, fixed members | 510 | 49 | 49 |
+| `out-text` | X4 | Text of a label, bound texts, text shapes, fonts, alignment, sizes | 459 | 47 | 47 |
+| `out-edges` | X4 | Path, attached ends, arrowheads, bindings, `boundElements` | 559 | 47 | 47 |
+| `out-images` | X4 | Data URLs, `files`, scale, not embedded | 252 | 10 | 10 |
+| `out-groups` | X4 | `groupIds`, group cells, container shapes, frames, `frameId` | 455 | 14 | 14 |
+| `out-order` | X4 | Order, frames after their elements, ids, the scene's members, number form | 405 | 19 | 19 |
+| `out-notes` | X4 | Wording and order of notes | 357 | 14 | 14 |
+| `out-holds` | X4 | "What holds", first three rules, judged without the model | 300 | 6 | 6 |
+| `out-robust` | X4 | Cut, flipped, random and hostile `.drawio` input | 1363 | 9 | 9 |
+| `trip-scene` | X5 | Scene, import, export: the first round-trip rule (ruling 16) | 500 | 16 | 16 |
+| `trip-page` | X5 | Page, export, import, export: the second round-trip rule (ruling 17) | 500 | 9 | 9 |
+| `trip-refs` | X5 | Unique ids, references resolve, the import accepts the export | 300 | 7 | 7 |
+| X4 | | | 5181 | 254 | 254 |
+| X5 | | | 1300 | 32 | 32 |
+
+Of the X4 cases, 55 are hand-written with their expected elements and notes written
+out by hand (`corpus/judge/excalidraw/export`), one or more for each of rulings 1 to
+14; the rest are generated at run time from seeds. A scene is compared element by
+element in the order written: every member the contract names must have its value,
+other members are ignored; then `files`, `appState`, the form of numbers, and the
+notes line by line. Numbers must be the two-decimal text the contract gives (both
+neighbours within 1e-6 of a half). The round-trip and reference cases also require as
+many elements as the judge's model gives, so an empty scene does not pass them.
+
+The round trips follow rulings 16 and 17. From Excalidraw (`trip-scene`): elements
+are found by `id`, a bound text by its `containerId` (the text of an edge that comes
+back as a line at `<id>-label`, free); boxes and points within 0.03; a turned edge by
+its absolute points; group membership as a partition. To Excalidraw (`trip-page`):
+the two exports as sets by `id`, boxes and points within 0.01, `angle` within 0.0002,
+and without what ruling 17 leaves out.
+
+Result on 2026-12-30: the stand-in without a fault passes 14522 of 14522 (X1 5202,
+X3 2839, X4 5181, X5 1300); 620 faults seeded (334 import, 286 export), 620 caught.
+Against the `diagrove` binary of that day, whose `to-excalidraw` is a stub that
+writes an empty scene: X1 5202 of 5202, X3 2839 of 2839, X4 1421 of 5181 (1363 of
+them the hostile-input cases, which an empty scene satisfies), X5 9 of 1300. This
+is the starting point for the export round (M6-4).
 
 ### What this cannot detect
 
@@ -1940,9 +1993,19 @@ generated cases and holds the judge's model to the hand-written cases.
   or as an `object` without `excalidrawId`; no background attribute or `none`; an
   absent geometry attribute that is zero; a missing `label` on the wrapper (or `value`
   on a plain cell) or an empty one; the order of attributes.
-- How the result looks (X2), and the editor's opening and pasting of scenes.
-- Against the product: not yet run on the built import; the integrator runs it at
-  merge.
+- How the result looks (X2), and the editor's opening, pasting and exporting of
+  scenes.
+- For the export, the contract and its rulings leave these open, and the cases stay
+  away from them or accept either: whether tokens are expanded as draw.io's
+  stylesheet does; the `data:<mime>;base64,<data>` form inside a style, which a style
+  split on `;` cannot hold; number forms on which float readers differ (`5.`, `inf`,
+  `0x10`); what is removed with an HTML comment; whether a bound text is centred on
+  its shape's box before or after the box is rounded (either); the text id of an
+  element whose id got a suffix; a child before its parent in the file; `containerId`
+  null or absent on a text shape (either); an attached end within 1e-6 of a rounding
+  half.
+- Whether the scene opens in Excalidraw itself: the judge reads it by the published
+  format and through `from-excalidraw`, not with Excalidraw's own code.
 
 ## Open questions
 

@@ -56,3 +56,56 @@ fn the_model_gives_what_the_hand_written_cases_expect() {
     assert!(count >= 100, "only {count} hand-written cases");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+#[test]
+fn the_export_model_gives_what_the_hand_written_cases_expect() {
+    use diagrove_excalidrawjudge::{xcheck, xmodel, xpage, xsuite};
+    let mut failures = Vec::new();
+    let mut count = 0;
+    for a in AREAS {
+        for h in xsuite::hand(&corpus(), a.key).expect("the hand-written export cases load") {
+            count += 1;
+            let name = format!("{}/{}", a.key, h.name);
+            let pages = match xpage::read(&h.file) {
+                Ok(p) => p,
+                Err(e) => {
+                    if h.want.is_some() {
+                        failures.push(format!("{name}: the file is not read: {e}"));
+                    }
+                    continue;
+                }
+            };
+            let n = h
+                .page
+                .as_deref()
+                .map_or(Some(1), |p| p.parse::<usize>().ok());
+            let page = n.and_then(|n| n.checked_sub(1)).and_then(|i| pages.get(i));
+            match (&h.want, page) {
+                (None, None) => {}
+                (None, Some(_)) => failures.push(format!("{name}: the page exists")),
+                (Some(_), None) => failures.push(format!("{name}: no such page")),
+                (Some(want), Some(page)) => {
+                    // Through the written scene, as the judge sees the product.
+                    let cx = xmodel::XCtx::expecting();
+                    let got = xmodel::export(page, &cx);
+                    let text = xmodel::scene_text(&got, &cx, None);
+                    let result = xcheck::read(text.as_bytes())
+                        .and_then(|scene| {
+                            xcheck::same_scene(want, &scene)?;
+                            xcheck::references(&scene)
+                        })
+                        .and_then(|()| {
+                            let stderr: String =
+                                got.notes.iter().map(|n| format!("{n}\n")).collect();
+                            check::same_notes(&want.notes, stderr.as_bytes())
+                        });
+                    if let Err(e) = result {
+                        failures.push(format!("{name}: {e}"));
+                    }
+                }
+            }
+        }
+    }
+    assert!(count >= 25, "only {count} hand-written export cases");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}

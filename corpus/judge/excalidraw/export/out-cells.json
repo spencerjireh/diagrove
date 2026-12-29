@@ -1,0 +1,194 @@
+[
+ {
+  "name": "three-kinds",
+  "cites": "What is exported, rules 6 to 8",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"whiteSpace=wrap;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"120\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"o\" value=\"\" style=\"ellipse;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"80\" height=\"80\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"rhombus;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"400\" y=\"0\" width=\"80\" height=\"80\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 120,
+    "height": 60
+   },
+   {
+    "like": "shape",
+    "id": "o",
+    "type": "ellipse",
+    "seed": 3926667934,
+    "x": 200,
+    "y": 0,
+    "width": 80,
+    "height": 80
+   },
+   {
+    "like": "shape",
+    "id": "d",
+    "type": "diamond",
+    "seed": 3775669363,
+    "x": 400,
+    "y": 0,
+    "width": 80,
+    "height": 80
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "shape-keys",
+  "cites": "What is exported, rules 6 and 7: `shape=ellipse`, `shape=rhombus`",
+  "cells": "<mxCell id=\"o\" value=\"\" style=\"shape=ellipse;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"80\" height=\"80\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"shape=rhombus;rounded=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"80\" height=\"80\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "o",
+    "type": "ellipse",
+    "seed": 3926667934,
+    "x": 0,
+    "y": 0,
+    "width": 80,
+    "height": 80
+   },
+   {
+    "like": "shape",
+    "id": "d",
+    "type": "diamond",
+    "seed": 3775669363,
+    "x": 100,
+    "y": 0,
+    "width": 80,
+    "height": 80,
+    "roundness": {
+     "type": 2
+    }
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "frame-before-text",
+  "cites": "What is exported: by the first rule that fits; rule 3 comes before rule 4",
+  "cells": "<mxCell id=\"z\" value=\"Zone\" style=\"text;container=1;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"20\" width=\"300\" height=\"200\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "frame",
+    "id": "z",
+    "type": "frame",
+    "seed": 4278997933,
+    "x": 10,
+    "y": 20,
+    "width": 300,
+    "height": 200,
+    "name": "Zone"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "rotated-container-is-no-frame",
+  "cites": "What is exported, rule 3: and it has no `rotation`",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"container=1;rotation=180;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"50\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 50,
+    "angle": 3.141593
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "hidden-dropped",
+  "cites": "What is exported: a cell with `visible=\"0\"`, and every cell below it, is dropped without a note",
+  "cells": "<mxCell id=\"h\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\" visible=\"0\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"100\" as=\"geometry\"/></mxCell><mxCell id=\"k\" value=\"\" style=\"ellipse;\" vertex=\"1\" parent=\"h\"><mxGeometry x=\"10\" y=\"10\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 300,
+    "y": 0,
+    "width": 40,
+    "height": 40
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "label-cell-of-an-edge",
+  "cites": "What is exported, rule 1",
+  "cells": "<mxCell id=\"e\" style=\"endArrow=none;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"0\" as=\"sourcePoint\"/><mxPoint x=\"100\" y=\"0\" as=\"targetPoint\"/></mxGeometry></mxCell><mxCell id=\"l\" value=\"on it\" style=\"edgeLabel;html=1;\" vertex=\"1\" parent=\"e\"><mxGeometry x=\"0\" y=\"0\" width=\"0\" height=\"0\" as=\"geometry\"/></mxCell><mxCell id=\"m\" value=\"\" style=\"\" vertex=\"1\" parent=\"l\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "line",
+    "seed": 3758891744,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      100,
+      0
+     ]
+    ],
+    "endArrowhead": null
+   }
+  ],
+  "notes": [
+   "left out l: label cell of an edge is not exported"
+  ]
+ },
+ {
+  "name": "rotation-0-is-no-frame",
+  "cites": "Settled before integration (2026-12-30), ruling 4",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"container=1;rotation=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"50\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 50
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "neither-shape-nor-edge",
+  "cites": "Settled before integration (2026-12-30), ruling 1: dropped without a note, with everything below it",
+  "cells": "<mxCell id=\"x\" value=\"x\" parent=\"1\"/><mxCell id=\"k\" value=\"\" style=\"\" vertex=\"1\" parent=\"x\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"50\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"lost\" value=\"\" style=\"\" vertex=\"1\" parent=\"nowhere\"><mxGeometry x=\"70\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 50,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
+ }
+]
