@@ -59,6 +59,8 @@ enum Action {
     Download,
     /// Download the page shown as a Mermaid flowchart source.
     ExportMermaid,
+    /// Download the page shown as an Excalidraw scene.
+    ExportExcalidraw,
     /// Arrow keys: move the selection by this many page units.
     Nudge(f64, f64),
     /// Ctrl+arrow keys: change the size of the selection.
@@ -74,6 +76,9 @@ struct Binding {
 }
 
 const SHIFT: Modifiers = Modifiers::SHIFT;
+
+/// The media type an exported Excalidraw scene is handed over with.
+const EXCALIDRAW_MIME: &str = "application/json";
 
 /// The key bindings, following draw.io's defaults where it has the action
 /// (`EditorUi.createKeyHandler` and the actions' shortcuts upstream).
@@ -124,7 +129,11 @@ pub fn key_command(
         Action::Run(command) => Some(command),
         Action::Nudge(dx, dy) => Some(Command::Nudge { dx, dy, now_ms }),
         Action::Grow(dx, dy) => Some(Command::ResizeBy { dx, dy, now_ms }),
-        Action::OpenFile | Action::Save | Action::Download | Action::ExportMermaid => None,
+        Action::OpenFile
+        | Action::Save
+        | Action::Download
+        | Action::ExportMermaid
+        | Action::ExportExcalidraw => None,
     }
 }
 
@@ -387,6 +396,7 @@ impl Shell {
             Action::Save => self.save(),
             Action::Download => self.download(),
             Action::ExportMermaid => self.export_mermaid(),
+            Action::ExportExcalidraw => self.export_excalidraw(),
             Action::Nudge(dx, dy) => self.editor.apply(Command::Nudge {
                 dx,
                 dy,
@@ -462,6 +472,36 @@ impl Shell {
     pub fn export_mermaid(&mut self) {
         if let Some((name, text)) = self.mermaid_export() {
             self.requests.download = Some((name, "text/plain".to_owned(), text.into_bytes()));
+        }
+    }
+
+    /// True when "Export as Excalidraw" is offered: whenever a document is open,
+    /// whatever is selected and whether or not it can be edited.
+    pub fn can_export_excalidraw(&self) -> bool {
+        self.editor.document_name().is_some() && self.editor.page().is_some()
+    }
+
+    /// What "Export as Excalidraw" gives for the page shown: the file's name, and
+    /// the scene with its notes (docs/specs/07-excalidraw.md, "Contract (M6, third
+    /// round): export"). Only reads the document.
+    pub fn excalidraw_export(&self) -> Option<(String, diagrove_excalidraw::Exported)> {
+        let name = crate::excalidraw::export_name(self.editor.document_name()?);
+        Some((name, diagrove_excalidraw::export(self.editor.page()?)))
+    }
+
+    /// Asks the host to hand the page shown to the user as an Excalidraw scene,
+    /// and opens the Notes panel, which says that the export is not lossless and
+    /// lists its notes. The document is only read: nothing is saved, and it stays
+    /// as unsaved as it was.
+    pub fn export_excalidraw(&mut self) {
+        if let Some((name, exported)) = self.excalidraw_export() {
+            self.requests.download = Some((
+                name,
+                EXCALIDRAW_MIME.to_owned(),
+                exported.scene.into_bytes(),
+            ));
+            self.editor.set_export_notes(exported.notes);
+            self.editor.show_notes = true;
         }
     }
 
@@ -852,6 +892,13 @@ impl Shell {
                 self.menu_item(ui, t::DOWNLOAD_COPY, Action::Download, open);
                 let exportable = self.can_export_mermaid();
                 self.menu_item(ui, t::MERMAID_EXPORT, Action::ExportMermaid, exportable);
+                let exportable = self.can_export_excalidraw();
+                self.menu_item(
+                    ui,
+                    t::EXCALIDRAW_EXPORT,
+                    Action::ExportExcalidraw,
+                    exportable,
+                );
                 let facts = EditorFacts {
                     has_document: open,
                     dirty: open && self.editor.is_dirty(),
@@ -1337,11 +1384,27 @@ impl Shell {
                 .collect()
         });
         let warnings = self.editor.import_warnings();
+        let exported = self.editor.export_notes().map(<[String]>::to_vec);
         ui.add_space(2.0);
         ui.label(egui::RichText::new(t::PANEL_NOTES).font(theme::bold(13.0)));
         egui::ScrollArea::vertical()
             .auto_shrink([false, false])
             .show(ui, |ui| {
+                // The last Excalidraw export of this document: that it is not
+                // lossless, then what it left out or approximated.
+                if let Some(exported) = &exported {
+                    ui.label(egui::RichText::new(t::EXCALIDRAW_EXPORTED).color(palette.text_dim));
+                    ui.label(t::EXCALIDRAW_NOT_LOSSLESS);
+                    if !exported.is_empty() {
+                        ui.label(
+                            egui::RichText::new(t::EXCALIDRAW_EXPORT_NOTES).color(palette.text_dim),
+                        );
+                    }
+                    for note in exported {
+                        ui.label(note);
+                    }
+                    ui.separator();
+                }
                 if notes.is_empty() && warnings.is_empty() {
                     ui.label(egui::RichText::new(t::NOTES_NONE).color(palette.text_dim));
                     return;
@@ -1896,6 +1959,146 @@ mod tests {
         assert!(shell.can_export_mermaid());
         shell.perform(Action::ExportMermaid);
         assert!(asked(&mut shell).is_some());
+    }
+
+    #[test]
+    fn the_excalidraw_export_is_offered_whenever_a_document_is_open() {
+        let mut shell = Shell::new();
+        assert!(!shell.can_export_excalidraw());
+        assert!(shell.excalidraw_export().is_none());
+        shell.perform(Action::ExportExcalidraw);
+        assert!(shell.requests.download.is_none() && shell.requests.save.is_none());
+        assert!(shell.editor.export_notes().is_none() && !shell.editor.show_notes);
+
+        let mut shell = opened("two.drawio");
+        assert!(shell.can_export_excalidraw());
+        shell.editor.apply(Command::SelectAll);
+        assert!(shell.can_export_excalidraw());
+        shell.editor.apply(Command::SelectNone);
+        shell.editor.apply(Command::SetReadOnly(true));
+        assert!(shell.can_export_excalidraw());
+        shell.perform(Action::ExportExcalidraw);
+        assert!(asked(&mut shell).is_some());
+    }
+
+    #[test]
+    fn the_excalidraw_export_is_named_after_the_document() {
+        for (document, file) in [
+            ("two.drawio", "two.excalidraw"),
+            ("two", "two.excalidraw"),
+            ("two.xml", "two.xml.excalidraw"),
+        ] {
+            let mut shell = opened(document);
+            shell.perform(Action::ExportExcalidraw);
+            let (name, mime, _) = asked(&mut shell).unwrap();
+            assert_eq!((name.as_str(), mime.as_str()), (file, "application/json"));
+        }
+    }
+
+    #[test]
+    fn the_excalidraw_export_is_the_scene_of_the_page_shown() {
+        let mut shell = opened("two.drawio");
+        for page in [0, 1, 0] {
+            shell.editor.apply(Command::SetPage(page));
+            shell.perform(Action::ExportExcalidraw);
+            let (_, _, text) = asked(&mut shell).unwrap();
+            let own = diagrove_excalidraw::export(shell.editor.page().unwrap());
+            assert_eq!(text, own.scene);
+            assert_eq!(shell.excalidraw_export().unwrap().1, own);
+            // The scene's shape, whatever is in it.
+            let scene: serde_json::Value = serde_json::from_str(&text).unwrap();
+            assert_eq!(scene["type"], "excalidraw");
+            assert!(scene["elements"].is_array());
+            // The export reads back as a scene.
+            assert_eq!(
+                crate::excalidraw::reader(text.as_bytes()),
+                crate::excalidraw::Reader::Excalidraw
+            );
+        }
+    }
+
+    #[test]
+    fn the_excalidraw_export_shows_its_notes_and_changes_nothing_in_the_document() {
+        let mut shell = opened("two.drawio");
+        shell.editor.apply(Command::SetPage(1));
+        shell
+            .editor
+            .apply(Command::SelectElements(vec!["s".to_owned()]));
+        let facts = |shell: &Shell| {
+            (
+                shell.editor.export(),
+                shell.editor.is_dirty(),
+                shell.editor.can_undo(),
+                shell.editor.can_redo(),
+                shell.editor.save_position(),
+                shell.editor.page_index(),
+                shell.editor.selection().to_vec(),
+                shell.last_saved.clone(),
+                shell.editor.import_warnings(),
+            )
+        };
+        let before = facts(&shell);
+        assert!(shell.editor.export_notes().is_none() && !shell.editor.show_notes);
+        // Looking at what the export would give shows nothing.
+        let (_, own) = shell.excalidraw_export().unwrap();
+        assert!(shell.editor.export_notes().is_none() && !shell.editor.show_notes);
+
+        shell.perform(Action::ExportExcalidraw);
+        assert!(asked(&mut shell).is_some() && shell.requests.save.is_none());
+        assert_eq!(facts(&shell), before);
+        // The Notes panel opens with the export's notes, also when there are none.
+        assert!(shell.editor.show_notes);
+        assert_eq!(shell.editor.export_notes(), Some(own.notes.as_slice()));
+
+        // With an unsaved edit: still unsaved, the same undo step.
+        shell.editor.apply(Command::Nudge {
+            dx: 10.0,
+            dy: 0.0,
+            now_ms: 0.0,
+        });
+        let before = facts(&shell);
+        assert!(before.1 && before.2);
+        shell.perform(Action::ExportExcalidraw);
+        assert!(asked(&mut shell).is_some() && shell.requests.save.is_none());
+        assert_eq!(facts(&shell), before);
+
+        // Another document starts without an export.
+        shell.open_local("other.drawio".to_owned(), TWO_PAGES.as_bytes().to_vec());
+        assert!(shell.editor.export_notes().is_none());
+    }
+
+    #[test]
+    fn the_notes_of_an_export_replace_those_of_the_one_before() {
+        let mut shell = opened("two.drawio");
+        shell.editor.set_export_notes(vec!["a note".to_owned()]);
+        assert_eq!(shell.editor.export_notes().unwrap(), ["a note"]);
+        shell.perform(Action::ExportExcalidraw);
+        let own = diagrove_excalidraw::export(shell.editor.page().unwrap());
+        assert_eq!(shell.editor.export_notes(), Some(own.notes.as_slice()));
+        // Without a document there is nothing to keep them for.
+        let mut shell = Shell::new();
+        shell.editor.set_export_notes(vec!["a note".to_owned()]);
+        assert!(shell.editor.export_notes().is_none());
+    }
+
+    #[test]
+    fn a_scene_that_was_opened_exports_under_its_own_name() {
+        let scene = r#"{"type":"excalidraw","version":2,"elements":[
+            {"id":"box","type":"rectangle","x":10,"y":10,"width":80,"height":40}],
+            "appState":{},"files":{}}"#;
+        let mut shell = Shell::new();
+        shell.editor.set_canvas_size(800.0, 600.0);
+        shell.open_local("sketch.excalidraw".to_owned(), scene.as_bytes().to_vec());
+        if shell.editor.document_name().is_none() {
+            // The import is not built on this tree.
+            return;
+        }
+        shell.perform(Action::ExportExcalidraw);
+        let (name, _, text) = asked(&mut shell).unwrap();
+        assert_eq!(name, "sketch.excalidraw");
+        let scene: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(scene["type"], "excalidraw");
+        assert!(scene["elements"].is_array());
     }
 
     #[test]
