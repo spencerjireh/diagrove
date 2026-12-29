@@ -53,3 +53,29 @@ pub fn import(bytes: &[u8]) -> Result<Imported, Error> {
     let scene = input::scene(bytes)?;
     Ok(map::build(&scene))
 }
+
+/// A page exported as a scene.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Exported {
+    /// The scene: one JSON object as text (07, "Contract (M6, third round): export",
+    /// "The scene").
+    pub scene: String,
+    /// The lines for cells left out or approximated, in the contract's order and
+    /// wording (07, export, "Notes"), without line ends.
+    pub notes: Vec<String>,
+}
+
+/// The scene for a page. Depends only on the page: the same page gives the same
+/// text and notes.
+///
+/// Not built yet: this gives a scene without elements.
+pub fn export(page: &diagrove_model::Page) -> Exported {
+    let _ = page;
+    Exported {
+        scene: String::from(
+            "{\"type\":\"excalidraw\",\"version\":2,\"source\":\"diagrove\",\"elements\":[],\
+             \"appState\":{\"viewBackgroundColor\":\"#ffffff\",\"gridSize\":null},\"files\":{}}",
+        ),
+        notes: Vec::new(),
+    }
+}

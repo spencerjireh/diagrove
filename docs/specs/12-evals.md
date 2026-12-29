@@ -1880,6 +1880,8 @@ before integration (2026-12-28)", by an independent suite (M6-7,
 | X1 | Imported scenes keep their content | `diagrove from-excalidraw` on hand-written, generated and Excalidraw-exported scenes; the written file compared cell by cell and the notes line by line | The judge's own model of the contract, hand-written expected results, and Excalidraw's own JSON form for its SVG and PNG exports | Cases passing | All pass |
 | X2 | Imported scenes look like the source | Image comparison against Excalidraw's own export | Excalidraw's PNG export. Hand-drawn strokes are randomised, so comparison is by position, bounds and colour, not strict diff | Elements within tolerance | Threshold to be set after baseline |
 | X3 | Bad input fails cleanly | Cut, flipped, random and hostile input to the three input forms | None. Invariants: exit 0 with a well-formed file and only notes on standard error, or exit 1 with one line and no output; never a crash, a hang or another exit status | Cases passing | All pass |
+| X4 | Exported scenes keep their content | `diagrove to-excalidraw` on hand-written and generated `.drawio` pages; the scene compared element by element and the notes line by line; hostile and cut files for the command's exit rules | The judge's own model of 07 "Contract (M6, third round): export" and hand-written expected results | Cases passing | All pass |
+| X5 | Import and export agree | Scenes through `from-excalidraw` then `to-excalidraw`, and pages through `to-excalidraw`, `from-excalidraw`, `to-excalidraw` | The two round-trip rules of the export contract's "What holds" | Cases passing | All pass |
 
 ### The judge (X1, X3)
 
