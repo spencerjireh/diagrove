@@ -675,6 +675,14 @@ impl WebApp {
         let notes = editor.view().map_or(0, |v| v.scene.notes.len());
         // What the Notes panel lists about the opened file and pasted drawings.
         let warnings = list(editor.import_warnings().iter().map(|w| quote(w)).collect());
+        // What the Notes panel says of the last Excalidraw export of the document.
+        let exported = editor.export_notes().map_or("null".to_owned(), |notes| {
+            format!(
+                "{{\"message\":{},\"notes\":{}}}",
+                quote(crate::text::EXCALIDRAW_NOT_LOSSLESS),
+                list(notes.iter().map(|n| quote(n)).collect()),
+            )
+        });
         // Hover arrows and the handles of the selected edge, as page rectangles and
         // points, for the browser checks.
         let arrows = list(
@@ -749,7 +757,7 @@ impl WebApp {
              \"selection\":{},\"hover\":{},\"error\":{},\"notes\":{},\"bounds\":{},\
              \"image_px\":{},\"canvas_px\":{},\"scale\":{},\"tiles\":{},\"missing\":{},\
              \"background\":{},\"frames\":{},\"backend\":{},\"bench_running\":{},\
-             \"captured\":{},\"grid\":{},\"panels\":[{},{},{}],\"arrows\":{},\"bends\":{},\"mermaid\":{},\"badges\":{},\"targets\":{},\"account\":{},\"warnings\":{}}}",
+             \"captured\":{},\"grid\":{},\"panels\":[{},{},{}],\"arrows\":{},\"bends\":{},\"mermaid\":{},\"badges\":{},\"targets\":{},\"account\":{},\"warnings\":{},\"excalidraw_export\":{}}}",
             editor.is_dirty(),
             editor.can_undo(),
             editor.can_redo(),
@@ -788,6 +796,7 @@ impl WebApp {
             targets,
             account,
             warnings,
+            exported,
         )
     }
 }
@@ -1011,6 +1020,21 @@ impl WebHandle {
             .app_mut::<WebApp>()
             .and_then(|app| app.shell.mermaid_export())
             .map(|(_, text)| text)
+    }
+
+    /// What "Export as Excalidraw" would give for the page shown, as JSON:
+    /// `{"name", "scene", "notes"}`, the scene being the file's text. Nothing is
+    /// downloaded and nothing is shown.
+    #[wasm_bindgen(js_name = excalidrawExport)]
+    pub fn excalidraw_export(&self) -> Option<String> {
+        let (name, exported) = self
+            .runner
+            .app_mut::<WebApp>()
+            .and_then(|app| app.shell.excalidraw_export())?;
+        Some(
+            serde_json::json!({"name": name, "scene": exported.scene, "notes": exported.notes})
+                .to_string(),
+        )
     }
 
     /// What the last Save wrote.

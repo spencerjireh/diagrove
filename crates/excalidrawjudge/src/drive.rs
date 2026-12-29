@@ -66,6 +66,25 @@ impl Driver {
         self.run(&args)
     }
 
+    /// `diagrove to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]`.
+    pub fn to_excalidraw(
+        &self,
+        input: &Path,
+        page: Option<&str>,
+        output: Option<&Path>,
+    ) -> Result<Ran, String> {
+        let mut args: Vec<OsString> = vec!["to-excalidraw".into(), input.into()];
+        if let Some(p) = page {
+            args.push("--page".into());
+            args.push(p.into());
+        }
+        if let Some(o) = output {
+            args.push("-o".into());
+            args.push(o.into());
+        }
+        self.run(&args)
+    }
+
     /// `diagrove info <file>`.
     pub fn info(&self, input: &Path) -> Result<Ran, String> {
         self.run(&["info".into(), input.into()])

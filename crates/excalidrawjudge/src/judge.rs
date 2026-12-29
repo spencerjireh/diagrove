@@ -19,7 +19,7 @@ pub const TIME_LIMIT: Duration = Duration::from_secs(10);
 #[derive(Debug)]
 pub struct Area {
     pub key: &'static str,
-    /// The row of 12-evals: X1 or X3.
+    /// The row of 12-evals: X1, X3, X4 or X5.
     pub group: &'static str,
     pub title: &'static str,
     /// The part of the contract the area's cases stand on.
@@ -40,7 +40,28 @@ pub const AREAS: &[Area] = &[
     Area { key: "notes", group: "X1", title: "Notes", cite: "07 Notes: wording, scene order, the order within one element, a left-out element has one line" },
     Area { key: "holds", group: "X1", title: "What holds", cite: "07 What holds: one cell, label or left-out line per kept element; `info` accepts the file and `convert` of it succeeds" },
     Area { key: "robust", group: "X3", title: "Hostile input", cite: "07 Command: any input ends with exit 0 or 1; no input makes the command crash or run without end" },
+    Area { key: "out-command", group: "X4", title: "Export: command", cite: "07 export, Command: --page, where the scene goes, exit codes, one line on failure, the same bytes twice" },
+    Area { key: "out-cells", group: "X4", title: "Export: what is exported", cite: "07 export, What is exported: hidden cells, the nine rules for a shape, geometry made absolute" },
+    Area { key: "out-members", group: "X4", title: "Export: members", cite: "07 export, The scene and Members of every element: numbers, colours, fill, stroke, roughness, opacity, roundness, seed, link, angle" },
+    Area { key: "out-text", group: "X4", title: "Export: text", cite: "07 export, Text: the text of a label, bound texts, the members and the box of a text element" },
+    Area { key: "out-edges", group: "X4", title: "Export: edges", cite: "07 export, Edges: the path, attached ends, arrowheads, bindings, roundness, the notes of an edge" },
+    Area { key: "out-images", group: "X4", title: "Export: images", cite: "07 export, Images: the image element and its entry in files; an image that is not embedded" },
+    Area { key: "out-groups", group: "X4", title: "Export: groups and frames", cite: "07 export, Groups and frames: groupIds nearest first, a group that gives an element, frameId, the frame's members" },
+    Area { key: "out-order", group: "X4", title: "Export: order, ids, scene", cite: "07 export, Order and IDs and The scene: document order, frames after their elements, ids and their suffixes, type, version, source, appState, files" },
+    Area { key: "out-notes", group: "X4", title: "Export: notes", cite: "07 export, Notes: wording, the cell's ID, document order, the order within one cell, a left-out cell has one line" },
+    Area { key: "out-holds", group: "X4", title: "Export: what holds", cite: "07 export, What holds: every cell gives one element, a group id only, or a left-out line" },
+    Area { key: "out-robust", group: "X4", title: "Export: hostile input", cite: "07 export, Command: any input ends with exit 0 or 1; no input makes the command crash or run without end" },
+    Area { key: "trip-scene", group: "X5", title: "Round trip from Excalidraw", cite: "07 export, What holds: the export of the import of a scene has every element with the members named" },
+    Area { key: "trip-page", group: "X5", title: "Round trip to Excalidraw", cite: "07 export, What holds: importing the export of a page and exporting again gives the same elements" },
+    Area { key: "trip-refs", group: "X5", title: "References and reading back", cite: "07 export, What holds: ids are unique, every reference names an element or file, from-excalidraw accepts the output" },
 ];
+
+/// Whether an area is the one named, or lies in the row named.
+pub fn area_matches(key: &str, only: &str) -> bool {
+    AREAS
+        .iter()
+        .any(|a| a.key == key && (a.key == only || a.group == only))
+}
 
 pub fn area(key: &str) -> &'static Area {
     AREAS.iter().find(|a| a.key == key).unwrap_or(&AREAS[0])
@@ -77,6 +98,8 @@ pub enum Check {
     Holds(Value),
     /// Exit 0 or 1 within the time limit, and a clean ending either way.
     Robust,
+    /// A case of `to-excalidraw` (rows X4 and X5).
+    Export(crate::xjudge::XCheck),
 }
 
 pub struct Case {
@@ -117,7 +140,7 @@ pub struct Options {
     pub corpus: PathBuf,
     pub driver: Driver,
     pub out: PathBuf,
-    /// An area, a row (X1, X3) or part of a case's name.
+    /// An area, a row (X1, X3, X4, X5) or part of a case's name.
     pub only: Option<String>,
     pub jobs: usize,
     pub stop_at_failure: bool,
@@ -137,7 +160,11 @@ pub fn cases(corpus: &Path, only: Option<&str>, quick: bool) -> Result<Vec<Case>
         if names_area && !whole(a) {
             continue;
         }
-        let mut of = suite::cases(a, corpus, quick)?;
+        let mut of = if matches!(a.group, "X4" | "X5") {
+            crate::xsuite::cases(a, corpus, quick)?
+        } else {
+            suite::cases(a, corpus, quick)?
+        };
         if let (Some(o), false) = (only, names_area) {
             of.retain(|c| format!("{}/{}", c.area.key, c.name).contains(o));
         }
@@ -154,7 +181,7 @@ fn one_line(stderr: &[u8]) -> bool {
 }
 
 /// Exit 1 as the contract says it: nothing written anywhere but one line.
-fn clean_failure(ran: &Ran, output: Option<&Path>) -> Result<(), String> {
+pub(crate) fn clean_failure(ran: &Ran, output: Option<&Path>) -> Result<(), String> {
     if ran.status != Some(1) {
         return Err(format!("{}, expected exit status 1", ran.describe()));
     }
@@ -442,6 +469,7 @@ fn judge(case: &Case, driver: &Driver, dir: &Path) -> Result<(), String> {
         }
         Check::Holds(scene) => holds(driver, dir, &input, &output, scene),
         Check::Robust => robust(driver, &input, &output),
+        Check::Export(check) => crate::xjudge::judge(check, driver, dir, &input),
     }
 }
 

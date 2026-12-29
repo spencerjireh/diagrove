@@ -134,6 +134,39 @@ pub fn show(expected: &str) -> String {
         .collect()
 }
 
+/// A number rounded to `places` decimals, halves away from zero, without trailing
+/// zeros, without a trailing point and without an exponent; `-0` is `0`.
+pub fn round_to(v: f64, places: usize) -> String {
+    if !v.is_finite() {
+        return "0".to_owned();
+    }
+    let text = format!("{:.100}", v.abs());
+    let (whole, frac) = text.split_once('.').unwrap_or((&text, ""));
+    let mut digits: Vec<u8> = whole
+        .bytes()
+        .chain(frac.bytes().take(places))
+        .map(|b| b - b'0')
+        .collect();
+    if frac.as_bytes().get(places).is_some_and(|b| *b >= b'5') {
+        bump(&mut digits);
+    }
+    let n = digits.len();
+    let text: String = digits.iter().map(|d| (b'0' + d) as char).collect();
+    let (whole, frac) = text.split_at(n - places);
+    let whole = whole.trim_start_matches('0');
+    let whole = if whole.is_empty() { "0" } else { whole };
+    let frac = frac.trim_end_matches('0');
+    let mut out = if frac.is_empty() {
+        whole.to_owned()
+    } else {
+        format!("{whole}.{frac}")
+    };
+    if v < 0.0 && out != "0" {
+        out.insert(0, '-');
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -161,6 +194,22 @@ mod tests {
             (359.999, "360"),
         ] {
             assert_eq!(round2(v), text, "{v}");
+        }
+    }
+
+    #[test]
+    fn rounds_to_any_number_of_places() {
+        for (v, places, text) in [
+            (0.0, 6, "0"),
+            (std::f64::consts::FRAC_PI_2, 6, "1.570796"),
+            (0.00000051, 6, "0.000001"),
+            (-0.0000004, 6, "0"),
+            (0.125, 2, "0.13"),
+            (-2.5, 0, "-3"),
+            (1e21, 2, "1000000000000000000000"),
+            (12.0, 3, "12"),
+        ] {
+            assert_eq!(round_to(v, places), text, "{v}");
         }
     }
 
