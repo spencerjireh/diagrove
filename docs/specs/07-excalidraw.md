@@ -645,6 +645,88 @@ order: `shape <name> drawn as a rectangle`, `image is not embedded`,
   shadows, where a label sits (`labelPosition`, `spacing`), `locked`, collapsed
   state, hidden cells, other pages.
 
+### Settled before integration (2026-12-30)
+
+These rulings are part of the contract. Where one differs from the text above, the
+ruling holds.
+
+Reading a page:
+
+1. A layer is any direct child of the root. A cell that does not hang from a layer
+   (no root, a missing parent, a ring of parents) is dropped without a note. A cell
+   that is neither a shape nor an edge is dropped without a note, with everything
+   below it.
+2. The geometry offsets of ancestors are the `x`, `y` of every ancestor's geometry as
+   written: layers and edges included, `relative` not looked at, and not moved for a
+   negative size.
+3. A flag (`container`, `html`, `dashed`, `sketch`, `rounded`, `curved`, `flipH`,
+   `flipV`) is set only by the exact value `1`. A number in a style is what a usual
+   decimal float reader takes after trimming white space, when finite (`1e2`, `+3`
+   and `.5` are numbers; `12px` is not). `startFill` and `endFill` are 0 only when
+   they are a number equal to 0. `dashPattern` starts with its first part separated
+   by white space.
+4. A frame has no `rotation` key at all; `rotation=0` makes the shape not a frame.
+5. In rule 9, without a `shape` key, `<name>` is the first token in the order rule 8
+   lists them.
+6. The page background `none`, `default`, or anything that is not a colour gives
+   `#ffffff`, without a note.
+
+Text and notes:
+
+7. Control characters are U+0000 to U+001F and U+007F to U+009F, as in the import's
+   ruling 1.
+8. `label formatting is not kept`: a comment or a declaration counts as a removed
+   tag, and a closing tag counts by its name (so `li` and `h1` to `h6` give the
+   note). The note is given also when the text ends up empty. An image and a group
+   cell never get it; an image gets `label of an image is not exported` only when its
+   text is not empty.
+9. `colour not understood` is given only for members the result uses: `strokeColor`
+   and `fillColor` of a rectangle, ellipse or diamond; `strokeColor` of an edge;
+   `fontColor` only when a text element is made from the cell. A frame and an image
+   never get it.
+10. A marker with an empty name is of the last row of the table; its note is
+    `arrowhead  drawn as an arrow`, with the two spaces.
+11. A text shape with an empty text that has cells below it giving elements has its
+    `left out` line and is still a group. A group cell with nothing below it that
+    gives an element gives nothing.
+12. The size of a text that is not a text shape uses the rounded `fontSize`;
+    characters are Unicode scalar values.
+13. A bound text, and the text of a line, has as `seed` the hash of its own `id` and
+    `link` null. In `boundElements` the text comes first, then the arrows in the
+    order they are written.
+
+Edges:
+
+14. The points of a path and the boxes of shapes are rounded to two decimals first;
+    attached ends are computed from the rounded values and rounded again; `points`
+    are the rounded absolute points less the first. "Inside the box" is strictly
+    inside: a neighbouring point on the border gives that border point.
+
+What holds:
+
+15. The first bullet of "What holds" has the exception of ruling 11.
+16. Round trip from Excalidraw is narrowed:
+    - A text bound in S comes back as a text with `containerId` its container's `id`
+      and the same `text`, `fontSize`, `fontFamily` and `strokeColor`; its own `id`,
+      `seed`, `link`, `opacity`, `angle` and box are not kept. A text of S with an
+      empty text does not come back. A text whose `containerId` names a line comes
+      back free.
+    - `strokeWidth`, `strokeStyle` and `roughness` are compared for rectangles,
+      ellipses, diamonds, lines and arrows only; `strokeColor` for those and texts.
+    - An arrow of S with both heads null comes back as a `line`, and a line of S with
+      a head as an `arrow`.
+    - A turned line or arrow comes back with `angle` 0 and its points turned; it is
+      compared by its absolute points.
+    - Boxes and points agree within 0.03, not 0.01.
+    - A negative `seed` is not kept. Scenes in which the members of one group have
+      different `frameId`s are outside the rule.
+17. Round trip to Excalidraw is narrowed: the two exports are compared as sets by
+    `id`, not by order, and the order inside `boundElements` is not compared. Not
+    compared: `groupIds` beyond which elements share an outermost group of two
+    members or more; `fillStyle` where the background is transparent; `textAlign` and
+    `verticalAlign` of an arrow's text; `angle` beyond 0.0002. Pages with numbers
+    above 1e9 or IDs holding control characters are outside the rule.
+
 ### Editor
 
 The editor offers "Export as Excalidraw" for the current page: it saves the scene as
