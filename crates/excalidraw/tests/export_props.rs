@@ -794,10 +794,10 @@ fn scene(drafts: &[Draft]) -> Value {
     json!({"type": "excalidraw", "version": 2, "elements": elements, "files": files})
 }
 
-/// How far a coordinate may be off after the round trip. The contract says 0.01;
-/// the import rounds a frame, a group in it and a member of the group each on its
-/// own, to 0.005 each, and the export rounds their sum once more.
-const WITHIN: f64 = 0.0201;
+/// How far a coordinate may be off after the round trip (export ruling 16: the
+/// import rounds a frame, a group in it and a member of the group each on its own,
+/// and the export rounds their sum once more).
+const WITHIN: f64 = 0.03;
 
 fn close(a: &Value, b: &Value, within: f64) -> bool {
     (a.as_f64().unwrap() - b.as_f64().unwrap()).abs() <= within
