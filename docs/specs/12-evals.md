@@ -53,7 +53,7 @@ invariants.
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
-| Excalidraw import | M6 | Judge built (X1, X3; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (334 of 334 caught); against the built import 8041 of 8041 (2026-12-28, second run; first run 6024). X2 waits for the look round |
+| Excalidraw import and export | M6 | Judge built (X1, X3, X4, X5; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (620 of 620 caught); against the built import and export 14522 of 14522 (2026-12-30). X2 is not built |
 
 ## Viewer
 
@@ -1983,7 +1983,8 @@ X3 2839, X4 5181, X5 1300); 620 faults seeded (334 import, 286 export), 620 caug
 Against the `diagrove` binary of that day, whose `to-excalidraw` is a stub that
 writes an empty scene: X1 5202 of 5202, X3 2839 of 2839, X4 1421 of 5181 (1363 of
 them the hostile-input cases, which an empty scene satisfies), X5 9 of 1300. This
-is the starting point for the export round (M6-4).
+is the starting point for the export round (M6-4). Against the built export (2026-12-30,
+first run): X4 5181 of 5181 and X5 1300 of 1300; 14522 of 14522 over the four rows.
 
 ### What this cannot detect
 
