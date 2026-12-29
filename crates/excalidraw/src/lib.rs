@@ -1,11 +1,13 @@
-//! Excalidraw scenes to native elements (docs/specs/07-excalidraw.md,
-//! "Contract (M6, first round): import").
+//! Excalidraw scenes to native elements and back (docs/specs/07-excalidraw.md,
+//! "Contract (M6, first round): import" and "Contract (M6, third round): export").
 //!
 //! `import` reads a scene in any of its three forms (JSON, SVG with an embedded scene,
 //! PNG with an embedded scene) and gives a document with one page of ordinary shapes
-//! and edges. Nothing of Excalidraw is run anywhere. This file is the interface the
-//! command line and the editor share.
+//! and edges. `export` writes a page as a scene, as far as a scene can hold it.
+//! Nothing of Excalidraw is run anywhere. This file is the interface the command line
+//! and the editor share.
 
+mod export;
 mod input;
 mod json;
 mod map;
@@ -67,15 +69,6 @@ pub struct Exported {
 
 /// The scene for a page. Depends only on the page: the same page gives the same
 /// text and notes.
-///
-/// Not built yet: this gives a scene without elements.
 pub fn export(page: &diagrove_model::Page) -> Exported {
-    let _ = page;
-    Exported {
-        scene: String::from(
-            "{\"type\":\"excalidraw\",\"version\":2,\"source\":\"diagrove\",\"elements\":[],\
-             \"appState\":{\"viewBackgroundColor\":\"#ffffff\",\"gridSize\":null},\"files\":{}}",
-        ),
-        notes: Vec::new(),
-    }
+    export::build(page)
 }
