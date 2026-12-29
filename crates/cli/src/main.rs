@@ -11,6 +11,7 @@ mod measure;
 mod mermaid;
 mod roundtrip;
 mod scorecard;
+mod to_excalidraw;
 mod to_mermaid;
 
 use std::fs;
@@ -300,6 +301,9 @@ enum Command {
     /// embedded) to a .drawio file; elements left out or approximated are listed on
     /// standard error
     FromExcalidraw(from_excalidraw::Args),
+    /// Write a page as an Excalidraw scene (best effort); cells left out or
+    /// approximated are listed on standard error
+    ToExcalidraw(to_excalidraw::Args),
     /// List the built-in shape catalogue as tab-separated text (id, category,
     /// name, kind, width, height, style), or the entries a search finds, best first
     Shapes {
@@ -678,6 +682,7 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
         Command::Mermaid(args) => mermaid::run(&args),
         Command::ToMermaid(args) => to_mermaid::run(&args),
         Command::FromExcalidraw(args) => from_excalidraw::run(&args),
+        Command::ToExcalidraw(args) => to_excalidraw::run(&args),
         Command::OpsSchema => {
             println!("{}", apply::schema());
             Ok(ExitCode::SUCCESS)

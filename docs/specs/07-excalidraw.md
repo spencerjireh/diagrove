@@ -1,6 +1,6 @@
 # 07 Excalidraw
 
-Status: import built and judged (2026-12-28); look, fonts and export are later rounds
+Status: import, sketch drawing and fonts built (2026-12-28); export specified (2026-12-30)
 
 Covers D11, A8.
 
@@ -371,11 +371,286 @@ Rulings on points raised by the sessions; they are part of the contract.
     reads as 2^53, is kept and is written `9007199254740992`; the next double above
     is not kept.
 
-## Export (best effort)
+## Contract (M6, third round): export
 
-Native sketch-style shapes map back to Excalidraw elements. Content with no equivalent
-(stencils, HTML labels, live blocks) is exported as images. Export is not lossless and
-the UI says so.
+This section is the whole agreement between the export (crate `excalidraw`, the
+`to-excalidraw` command), the editor's entry and the judge. The judge is written from
+this section, the import contract above, the `.drawio` format and Excalidraw's
+published file format alone. The export is best effort: it keeps what Excalidraw can
+hold and says what it could not. A shape with no equivalent is written as a rectangle
+in this round; writing such shapes as images is a later round (M6-9).
+
+### Command
+
+`diagrove to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]`
+
+- Writes page `n` of a `.drawio` file (pages count from 1; the default is 1) as an
+  Excalidraw scene to `<out.excalidraw>`, or to standard output without `-o` (with
+  `-o`, standard output is empty).
+- Standard error: one line per cell left out or approximated (see "Notes"), and
+  nothing else on success.
+- Exit 0 when a scene was written. Exit 1 when the file cannot be read or the page
+  does not exist; then no output file is written, standard output is empty and
+  standard error holds one line.
+- The same file and page always give the same output bytes.
+- Any input ends with exit 0 or 1; no input makes the command crash or run without end.
+- The crate: `diagrove_excalidraw::export(page)` gives the scene's text and the notes.
+
+### The scene
+
+The output is one JSON object in UTF-8 (member order and white space are not fixed):
+
+- `"type": "excalidraw"`, `"version": 2`, `"source": "diagrove"`.
+- `"elements"`: the elements, in the order given under "Order and IDs".
+- `"appState"`: `{"viewBackgroundColor": <colour>, "gridSize": null}`, the colour
+  being the page's background when it is a colour (colour rules below), else
+  `#ffffff`.
+- `"files"`: one member per image element (see "Images"), else empty.
+
+Numbers are rounded to two decimals, `angle` to six (halves away from zero), and
+written without an exponent; `-0` is `0`.
+
+### What is exported
+
+"Document order" is the order of the cells in the file. The root and the layers give
+no element. A cell with `visible="0"`, and every cell below it (a layer's cells
+included), is dropped without a note. Collapsed and locked change nothing. The style
+of a cell is read as draw.io reads it: tokens without `=` first, later keys win.
+
+A shape (vertex) is one of, by the first rule that fits:
+
+1. **Edge label cell**: its parent is an edge. Left out, note
+   `label cell of an edge is not exported`. Its own children are dropped without a
+   note.
+2. **Group cell**: its style has the token `group`. It gives no element; see "Groups
+   and frames".
+3. **Frame**: its style has `container=1`, its parent is a layer, and it has no
+   `rotation`. Element `frame`.
+4. **Text**: its style has the token `text`. Element `text`.
+5. **Image**: its style has the token `image` or `shape=image`, and its `image` value
+   has the form `data:<mime>,<data>` or `data:<mime>;base64,<data>` with `<mime>`
+   matching `image/[a-z0-9.+-]+` and `<data>` non-empty and made of
+   `A-Z a-z 0-9 + / =`. Element `image`. An image shape with any other `image` value
+   is a rectangle with the note `image is not embedded`.
+6. **Ellipse**: token `ellipse` or `shape=ellipse`. Element `ellipse`.
+7. **Diamond**: token `rhombus` or `shape=rhombus`. Element `diamond`.
+8. **Rectangle**: no `shape` key and none of the tokens `swimlane`, `triangle`,
+   `hexagon`, `cylinder`, `cloud`, `actor`, `line`, `label`, `icon`. Element
+   `rectangle`.
+9. Anything else: element `rectangle`, note `shape <name> drawn as a rectangle`,
+   `<name>` being the `shape` value, else the first of the tokens of rule 8 it has (at
+   most 40 characters, control characters as `?`).
+
+An edge is an element `arrow` when its start or end marker is not `none`, else `line`
+(see "Edges"). An edge with no usable point at an end (below) is left out, note
+`no points`.
+
+### Members of every element
+
+- `id`: see "Order and IDs". `type`.
+- `x`, `y`, `width`, `height`: for a shape, its geometry made absolute by adding the
+  geometry offsets of its ancestors (a cell with no geometry counts as 0, 0, 0, 0; a
+  negative width or height is made positive by moving `x` or `y`).
+- `angle`: the `rotation` style value in degrees brought into [0, 360), times π / 180;
+  0 without one, for an edge, and for a frame.
+- `strokeColor`: the `strokeColor` style value; `backgroundColor`: `fillColor`.
+  Colours: `none` is `transparent`; `#rgb` and `#rrggbb` (any case) become lower-case
+  `#rrggbb`; a missing key, or `default`, is `#000000` for `strokeColor` and `#ffffff`
+  for `backgroundColor`; any other value takes that default and the cell gets one note
+  `colour not understood`.
+- `fillStyle`: the `fillStyle` style value when it is `hachure`, `cross-hatch`,
+  `zigzag` or `solid`; else `hachure` when the style has `sketch=1`, else `solid`.
+- `strokeWidth`: the style value when it is a number above 0, else 1.
+- `strokeStyle`: without `dashed=1`, `solid`; with it, `dotted` when `dashPattern`
+  starts with a number below 4, else `dashed`.
+- `roughness`: with `sketch=1`, the `jiggle` value when it is a number of 0 or more,
+  else 1; without `sketch=1`, 0.
+- `opacity`: the style value held to 0..100, 100 without one.
+- `roundness`: see each element.
+- `seed`: the cell's `excalidrawSeed` attribute when it is a whole number from 0 to
+  2^53 written in digits only; else the 32-bit FNV-1a hash of the element's `id` in
+  UTF-8, with 0 made 1.
+- `version` 1, `versionNonce` 0, `isDeleted` false, `updated` 1, `locked` false,
+  `index` null.
+- `link`: the cell's `link` attribute when it starts with `http://`, `https://` or
+  `mailto:`, else null.
+- `groupIds`, `frameId`: see "Groups and frames". `boundElements`: an array, see
+  "Text" and "Edges"; empty when nothing is bound.
+
+A frame has `strokeColor` `#bbbbbb`, `backgroundColor` `transparent`, `fillStyle`
+`solid`, `strokeWidth` 2, `strokeStyle` `solid`, `roughness` 0, `opacity` 100 and
+`roundness` null whatever its style, and a member `name`: its text (below), or null
+when that is empty.
+
+`roundness` is `{"type": 3}` for a rectangle with `rounded=1`, `{"type": 2}` for a
+diamond with `rounded=1`, and null for every other shape.
+
+### Text
+
+The text of a cell is found from its label as in 06, "Text", step 1 (tags and
+references, only with `html=1`), then: control characters other than the line break
+are removed (a tab is a space) and line breaks at the two ends are dropped. Nothing
+else is changed. When step 1 removed a tag other than `br`, `div` and `p`, the cell
+gets the note `label formatting is not kept`.
+
+- A rectangle, ellipse or diamond with a non-empty text also gives a **bound text**:
+  a `text` element right after it, with `containerId` the shape's `id`; the shape's
+  `boundElements` has `{"id": <text id>, "type": "text"}`.
+- An arrow with a non-empty text likewise gives a bound text right after it.
+- A line with a non-empty text gives a text element right after it with `containerId`
+  null.
+- A frame's text is its `name`; an image's text is not exported, note
+  `label of an image is not exported`.
+- A text shape is itself the text element; with an empty text it is left out, note
+  `empty text`.
+
+Members of a text element, besides those of every element:
+
+- `text` and `originalText`: the text. `lineHeight` 1.25. `autoResize`: false for a
+  text shape with `whiteSpace=wrap`, else true.
+- `fontSize`: the `fontSize` style value when it is a number above 0, else 12.
+- `fontFamily`: from the `fontFamily` style value: `Virgil` 1, `Helvetica` 2,
+  `Cascadia` 3, `Excalifont` 5, `Nunito` 6, `Lilita One` 7, `Comic Shanns` 8,
+  `Liberation Sans` 9, `Assistant` 10; anything else, or none, 2.
+- `strokeColor`: the `fontColor` style value by the colour rules (default `#000000`).
+  `backgroundColor` `transparent`, `fillStyle` `solid`, `strokeWidth` 1,
+  `strokeStyle` `solid`, `roughness` 0, `roundness` null.
+- `textAlign`: the `align` style value when it is `left`, `center` or `right`; else
+  `center`, but `left` for a text shape. `verticalAlign`: `top`, `middle` or `bottom`
+  from the style; else `middle`, but `top` for a text shape.
+- `opacity`, `angle`, `groupIds`, `frameId`: those of the cell it comes from (for the
+  text of an edge, `angle` 0).
+- A text shape has its own geometry. Any other text has `width` = 0.6 × `fontSize` ×
+  the number of characters of its longest line and `height` = 1.25 × `fontSize` × the
+  number of lines, and is centred on the centre of its shape's box, or for an edge on
+  the point at half the length of its path.
+
+### Edges
+
+The path of an edge is its source end, its waypoints (the `points` array of its
+geometry) and its target end, each made absolute by adding the geometry offsets of
+the edge's ancestors.
+
+An end is **attached** when the edge's `source` (or `target`) names a shape of the
+page that gives an element other than a frame. An attached end is the point where
+the straight line from the centre of that shape's box to the neighbouring point of the
+path leaves the box (the box is the element's `x`, `y`, `width`, `height`, not
+rotated); when the neighbouring point is inside the box or is its centre, the end is
+the centre. The neighbouring point of an end is the nearest waypoint, or without
+waypoints the other end: its box centre when that end is attached, else its point. An
+end that is not attached is the `sourcePoint` (or `targetPoint`) of the geometry; with
+none, the edge is left out (`no points`).
+
+- `x`, `y`: the first point of the path. `points`: every point of the path relative to
+  it, the first being `[0, 0]`. `width`, `height`: the size of the box around the
+  points.
+- `strokeColor`, `strokeWidth`, `strokeStyle`, `roughness`, `opacity` as above;
+  `backgroundColor` `transparent`; `fillStyle` `solid`.
+- `roundness`: `{"type": 2}` with `curved=1` and three points or more, else null.
+- `elbowed` false. `lastCommittedPoint` null.
+- `startArrowhead` from `startArrow` (default `none`) and `startFill` (default 1),
+  `endArrowhead` from `endArrow` (default `classic`) and `endFill` (default 1):
+
+| Marker | Fill 1 | Fill 0 |
+|---|---|---|
+| `none` | null | null |
+| `open`, `openThin` | `arrow` | `arrow` |
+| `classic`, `classicThin`, `block`, `blockThin` | `triangle` | `triangle_outline` |
+| `oval` | `circle` | `circle_outline` |
+| `diamond`, `diamondThin` | `diamond` | `diamond_outline` |
+| `baseDash`, `dash` | `bar` | `bar` |
+| `ERone` | `crowfoot_one` | `crowfoot_one` |
+| `ERmany` | `crowfoot_many` | `crowfoot_many` |
+| `ERoneToMany` | `crowfoot_one_or_many` | `crowfoot_one_or_many` |
+| `ERmandOne` | `cardinality_exactly_one` | `cardinality_exactly_one` |
+| `ERzeroToOne` | `cardinality_zero_or_one` | `cardinality_zero_or_one` |
+| `ERzeroToMany` | `cardinality_zero_or_many` | `cardinality_zero_or_many` |
+| any other | `arrow` | `arrow` |
+
+  A marker of the last row gives the note `arrowhead <name> drawn as an arrow`
+  (`<name>` at most 40 characters, control characters as `?`), once per end.
+- An arrow's attached end has `startBinding` (or `endBinding`)
+  `{"elementId": <id>, "focus": 0, "gap": 1}`, and that element's `boundElements` has
+  `{"id": <arrow id>, "type": "arrow"}` (once, also when both ends are attached to
+  it); any other end has null. A line has both null.
+- An edge whose style has an `edgeStyle` key and whose path has only its two ends
+  gets the note `route drawn straight`.
+
+### Images
+
+An image element has `fileId` equal to its `id`, `status` `saved`,
+`scale` `[sx, sy]` with `sx` -1 for `flipH=1` and `sy` -1 for `flipV=1` (else 1),
+`crop` null, `roundness` null, `strokeColor` `transparent`, `backgroundColor`
+`transparent`, `fillStyle` `solid`, `strokeWidth` 1, `strokeStyle` `solid` and
+`roughness` 0. `files` has under the same id
+`{"id": <id>, "mimeType": <mime>, "dataURL": "data:<mime>;base64,<data>", "created": 1}`.
+
+### Groups and frames
+
+- A **group** is a shape that is not a frame, not an edge label cell and not dropped,
+  and that has at least one cell below it giving an element. Its group id is its cell
+  ID. The `groupIds` of an element are the group ids of the groups among its cell's
+  ancestors, nearest first; a group that itself gives an element (a container shape
+  that is not a group cell) has its own group id first in its own `groupIds`, and so
+  has its bound text.
+- `frameId` is the `id` of the frame among the cell's ancestors, else null. A frame
+  has `groupIds` empty and `frameId` null.
+
+### Order and IDs
+
+Elements are written in document order of their cells, depth first (a cell, its bound
+text, then the cells below it), with one exception: every frame is written after the
+last element whose `frameId` names it.
+
+The `id` of an element made from a cell is the cell's `excalidrawId` attribute when it
+has one that is not empty; else the cell's ID. The `id` of a bound text, and of the
+text of a line, is that id followed by `-label`. Ids are given in the order the
+elements are written, texts after their shape or edge; an id already given gets `-2`,
+`-3`, ... added, the first that is free.
+
+### Notes
+
+One line each: `left out <id>: <reason>` or `approximated <id>: <reason>`, `<id>`
+being the cell's ID in the file with control characters written as `?`. `left out`:
+`label cell of an edge is not exported`, `no points`, `empty text`. Every other note
+is `approximated`. Lines come in document order of their cells; for one cell in this
+order: `shape <name> drawn as a rectangle`, `image is not embedded`,
+`label of an image is not exported`, `label formatting is not kept`,
+`arrowhead <name> drawn as an arrow` (start, then end), `route drawn straight`,
+`colour not understood`. A cell that is left out has only its `left out` line.
+
+### What holds
+
+- Every cell of the page that is not the root, a layer or dropped gives exactly one
+  of: one element (with or without a text bound to it), a group id only, or a
+  `left out` line.
+- The scene reads back: `diagrove from-excalidraw` accepts the output, with exit 0.
+- Every `containerId`, `frameId`, binding `elementId`, `boundElements` id and `fileId`
+  names an element or file of the scene; ids are unique.
+- Round trip from Excalidraw: for a scene S whose elements are rectangles, ellipses,
+  diamonds, texts, lines, arrows, images and frames, without groups nested in groups
+  and without the members the import does not keep, the export of the import of S
+  has an element for every element of S, with the same `id`, `type`, `seed` (when S
+  had a whole one), `strokeColor`, `backgroundColor` (shapes; where the import keeps
+  it), `strokeWidth`, `strokeStyle`, `roughness`, `opacity`, `fillStyle` (where
+  the background is not transparent), `text`, `fontSize`, `fontFamily`,
+  `containerId`, `frameId`, outermost group membership, arrowheads up to the two
+  tables, `link`, the same box within 0.01 and the same `angle` within 0.0002; an
+  edge end that is not attached within 0.01. A freedraw of S comes back as a line.
+- Round trip to Excalidraw: importing the export of a page P and exporting that
+  again gives the same elements as the first export, except `id`s that the first
+  export had to change and attached ends within 0.01.
+- Not kept, by design: the routes of edges, label cells of edges, HTML formatting,
+  shapes other than the four kinds (drawn as rectangles until M6-9), gradients,
+  shadows, where a label sits (`labelPosition`, `spacing`), `locked`, collapsed
+  state, hidden cells, other pages.
+
+### Editor
+
+The editor offers "Export as Excalidraw" for the current page: it saves the scene as
+a local file named after the document with the extension `.excalidraw`, shows the
+notes to the user, and says that the export is not lossless. Copying the selection for
+Excalidraw is not part of this round.
 
 ## Not supported
 
