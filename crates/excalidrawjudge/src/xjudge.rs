@@ -132,25 +132,34 @@ fn holds(driver: &Driver, input: &Path, output: &Path, page: &XPage) -> Result<(
     let els = xcheck::elements(&scene);
     let by_id: HashMap<&str, &crate::xpage::XCell> =
         page.cells.iter().map(|c| (c.id.as_str(), c)).collect();
-    // Dropped: hidden, below a hidden cell, or below a label cell of an edge.
+    // Dropped: hidden, below a hidden cell, below a label cell of an edge, or neither
+    // a shape nor an edge.
     let mut live: Vec<&crate::xpage::XCell> = Vec::new();
     let mut dead: Vec<&crate::xpage::XCell> = Vec::new();
     for c in &page.cells {
         let mut depth = 0;
         let mut dropped = !c.visible;
         let mut at = c;
+        // The cell and its ancestors, the cell first.
+        let mut chain = vec![c];
         while let Some(p) = at.parent.as_deref().and_then(|p| by_id.get(p)) {
             depth += 1;
             if !p.visible || is_label_cell(p, &by_id) {
                 dropped = true;
             }
             at = p;
+            chain.push(p);
             if depth > 64 {
                 break;
             }
         }
         if depth < 2 {
             continue;
+        }
+        // Below the layer, a cell that is neither a shape nor an edge is dropped with
+        // everything below it.
+        if chain[..depth - 1].iter().any(|k| !k.vertex && !k.edge) {
+            dropped = true;
         }
         if dropped {
             dead.push(c);

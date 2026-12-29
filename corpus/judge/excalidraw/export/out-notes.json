@@ -116,5 +116,200 @@
    "approximated m: arrowhead fancy drawn as an arrow",
    "approximated m: route drawn straight"
   ]
+ },
+ {
+  "name": "first-token-in-list-order",
+  "cites": "Settled before integration (2026-12-30), ruling 5",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"cloud;swimlane;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"80\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 60,
+    "height": 80
+   }
+  ],
+  "notes": [
+   "approximated c: shape swimlane drawn as a rectangle"
+  ]
+ },
+ {
+  "name": "colours-the-result-does-not-use",
+  "cites": "Settled before integration (2026-12-30), ruling 9",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"fontColor=red;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"e\" style=\"fillColor=red;fontColor=red;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"50\" as=\"sourcePoint\"/><mxPoint x=\"100\" y=\"50\" as=\"targetPoint\"/></mxGeometry></mxCell><mxCell id=\"f\" value=\"\" style=\"container=1;strokeColor=red;fillColor=red;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"100\" width=\"50\" height=\"50\" as=\"geometry\"/></mxCell><mxCell id=\"t\" value=\"t\" style=\"text;strokeColor=red;fillColor=red;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"200\" width=\"50\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"u\" value=\"u\" style=\"fontColor=red;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"300\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   },
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 0,
+    "y": 50,
+    "width": 100,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      100,
+      0
+     ]
+    ]
+   },
+   {
+    "like": "frame",
+    "id": "f",
+    "type": "frame",
+    "seed": 3809224601,
+    "x": 0,
+    "y": 100,
+    "width": 50,
+    "height": 50
+   },
+   {
+    "like": "text",
+    "id": "t",
+    "type": "text",
+    "seed": 4044111267,
+    "x": 0,
+    "y": 200,
+    "width": 50,
+    "height": 20,
+    "text": "t",
+    "originalText": "t",
+    "containerId": {
+     "$null_or_absent": true
+    },
+    "textAlign": "left",
+    "verticalAlign": "top"
+   },
+   {
+    "like": "shape",
+    "id": "u",
+    "type": "rectangle",
+    "seed": 4027333648,
+    "x": 0,
+    "y": 300,
+    "width": 60,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "u-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "u-label",
+    "type": "text",
+    "seed": 342191615,
+    "x": 26.4,
+    "y": 312.5,
+    "width": 7.2,
+    "height": 15,
+    "text": "u",
+    "originalText": "u",
+    "containerId": "u"
+   }
+  ],
+  "notes": [
+   "approximated u: colour not understood"
+  ]
+ },
+ {
+  "name": "formatting-note-with-an-empty-text",
+  "cites": "Settled before integration (2026-12-30), ruling 8: the note is given also when the text ends up empty; `li` gives the note",
+  "cells": "<mxCell id=\"r\" value=\"&lt;b&gt;&lt;/b&gt;\" style=\"html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"s\" value=\"&lt;li&gt;x&lt;/li&gt;\" style=\"html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"20\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"p\" value=\"&lt;div&gt;y&lt;/div&gt;&lt;p&gt;z&lt;/p&gt;\" style=\"html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   },
+   {
+    "like": "shape",
+    "id": "s",
+    "type": "rectangle",
+    "seed": 4127999362,
+    "x": 20,
+    "y": 0,
+    "width": 60,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "s-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "s-label",
+    "type": "text",
+    "seed": 3988841413,
+    "x": 46.4,
+    "y": 12.5,
+    "width": 7.2,
+    "height": 15,
+    "text": "x",
+    "originalText": "x",
+    "containerId": "s"
+   },
+   {
+    "like": "shape",
+    "id": "p",
+    "type": "rectangle",
+    "seed": 4111221743,
+    "x": 100,
+    "y": 0,
+    "width": 60,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "p-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "p-label",
+    "type": "text",
+    "seed": 165841260,
+    "x": 126.4,
+    "y": 5,
+    "width": 7.2,
+    "height": 30,
+    "text": "y\nz",
+    "originalText": "y\nz",
+    "containerId": "p"
+   }
+  ],
+  "notes": [
+   "approximated r: label formatting is not kept",
+   "approximated s: label formatting is not kept"
+  ]
  }
 ]

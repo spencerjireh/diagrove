@@ -58,7 +58,8 @@ own reader (`src/input.rs`).
 ## The export (X4, X5)
 
 `diagrove to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]` is judged against
-`docs/specs/07-excalidraw.md`, "Contract (M6, third round): export", by the same
+`docs/specs/07-excalidraw.md`, "Contract (M6, third round): export", with the
+rulings of "Settled before integration (2026-12-30)", by the same
 `run` command. The judge writes `.drawio` pages with its own writer and reader
 (`src/xpage.rs`) and reads the scene with `serde_json` (`src/xcheck.rs`).
 
@@ -92,18 +93,19 @@ How an export case is judged:
   scanned for exponents, more than six decimals and `-0`. Then `files`, `appState`,
   and the notes line by line.
 - Numbers: two decimals (`angle` six), both neighbours accepted within 1e-6 of a
-  half. Geometry that follows from an attached end is accepted within 0.01.
-- Round trips (`src/xtrip.rs`) compare what the contract's two rules name, with the
-  exemptions listed in 12-evals ("What the round trips can hold").
-- Accepted either way: `containerId` null or absent on a text shape; the order of
-  `boundElements`; the seed and link of a bound text or the text of a line (the
-  cell's own, or the hash of the text's id and null).
-- Kept out of the cases, because the contract does not decide them: `rotation=0` on a
-  container; two tokens of rule 8 in one style; characters U+0080 to U+009F; bad colours in
-  members the element does not use; a page background of `none` or `default`; a
-  neighbouring point exactly on a box's border or near its centre; a bound text on an
-  element whose id got a suffix; a child before its parent in the file; a fill value
-  other than 0 or 1; empty style values; `relative` shape geometry.
+  half. Boxes and path points are rounded before attached ends are computed
+  (ruling 14).
+- Round trips (`src/xtrip.rs`) follow rulings 16 and 17: from Excalidraw, elements by
+  `id`, bound texts by `containerId`, boxes and points within 0.03, turned edges by
+  their absolute points, groups as a partition; to Excalidraw, the two exports as
+  sets by `id` without what ruling 17 leaves out.
+- Accepted either way: `containerId` null or absent on a text shape; a bound text
+  centred on its shape's box before or after the box is rounded.
+- Kept out of the cases, because the contract and its rulings do not decide them:
+  number forms on which float readers differ (`5.`, `inf`); HTML comments and
+  declarations; a bound text on an element whose id got a suffix; a child before its
+  parent in the file; an attached end within 1e-6 of a rounding half; empty style
+  values other than an empty marker.
 
 ## Running it
 

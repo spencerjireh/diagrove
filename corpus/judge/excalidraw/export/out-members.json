@@ -105,5 +105,127 @@
    }
   ],
   "notes": []
+ },
+ {
+  "name": "numbers-as-a-float-reader-takes-them",
+  "cites": "Settled before integration (2026-12-30), ruling 3",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"strokeWidth=1e1;opacity=+50;sketch=1;jiggle=.5;rotation= 90 ;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"strokeWidth=12px;opacity=half;sketch=1;jiggle=1,5;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"20\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10,
+    "strokeWidth": 10,
+    "opacity": 50,
+    "roughness": 0.5,
+    "fillStyle": "hachure",
+    "angle": 1.570796
+   },
+   {
+    "like": "shape",
+    "id": "b",
+    "type": "rectangle",
+    "seed": 3876335077,
+    "x": 20,
+    "y": 0,
+    "width": 10,
+    "height": 10,
+    "roughness": 1,
+    "fillStyle": "hachure"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "flags-only-by-1",
+  "cites": "Settled before integration (2026-12-30), ruling 3",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"dashed=true;sketch=2;rounded=yes;jiggle=3;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "dash-pattern-white-space",
+  "cites": "Settled before integration (2026-12-30), ruling 3: `dashPattern` starts with its first part separated by white space",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"dashed=1;dashPattern=2&#9;8;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"dashed=1;dashPattern=4 1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"20\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10,
+    "strokeStyle": "dotted"
+   },
+   {
+    "like": "shape",
+    "id": "b",
+    "type": "rectangle",
+    "seed": 3876335077,
+    "x": 20,
+    "y": 0,
+    "width": 10,
+    "height": 10,
+    "strokeStyle": "dashed"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "layer-offset",
+  "cites": "Settled before integration (2026-12-30), ruling 2: layers and edges included",
+  "cells": "<mxCell id=\"L\" parent=\"0\"><mxGeometry x=\"100\" y=\"50\" as=\"geometry\"/></mxCell><mxCell id=\"a\" value=\"\" style=\"\" vertex=\"1\" parent=\"L\"><mxGeometry x=\"1\" y=\"2\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 101,
+    "y": 52,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "offset-of-a-negative-parent",
+  "cites": "Settled before integration (2026-12-30), ruling 2: not moved for a negative size",
+  "cells": "<mxCell id=\"g\" value=\"\" style=\"group;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"-30\" height=\"-40\" as=\"geometry\"/></mxCell><mxCell id=\"a\" value=\"\" style=\"\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"1\" y=\"2\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 101,
+    "y": 102,
+    "width": 10,
+    "height": 10,
+    "groupIds": [
+     "g"
+    ]
+   }
+  ],
+  "notes": []
  }
 ]

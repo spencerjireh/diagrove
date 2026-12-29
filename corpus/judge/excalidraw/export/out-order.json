@@ -86,5 +86,65 @@
    }
   ],
   "notes": []
+ },
+ {
+  "name": "background-none",
+  "cites": "Settled before integration (2026-12-30), ruling 6",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [],
+  "background": "none",
+  "view": "#ffffff"
+ },
+ {
+  "name": "background-colour",
+  "cites": "The scene: the page's background when it is a colour",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [],
+  "background": "#ABC",
+  "view": "#aabbcc"
+ },
+ {
+  "name": "background-not-a-colour",
+  "cites": "Settled before integration (2026-12-30), ruling 6",
+  "cells": "<mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [],
+  "background": "red",
+  "view": "#ffffff"
  }
 ]

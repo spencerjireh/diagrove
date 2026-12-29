@@ -1160,4 +1160,99 @@ pub const XFAULTS: &[Fault] = &[
         "x-refs-rejected",
         "the scene has a type the import refuses",
     ),
+    f(
+        "out-members",
+        "x-number-plain-only",
+        "only plain digits are numbers (`1e1`, `+50`, `.5` are not)",
+    ),
+    f(
+        "out-members",
+        "x-flag-truthy",
+        "a flag is set by any value but 0",
+    ),
+    f(
+        "out-members",
+        "x-layer-offset-ignored",
+        "the geometry of a layer is not added",
+    ),
+    f(
+        "out-members",
+        "x-dash-space-only",
+        "dashPattern is split at spaces only",
+    ),
+    f(
+        "out-edges",
+        "x-fill-zero-text",
+        "a fill is 0 only when written `0`",
+    ),
+    f(
+        "out-edges",
+        "x-bound-arrows-first",
+        "boundElements lists an arrow before the text",
+    ),
+    f(
+        "out-edges",
+        "x-points-unrounded",
+        "points are not rounded before they are made relative",
+    ),
+    f(
+        "out-edges",
+        "x-border-is-centre",
+        "a neighbouring point on the border gives the centre",
+    ),
+    f(
+        "out-edges",
+        "x-head-empty-none",
+        "a marker with an empty name is no arrowhead",
+    ),
+    f(
+        "out-cells",
+        "x-frame-rotation-zero",
+        "rotation=0 still makes a frame",
+    ),
+    f(
+        "out-cells",
+        "x-other-children-kept",
+        "cells below a cell that is neither a shape nor an edge are exported",
+    ),
+    f(
+        "out-notes",
+        "x-shape-name-style-order",
+        "the shape is named by the first token of the style, not of the list",
+    ),
+    f(
+        "out-notes",
+        "x-colour-font-always",
+        "a bad fontColor is noted when no text is made",
+    ),
+    f(
+        "out-order",
+        "x-background-none-transparent",
+        "a page background of none gives transparent",
+    ),
+    f(
+        "out-text",
+        "x-control-c1-kept",
+        "U+0080 to U+009F are kept in a text",
+    ),
+    f(
+        "out-text",
+        "x-text-size-unrounded",
+        "the size of a bound text uses the font size before rounding",
+    ),
+    f(
+        "out-text",
+        "x-text-seed-cell",
+        "a bound text takes the cell's seed",
+    ),
+    f(
+        "out-text",
+        "x-text-link-cell",
+        "a bound text takes the cell's link",
+    ),
+    f(
+        "out-groups",
+        "x-empty-text-not-group",
+        "a left-out text shape is no group",
+    ),
 ];

@@ -152,6 +152,10 @@ fn fnv1(s: &str) -> u32 {
 pub struct Style {
     tokens: Vec<String>,
     keys: Vec<(String, String)>,
+    /// Under a fault: only plain digits are numbers.
+    plain: bool,
+    /// Under a fault: any value but `0` sets a flag.
+    truthy: bool,
 }
 
 impl Style {
@@ -159,6 +163,8 @@ impl Style {
         let mut out = Style {
             tokens: Vec::new(),
             keys: Vec::new(),
+            plain: cx.on("x-number-plain-only"),
+            truthy: cx.on("x-flag-truthy"),
         };
         for (i, part) in s.split(';').enumerate() {
             if part.is_empty() {
@@ -199,12 +205,31 @@ impl Style {
     }
 
     fn number(&self, key: &str) -> Option<f64> {
-        self.get(key).and_then(plain_number)
+        self.get(key).and_then(if self.plain {
+            digits_number
+        } else {
+            plain_number
+        })
+    }
+
+    /// A flag: set only by the exact value `1` (ruling 3).
+    fn flag(&self, key: &str) -> bool {
+        match self.get(key) {
+            Some("1") => true,
+            Some(v) => self.truthy && !v.is_empty() && v != "0",
+            None => false,
+        }
     }
 }
 
-/// A number written in digits, with an optional sign and fraction.
+/// A number in a style: what a usual decimal float reader takes after trimming white
+/// space, when finite (ruling 3).
 fn plain_number(s: &str) -> Option<f64> {
+    s.trim().parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
+/// The reading before the ruling: digits with an optional sign and fraction.
+fn digits_number(s: &str) -> Option<f64> {
     let body = s.strip_prefix('-').unwrap_or(s);
     let (whole, frac) = body.split_once('.').unwrap_or((body, "0"));
     let digits = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
@@ -421,7 +446,10 @@ pub fn label_text(label: &str, html: bool, cx: &XCtx) -> (String, bool) {
                     out.push(' ');
                 }
             }
-            c if (c as u32) < 0x20 || c as u32 == 0x7f => {
+            c if (c as u32) < 0x20
+                || c as u32 == 0x7f
+                || ((0x80..=0x9f).contains(&(c as u32)) && !cx.on("x-control-c1-kept")) =>
+            {
                 if cx.on("x-control-kept") {
                     out.push(c);
                 }
@@ -485,7 +513,10 @@ struct Node<'a> {
     not_embedded: bool,
     text: String,
     formatted: bool,
+    /// The box rounded to two decimals.
     bx: [f64; 4],
+    /// The box as computed.
+    raw: [f64; 4],
     gives: bool,
     path: Option<Path>,
 }
@@ -521,13 +552,15 @@ fn classify(cx: &XCtx, c: &XCell, st: &Style, parent: Kind) -> (Kind, Option<Str
     if st.token("group") && !cx.on("x-group-cell-rect") {
         return (Kind::GroupCell, None, false);
     }
-    let frame = st.is("container", "1")
+    let frame = st.flag("container")
         && (parent == Kind::Layer || cx.on("x-frame-any-parent"))
-        && (st.get("rotation").is_none() || cx.on("x-frame-rotated"))
+        && (st.get("rotation").is_none()
+            || cx.on("x-frame-rotated")
+            || (cx.on("x-frame-rotation-zero") && st.number("rotation") == Some(0.0)))
         && !cx.on("x-trip-frame-wrapped-lost");
     let frame = frame
         || (cx.on("x-trip-frame-wrapped-lost")
-            && st.is("container", "1")
+            && st.flag("container")
             && parent == Kind::Layer
             && st.get("rotation").is_none()
             && c.attr("excalidrawId").is_none());
@@ -558,7 +591,13 @@ fn classify(cx: &XCtx, c: &XCell, st: &Style, parent: Kind) -> (Kind, Option<Str
     if (st.token("rhombus") || st.is("shape", "rhombus")) && !cx.on("x-diamond-as-rect") {
         return (Kind::Diamond, None, false);
     }
-    let token = RULE_8.iter().find(|t| st.token(t));
+    let token = if cx.on("x-shape-name-style-order") {
+        st.tokens
+            .iter()
+            .find_map(|have| RULE_8.iter().find(|t| *t == have))
+    } else {
+        RULE_8.iter().find(|t| st.token(t))
+    };
     let name = if cx.on("x-shape-name-token") {
         token
             .map(|t| (*t).to_owned())
@@ -577,33 +616,37 @@ fn classify(cx: &XCtx, c: &XCell, st: &Style, parent: Kind) -> (Kind, Option<Str
 
 /// Where the straight line from the centre of a box to a point leaves the box; the
 /// centre when the point is inside. Also: whether the point lies on the border.
-fn attach(cx: &XCtx, bx: [f64; 4], to: (f64, f64)) -> ((f64, f64), bool) {
+/// The attached end on a box towards a point (both already rounded, ruling 14): the
+/// centre when the point is strictly inside the box or is the centre, else where the
+/// ray from the centre leaves the box. Rounded values are multiples of 0.01, so a
+/// margin within 1e-9 of zero is a point on the border.
+fn attach(cx: &XCtx, bx: [f64; 4], to: (f64, f64)) -> (f64, f64) {
     let (hw, hh) = (bx[2] / 2.0, bx[3] / 2.0);
     let c = (bx[0] + hw, bx[1] + hh);
     let (dx, dy) = (to.0 - c.0, to.1 - c.1);
-    if (dx == 0.0 && dy == 0.0) || cx.on("x-attached-centre") {
-        return (c, false);
+    if (dx.abs() < 1e-9 && dy.abs() < 1e-9) || cx.on("x-attached-centre") {
+        return c;
     }
     let margin = (dx.abs() - hw).max(dy.abs() - hh);
-    // Near the border, or near the centre, a rounding of the box decides the answer.
-    let fragile = margin.abs() < 0.05 || dx.hypot(dy) < 0.05;
-    if margin <= 0.0 && !cx.on("x-inside-not-centre") {
-        return (c, fragile);
+    let inside = margin < -1e-9 || (cx.on("x-border-is-centre") && margin < 1e-9);
+    if inside && !cx.on("x-inside-not-centre") {
+        return c;
     }
     let mut t = f64::INFINITY;
-    if dx != 0.0 {
+    if dx.abs() >= 1e-9 {
         t = t.min(hw / dx.abs());
     }
-    if dy != 0.0 {
+    if dy.abs() >= 1e-9 {
         t = t.min(hh / dy.abs());
     }
-    ((c.0 + dx * t, c.1 + dy * t), fragile)
+    (c.0 + dx * t, c.1 + dy * t)
 }
 
 fn head(cx: &XCtx, marker: &str, filled: bool) -> (Value, Option<String>) {
     let pick = |full: &str, outline: &str| json!(if filled { full } else { outline });
     let v = match marker {
         "none" => Value::Null,
+        "" if cx.on("x-head-empty-none") => Value::Null,
         "open" | "openThin" => {
             if cx.on("x-head-open-triangle") {
                 json!("triangle")
@@ -745,7 +788,7 @@ fn stroke_width(cx: &XCtx, st: &Style) -> f64 {
         .number("strokeWidth")
         .filter(|v| *v > 0.0 || (cx.on("x-strokewidth-zero-kept") && *v >= 0.0))
         .unwrap_or(default);
-    if cx.on("x-trip-width-grows") && st.is("sketch", "1") {
+    if cx.on("x-trip-width-grows") && st.flag("sketch") {
         v + 1.0
     } else {
         v
@@ -754,13 +797,19 @@ fn stroke_width(cx: &XCtx, st: &Style) -> f64 {
 
 fn stroke_style(cx: &XCtx, st: &Style) -> &'static str {
     let dashed =
-        st.is("dashed", "1") || (cx.on("x-dashed-without-flag") && st.get("dashPattern").is_some());
+        st.flag("dashed") || (cx.on("x-dashed-without-flag") && st.get("dashPattern").is_some());
     if !dashed {
         return "solid";
     }
     let first = st
         .get("dashPattern")
-        .and_then(|p| p.split(' ').find(|t| !t.is_empty()))
+        .and_then(|p| {
+            if cx.on("x-dash-space-only") {
+                p.split(' ').find(|t| !t.is_empty())
+            } else {
+                p.split_whitespace().next()
+            }
+        })
         .and_then(plain_number);
     let limit = if cx.on("x-dotted-threshold") {
         4.000001
@@ -778,7 +827,7 @@ fn stroke_style(cx: &XCtx, st: &Style) -> &'static str {
 }
 
 fn roughness(cx: &XCtx, st: &Style) -> f64 {
-    let sketch = st.is("sketch", "1");
+    let sketch = st.flag("sketch");
     let jiggle = st.number("jiggle").filter(|v| *v >= 0.0);
     let v = if sketch {
         if cx.any(&["x-jiggle-ignored", "x-trip-roughness"]) {
@@ -819,7 +868,7 @@ fn fill_style(cx: &XCtx, st: &Style) -> String {
         }
         Some(v) if cx.on("x-fillstyle-any") => v.to_owned(),
         _ => {
-            if st.is("sketch", "1") && !cx.on("x-fillstyle-sketch-ignored") {
+            if st.flag("sketch") && !cx.on("x-fillstyle-sketch-ignored") {
                 "hachure".to_owned()
             } else {
                 "solid".to_owned()
@@ -886,6 +935,18 @@ fn abs_box(cx: &XCtx, c: &XCell, off: (f64, f64)) -> [f64; 4] {
         }
     }
     [x, y, w, h]
+}
+
+/// Whether a value lies so near a half of the second decimal that it may round
+/// either way.
+fn near_half(v: f64) -> bool {
+    let t = (v * 100.0).abs();
+    (t - t.floor() - 0.5).abs() < 1e-4
+}
+
+/// Rounded to two decimals, halves away from zero.
+fn r2(v: f64) -> f64 {
+    num::round_to(v, 2).parse().unwrap_or(v)
 }
 
 fn bounds(pts: &[(f64, f64)]) -> [f64; 4] {
@@ -972,11 +1033,12 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
     while let Some((ci, parent, depth, off)) = stack.pop() {
         let c = &cells[ci];
         let own = c.geom.as_ref().map_or((0.0, 0.0), |g| (g.x, g.y));
-        let below = if depth == 0 || cx.on("x-geometry-relative") {
-            (0.0, 0.0)
-        } else {
-            (off.0 + own.0, off.1 + own.1)
-        };
+        let below =
+            if (depth == 0 && cx.on("x-layer-offset-ignored")) || cx.on("x-geometry-relative") {
+                (0.0, 0.0)
+            } else {
+                (off.0 + own.0, off.1 + own.1)
+            };
         let kept_hidden = if depth == 0 {
             cx.on("x-hidden-layer-kept")
         } else {
@@ -1001,6 +1063,10 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         if kind == Kind::Layer && cx.on("x-locked-layer-dropped") && st.is("locked", "1") {
             continue;
         }
+        // Neither a shape nor an edge: dropped with everything below it (ruling 1).
+        if kind == Kind::Other && !cx.on("x-other-children-kept") {
+            continue;
+        }
         let ni = nodes.len();
         nodes.push(Node {
             c,
@@ -1014,6 +1080,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             text: String::new(),
             formatted: false,
             bx: [0.0; 4],
+            raw: [0.0; 4],
             gives: false,
             path: None,
         });
@@ -1033,14 +1100,15 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         ) {
             continue;
         }
-        let (text, formatted) = label_text(&n.c.label, n.st.is("html", "1"), cx);
+        let (text, formatted) = label_text(&n.c.label, n.st.flag("html"), cx);
         n.text = text;
         n.formatted = formatted;
         if cx.on("x-trip-label-background") && n.st.get("labelBackgroundColor").is_some() {
             n.text.clear();
         }
         if n.kind != Kind::Edge {
-            n.bx = abs_box(cx, n.c, n.off);
+            n.raw = abs_box(cx, n.c, n.off);
+            n.bx = n.raw.map(r2);
             n.gives = match n.kind {
                 Kind::Text => !n.text.is_empty() || cx.on("x-empty-text-kept"),
                 _ => true,
@@ -1070,7 +1138,15 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         } else {
             n.off
         };
-        let at = |p: (f64, f64)| (p.0 + off.0, p.1 + off.1);
+        // The points of a path are rounded first (ruling 14).
+        let rounded = !cx.on("x-points-unrounded");
+        let at = |p: (f64, f64)| {
+            if rounded {
+                (r2(p.0 + off.0), r2(p.1 + off.1))
+            } else {
+                (p.0 + off.0, p.1 + off.1)
+            }
+        };
         let g = n.c.geom.clone().unwrap_or_default();
         let wps: Vec<(f64, f64)> = if cx.on("x-waypoints-dropped") {
             Vec::new()
@@ -1112,9 +1188,14 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 if let (true, Some(p)) = (cx.on("x-attached-source-point"), pt) {
                     return p;
                 }
-                let (p, f) = attach(cx, nodes[s].bx, nb);
-                fragile |= f;
-                p
+                let p = attach(cx, nodes[s].bx, nb);
+                // Within reach of a rounding half, the last bit of the division decides.
+                fragile |= near_half(p.0) || near_half(p.1);
+                if rounded {
+                    (r2(p.0), r2(p.1))
+                } else {
+                    p
+                }
             }
             None => pt.unwrap_or((0.0, 0.0)),
         };
@@ -1147,6 +1228,9 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             Kind::GroupCell | Kind::Text | Kind::Image | Kind::Ellipse | Kind::Diamond | Kind::Rect
         ) && (below[ni]
             || (cx.on("x-group-any-children") && nodes.iter().any(|n| n.parent == Some(ni))))
+            && !(cx.on("x-empty-text-not-group")
+                && nodes[ni].kind == Kind::Text
+                && !nodes[ni].gives)
     };
 
     let has_text = |ni: usize| {
@@ -1359,7 +1443,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         background: match page.background.as_deref() {
             _ if cx.on("x-background-ignored") => "#ffffff".to_owned(),
             Some(b) if cx.on("x-background-raw") => b.to_owned(),
-            Some("none") => "transparent".to_owned(),
+            Some("none") if cx.on("x-background-none-transparent") => "transparent".to_owned(),
             Some(b) => hex(b).unwrap_or_else(|| "#ffffff".to_owned()),
             None => {
                 if cx.on("x-background-default") {
@@ -1408,7 +1492,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             }
         }
         el.is("frameId", frame_id(ni));
-        el.put("boundElements", Want::Bag(Vec::new()));
+        el.is("boundElements", json!([]));
     };
     let styled = |el: &mut Element, st: &Style, bad: &mut usize| {
         let stroke_default = if cx.on("x-colour-default-stroke") {
@@ -1453,6 +1537,9 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                     refs.push(json!({"id": if cx.on("x-refs-bound-text") { format!("{t}-x") } else { t }, "type": "text"}));
                 }
                 refs.extend(bound.get(&ni).cloned().unwrap_or_default());
+                if cx.on("x-bound-arrows-first") && refs.len() > 1 {
+                    refs.rotate_left(1);
+                }
                 match n.kind {
                     Kind::Frame => {
                         common(&mut el, ni, &id, "frame");
@@ -1478,9 +1565,9 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         );
                         el.is("groupIds", json!([]));
                         el.is("frameId", Value::Null);
-                        el.put(
+                        el.is(
                             "boundElements",
-                            Want::Bag(bound.get(&ni).cloned().unwrap_or_default()),
+                            Value::Array(bound.get(&ni).cloned().unwrap_or_default()),
                         );
                     }
                     Kind::Text => {
@@ -1491,7 +1578,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         el.put("opacity", Want::N(opacity(cx, &n.st)));
                         el.put("containerId", Want::NullOrAbsent);
                         el.is("groupIds", group_ids(ni, true));
-                        el.put("boundElements", Want::Bag(refs));
+                        el.is("boundElements", Value::Array(refs));
                     }
                     Kind::Image => {
                         common(&mut el, ni, &id, "image");
@@ -1521,7 +1608,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                                 "saved"
                             }),
                         );
-                        let flip = |k: &str| if n.st.is(k, "1") { -1 } else { 1 };
+                        let flip = |k: &str| if n.st.flag(k) { -1 } else { 1 };
                         let (sx, sy) = (flip("flipH"), flip("flipV"));
                         el.is(
                             "scale",
@@ -1535,7 +1622,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         );
                         el.is("crop", Value::Null);
                         el.is("groupIds", group_ids(ni, true));
-                        el.put("boundElements", Want::Bag(refs));
+                        el.is("boundElements", Value::Array(refs));
                         let (mime, data) =
                             n.st.get("image")
                                 .and_then(image_url)
@@ -1578,7 +1665,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                             json!(colour(cx, n.st.get("fillColor"), fill_default, &mut bad)),
                         );
                         el.is("fillStyle", json!(fill_style(cx, &n.st)));
-                        let rounded = (n.st.is("rounded", "1")
+                        let rounded = (n.st.flag("rounded")
                             && !(cx.on("x-trip-arc-size")
                                 && n.st.get("absoluteArcSize").is_some()))
                             || (cx.on("x-roundness-always") && n.kind == Kind::Rect);
@@ -1596,8 +1683,8 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         };
                         el.is("roundness", round);
                         el.is("groupIds", group_ids(ni, true));
-                        el.put("boundElements", Want::Bag(refs));
-                        if has_text(ni) {
+                        el.is("boundElements", Value::Array(refs));
+                        if has_text(ni) || cx.on("x-colour-font-always") {
                             // The font colour of its text is a colour the result uses.
                             let mut scratch = Element::default();
                             text_members(cx, &mut scratch, &n.st, &n.text, false, &mut bad);
@@ -1607,7 +1694,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         let Some(path) = &n.path else { continue };
                         let arrow = is_arrow(ni);
                         common(&mut el, ni, &id, if arrow { "arrow" } else { "line" });
-                        let loose = path.ends.iter().any(Option::is_some);
+                        let loose = false;
                         let b = bounds(&path.pts);
                         let origin = path.pts[0];
                         let size = if cx.on("x-edge-box-zero") {
@@ -1647,7 +1734,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                             },
                         );
                         el.is("fillStyle", json!("solid"));
-                        let curved = n.st.is("curved", "1")
+                        let curved = n.st.flag("curved")
                             && (path.pts.len() >= 3 || cx.on("x-curved-two-points"))
                             && !cx.on("x-curved-ignored");
                         el.is(
@@ -1665,7 +1752,8 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         el.is("lastCommittedPoint", Value::Null);
                         let fill_default = !cx.on("x-fill-default-0");
                         let filled = |k: &str| match n.st.get(k) {
-                            Some(v) => v != "0",
+                            Some(v) if cx.on("x-fill-zero-text") => v != "0",
+                            Some(_) => n.st.number(k) != Some(0.0),
                             None => fill_default,
                         };
                         let start =
@@ -1715,7 +1803,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         if has_text(ni) && arrow && !cx.on("x-bound-text-unlisted") {
                             own.push(json!({"id": text_id.get(&ni).cloned().unwrap_or_default(), "type": "text"}));
                         }
-                        el.put("boundElements", Want::Bag(own));
+                        el.is("boundElements", Value::Array(own));
                         if has_text(ni) {
                             let mut scratch = Element::default();
                             text_members(cx, &mut scratch, &n.st, &n.text, false, &mut bad);
@@ -1730,26 +1818,18 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 let id = text_id.get(&ni).cloned().unwrap_or_default();
                 let owner = main_id.get(&ni).cloned().unwrap_or_default();
                 common(&mut el, ni, &id, "text");
-                // Whether a text made beside its shape takes the cell's seed and link is
-                // not said: both readings are accepted.
-                let hashed = json!(hash_seed(cx, &id));
-                match el.get("seed") {
-                    Some(Want::Is(v)) if *v != hashed => {
-                        let v = v.clone();
-                        el.put("seed", Want::Either(vec![v, hashed]));
-                    }
-                    _ => {}
+                // Its seed is the hash of its own id and its link null (ruling 13).
+                if !cx.on("x-text-seed-cell") {
+                    el.is("seed", json!(hash_seed(cx, &id)));
                 }
-                if let Some(Want::Is(v)) = el.get("link") {
-                    if !v.is_null() {
-                        let v = v.clone();
-                        el.put("link", Want::Either(vec![v, Value::Null]));
-                    }
+                if !cx.on("x-text-link-cell") {
+                    el.is("link", Value::Null);
                 }
                 let mut unused = 0usize;
                 text_members(cx, &mut el, &n.st, &n.text, false, &mut unused);
                 let fs = match el.get("fontSize") {
-                    Some(Want::N(v)) => *v,
+                    Some(Want::N(v)) if cx.on("x-text-size-unrounded") => *v,
+                    Some(Want::N(v)) => r2(*v),
                     _ => 12.0,
                 };
                 let lines: Vec<&str> = n.text.split('\n').collect();
@@ -1776,7 +1856,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         } else {
                             half_way(&p.pts)
                         },
-                        p.ends.iter().any(Option::is_some),
+                        false,
                     ),
                     None => ((n.bx[0] + n.bx[2] / 2.0, n.bx[1] + n.bx[3] / 2.0), false),
                 };
@@ -1786,6 +1866,24 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                     (centre.0 - w / 2.0, centre.1 - h / 2.0)
                 };
                 boxed(&mut el, [corner.0, corner.1, w, h], loose);
+                if n.path.is_none() && !cx.on("x-text-not-centred") {
+                    // Whether a text is centred on its shape's box before or after the
+                    // box is rounded is not said: both are accepted.
+                    let other = (
+                        n.raw[0] + n.raw[2] / 2.0 - w / 2.0,
+                        n.raw[1] + n.raw[3] / 2.0 - h / 2.0,
+                    );
+                    for (k, a, b) in [("x", corner.0, other.0), ("y", corner.1, other.1)] {
+                        let (ta, tb) = (num::round_to(a, 2), num::round_to(b, 2));
+                        if ta != tb {
+                            let both = [ta, tb]
+                                .iter()
+                                .filter_map(|t| serde_json::from_str::<Value>(t).ok())
+                                .collect();
+                            el.put(k, Want::Either(both));
+                        }
+                    }
+                }
                 el.put(
                     "angle",
                     Want::Angle(if edge && !cx.on("x-edge-text-angle") {
@@ -1829,7 +1927,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             let mut twin = el.clone();
             let id = format!("{}-twin", el.text("id").unwrap_or_default());
             twin.is("id", json!(id));
-            twin.put("boundElements", Want::Bag(Vec::new()));
+            twin.is("boundElements", json!([]));
             out.elements.push(twin);
         }
         out.elements.push(el);

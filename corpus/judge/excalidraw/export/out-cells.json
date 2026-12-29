@@ -154,5 +154,41 @@
   "notes": [
    "left out l: label cell of an edge is not exported"
   ]
+ },
+ {
+  "name": "rotation-0-is-no-frame",
+  "cites": "Settled before integration (2026-12-30), ruling 4",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"container=1;rotation=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"50\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 50
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "neither-shape-nor-edge",
+  "cites": "Settled before integration (2026-12-30), ruling 1: dropped without a note, with everything below it",
+  "cells": "<mxCell id=\"x\" value=\"x\" parent=\"1\"/><mxCell id=\"k\" value=\"\" style=\"\" vertex=\"1\" parent=\"x\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"50\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell><mxCell id=\"lost\" value=\"\" style=\"\" vertex=\"1\" parent=\"nowhere\"><mxGeometry x=\"70\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 50,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
  }
 ]

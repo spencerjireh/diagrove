@@ -166,5 +166,287 @@
    }
   ],
   "notes": []
+ },
+ {
+  "name": "fill-is-0-by-number",
+  "cites": "Settled before integration (2026-12-30), ruling 3: `startFill` and `endFill` are 0 only when they are a number equal to 0",
+  "cells": "<mxCell id=\"e\" style=\"endArrow=block;endFill=0.0;startArrow=oval;startFill=no;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"0\" as=\"sourcePoint\"/><mxPoint x=\"100\" y=\"0\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      100,
+      0
+     ]
+    ],
+    "startArrowhead": "circle",
+    "endArrowhead": "triangle_outline"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "text-then-arrows",
+  "cites": "Settled before integration (2026-12-30), ruling 13: in `boundElements` the text comes first, then the arrows in the order they are written",
+  "cells": "<mxCell id=\"e1\" style=\"\" edge=\"1\" parent=\"1\" target=\"a\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"300\" y=\"20\" as=\"sourcePoint\"/></mxGeometry></mxCell><mxCell id=\"a\" value=\"A\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"e2\" style=\"\" edge=\"1\" parent=\"1\" source=\"a\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"50\" y=\"200\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e1",
+    "type": "arrow",
+    "seed": 2216349443,
+    "x": 300,
+    "y": 20,
+    "width": 200,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      -200,
+      0
+     ]
+    ],
+    "endBinding": {
+     "elementId": "a",
+     "focus": 0,
+     "gap": 1
+    }
+   },
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "a-label",
+      "type": "text"
+     },
+     {
+      "id": "e1",
+      "type": "arrow"
+     },
+     {
+      "id": "e2",
+      "type": "arrow"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "a-label",
+    "type": "text",
+    "seed": 451942811,
+    "x": 46.4,
+    "y": 12.5,
+    "width": 7.2,
+    "height": 15,
+    "text": "A",
+    "originalText": "A",
+    "containerId": "a"
+   },
+   {
+    "like": "edge",
+    "id": "e2",
+    "type": "arrow",
+    "seed": 2233127062,
+    "x": 50,
+    "y": 40,
+    "width": 0,
+    "height": 160,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      160
+     ]
+    ],
+    "startBinding": {
+     "elementId": "a",
+     "focus": 0,
+     "gap": 1
+    }
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "points-rounded-first",
+  "cites": "Settled before integration (2026-12-30), ruling 14: `points` are the rounded absolute points less the first",
+  "cells": "<mxCell id=\"e\" style=\"\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0.125\" y=\"0\" as=\"sourcePoint\"/><mxPoint x=\"10.25\" y=\"0\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 0.13,
+    "y": 0,
+    "width": 10.12,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      10.12,
+      0
+     ]
+    ]
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "neighbour-on-the-border",
+  "cites": "Settled before integration (2026-12-30), ruling 14: a neighbouring point on the border gives that border point",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"e\" style=\"\" edge=\"1\" parent=\"1\" source=\"a\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"100\" y=\"30\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "e",
+      "type": "arrow"
+     }
+    ]
+   },
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 100,
+    "y": 30,
+    "width": 0,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "startBinding": {
+     "elementId": "a",
+     "focus": 0,
+     "gap": 1
+    }
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "neighbour-inside",
+  "cites": "Edges: when the neighbouring point is inside the box or is its centre, the end is the centre",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"e\" style=\"\" edge=\"1\" parent=\"1\" source=\"a\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"90\" y=\"30\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "e",
+      "type": "arrow"
+     }
+    ]
+   },
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 50,
+    "y": 20,
+    "width": 40,
+    "height": 10,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      10
+     ]
+    ],
+    "startBinding": {
+     "elementId": "a",
+     "focus": 0,
+     "gap": 1
+    }
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "empty-marker",
+  "cites": "Settled before integration (2026-12-30), ruling 10",
+  "cells": "<mxCell id=\"e\" style=\"endArrow=;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"0\" as=\"sourcePoint\"/><mxPoint x=\"100\" y=\"0\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      100,
+      0
+     ]
+    ],
+    "endArrowhead": "arrow"
+   }
+  ],
+  "notes": [
+   "approximated e: arrowhead  drawn as an arrow"
+  ]
  }
 ]

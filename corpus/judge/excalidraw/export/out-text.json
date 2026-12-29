@@ -202,5 +202,106 @@
    }
   ],
   "notes": []
+ },
+ {
+  "name": "c1-controls-removed",
+  "cites": "Settled before integration (2026-12-30), ruling 7",
+  "cells": "<mxCell id=\"t\" value=\"a&#x85;bc\" style=\"text;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"70\" height=\"30\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "text",
+    "id": "t",
+    "type": "text",
+    "seed": 4044111267,
+    "x": 0,
+    "y": 0,
+    "width": 70,
+    "height": 30,
+    "text": "abc",
+    "originalText": "abc",
+    "containerId": {
+     "$null_or_absent": true
+    },
+    "textAlign": "left",
+    "verticalAlign": "top"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "size-from-the-rounded-font-size",
+  "cites": "Settled before integration (2026-12-30), ruling 12",
+  "cells": "<mxCell id=\"a\" value=\"0123456789\" style=\"fontSize=10.006;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "a-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "a-label",
+    "type": "text",
+    "seed": 451942811,
+    "x": 19.97,
+    "y": 13.74,
+    "width": 60.06,
+    "height": 12.51,
+    "text": "0123456789",
+    "originalText": "0123456789",
+    "containerId": "a",
+    "fontSize": 10.01
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "seed-and-link-of-a-bound-text",
+  "cites": "Settled before integration (2026-12-30), ruling 13",
+  "cells": "<object label=\"A\" excalidrawSeed=\"7\" link=\"https://example.org/\" id=\"a\"><mxCell style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell></object>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 7,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "a-label",
+      "type": "text"
+     }
+    ],
+    "link": "https://example.org/"
+   },
+   {
+    "like": "text",
+    "id": "a-label",
+    "type": "text",
+    "seed": 451942811,
+    "x": 46.4,
+    "y": 12.5,
+    "width": 7.2,
+    "height": 15,
+    "text": "A",
+    "originalText": "A",
+    "containerId": "a"
+   }
+  ],
+  "notes": []
  }
 ]

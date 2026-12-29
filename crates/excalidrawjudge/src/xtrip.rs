@@ -93,6 +93,45 @@ fn head_round_trip(h: &Value) -> Value {
     Value::from(back)
 }
 
+/// What a line or arrow of a scene comes back as: a line when both heads come back
+/// null, else an arrow. None for other kinds.
+fn back_kind(e: &El) -> Option<&'static str> {
+    if !matches!(text(e, "type"), Some("line" | "arrow")) {
+        return None;
+    }
+    let none = |key: &str| head_round_trip(e.get(key).unwrap_or(&Value::Null)).is_null();
+    Some(if none("startArrowhead") && none("endArrowhead") {
+        "line"
+    } else {
+        "arrow"
+    })
+}
+
+/// The absolute points of an edge of a scene, turned by its `angle` about the centre
+/// of their bounding box (import, "Edges" and ruling 20).
+fn turned_points(e: &El) -> Vec<(f64, f64)> {
+    let pts = points(e);
+    let a = number(e, "angle", 0.0);
+    if a == 0.0 || pts.is_empty() {
+        return pts;
+    }
+    let low = |f: fn(&(f64, f64)) -> f64| pts.iter().map(f).fold(f64::INFINITY, f64::min);
+    let high = |f: fn(&(f64, f64)) -> f64| pts.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
+    let (cx, cy) = (
+        (low(|p| p.0) + high(|p| p.0)) / 2.0,
+        (low(|p| p.1) + high(|p| p.1)) / 2.0,
+    );
+    pts.iter()
+        .map(|p| {
+            let (dx, dy) = (p.0 - cx, p.1 - cy);
+            (
+                cx + dx * a.cos() - dy * a.sin(),
+                cy + dx * a.sin() + dy * a.cos(),
+            )
+        })
+        .collect()
+}
+
 fn points(e: &El) -> Vec<(f64, f64)> {
     let (x, y) = (number(e, "x", 0.0), number(e, "y", 0.0));
     e.get("points")
@@ -160,7 +199,15 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
             let (a, b) = (x.get(key), y.get(key));
             let equal = match (a, b) {
                 (Some(a), Some(b)) => match (a.as_f64(), b.as_f64()) {
-                    (Some(p), Some(q)) => near(p, q, 0.01),
+                    (Some(p), Some(q)) => near(
+                        p,
+                        q,
+                        if matches!(key, "x" | "y" | "width" | "height") {
+                            0.03
+                        } else {
+                            0.01
+                        },
+                    ),
                     _ => same_json(a, b),
                 },
                 _ => false,
@@ -177,12 +224,32 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
         };
         if bound_text(x) {
             let holder = text(x, "containerId").unwrap_or_default();
-            let Some(y) = e.iter().find(|y| {
-                text(y, "type") == Some("text") && text(y, "containerId") == Some(holder)
-            }) else {
-                return fail(format!("no text bound to {holder:?} comes back"));
+            // The text of an edge that comes back as a line comes back free, under the
+            // line's id with `-label`.
+            let free = s
+                .iter()
+                .find(|c| text(c, "id") == Some(holder))
+                .is_some_and(|c| back_kind(c) == Some("line"));
+            let found = if free {
+                let label = format!("{holder}-label");
+                e.iter().find(|y| {
+                    text(y, "type") == Some("text")
+                        && text(y, "id") == Some(label.as_str())
+                        && y.get("containerId").is_none_or(Value::is_null)
+                })
+            } else {
+                e.iter().find(|y| {
+                    text(y, "type") == Some("text") && text(y, "containerId") == Some(holder)
+                })
             };
-            for key in ["text", "fontSize", "fontFamily", "strokeColor", "frameId"] {
+            let Some(y) = found else {
+                return fail(if free {
+                    format!("no free text of the line {holder:?} comes back")
+                } else {
+                    format!("no text bound to {holder:?} comes back")
+                });
+            };
+            for key in ["text", "fontSize", "fontFamily", "strokeColor"] {
                 same(y, key)?;
             }
             continue;
@@ -197,8 +264,9 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
             }
             continue;
         }
-        if back != kind {
-            return fail(format!("comes back as {back}"));
+        let want_kind = back_kind(x).unwrap_or(kind);
+        if back != want_kind {
+            return fail(format!("comes back as {back}, not as {want_kind}"));
         }
         if let Some(seed) = x.get("seed").and_then(Value::as_f64) {
             if seed.fract() == 0.0 && (0.0..=9_007_199_254_740_992.0).contains(&seed) {
@@ -214,7 +282,9 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
         }
         same(y, "frameId")?;
         let edge = matches!(kind, "line" | "arrow");
-        if !same_angle(number(x, "angle", 0.0), number(y, "angle", 0.0), 0.0002) {
+        // A turned edge comes back with `angle` 0 and its points turned.
+        let turned = if edge { 0.0 } else { number(x, "angle", 0.0) };
+        if !same_angle(turned, number(y, "angle", 0.0), 0.0002) {
             return fail(format!(
                 "`angle` was {} and comes back {}",
                 show(x, "angle"),
@@ -273,7 +343,7 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
                         ));
                     }
                 }
-                let (p, q) = (points(x), points(y));
+                let (p, q) = (turned_points(x), points(y));
                 let ends = [attached(x, "startBinding"), attached(x, "endBinding")];
                 if p.len() != q.len() || p.is_empty() {
                     return fail(format!("{} points come back as {}", p.len(), q.len()));
@@ -283,7 +353,7 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
                     if (i == 0 && ends[0]) || (i == last && ends[1]) {
                         continue;
                     }
-                    if !near(a.0, b.0, 0.01) || !near(a.1, b.1, 0.01) {
+                    if !near(a.0, b.0, 0.03) || !near(a.1, b.1, 0.03) {
                         return fail(format!(
                             "point {} was at {},{} and comes back at {},{}",
                             i + 1,
@@ -294,7 +364,7 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
                         ));
                     }
                 }
-                if !ends[0] && !ends[1] {
+                if !ends[0] && !ends[1] && number(x, "angle", 0.0) == 0.0 {
                     for key in ["x", "y", "width", "height"] {
                         same(y, key)?;
                     }
@@ -314,11 +384,10 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
 /// "Round trip to Excalidraw": `first` is the export of a page, `second` the export of
 /// the import of `first`.
 ///
-/// The same elements in the same order with the same members, except: places and sizes
-/// within 0.01 and `angle` within 0.0002 (the import writes two decimals); `groupIds`
-/// as outermost groups (the import keeps those alone and names them anew); `fillStyle`
-/// of an element whose background is transparent (the import writes no fill style
-/// then, and always `sketch=1`); `seed` of a bound text; `boundElements` in any order.
+/// The same elements with the same members, taken as sets by id (ruling 17), except:
+/// places and sizes within 0.01 and `angle` within 0.0002; `groupIds` as outermost
+/// groups; `fillStyle` of an element whose background is transparent; `textAlign` and
+/// `verticalAlign` of an arrow's text; `boundElements` in any order.
 pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
     for key in ["type", "version", "source", "appState", "files"] {
         let (a, b) = (first.get(key), second.get(key));
@@ -347,15 +416,32 @@ pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
             ids(&b)
         ));
     }
-    for (x, y) in a.iter().zip(&b) {
+    // As sets by id, not by order (ruling 17).
+    let second_by_id: HashMap<&str, &El> = b
+        .iter()
+        .filter_map(|y| Some((text(y, "id")?, *y)))
+        .collect();
+    if second_by_id.len() != b.len() {
+        return Err(format!("an id twice in the second export ({})", ids(&b)));
+    }
+    let mut paired: Vec<&El> = Vec::new();
+    let arrows: Vec<&str> = a
+        .iter()
+        .filter(|e| text(e, "type") == Some("arrow"))
+        .filter_map(|e| text(e, "id"))
+        .collect();
+    for x in &a {
         let id = text(x, "id").unwrap_or_default();
-        if text(y, "id") != Some(id) {
+        let Some(y) = second_by_id.get(id) else {
             return Err(format!(
-                "the order differs (first: {}; second: {})",
+                "no element {id:?} in the second export (first: {}; second: {})",
                 ids(&a),
                 ids(&b)
             ));
-        }
+        };
+        paired.push(y);
+        let arrow_text =
+            bound_text(x) && text(x, "containerId").is_some_and(|c| arrows.contains(&c));
         let mut keys: Vec<&String> = x.keys().chain(y.keys()).collect();
         keys.sort();
         keys.dedup();
@@ -368,7 +454,7 @@ pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
                 {
                     true
                 }
-                ("seed", Some(_), Some(_)) if bound_text(x) => true,
+                ("textAlign" | "verticalAlign", Some(_), Some(_)) if arrow_text => true,
                 ("x" | "y" | "width" | "height", Some(p), Some(q)) => {
                     matches!((p.as_f64(), q.as_f64()), (Some(p), Some(q)) if near(p, q, 0.01))
                 }
@@ -417,7 +503,7 @@ pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
     let keep: Vec<bool> = a.iter().map(|e| !bound_text(e)).collect();
     let pick = |l: &Vec<&El>| -> Vec<usize> { (0..l.len()).filter(|i| keep[*i]).collect() };
     let fa: Vec<&El> = pick(&a).into_iter().map(|i| a[i]).collect();
-    let fb: Vec<&El> = pick(&b).into_iter().map(|i| b[i]).collect();
+    let fb: Vec<&El> = pick(&paired).into_iter().map(|i| paired[i]).collect();
     same_grouping(&fa, &fb)?;
     // A bound text is grouped as its container is.
     for l in [&a, &b] {

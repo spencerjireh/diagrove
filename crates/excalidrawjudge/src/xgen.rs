@@ -1329,13 +1329,24 @@ pub fn trip_scene(seed: u64) -> Value {
         m.insert("lastCommittedPoint".into(), Value::Null);
         m.insert("elbowed".into(), json!(false));
         let (mut start, mut end) = (Value::Null, Value::Null);
-        if arrow {
+        // An arrow without heads comes back as a line, a line with a head as an arrow
+        // (ruling 16).
+        let headed = if arrow {
+            !rng.chance(12)
+        } else {
+            rng.chance(12)
+        };
+        if headed {
             if rng.chance(85) {
                 end = json!(*rng.pick(&heads));
             }
             if rng.chance(30) || end.is_null() {
                 start = json!(*rng.pick(&heads));
             }
+        }
+        // A turned edge comes back with its points turned.
+        if rng.chance(25) {
+            turn(&mut rng, &mut m);
         }
         m.insert("startArrowhead".into(), start);
         m.insert("endArrowhead".into(), end);

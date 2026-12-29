@@ -124,5 +124,48 @@
   "notes": [
    "left out t: empty text"
   ]
+ },
+ {
+  "name": "empty-text-still-a-group",
+  "cites": "Settled before integration (2026-12-30), ruling 11",
+  "cells": "<mxCell id=\"t\" value=\"\" style=\"text;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"10\" width=\"100\" height=\"100\" as=\"geometry\"/></mxCell><mxCell id=\"k\" value=\"\" style=\"\" vertex=\"1\" parent=\"t\"><mxGeometry x=\"5\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "k",
+    "type": "rectangle",
+    "seed": 3993778410,
+    "x": 15,
+    "y": 15,
+    "width": 20,
+    "height": 20,
+    "groupIds": [
+     "t"
+    ]
+   }
+  ],
+  "notes": [
+   "left out t: empty text"
+  ]
+ },
+ {
+  "name": "group-cell-with-nothing-below",
+  "cites": "Settled before integration (2026-12-30), ruling 11",
+  "cells": "<mxCell id=\"g\" value=\"\" style=\"group;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"10\" width=\"100\" height=\"100\" as=\"geometry\"/></mxCell><mxCell id=\"t\" value=\"\" style=\"text;\" vertex=\"1\" parent=\"g\"><mxGeometry x=\"5\" y=\"5\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 300,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [
+   "left out t: empty text"
+  ]
  }
 ]
