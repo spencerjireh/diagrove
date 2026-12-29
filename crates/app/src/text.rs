@@ -88,6 +88,11 @@ pub const NONE: &str = "none";
 pub const NOTES_NONE: &str = "Everything on this page was rendered as intended.";
 pub const NOTES_INTRO: &str = "Not rendered faithfully on this page:";
 pub const IMPORT_WARNINGS: &str = "Import warnings:";
+pub const EXCALIDRAW_EXPORT: &str = "Export as Excalidraw";
+pub const EXCALIDRAW_EXPORTED: &str = "Exported as Excalidraw:";
+pub const EXCALIDRAW_NOT_LOSSLESS: &str = "The Excalidraw export is not lossless: it keeps \
+     what Excalidraw can hold. Keep the .drawio file as the original.";
+pub const EXCALIDRAW_EXPORT_NOTES: &str = "Left out or approximated in the exported file:";
 
 pub const DISMISS: &str = "Dismiss";
 pub const RASTERISING: &str = "sharpening";

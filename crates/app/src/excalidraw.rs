@@ -1,8 +1,11 @@
 //! The editor's entry for Excalidraw scenes (docs/specs/07-excalidraw.md, "Contract
 //! (M6, first round): import", "Editor"): which reader an opened file goes to, the
-//! name the imported document gets, and a pasted scene as cells to insert.
+//! name the imported document gets, and a pasted scene as cells to insert; and for
+//! "Export as Excalidraw" ("Contract (M6, third round): export", "Editor"): the
+//! name the scene is saved under.
 //!
-//! Reading a scene is `diagrove_excalidraw::import`; nothing here looks inside one.
+//! Reading a scene is `diagrove_excalidraw::import` and writing one is
+//! `diagrove_excalidraw::export`; nothing here looks inside one.
 
 use std::collections::{HashMap, HashSet};
 
@@ -55,6 +58,19 @@ pub fn document_name(file: &str) -> String {
     format!("{}{stem}.drawio", &file[..start])
 }
 
+/// The name "Export as Excalidraw" saves under: the document's name with
+/// `.excalidraw` in place of a final `.drawio` (in any case), or added to a name
+/// that has none.
+pub fn export_name(document: &str) -> String {
+    const EXT: &str = ".drawio";
+    let cut = document.len().saturating_sub(EXT.len());
+    let stem = match document.get(cut..) {
+        Some(end) if end.eq_ignore_ascii_case(EXT) => &document[..cut],
+        _ => document,
+    };
+    format!("{stem}.excalidraw")
+}
+
 /// The cells of the first page of an imported scene in the form pasted cells
 /// have: parents before children and back to front, a cell directly on a layer
 /// with no parent. Root and layers are left out; so is anything not below them.
@@ -102,6 +118,28 @@ pub fn as_paste(document: &Document) -> Paste {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_export_is_named_after_the_document_with_excalidraw_as_extension() {
+        for (document, file) in [
+            ("plan.drawio", "plan.excalidraw"),
+            ("Plan B.DRAWIO", "Plan B.excalidraw"),
+            ("plan", "plan.excalidraw"),
+            ("plan.xml", "plan.xml.excalidraw"),
+            ("plan.drawio.xml", "plan.drawio.xml.excalidraw"),
+            ("a.drawio.drawio", "a.drawio.excalidraw"),
+            (".drawio", ".excalidraw"),
+            ("\u{e9}t\u{e9}.drawio", "\u{e9}t\u{e9}.excalidraw"),
+            ("\u{e9}", "\u{e9}.excalidraw"),
+            ("", ".excalidraw"),
+        ] {
+            assert_eq!(export_name(document), file, "{document}");
+        }
+        // A scene that was opened and is exported again gets its own name back.
+        for file in ["x.excalidraw", "x.excalidraw.svg", "x.excalidraw.png"] {
+            assert_eq!(export_name(&document_name(file)), "x.excalidraw");
+        }
+    }
 
     #[test]
     fn the_document_is_named_after_the_file_with_drawio_as_extension() {

@@ -278,6 +278,8 @@ struct Loaded {
     name: String,
     replica: Replica,
     warnings: Vec<String>,
+    /// The notes of the last "Export as Excalidraw" of this document, if any.
+    exported: Option<Vec<String>>,
     /// Page keys in page order.
     keys: Vec<String>,
     views: Vec<Option<Rc<PageView>>>,
@@ -812,6 +814,20 @@ impl Editor {
         self.loaded
             .as_ref()
             .map_or_else(Vec::new, |l| l.warnings.clone())
+    }
+
+    /// The notes of the last "Export as Excalidraw" of the open document: `None`
+    /// until it has been exported, an empty list when the export had none.
+    pub fn export_notes(&self) -> Option<&[String]> {
+        self.loaded.as_ref()?.exported.as_deref()
+    }
+
+    /// Keeps the notes of an Excalidraw export for the Notes panel. The document
+    /// itself is not touched.
+    pub fn set_export_notes(&mut self, notes: Vec<String>) {
+        if let Some(loaded) = self.loaded.as_mut() {
+            loaded.exported = Some(notes);
+        }
     }
 
     pub fn selection(&self) -> &[String] {
@@ -1806,9 +1822,11 @@ impl Editor {
             .as_ref()
             .map(|l| l.warnings.clone())
             .unwrap_or_default();
+        let exported = self.loaded.as_ref().and_then(|l| l.exported.clone());
         self.loaded = Some(Loaded {
             name,
             warnings,
+            exported,
             views: keys.iter().map(|_| None).collect(),
             keys,
             replica,
@@ -1969,6 +1987,7 @@ impl Editor {
                 self.loaded = Some(Loaded {
                     name,
                     warnings,
+                    exported: None,
                     views: keys.iter().map(|_| None).collect(),
                     keys,
                     replica,
