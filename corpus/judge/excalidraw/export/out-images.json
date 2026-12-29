@@ -1,0 +1,55 @@
+[
+ {
+  "name": "image",
+  "cites": "Images",
+  "cells": "<mxCell id=\"i\" value=\"pic\" style=\"shape=image;image=data:image/png,iVBORw0KGgo=;flipH=1;strokeColor=#ff0000;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"1\" y=\"2\" width=\"30\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "image",
+    "id": "i",
+    "type": "image",
+    "seed": 3960223172,
+    "x": 1,
+    "y": 2,
+    "width": 30,
+    "height": 40,
+    "fileId": "i",
+    "scale": [
+     -1,
+     1
+    ]
+   }
+  ],
+  "notes": [
+   "approximated i: label of an image is not exported"
+  ],
+  "files": {
+   "i": {
+    "id": "i",
+    "mimeType": "image/png",
+    "dataURL": "data:image/png;base64,iVBORw0KGgo=",
+    "created": 1
+   }
+  }
+ },
+ {
+  "name": "not-embedded",
+  "cites": "What is exported, rule 5: any other `image` value is a rectangle",
+  "cells": "<mxCell id=\"i\" value=\"\" style=\"image;image=data:text/plain,QUJD;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"30\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "i",
+    "type": "rectangle",
+    "seed": 3960223172,
+    "x": 0,
+    "y": 0,
+    "width": 30,
+    "height": 40
+   }
+  ],
+  "notes": [
+   "approximated i: image is not embedded"
+  ]
+ }
+]

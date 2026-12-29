@@ -1,0 +1,120 @@
+[
+ {
+  "name": "empty-formatted-text",
+  "cites": "Notes: a cell that is left out has only its `left out` line",
+  "cells": "<mxCell id=\"t\" value=\"&lt;b&gt;&lt;/b&gt;\" style=\"text;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"20\" as=\"geometry\"/></mxCell>",
+  "elements": [],
+  "notes": [
+   "left out t: empty text"
+  ]
+ },
+ {
+  "name": "shape-value-names",
+  "cites": "What is exported, rule 9: `<name>` being the `shape` value, else the first of the tokens; Notes: order for one cell",
+  "cells": "<mxCell id=\"c\" value=\"&lt;i&gt;x&lt;/i&gt;\" style=\"swimlane;shape=cylinder3;strokeColor=red;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"80\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 60,
+    "height": 80,
+    "boundElements": [
+     {
+      "id": "c-label",
+      "type": "text"
+     }
+    ],
+    "groupIds": []
+   },
+   {
+    "like": "text",
+    "id": "c-label",
+    "type": "text",
+    "seed": 1367588757,
+    "x": 26.4,
+    "y": 32.5,
+    "width": 7.2,
+    "height": 15,
+    "text": "x",
+    "originalText": "x",
+    "containerId": "c"
+   }
+  ],
+  "notes": [
+   "approximated c: shape cylinder3 drawn as a rectangle",
+   "approximated c: label formatting is not kept",
+   "approximated c: colour not understood"
+  ]
+ },
+ {
+  "name": "token-names",
+  "cites": "What is exported, rule 9: the first of the tokens of rule 8 it has",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"cloud;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"80\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 0,
+    "y": 0,
+    "width": 60,
+    "height": 80
+   }
+  ],
+  "notes": [
+   "approximated c: shape cloud drawn as a rectangle"
+  ]
+ },
+ {
+  "name": "document-order",
+  "cites": "Notes: lines come in document order of their cells",
+  "cells": "<mxCell id=\"t\" value=\"\" style=\"text;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"n\" style=\"\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"></mxGeometry></mxCell><mxCell id=\"i\" value=\"\" style=\"shape=image;image=https://example.org/a.png;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"100\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"m\" style=\"endArrow=fancy;edgeStyle=orthogonalEdgeStyle;startArrow=odd;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"200\" as=\"sourcePoint\"/><mxPoint x=\"100\" y=\"200\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "i",
+    "type": "rectangle",
+    "seed": 3960223172,
+    "x": 0,
+    "y": 100,
+    "width": 40,
+    "height": 40
+   },
+   {
+    "like": "edge",
+    "id": "m",
+    "type": "arrow",
+    "seed": 3893112696,
+    "x": 0,
+    "y": 200,
+    "width": 100,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      100,
+      0
+     ]
+    ],
+    "startArrowhead": "arrow",
+    "endArrowhead": "arrow"
+   }
+  ],
+  "notes": [
+   "left out t: empty text",
+   "left out n: no points",
+   "approximated i: image is not embedded",
+   "approximated m: arrowhead odd drawn as an arrow",
+   "approximated m: arrowhead fancy drawn as an arrow",
+   "approximated m: route drawn straight"
+  ]
+ }
+]

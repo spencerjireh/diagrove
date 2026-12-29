@@ -1,0 +1,206 @@
+[
+ {
+  "name": "bound-text",
+  "cites": "Text: a rectangle with a non-empty text also gives a bound text; its size and place",
+  "cells": "<mxCell id=\"a\" value=\"one&lt;br&gt;three\" style=\"html=1;fontSize=20;fontColor=#00F;fontFamily=Virgil;align=right;verticalAlign=bottom;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"20\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 10,
+    "y": 20,
+    "width": 100,
+    "height": 40,
+    "boundElements": [
+     {
+      "id": "a-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "a-label",
+    "type": "text",
+    "seed": 451942811,
+    "x": 30,
+    "y": 15,
+    "width": 60,
+    "height": 50,
+    "text": "one\nthree",
+    "originalText": "one\nthree",
+    "containerId": "a",
+    "fontSize": 20,
+    "strokeColor": "#0000ff",
+    "fontFamily": 1,
+    "textAlign": "right",
+    "verticalAlign": "bottom"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "text-shape",
+  "cites": "Text: a text shape is itself the text element; `textAlign` left and `verticalAlign` top for a text shape",
+  "cells": "<mxCell id=\"t\" value=\"a &lt;b&gt; c\" style=\"text;whiteSpace=wrap;rotation=90;opacity=50;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"5\" y=\"6\" width=\"70\" height=\"30\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "text",
+    "id": "t",
+    "type": "text",
+    "seed": 4044111267,
+    "x": 5,
+    "y": 6,
+    "width": 70,
+    "height": 30,
+    "text": "a <b> c",
+    "originalText": "a <b> c",
+    "containerId": {
+     "$null_or_absent": true
+    },
+    "autoResize": false,
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "angle": 1.570796,
+    "opacity": 50
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "tab-and-ends",
+  "cites": "Text: a tab is a space; line breaks at the two ends are dropped",
+  "cells": "<mxCell id=\"t\" value=\"&#10;&#10;a&#9;b&#10;\" style=\"text;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"70\" height=\"30\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "text",
+    "id": "t",
+    "type": "text",
+    "seed": 4044111267,
+    "x": 0,
+    "y": 0,
+    "width": 70,
+    "height": 30,
+    "text": "a b",
+    "originalText": "a b",
+    "containerId": {
+     "$null_or_absent": true
+    },
+    "textAlign": "left",
+    "verticalAlign": "top"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "text-of-a-line",
+  "cites": "Text: a line with a non-empty text gives a text element right after it with `containerId` null",
+  "cells": "<mxCell id=\"e\" value=\"mid\" style=\"endArrow=none;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"0\" as=\"sourcePoint\"/><mxPoint x=\"100\" y=\"0\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "line",
+    "seed": 3758891744,
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 0,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      100,
+      0
+     ]
+    ],
+    "endArrowhead": null
+   },
+   {
+    "like": "text",
+    "id": "e-label",
+    "type": "text",
+    "seed": 1725302159,
+    "x": 39.2,
+    "y": -7.5,
+    "width": 21.6,
+    "height": 15,
+    "text": "mid",
+    "originalText": "mid",
+    "containerId": null
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "empty-text-shape",
+  "cites": "Text: with an empty text it is left out, note `empty text`",
+  "cells": "<mxCell id=\"t\" value=\"&lt;br&gt;\" style=\"text;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"r\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "r",
+    "type": "rectangle",
+    "seed": 4144776981,
+    "x": 100,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": [
+   "left out t: empty text"
+  ]
+ },
+ {
+  "name": "text-of-a-turned-edge",
+  "cites": "Text: for the text of an edge, `angle` 0",
+  "cells": "<mxCell id=\"e\" value=\"up\" style=\"rotation=90;\" edge=\"1\" parent=\"1\"><mxGeometry relative=\"1\" as=\"geometry\"><mxPoint x=\"0\" y=\"0\" as=\"sourcePoint\"/><mxPoint x=\"0\" y=\"100\" as=\"targetPoint\"/></mxGeometry></mxCell>",
+  "elements": [
+   {
+    "like": "edge",
+    "id": "e",
+    "type": "arrow",
+    "seed": 3758891744,
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 100,
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      100
+     ]
+    ],
+    "boundElements": [
+     {
+      "id": "e-label",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "like": "text",
+    "id": "e-label",
+    "type": "text",
+    "seed": 1725302159,
+    "x": -7.2,
+    "y": 42.5,
+    "width": 14.4,
+    "height": 15,
+    "text": "up",
+    "originalText": "up",
+    "containerId": "e"
+   }
+  ],
+  "notes": []
+ }
+]

@@ -1,0 +1,109 @@
+[
+ {
+  "name": "seed-of-hash-zero",
+  "cites": "Members of every element: the 32-bit FNV-1a hash of the element's `id`, with 0 made 1",
+  "cells": "<mxCell id=\"zmh26ff4\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "zmh26ff4",
+    "type": "rectangle",
+    "seed": 1,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "style-members",
+  "cites": "Members of every element",
+  "cells": "<object label=\"\" excalidrawSeed=\"42\" link=\"https://example.org/a\" id=\"a\"><mxCell style=\"rounded=1;fillColor=#FFE;strokeColor=#123456;strokeWidth=2.5;sketch=1;jiggle=2;dashed=1;dashPattern=1 3;opacity=150;rotation=450;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"10\" y=\"20\" width=\"100\" height=\"40\" as=\"geometry\"/></mxCell></object>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 42,
+    "x": 10,
+    "y": 20,
+    "width": 100,
+    "height": 40,
+    "link": "https://example.org/a",
+    "strokeColor": "#123456",
+    "backgroundColor": "#ffffee",
+    "strokeWidth": 2.5,
+    "fillStyle": "hachure",
+    "roughness": 2,
+    "strokeStyle": "dotted",
+    "opacity": 100,
+    "angle": 1.570796,
+    "roundness": {
+     "type": 3
+    }
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "defaults-and-none",
+  "cites": "Members of every element: colours, `fillStyle`, `strokeStyle`, `link`",
+  "cells": "<object label=\"\" excalidrawSeed=\"-1\" link=\"ftp://example.org\" id=\"a\"><mxCell style=\"fillColor=none;strokeColor=default;dashed=1;dashPattern=8 8;fillStyle=zigzag;jiggle=3;opacity=-5;strokeWidth=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"-10\" y=\"-20\" width=\"30\" height=\"40\" as=\"geometry\"/></mxCell></object>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": -10,
+    "y": -20,
+    "width": 30,
+    "height": 40,
+    "backgroundColor": "transparent",
+    "strokeStyle": "dashed",
+    "fillStyle": "zigzag",
+    "opacity": 0
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "later-key-wins",
+  "cites": "What is exported: later keys win",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"strokeColor=#ff0000;strokeColor=#00FF00;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"10\" height=\"10\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 10,
+    "strokeColor": "#00ff00"
+   }
+  ],
+  "notes": []
+ },
+ {
+  "name": "negative-size",
+  "cites": "Members of every element: a negative width or height is made positive by moving `x` or `y`",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"-30\" height=\"-40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 70,
+    "y": 60,
+    "width": 30,
+    "height": 40
+   }
+  ],
+  "notes": []
+ }
+]

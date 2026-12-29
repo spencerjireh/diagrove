@@ -24,6 +24,7 @@ fn every_seeded_fault_is_caught_and_the_stand_in_passes() {
         Duration::from_secs(60),
         true,
         true,
+        None,
     )
     .expect("the seeded run completes");
     let _ = std::fs::remove_dir_all(&out);
@@ -35,7 +36,7 @@ fn every_seeded_fault_is_caught_and_the_stand_in_passes() {
     );
     assert!(missed.is_empty(), "faults no case catches: {missed:?}");
     assert!(
-        d.faults.len() >= 300,
+        d.faults.len() >= 550,
         "only {} faults seeded",
         d.faults.len()
     );

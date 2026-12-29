@@ -1,9 +1,9 @@
-//! `diagrove-excalidrawjudge run`: the judge. `from-excalidraw`, `info` and `convert`:
-//! the stand-in, with the command lines of `diagrove`.
+//! `diagrove-excalidrawjudge run`: the judge. `from-excalidraw`, `to-excalidraw`, `info`
+//! and `convert`: the stand-in, with the command lines of `diagrove`.
 
 use clap::{Parser, Subcommand};
 use diagrove_excalidrawjudge::drive::Driver;
-use diagrove_excalidrawjudge::fault::{Faulty, FAULTS};
+use diagrove_excalidrawjudge::fault::{self, Faulty};
 use diagrove_excalidrawjudge::judge::{self, Options, AREAS};
 use diagrove_excalidrawjudge::{report, seeded, standin};
 use std::path::PathBuf;
@@ -11,7 +11,9 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 #[derive(Parser)]
-#[command(about = "Judge for the Excalidraw import (docs/specs/12-evals.md, X1 and X3)")]
+#[command(
+    about = "Judge for the Excalidraw import and export (docs/specs/12-evals.md, X1, X3, X4, X5)"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -19,7 +21,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Judge `diagrove from-excalidraw`
+    /// Judge `diagrove from-excalidraw` and `diagrove to-excalidraw`
     Run {
         /// The `diagrove` binary to judge
         #[arg(long, required_unless_present_any = ["stub", "seeded_faults", "list_cases", "list_faults"])]
@@ -30,8 +32,8 @@ enum Command {
         /// Where summary.json, table.txt, report.html and the files of failing cases go
         #[arg(long, default_value = "parity-out/excalidraw")]
         out: PathBuf,
-        /// An area (command, forms, elements, shapes, style, text, edges, images,
-        /// frames, order, notes, holds, robust), a row (X1, X3) or part of a case's name
+        /// An area (`--list-cases` names them), a row (X1, X3, X4, X5) or part of a
+        /// case's name; with --seeded-faults an area or a row
         #[arg(long)]
         only: Option<String>,
         #[arg(long, default_value_t = 4)]
@@ -63,6 +65,14 @@ enum Command {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// The stand-in: `to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]`
+    ToExcalidraw {
+        input: PathBuf,
+        #[arg(long)]
+        page: Option<String>,
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// The stand-in: `info <file>`
     Info { input: PathBuf },
     /// The stand-in: `convert <in.drawio> -o <out.drawio>`
@@ -77,21 +87,36 @@ fn status(code: i32) -> ExitCode {
     ExitCode::from(code.clamp(0, 255) as u8)
 }
 
+/// The stand-in's fault, from the environment.
+fn seeded() -> Result<Faulty, ExitCode> {
+    match std::env::var(standin::FAULT_ENV) {
+        Ok(name) => Faulty::named(&name).ok_or_else(|| {
+            eprintln!("no seeded fault {name}");
+            ExitCode::from(1)
+        }),
+        Err(_) => Ok(Faulty(None)),
+    }
+}
+
 fn main() -> ExitCode {
     match Cli::parse().command {
-        Command::FromExcalidraw { input, output } => {
-            let fault = match std::env::var(standin::FAULT_ENV) {
-                Ok(name) => match Faulty::named(&name) {
-                    Some(f) => f,
-                    None => {
-                        eprintln!("no seeded fault {name}");
-                        return ExitCode::from(1);
-                    }
-                },
-                Err(_) => Faulty(None),
-            };
-            status(standin::from_excalidraw(&input, output.as_deref(), fault))
-        }
+        Command::FromExcalidraw { input, output } => match seeded() {
+            Ok(fault) => status(standin::from_excalidraw(&input, output.as_deref(), fault)),
+            Err(code) => code,
+        },
+        Command::ToExcalidraw {
+            input,
+            page,
+            output,
+        } => match seeded() {
+            Ok(fault) => status(standin::to_excalidraw(
+                &input,
+                page.as_deref(),
+                output.as_deref(),
+                fault,
+            )),
+            Err(code) => code,
+        },
         Command::Info { input } => status(standin::info(&input)),
         Command::Convert { input, output } => status(standin::convert(&input, &output)),
         Command::Run {
@@ -152,10 +177,10 @@ struct Run {
 
 fn run(r: Run) -> Result<bool, String> {
     if r.list_faults {
-        for f in FAULTS {
-            println!("{:<10}{:<34}{}", f.area, f.name, f.what);
+        for f in fault::all() {
+            println!("{:<13}{:<34}{}", f.area, f.name, f.what);
         }
-        println!("{} faults", FAULTS.len());
+        println!("{} faults", fault::all().count());
         return Ok(true);
     }
     if r.list_cases {
@@ -176,13 +201,22 @@ fn run(r: Run) -> Result<bool, String> {
     }
     let own = std::env::current_exe().map_err(|e| e.to_string())?;
     if r.seeded_faults {
-        let d = seeded::detect(&own, &r.corpus, &r.out, r.jobs, r.limit, r.quick, false)?;
+        let d = seeded::detect(
+            &own,
+            &r.corpus,
+            &r.out,
+            r.jobs,
+            r.limit,
+            r.quick,
+            false,
+            r.only.as_deref(),
+        )?;
         seeded::write(&d, &r.out)?;
         print!("{}", seeded::table(&d));
         return Ok(d.ok());
     }
     if let Some(name) = &r.fault {
-        if !FAULTS.iter().any(|f| f.name == name) {
+        if !fault::all().any(|f| f.name == name) {
             return Err(format!("no seeded fault {name}"));
         }
     }
