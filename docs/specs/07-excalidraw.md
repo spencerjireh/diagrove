@@ -378,7 +378,8 @@ This section is the whole agreement between the export (crate `excalidraw`, the
 this section, the import contract above, the `.drawio` format and Excalidraw's
 published file format alone. The export is best effort: it keeps what Excalidraw can
 hold and says what it could not. A shape with no equivalent is written as a rectangle
-in this round; writing such shapes as images is a later round (M6-9).
+by this section, and as an image by the fourth round below (M6-9), which replaces
+rule 9 here.
 
 ### Command
 
@@ -641,7 +642,7 @@ order: `shape <name> drawn as a rectangle`, `image is not embedded`,
   again gives the same elements as the first export, except `id`s that the first
   export had to change and attached ends within 0.01.
 - Not kept, by design: the routes of edges, label cells of edges, HTML formatting,
-  shapes other than the four kinds (drawn as rectangles until M6-9), gradients,
+  shapes other than the four kinds (pictures by the fourth round), gradients,
   shadows, where a label sits (`labelPosition`, `spacing`), `locked`, collapsed
   state, hidden cells, other pages.
 
@@ -733,6 +734,95 @@ The editor offers "Export as Excalidraw" for the current page: it saves the scen
 a local file named after the document with the extension `.excalidraw`, shows the
 notes to the user, and says that the export is not lossless. Copying the selection for
 Excalidraw is not part of this round.
+
+## Contract (M6, fourth round): shapes as images
+
+This section changes the export contract above and is part of it. It is the whole
+agreement between the export, the editor's entry and the judge for shapes that
+Excalidraw has no element for. Where it differs from the third round or its rulings,
+this section holds. Everything it does not name stays as the third round says.
+
+### Which shapes
+
+Rule 9 of "What is exported" becomes: anything else is a **drawn shape**. A drawn
+shape whose width and height (after rounding to two decimals) are both above 0 gives
+an element `image` holding a picture of the shape, with the note
+`shape <name> drawn as an image` (`<name>` as before, ruling 5 included). A drawn
+shape with a width or height that is not above 0 stays an element `rectangle` with
+the note `shape <name> drawn as a rectangle`, as in the third round.
+
+Rules 1 to 8 are unchanged: an image shape whose `image` value is not embedded is
+still a rectangle with `image is not embedded`.
+
+### The picture
+
+- The picture shows the cell alone, as the SVG export (10) draws it at scale 1 on a
+  transparent background: its outline, fill, and its own label where the SVG export
+  draws one. Cells below it, edges and other cells are not in it. Flips are drawn
+  into the picture. The turn is not: the picture is drawn as if the cell had no
+  `rotation`, and the element carries the `angle`. No shadow is drawn.
+- The picture is one SVG document: a root `svg` element in the SVG namespace with
+  `width`, `height` and `viewBox` attributes; `width` and `height` are plain numbers
+  equal to the element's `width` and `height` (within 0.01), and the `viewBox` has
+  that same width and height. It is well-formed XML in UTF-8.
+- It stands alone: no `script`, no `foreignObject`, no event attributes (names
+  starting with `on`), and no reference that leaves the document. Every `href`,
+  `xlink:href` and `url(...)` either starts with `#` and names an `id` of the
+  picture, or is a `data:` URL.
+- It draws something: at least one of `path`, `rect`, `ellipse`, `circle`, `line`,
+  `polyline`, `polygon`, `text` or `image`.
+- Its size is at most 2 MB before encoding. A picture that would be larger is not
+  written: the shape is then a rectangle with the note
+  `shape <name> drawn as a rectangle`.
+
+### The element
+
+- The element's box contains the cell's box (each side within 0.01 or outside it),
+  and is no more than 4096 wider or higher than it. It is larger where the picture
+  needs room for the stroke or for a label that sits outside the shape. The box is
+  the box before turning; `angle` is the cell's `rotation` as for other shapes, and
+  the centre of the turn is the centre of the cell's box. When the element's box is
+  not centred on the cell's box, `x` and `y` are moved so that the picture, turned
+  about the centre of the element's box, lies where the cell's turned picture lies.
+- Members as "Images" gives them, with `scale` always `[1, 1]`. `fileId` equals the
+  element's `id`. `files` has under that id
+  `{"id": <id>, "mimeType": "image/svg+xml", "dataURL":
+  "data:image/svg+xml;base64,<the picture in base64 with padding>", "created": 1}`.
+- `opacity`, `link`, `seed`, `groupIds`, `frameId` and `locked` as for any shape.
+  `strokeColor` and `backgroundColor` are `transparent`; a drawn shape never gets
+  `colour not understood`.
+- A drawn shape has no bound text and no text element of its own: its label is in
+  the picture or is not exported. It never gets `label formatting is not kept`.
+  When its label is not empty and the picture does not show it, it gets
+  `label of an image is not exported`.
+- An edge attached to a drawn shape is clipped at the cell's box, not the element's
+  box, and binds to the image element like to any shape.
+- A drawn shape with cells below it that give elements is a group as before, with
+  its own group id first in its own `groupIds`.
+
+### Notes
+
+For one cell the order of the lines is that of the third round with
+`shape <name> drawn as an image` in the place of
+`shape <name> drawn as a rectangle`.
+
+### What holds
+
+- The third round's "What holds" holds with drawn shapes counted as image elements.
+- The same file and page give the same bytes, pictures included.
+- Round trip to Excalidraw (ruling 17) holds for pages with drawn shapes: the second
+  export has for each drawn shape an image element with the same `id`, the same box
+  within 0.03, the same `angle` within 0.0002 and the same `files` entry, without the
+  note `shape <name> drawn as an image` (the cell is by then an image shape).
+- Round trip from Excalidraw (ruling 16) is not changed: a scene of Excalidraw's own
+  elements never gives a drawn shape.
+- Not kept, by design: the label of a drawn shape as text that can be edited, and
+  the shape as a shape that can be restyled; an imported picture stays a picture.
+
+### Editor
+
+"Export as Excalidraw" writes drawn shapes as images in the same way and shows the
+same notes.
 
 ## Not supported
 
