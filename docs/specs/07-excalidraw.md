@@ -1,6 +1,6 @@
 # 07 Excalidraw
 
-Status: import, sketch drawing and fonts built (2026-12-28); export built and judged (2026-12-30)
+Status: import, sketch drawing and fonts built (2026-12-28); export built and judged, shapes as images included (2026-12-30)
 
 Covers D11, A8.
 

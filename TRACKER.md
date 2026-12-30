@@ -50,7 +50,7 @@ types; 12240 on first contact). Not released to production. Open after this roun
 underline is not drawn (static members), a note in a left-to-right state diagram sits
 above rather than beside its state, cardinality texts get no layout room of their own,
 and how `style` and `classes` show in the file for the three types is not judged.
-Structure-only Mermaid export (M5-9) is built and merged (2026-12-27) to 06 "Contract (M5, fourth round)": `diagrove to-mermaid` and the editor's "Export structure as Mermaid"; the judge passes 16614 of 16614 (4370 on the export) on first contact. A quoted flowchart text ending in `=` is now read as upstream reads it. Open after this round: the flowchart layout drops the label of an edge between a subgraph and a node inside it; the flowchart parser reads marks of two kinds (`o--x`) where upstream reads the end mark alone; texts with icon forms and groups nested deeper than 100 export but do not read back; compressed pages are not judged for the export. M5 is complete except for those open points. M6 import (M6-1, M6-2, M6-5, M6-7) is built and merged (2026-12-28): `diagrove from-excalidraw`, opening and pasting scenes in the editor, judge 8041 of 8041. Sketch drawing (M6-6, M6-8) and hand-drawn fonts (M6-3) merged 2026-12-28. Excalidraw export (M6-4, M6-10) merged 2026-12-30. Left in M6: image fallback for the export (M6-9) and the open points under M6-6 and M6-4.
+Structure-only Mermaid export (M5-9) is built and merged (2026-12-27) to 06 "Contract (M5, fourth round)": `diagrove to-mermaid` and the editor's "Export structure as Mermaid"; the judge passes 16614 of 16614 (4370 on the export) on first contact. A quoted flowchart text ending in `=` is now read as upstream reads it. Open after this round: the flowchart layout drops the label of an edge between a subgraph and a node inside it; the flowchart parser reads marks of two kinds (`o--x`) where upstream reads the end mark alone; texts with icon forms and groups nested deeper than 100 export but do not read back; compressed pages are not judged for the export. M5 is complete except for those open points. M6 import (M6-1, M6-2, M6-5, M6-7) is built and merged (2026-12-28): `diagrove from-excalidraw`, opening and pasting scenes in the editor, judge 8041 of 8041. Sketch drawing (M6-6, M6-8) and hand-drawn fonts (M6-3) merged 2026-12-28. Excalidraw export (M6-4, M6-10) merged 2026-12-30. Image fallback (M6-9) merged 2026-12-30; M6 is complete apart from the open points under M6-6, M6-4 and M6-9. Production runs v0.5.0 since 2026-12-30. Now: M7 Release.
 
 **M1 viewer, after the 2026-12-24 round.** Real diagrams now pass: 13 of 18 real pages
 and all 8 feature pages on the strict diff, and 390 of 546 independently written judging
@@ -142,6 +142,7 @@ Shapes
 - [ ] M1-14 Code-defined libraries: flowchart, arrows, UML, ER, BPMN, then the rest
 - [~] M1-15 Images: PNG, JPEG, SVG, data URIs
 - [ ] M1-16 Sketch style with seeded generator
+- [ ] M1-36 Plain labels (no `html=1`) ignore the shape's label area and label position: a swimlane's title is drawn in its body and a label set below a shape is drawn over it (found 2026-12-30)
 
 Edges
 - [~] M1-17 Perimeters and connection points per shape
@@ -307,9 +308,13 @@ file on the editor, and paste while a text field has the keyboard.
 - [x] M6-7 Independent judge for the import (evals X1, X3)
 - [x] M6-8 Judge folder `corpus/judge/sketch` with draw.io references, written by a
       session that does not build the drawing
-- [~] M6-9 Export shapes with no Excalidraw equivalent as images: specified in 07
-      "Contract (M6, fourth round): shapes as images" (2026-12-30); the export and
-      the judge's cases are being built
+- [x] M6-9 Export shapes with no Excalidraw equivalent as images: to 07 "Contract
+      (M6, fourth round): shapes as images" with rulings 1 to 12; a swimlane,
+      cylinder, cloud or any other such shape is an SVG picture of itself in an image
+      element, label included; the judge passes 15690 of 15690 (2026-12-30). Open:
+      the label of such a shape cannot be edited in Excalidraw; `to-excalidraw` on a
+      page nested some 200,000 parents deep does not finish in a minute (the scene
+      itself grows with the square of the depth)
 - [x] M6-10 Independent judge for the export (evals X4, X5) in
       `crates/excalidrawjudge`: 6481 cases, 286 seeded faults all caught. Points it
       found unsettled in the contract are kept out of its cases (its PR #69 lists them)
@@ -318,8 +323,14 @@ file on the editor, and paste while a text field has the keyboard.
 
 - [ ] M7-1 Legal review of licensing and naming (L4)
 - [ ] M7-2 Decide on publishing a stencil-pack artifact (L3)
-- [ ] M7-3 Install, upgrade and admin documentation
-- [ ] M7-4 Security review
+- [x] M7-3 Install, upgrade and admin documentation: `docs/install.md`,
+      `docs/upgrade.md`, `docs/admin.md`, checked against the code and a running
+      stack (2026-12-30). Gaps it found, not fixed: no admin screen in the editor
+      (admin work is HTTP calls); no route reads the audit log; removing an admin
+      email does not demote; unblocking a domain does not re-enable accounts; stored
+      admin settings win over the environment for good; the purge keeps the `users`
+      row; several settings need a compose override; workspace version is 0.1.0
+- [~] M7-4 Security review: second review done 2026-12-30; follow-up in progress
 - [ ] M7-5 Public repository, release build, container image
 
 ## DP Deployment
@@ -480,6 +491,7 @@ IDs refer to the "Open questions" sections of the specs.
 | 2026-12-20 | M2-13, engine: `crates/export` (`diagrove-export`) writes PNG and SVG with draw.io's export options (scale, border, transparent or page background, shadow, grid, selection with or without crop, all pages as one SVG with views, DPI), sized as draw.io's export dialog or its command line, and editable images carrying a copy of the diagram as draw.io writes it (`tEXt` or `zTXt` under `mxfile`; SVG `content`). `diagrove_compat_drawio::embed` reads every form draw.io reads, and `import` opens `.drawio.png` and `.drawio.svg`. `diagrove export <in> -o out.png\|out.svg [--page N\|--all] [--scale S] [--border B] [--transparent] [--embed] [--ids a,b]` with draw.io's desktop flag names. Ported from `EditorUi.js`, `Editor.js`, `Graph.js`, `Menus.js` and `export.js` at `9d42d1c`. Checked with `scripts/export-check/check.sh` against the reference container's draw.io 32.8.3 (real, feature and every tenth unit file): 118 of 118 Diagrove images (PNG, SVG, second page, all pages, selection, compressed, scaled with border) open in draw.io as the expected diagram; 114 of 114 editable images written by draw.io's dialogs and its export server open in Diagrove as the source; dialog PNG size equal for 34 of 38 files (the rest are renderer gaps). `diagrove export -t` equals `diagrove render` byte for byte on all 26 real and feature pages. Library builds for wasm32. An `image` fuzz target is added, not yet run. Parity unchanged on all tiers, round trip 150 / 150. The editor's Export menu is not wired. |
 | 2026-12-20 | M2-5: edges are drawn and edited in the editor as in draw.io: connection points and hover arrows, drawing from a point or an arrow to a point, the outline, a shape or nothing, and on a selected edge its ends, waypoints (add, move, remove), segments of orthogonal and elbow edges and its label, with draw.io's label keeping. Pointer input became three commands shared by the canvas and the new `diagrove interact`, which replays a script of pointer and key events without a window. 20 scripted drags agree with draw.io. |
 | 2026-12-20 | EV-18, interaction half: `diagrove interactions <dir> --editor <command>` judges an editor's `interact` command (a script of pointer and key events at page coordinates, a zoom and the grid) against what real draw.io 32.8.3 saves after the same events. 189 judging cases in `corpus/judge/interact`: move (grid, Shift, Alt, guides, tolerance, zoom), resize from every handle class and aspect-locked shapes, rotate, into and out of containers, edge creation, reconnecting and freeing ends, waypoints and segment handles, edge labels, keys. `scripts/reference/interact-driver.js` sends the events through a headless browser; each expected file is the source plus exactly what draw.io changed and passes draw.io's re-save check. Checks `edit`, `outside`, `drawio` as E6, with a 1e-6 tolerance on computed coordinates and style numbers. Five seeded faulty editors are each caught on every applicable case; a copying editor is clean on 13 of 189. 12-evals: pointer interactions section, E3 gesture level built. |
+| 2026-12-30 | Released v0.5.0 to production (agent API, Mermaid, Excalidraw import and export, sketch drawing, fonts). M6-9 merged: shapes without an Excalidraw element are exported as pictures; judge 15690 of 15690. M7-3 merged: install, upgrade and admin guides. M6 complete |
 | 2026-12-30 | M6-9 specified: 07 "Contract (M6, fourth round): shapes as images"; a shape with no Excalidraw element is exported as an SVG picture in an image element |
 | 2026-12-30 | M6-4 specified: 07 "Contract (M6, third round): export" with the `to-excalidraw` command and a stub; image fallback split off as M6-9; judge M6-10 (X4, X5) |
 | 2026-12-30 | M6-4 and M6-10 merged: Excalidraw export (command and editor entry) and its judge; rulings 1 to 17 added to the export contract; judge 14522 of 14522 against the built export on the first run |
