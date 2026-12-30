@@ -819,6 +819,47 @@ For one cell the order of the lines is that of the third round with
 - Not kept, by design: the label of a drawn shape as text that can be edited, and
   the shape as a shape that can be restyled; an imported picture stays a picture.
 
+### Settled before integration (2026-12-30, fourth round)
+
+These rulings are part of the contract. Where one differs from the text above, the
+ruling holds.
+
+1. "Width and height above 0" is the size as the file has it: a negative width or
+   height stays a rectangle.
+2. Rule 8 asks for no `shape` key, so a cell with any `shape` value that rules 1 to 7
+   do not take (`shape=rectangle`, `shape=Ellipse`, an empty value) is a drawn shape.
+   An empty name gives `shape  drawn as an image`, with the two spaces.
+3. "2 MB" is 2,000,000 bytes. A drawn shape whose label is longer than 2,000,000
+   bytes is not drawn at all and is a rectangle. The command's time limit holds for
+   such pages as for any other.
+4. A drawn shape whose picture would need a box more than 4096 wider or higher than
+   the cell's box, or that the SVG export cannot draw, is a rectangle with
+   `shape <name> drawn as a rectangle` and everything the third round gives a
+   rectangle. From outside this cannot be told for every cell: where a number in the
+   cell's style is above 1000 or below -1000, or its label is longer than 100,000
+   characters, either answer is right; for every other drawn shape the image is.
+5. The sentence about moving `x` and `y` is withdrawn. When the element has an
+   `angle` other than 0, its box is centred on the cell's box (grown on both sides as
+   needed), so the turn about the centre of the element's box is the cell's turn.
+   Without an angle the box need not be centred.
+6. The element's box is the picture's area joined with the cell's box. The picture's
+   root is written without an XML declaration and without a DOCTYPE.
+7. A cell that paints nothing still gives a picture, holding one `rect` over the
+   cell's box with no fill and no stroke.
+8. The cell's `opacity` is carried by the element and is not in the picture.
+   `fillOpacity`, `strokeOpacity` and `textOpacity` stay in the picture.
+9. "The label is not empty" means the cell's text as the third round reads it is not
+   empty (ruling 8 of the third round); "the picture shows it" means the SVG export
+   drew at least one glyph of it. A label of spaces only, or `noLabel=1` with a text,
+   gives `label of an image is not exported`.
+10. "The cell alone": the cell is drawn on a page of its own at its absolute box,
+    with no parent and no cells below it. A live Mermaid block is drawn as the block
+    cell itself.
+11. Round trip to Excalidraw: the ends, points and boxes of edges attached to a drawn
+    shape, and the places of their texts, are not compared (the second export clips
+    at the image's larger box). Everything else of ruling 17 holds, with the image's
+    box within 0.03.
+
 ### Editor
 
 "Export as Excalidraw" writes drawn shapes as images in the same way and shows the
