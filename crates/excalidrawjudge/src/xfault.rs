@@ -1394,16 +1394,6 @@ pub const XFAULTS: &[Fault] = &[
     ),
     f(
         "out-drawn",
-        "x-drawn-box-not-moved",
-        "a box that is not centred on the cell is not moved for the turn",
-    ),
-    f(
-        "out-drawn",
-        "x-drawn-box-moved-back",
-        "a box that is not centred on the cell is moved against the turn",
-    ),
-    f(
-        "out-drawn",
         "x-drawn-angle-zero",
         "a drawn shape has angle 0",
     ),
@@ -1551,6 +1541,36 @@ pub const XFAULTS: &[Fault] = &[
         "out-drawn",
         "x-drawn-not-deterministic",
         "the picture differs from run to run",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-box-off-centre",
+        "a turned box is not centred on the cell's box",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-declaration",
+        "the picture has an XML declaration",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-doctype",
+        "the picture has a DOCTYPE",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-negative-image",
+        "a drawn shape with a size below 0 gives an image",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-empty-name-rect",
+        "a shape key with an empty value is a plain rectangle",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-unseen-no-note",
+        "a text no picture shows gets no label note",
     ),
     f(
         "trip-drawn",

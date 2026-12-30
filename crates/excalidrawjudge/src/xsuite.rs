@@ -68,9 +68,7 @@ fn known(want: &Exported) -> Known {
 
 /// Fixed pages of drawn shapes that the corpus cannot hold or that need their own mode.
 fn drawn(out: &mut Vec<Case>, a: &'static Area) {
-    // A label so long that a picture showing it is above 2 MB. An export that draws
-    // the label has to fall back to a rectangle; one that does not keeps the image.
-    // The two ids make the stand-in do the one and the other.
+    // A label of more than 100 000 characters: the image or the rectangle (ruling 4).
     for (name, id) in [("long-label-a", "big"), ("long-label-b", "big2")] {
         let mut page = XPage::new("Page-1");
         page.cells.push(vertex(
@@ -94,7 +92,56 @@ fn drawn(out: &mut Vec<Case>, a: &'static Area) {
             },
         ));
     }
-    // Every name of the generator's lists once, alone on its page, in every mode.
+    // Numbers of the style beyond 1000: a picture may need more than 4096 of room, so
+    // the image or the rectangle is right (ruling 4). The ids make the stand-in do
+    // the one and the other.
+    for (i, style) in [
+        "shape=cloud;strokeWidth=1e308;fontSize=1e308;opacity=1e308",
+        "shape=cloud;strokeWidth=5000",
+        "hexagon;spacing=-1000.5;rounded=1",
+        "shape=note;fontSize=1001;html=1",
+        "shape=cloud;rotation=1e308",
+        "triangle;startSize=100000;strokeColor=red",
+    ]
+    .iter()
+    .enumerate()
+    {
+        for id in ["n", "m"] {
+            // A turn of 1e308 degrees is beyond what a float holds exactly.
+            let mut page = XPage::new("Page-1");
+            page.cells.push(vertex(
+                &format!("{id}{i}"),
+                "1",
+                style,
+                "<b>label</b>",
+                [5.0, 5.0, 90.0, 50.0],
+            ));
+            let mut wants = [Oversize::Never, Oversize::LongText]
+                .map(|o| xmodel::export(&page, &XCtx::with(o)))
+                .to_vec();
+            if style.contains("rotation") {
+                for w in &mut wants {
+                    for e in &mut w.elements {
+                        e.members.retain(|(k, _)| k != "angle");
+                        if let Some(d) = &mut e.drawn {
+                            d.angle = 0.0;
+                        }
+                    }
+                }
+            }
+            out.push(x(
+                a,
+                format!("number-beyond-1000-{i}-{id}-image-or-rectangle"),
+                "page.drawio",
+                xpage::file(std::slice::from_ref(&page)).into_bytes(),
+                XCheck::ExpectAny {
+                    wants,
+                    mode: Mode::File,
+                },
+            ));
+        }
+    }
+    // Four shapes with an arrow, in every mode.
     let mut page = XPage::new("Page-1");
     for (i, style) in [
         "shape=cloud",
@@ -302,6 +349,7 @@ fn hand_case(v: &Value, templates: &Map<String, Value>) -> Result<XHand, String>
             notes,
             wanted,
             loose: Vec::new(),
+            doubtful: 0,
             fragile: false,
         })
     };
