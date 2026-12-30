@@ -46,6 +46,7 @@ pub const AREAS: &[Area] = &[
     Area { key: "out-text", group: "X4", title: "Export: text", cite: "07 export, Text: the text of a label, bound texts, the members and the box of a text element" },
     Area { key: "out-edges", group: "X4", title: "Export: edges", cite: "07 export, Edges: the path, attached ends, arrowheads, bindings, roundness, the notes of an edge" },
     Area { key: "out-images", group: "X4", title: "Export: images", cite: "07 export, Images: the image element and its entry in files; an image that is not embedded" },
+    Area { key: "out-drawn", group: "X4", title: "Export: shapes as images", cite: "07 export, fourth round: which shapes are drawn shapes, the picture, the image element and its entry in files, notes, edges, groups, the same bytes twice" },
     Area { key: "out-groups", group: "X4", title: "Export: groups and frames", cite: "07 export, Groups and frames: groupIds nearest first, a group that gives an element, frameId, the frame's members" },
     Area { key: "out-order", group: "X4", title: "Export: order, ids, scene", cite: "07 export, Order and IDs and The scene: document order, frames after their elements, ids and their suffixes, type, version, source, appState, files" },
     Area { key: "out-notes", group: "X4", title: "Export: notes", cite: "07 export, Notes: wording, the cell's ID, document order, the order within one cell, a left-out cell has one line" },
@@ -53,6 +54,7 @@ pub const AREAS: &[Area] = &[
     Area { key: "out-robust", group: "X4", title: "Export: hostile input", cite: "07 export, Command: any input ends with exit 0 or 1; no input makes the command crash or run without end" },
     Area { key: "trip-scene", group: "X5", title: "Round trip from Excalidraw", cite: "07 export, What holds: the export of the import of a scene has every element with the members named" },
     Area { key: "trip-page", group: "X5", title: "Round trip to Excalidraw", cite: "07 export, What holds: importing the export of a page and exporting again gives the same elements" },
+    Area { key: "trip-drawn", group: "X5", title: "Round trip of shapes as images", cite: "07 export, fourth round, What holds: a drawn shape comes back with its id, box, angle and files entry and without its note; the import accepts the export" },
     Area { key: "trip-refs", group: "X5", title: "References and reading back", cite: "07 export, What holds: ids are unique, every reference names an element or file, from-excalidraw accepts the output" },
 ];
 

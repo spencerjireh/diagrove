@@ -59,8 +59,8 @@ own reader (`src/input.rs`).
 
 `diagrove to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]` is judged against
 `docs/specs/07-excalidraw.md`, "Contract (M6, third round): export", with the
-rulings of "Settled before integration (2026-12-30)", by the same
-`run` command. The judge writes `.drawio` pages with its own writer and reader
+rulings of "Settled before integration (2026-12-30)", and "Contract (M6, fourth
+round): shapes as images", which replaces rule 9, by the same `run` command. The judge writes `.drawio` pages with its own writer and reader
 (`src/xpage.rs`) and reads the scene with `serde_json` (`src/xcheck.rs`).
 
 | Area | Row | What |
@@ -71,6 +71,7 @@ rulings of "Settled before integration (2026-12-30)", by the same
 | `out-text` | X4 | The text of a label, bound texts, the text of a line, text shapes, fonts, alignment, sizes |
 | `out-edges` | X4 | Path, attached ends, arrowheads, bindings, `boundElements`, curved, straight routes |
 | `out-images` | X4 | Data URLs, `files`, scale, what is not embedded |
+| `out-drawn` | X4 | Shapes as images (fourth round): which shapes are drawn shapes, the picture, the image element and its `files` entry, notes, edges, groups, the same bytes twice |
 | `out-groups` | X4 | `groupIds` nearest first, group cells, container shapes, frames and `frameId` |
 | `out-order` | X4 | Order of elements, frames after their elements, ids and their suffixes, the scene's own members, number form |
 | `out-notes` | X4 | Wording and order of notes |
@@ -78,6 +79,7 @@ rulings of "Settled before integration (2026-12-30)", by the same
 | `out-robust` | X4 | Cut, flipped and random `.drawio` input, hostile pages: exit 0 with a scene or exit 1 with one line, within the time limit |
 | `trip-scene` | X5 | A scene through `from-excalidraw` then `to-excalidraw`: the first round-trip rule |
 | `trip-page` | X5 | A page through `to-excalidraw`, `from-excalidraw`, `to-excalidraw`: the second round-trip rule |
+| `trip-drawn` | X5 | Pages of drawn shapes through `to-excalidraw`, `from-excalidraw`, `to-excalidraw`: the same id, box, angle and `files` entry, no `drawn as an image` note the second time; the import accepts the export |
 | `trip-refs` | X5 | Unique ids, every reference resolves, and the import accepts the export, for pages and for imported scenes |
 
 How an export case is judged:
@@ -99,13 +101,38 @@ How an export case is judged:
   `id`, bound texts by `containerId`, boxes and points within 0.03, turned edges by
   their absolute points, groups as a partition; to Excalidraw, the two exports as
   sets by `id` without what ruling 17 leaves out.
+- A drawn shape (fourth round) is held from the outside (`src/xpic.rs`); what its
+  picture shows is not looked at. The element: every member the contract names;
+  `x`, `y`, `width` and `height` are two-decimal numbers whose box contains the
+  cell's box (each side within 0.01) and is at most 4096 wider or higher. For a
+  turned shape whose box is not centred on the cell's box, the written box is first
+  turned back about the centre of the cell's box (and given 0.02). The `files`
+  entry: `id`, `image/svg+xml`, `created` 1, a `data:image/svg+xml;base64,` URL in
+  the standard alphabet with padding. The picture: at most 2 MiB, UTF-8,
+  well-formed XML, a root `svg` in the SVG namespace whose `width`, `height` and
+  `viewBox` size are plain numbers within 0.01 of the element's; no `script` or
+  `foreignObject` element; no attribute whose name starts with `on`; every `href`,
+  `xlink:href` and `url(...)` (in attributes and in `style` elements) a `#id` of the
+  picture or a `data:` URL; at least one drawing element. The stand-in writes a
+  small picture of its own, with half the stroke as room on every side and room
+  below for a label under the shape, so that the checks on the box are exercised.
 - Accepted either way: `containerId` null or absent on a text shape; a bound text
-  centred on its shape's box before or after the box is rounded.
+  centred on its shape's box before or after the box is rounded; for a drawn shape
+  whose label is not empty, `label of an image is not exported` present or absent
+  (whether the picture shows the label cannot be told from outside); for a drawn
+  shape whose label is long enough that a picture showing it would pass 2 MB, the
+  image or the rectangle of the third round.
+- Round trip of drawn shapes: the general rule of ruling 17 with the box within
+  0.03. The edges attached to a drawn shape, and their texts, are not held to their
+  places: the first export clips them at the cell's box, the second at the box of
+  the image shape the cell has become.
 - Kept out of the cases, because the contract and its rulings do not decide them:
   number forms on which float readers differ (`5.`, `inf`); HTML comments and
   declarations; a bound text on an element whose id got a suffix; a child before its
   parent in the file; an attached end within 1e-6 of a rounding half; empty style
-  values other than an empty marker.
+  values other than an empty marker; a rule 9 shape with a width or height below 0
+  (whether "not above 0" is read before or after the size is made positive); a
+  `shape` key with an empty value.
 
 ## Running it
 

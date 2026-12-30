@@ -2,7 +2,8 @@
 //! the product) and holding it to the expected elements.
 
 use crate::num;
-use crate::xmodel::{Element, Exported, Want};
+use crate::xmodel::{Element, Exported, Note, Want};
+use crate::xpic;
 use serde_json::{Map, Value};
 use std::collections::HashSet;
 
@@ -126,6 +127,7 @@ pub fn show(w: &Want) -> String {
             .join(" or "),
         Want::Bag(v) => format!("{} (in any order)", Value::Array(v.clone())),
         Want::NullOrAbsent => "null or absent".to_owned(),
+        Want::Free(_) => "a number of two decimals".to_owned(),
     }
 }
 
@@ -166,6 +168,7 @@ pub fn member(want: &Want, got: Option<&Value>) -> bool {
                     })
         }),
         Want::NullOrAbsent => got.is_null(),
+        Want::Free(_) => got.as_f64().is_some_and(two_decimals),
     }
 }
 
@@ -253,6 +256,16 @@ pub fn same_scene(want: &Exported, got: &Value) -> Result<(), String> {
             ));
         }
         same_element(w, g).map_err(|e| format!("{name}: {e}"))?;
+        if let Some(d) = &w.drawn {
+            // A drawn shape: its box, and its picture in `files`.
+            let (width, height) = xpic::element_box(d, g).map_err(|e| format!("{name}: {e}"))?;
+            let entry = got
+                .get("files")
+                .and_then(|f| f.get(wid))
+                .ok_or_else(|| format!("{name}: `files` has no entry {wid:?}"))?;
+            let picture = xpic::file_picture(wid, entry).map_err(|e| format!("{name}: {e}"))?;
+            xpic::picture(&picture, width, height).map_err(|e| format!("{name}: {e}"))?;
+        }
     }
     if want.elements.len() != got_elements.len() {
         return Err(format!(
@@ -281,14 +294,72 @@ pub fn same_scene(want: &Exported, got: &Value) -> Result<(), String> {
             }
         }
     }
-    if files.len() != want.files.len() {
+    let pictures = want.elements.iter().filter(|e| e.drawn.is_some()).count();
+    if files.len() != want.files.len() + pictures {
         return Err(format!(
             "`files` has {} entries, not {}",
             files.len(),
-            want.files.len()
+            want.files.len() + pictures
         ));
     }
     Ok(())
+}
+
+/// The notes on standard error, line by line; a line the contract leaves open may be
+/// missing.
+pub fn same_notes(want: &[Note], stderr: &[u8]) -> Result<(), String> {
+    let text = String::from_utf8_lossy(stderr);
+    if !text.is_empty() && !text.ends_with('\n') {
+        return Err("standard error does not end with a line break".to_owned());
+    }
+    let got: Vec<&str> = text.lines().collect();
+    // reach[j]: the first `j` lines written can be what the notes so far give.
+    let mut reach = vec![false; got.len() + 1];
+    reach[0] = true;
+    // The furthest line written that some reading explains, and what stood against it.
+    let mut far = (0usize, None::<&str>);
+    for w in want {
+        let mut next = vec![false; got.len() + 1];
+        for j in 0..=got.len() {
+            if !reach[j] {
+                continue;
+            }
+            if w.optional {
+                next[j] = true;
+            }
+            if j < got.len() && got[j] == w.line {
+                next[j + 1] = true;
+            } else if !w.optional && j >= far.0 {
+                far = (j, Some(w.line.as_str()));
+            }
+        }
+        if !next.iter().any(|r| *r) {
+            let (j, line) = far;
+            return Err(match got.get(j) {
+                Some(g) => format!(
+                    "note {} is {g:?}, not {:?}",
+                    j + 1,
+                    line.unwrap_or_default()
+                ),
+                None => format!(
+                    "{} lines on standard error; missing: {:?}",
+                    got.len(),
+                    line.unwrap_or_default()
+                ),
+            });
+        }
+        reach = next;
+    }
+    if reach[got.len()] {
+        return Ok(());
+    }
+    let last = reach.iter().rposition(|r| *r).unwrap_or(0);
+    Err(format!(
+        "{} lines on standard error; line {} is not a note the contract gives: {:?}",
+        got.len(),
+        last + 1,
+        got.get(last).copied().unwrap_or_default()
+    ))
 }
 
 /// "What holds", third bullet: ids are unique, and every `containerId`, `frameId`,
@@ -379,6 +450,42 @@ mod tests {
         let bag = Want::Bag(vec![json!({"id": "a"}), json!({"id": "b"})]);
         assert!(member(&bag, Some(&json!([{"id": "b"}, {"id": "a"}]))));
         assert!(!member(&bag, Some(&json!([{"id": "a"}, {"id": "a"}]))));
+    }
+
+    #[test]
+    fn open_notes_may_be_missing() {
+        let n = |line: &str, optional: bool| Note {
+            line: line.to_owned(),
+            optional,
+        };
+        let want = [
+            n("a", false),
+            n("b", true),
+            n("c", false),
+            n("c", true),
+            n("c", false),
+        ];
+        for ok in [
+            "a\nb\nc\nc\nc\n",
+            "a\nc\nc\n",
+            "a\nb\nc\nc\n",
+            "a\nc\nc\nc\n",
+        ] {
+            assert_eq!(same_notes(&want, ok.as_bytes()), Ok(()), "{ok:?}");
+        }
+        for bad in [
+            "",
+            "a\nc\n",
+            "a\nb\nb\nc\nc\n",
+            "b\nc\nc\n",
+            "a\nc\nc\nd\n",
+            "a\nc\nc",
+            "a\nc\nc\nc\nc\n",
+        ] {
+            assert!(same_notes(&want, bad.as_bytes()).is_err(), "{bad:?}");
+        }
+        assert_eq!(same_notes(&[], b""), Ok(()));
+        assert!(same_notes(&[], b"x\n").is_err());
     }
 
     #[test]

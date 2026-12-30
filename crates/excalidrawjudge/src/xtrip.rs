@@ -381,6 +381,17 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
     same_grouping(&cells_before, &cells_after)
 }
 
+/// What the judge's model knows of a page that the round trip to Excalidraw needs.
+#[derive(Clone, Debug, Default)]
+pub struct Known {
+    /// The ids of the drawn shapes' elements: their boxes agree within 0.03.
+    pub drawn: Vec<String>,
+    /// The ids of the edges attached to a drawn shape and of their texts. The first
+    /// export clips them at the cell's box; in the second the cell is an image shape
+    /// whose box is the element's, so their ends and places are not compared.
+    pub loose: Vec<String>,
+}
+
 /// "Round trip to Excalidraw": `first` is the export of a page, `second` the export of
 /// the import of `first`.
 ///
@@ -388,7 +399,7 @@ pub fn scene_round_trip(before: &Value, after: &Value) -> Result<(), String> {
 /// places and sizes within 0.01 and `angle` within 0.0002; `groupIds` as outermost
 /// groups; `fillStyle` of an element whose background is transparent; `textAlign` and
 /// `verticalAlign` of an arrow's text; `boundElements` in any order.
-pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
+pub fn page_round_trip(first: &Value, second: &Value, known: &Known) -> Result<(), String> {
     for key in ["type", "version", "source", "appState", "files"] {
         let (a, b) = (first.get(key), second.get(key));
         if !matches!((a, b), (Some(a), Some(b)) if same_json(a, b)) {
@@ -442,6 +453,14 @@ pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
         paired.push(y);
         let arrow_text =
             bound_text(x) && text(x, "containerId").is_some_and(|c| arrows.contains(&c));
+        let drawn = known.drawn.iter().any(|d| d == id);
+        let loose = known.loose.iter().any(|l| l == id);
+        if drawn && text(y, "type") != Some("image") {
+            return Err(format!(
+                "the drawn shape {id:?} comes back as {}, not as an image",
+                show(y, "type")
+            ));
+        }
         let mut keys: Vec<&String> = x.keys().chain(y.keys()).collect();
         keys.sort();
         keys.dedup();
@@ -455,8 +474,10 @@ pub fn page_round_trip(first: &Value, second: &Value) -> Result<(), String> {
                     true
                 }
                 ("textAlign" | "verticalAlign", Some(_), Some(_)) if arrow_text => true,
+                ("x" | "y" | "width" | "height" | "points", Some(_), Some(_)) if loose => true,
                 ("x" | "y" | "width" | "height", Some(p), Some(q)) => {
-                    matches!((p.as_f64(), q.as_f64()), (Some(p), Some(q)) if near(p, q, 0.01))
+                    let by = if drawn { 0.03 } else { 0.01 };
+                    matches!((p.as_f64(), q.as_f64()), (Some(p), Some(q)) if near(p, q, by))
                 }
                 ("angle", Some(p), Some(q)) => {
                     matches!((p.as_f64(), q.as_f64()), (Some(p), Some(q)) if same_angle(p, q, 0.0002))
