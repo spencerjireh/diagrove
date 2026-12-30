@@ -107,14 +107,20 @@ fn inside(what: &str, target: &str, ids: &HashSet<&str>) -> Result<(), String> {
 /// element's size.
 pub fn picture(bytes: &[u8], width: f64, height: f64) -> Result<(), String> {
     if bytes.len() > PICTURE_LIMIT {
-        return Err(format!("the picture has {} bytes, above 2 MB", bytes.len()));
+        return Err(format!(
+            "the picture has {} bytes, above 2 000 000",
+            bytes.len()
+        ));
     }
     let text = std::str::from_utf8(bytes).map_err(|_| "the picture is not UTF-8".to_owned())?;
-    let options = roxmltree::ParsingOptions {
-        allow_dtd: true,
-        ..roxmltree::ParsingOptions::default()
-    };
-    let doc = roxmltree::Document::parse_with_options(text, options)
+    // Written without an XML declaration and without a DOCTYPE (ruling 6).
+    if text.trim_start().starts_with("<?xml") {
+        return Err("the picture has an XML declaration".to_owned());
+    }
+    if text.contains("<!DOCTYPE") {
+        return Err("the picture has a DOCTYPE".to_owned());
+    }
+    let doc = roxmltree::Document::parse(text)
         .map_err(|e| format!("the picture is not well-formed XML: {e}"))?;
     let root = doc.root_element();
     if root.tag_name().name() != "svg" || root.tag_name().namespace() != Some(SVG) {
@@ -207,7 +213,7 @@ fn two_decimals(v: f64) -> bool {
 }
 
 /// "The element": the box contains the cell's box, is at most 4096 wider or higher,
-/// and turns with the cell. Gives the element's width and height.
+/// and is centred on the cell's box when the cell is turned. Gives the element's width and height.
 pub fn element_box(d: &Drawn, got: &Map<String, Value>) -> Result<(f64, f64), String> {
     let mut b = [0.0f64; 4];
     for (i, key) in ["x", "y", "width", "height"].iter().enumerate() {
@@ -229,49 +235,31 @@ pub fn element_box(d: &Drawn, got: &Map<String, Value>) -> Result<(f64, f64), St
             ));
         }
     }
-    // The box before turning: the centre of the written box, turned back about the
-    // centre of the cell's box.
-    let centre = (c[0] + c[2] / 2.0, c[1] + c[3] / 2.0);
-    let (dx, dy) = (b[0] + b[2] / 2.0 - centre.0, b[1] + b[3] / 2.0 - centre.1);
-    let off_centre = dx.abs() > 0.011 || dy.abs() > 0.011;
-    let turned = d.angle.abs() > 1e-9 && off_centre;
-    let (ux, uy) = if turned {
-        let a = -d.angle;
-        (
-            centre.0 + dx * a.cos() - dy * a.sin(),
-            centre.1 + dx * a.sin() + dy * a.cos(),
-        )
-    } else {
-        (centre.0 + dx, centre.1 + dy)
-    };
-    // A box that was moved and rounded again is given the rounding's room.
-    let by = if turned { 0.02 } else { 0.01 } + 1e-9;
-    let before = [ux - b[2] / 2.0, uy - b[3] / 2.0, b[2], b[3]];
+    // A turned box is centred on the cell's box (ruling 5): the turn about the centre
+    // of the element's box is then the cell's turn. Twice rounded, so 0.011.
+    if d.angle.abs() > 5e-7 {
+        let off = (
+            b[0] + b[2] / 2.0 - (c[0] + c[2] / 2.0),
+            b[1] + b[3] / 2.0 - (c[1] + c[3] / 2.0),
+        );
+        if off.0.abs() > 0.011 || off.1.abs() > 0.011 {
+            return Err(format!(
+                "the turned box {},{} {}x{} is not centred on the cell's box {},{} {}x{}",
+                b[0], b[1], b[2], b[3], c[0], c[1], c[2], c[3]
+            ));
+        }
+    }
+    let by = 0.01 + 1e-9;
     let sides = [
-        ("left", before[0] <= c[0] + by),
-        ("top", before[1] <= c[1] + by),
-        ("right", before[0] + before[2] >= c[0] + c[2] - by),
-        ("bottom", before[1] + before[3] >= c[1] + c[3] - by),
+        ("left", b[0] <= c[0] + by),
+        ("top", b[1] <= c[1] + by),
+        ("right", b[0] + b[2] >= c[0] + c[2] - by),
+        ("bottom", b[1] + b[3] >= c[1] + c[3] - by),
     ];
     if let Some((side, _)) = sides.iter().find(|(_, ok)| !ok) {
         return Err(format!(
-            "the box {},{} {}x{}{} does not contain the cell's box {},{} {}x{} (its {side} side lies inside)",
-            b[0],
-            b[1],
-            b[2],
-            b[3],
-            if turned {
-                format!(
-                    ", which before the turn is at {:.2},{:.2},",
-                    before[0], before[1]
-                )
-            } else {
-                String::new()
-            },
-            c[0],
-            c[1],
-            c[2],
-            c[3]
+            "the box {},{} {}x{} does not contain the cell's box {},{} {}x{} (its {side} side lies inside)",
+            b[0], b[1], b[2], b[3], c[0], c[1], c[2], c[3]
         ));
     }
     Ok((b[2], b[3]))
@@ -319,6 +307,8 @@ mod tests {
             with("<rect fill=\"url(#nothing)\"/>"),
             with("<rect style=\"fill: URL( 'http://example.org/#a' )\"/>"),
             with("<style>@import url(x.css);</style>"),
+            format!("<?xml version=\"1.0\"?>{GOOD}"),
+            format!("<!DOCTYPE svg>{GOOD}"),
             GOOD.replace("<path d=\"M0 0\" clip-path=\"url(#c)\"/><image href=\"data:image/png;base64,AA==\"/>", "<g/>")
                 .replace("<rect width=\"1\" height=\"1\"/>", ""),
         ];
@@ -372,20 +362,13 @@ mod tests {
         assert!(element_box(&d(0.0), &el(10.0, 20.0, 100.0, 4200.0)).is_err());
         assert!(element_box(&d(0.0), &el(10.0, 20.0, 100.0, 4136.0)).is_ok());
         assert!(element_box(&d(0.0), &el(10.005, 20.0, 100.0, 40.0)).is_err());
-        // Room for a label of 30 below, turned a quarter: the picture's centre lies 15
-        // below the cell's centre before the turn, so 15 to its left after it.
+        // Turned: centred on the cell's box, grown on both sides.
         let quarter = std::f64::consts::FRAC_PI_2;
-        assert!(element_box(&d(quarter), &el(-5.0, 5.0, 100.0, 70.0)).is_ok());
+        assert!(element_box(&d(quarter), &el(10.0, -10.0, 100.0, 100.0)).is_ok());
+        assert!(element_box(&d(quarter), &el(9.0, 19.0, 102.0, 42.0)).is_ok());
         assert!(element_box(&d(quarter), &el(10.0, 20.0, 100.0, 70.0)).is_err());
-        // Moved the other way, it is the box of a picture with that room above the
-        // cell: from the outside the two are one.
-        assert!(element_box(&d(quarter), &el(25.0, 5.0, 100.0, 70.0)).is_ok());
-        // An eighth of a turn tells them apart.
-        let eighth = std::f64::consts::FRAC_PI_4;
-        assert!(element_box(&d(eighth), &el(-0.61, 15.61, 100.0, 70.0)).is_ok());
-        assert!(element_box(&d(eighth), &el(10.0, 20.0, 100.0, 70.0)).is_err());
-        assert!(element_box(&d(eighth), &el(20.61, 15.61, 100.0, 70.0)).is_err());
-        // Centred on the cell's box: nothing to move.
-        assert!(element_box(&d(1.0), &el(9.0, 19.0, 102.0, 42.0)).is_ok());
+        assert!(element_box(&d(quarter), &el(-5.0, 5.0, 100.0, 70.0)).is_err());
+        // Not turned: it need not be centred.
+        assert!(element_box(&d(0.0), &el(10.0, 20.0, 100.0, 70.0)).is_ok());
     }
 }

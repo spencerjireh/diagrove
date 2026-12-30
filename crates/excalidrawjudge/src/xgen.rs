@@ -306,9 +306,14 @@ const ODD_SHAPES: [&str; 14] = [
     "label",
 ];
 /// More names for a drawn shape. A `shape` value is a name whatever it is: one that no
-/// renderer knows, one in another case, and one that says rectangle are drawn shapes
-/// like the rest (rule 8 asks for no `shape` key at all).
-const DRAWN_SHAPES: [&str; 44] = [
+/// renderer knows, one in another case, one that says rectangle and an empty one are
+/// drawn shapes like the rest (rule 8 asks for no `shape` key at all; ruling 2).
+const DRAWN_SHAPES: [&str; 49] = [
+    "ellipse;shape=cloud",
+    "rhombus;shape=hexagon",
+    "shape=cylinder3;ellipse",
+    "shape=process;rhombus",
+    "shape=",
     "shape=cloud",
     "shape=actor",
     "shape=note",
@@ -355,7 +360,9 @@ const DRAWN_SHAPES: [&str; 44] = [
     "cylinder",
 ];
 /// Keys a picture has to deal with; none of them changes the element.
-const DRAWN_KEYS: [&str; 16] = [
+const DRAWN_KEYS: [&str; 18] = [
+    "noLabel=1",
+    "noLabel=0",
     "shadow=1",
     "gradientColor=#ff0000",
     "gradientDirection=east",
@@ -901,14 +908,6 @@ impl Gen {
         if kind == Shape::Group {
             cell.label.clear();
         }
-        if kind == Shape::Odd {
-            // Whether a size below 0 is "not above 0" before or after it is made
-            // positive is not said: a rule 9 shape has none.
-            if let Some(g) = &mut cell.geom {
-                g.w = g.w.abs();
-                g.h = g.h.abs();
-            }
-        }
         let bare = leaf && cell.label.is_empty();
         self.wrap(&mut cell, bare);
         self.used_ids.push(
@@ -1200,7 +1199,10 @@ pub fn page(seed: u64, p: XProfile) -> XPage {
     let mut try_seed = seed;
     for _ in 0..50 {
         let page = build(try_seed, p);
-        if !xmodel::export(&page, &XCtx::expecting()).fragile {
+        // A page with a drawn shape that ruling 4 of the fourth round leaves open has
+        // more than one right answer and is passed over too.
+        let want = xmodel::export(&page, &XCtx::expecting());
+        if !want.fragile && want.doubtful == 0 {
             return page;
         }
         try_seed = try_seed.wrapping_mul(31).wrapping_add(0x5151);

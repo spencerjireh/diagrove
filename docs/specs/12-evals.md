@@ -53,7 +53,7 @@ invariants.
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
-| Excalidraw import and export | M6 | Judge built (X1, X3, X4, X5; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (688 of 688 caught); against the built import and export 14522 of 14522 (2026-12-30, third round). The fourth round (shapes as images, M6-9) brings the suite to 15672 cases; the export of that day, which still writes rectangles, passes 13502 of them. X2 is not built |
+| Excalidraw import and export | M6 | Judge built (X1, X3, X4, X5; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (694 of 694 caught); against the built import and export 14522 of 14522 (2026-12-30, third round). The fourth round (shapes as images, M6-9) brings the suite to 15689 cases; the export on `main` of that day, which still writes rectangles, passes 13590 of them. X2 is not built |
 
 ## Viewer
 
@@ -1875,7 +1875,8 @@ Judged against 07 "Contract (M6, first round): import", with the rulings of "Set
 before integration (2026-12-28)", by an independent suite (M6-7,
 `crates/excalidrawjudge`). The export is judged by the same suite (M6-10) against 07
 "Contract (M6, third round): export" and (M6-9) "Contract (M6, fourth round): shapes
-as images"; see "The export (X4, X5)" below. X2 waits for
+as images" with its rulings of "Settled before integration (2026-12-30, fourth
+round)"; see "The export (X4, X5)" below. X2 waits for
 the sketch drawing round (M6-6).
 
 | ID | What is verified | Eval | Oracle | Metric | Gate |
@@ -1941,19 +1942,19 @@ The same binary and the same `run` command judge
 `diagrove to-excalidraw <file> [--page <n>] [-o <out.excalidraw>]` against 07
 "Contract (M6, third round): export" with the rulings of "Settled before integration
 (2026-12-30)" and against "Contract (M6, fourth round): shapes as images", which
-replaces rule 9; `--only X4` and `--only X5` run the two rows, `--only <area>` one area.
+replaces rule 9, with its rulings 1 to 11; `--only X4` and `--only X5` run the two rows, `--only <area>` one area.
 The judge writes the `.drawio` pages itself, reads the scene with its own reader, and
 does not read or link the export.
 
 | Area | Row | What | Cases | Faults seeded | Caught |
 |---|---|---|---|---|---|
 | `out-command` | X4 | `--page`, `-o` or standard output, exit status, one line on failure, the same bytes twice | 113 | 18 | 18 |
-| `out-cells` | X4 | Which cell becomes which element; hidden cells; arrow or line | 408 | 21 | 21 |
+| `out-cells` | X4 | Which cell becomes which element; hidden cells; arrow or line | 409 | 23 | 23 |
 | `out-members` | X4 | Box, angle, colours, fill, stroke, opacity, roundness, seed, link, fixed members | 510 | 49 | 49 |
 | `out-text` | X4 | Text of a label, bound texts, text shapes, fonts, alignment, sizes | 459 | 47 | 47 |
 | `out-edges` | X4 | Path, attached ends, arrowheads, bindings, `boundElements` | 560 | 47 | 47 |
 | `out-images` | X4 | Data URLs, `files`, scale, not embedded | 252 | 10 | 10 |
-| `out-drawn` | X4 | Shapes as images: which shapes, the picture, the image element and its `files` entry, notes, edges, groups, the same bytes twice | 749 | 61 | 61 |
+| `out-drawn` | X4 | Shapes as images: which shapes, the picture, the image element and its `files` entry, notes, edges, groups, the same bytes twice | 766 | 65 | 65 |
 | `out-groups` | X4 | `groupIds`, group cells, container shapes, frames, `frameId` | 455 | 14 | 14 |
 | `out-order` | X4 | Order, frames after their elements, ids, the scene's members, number form | 405 | 19 | 19 |
 | `out-notes` | X4 | Wording and order of notes | 357 | 14 | 14 |
@@ -1963,10 +1964,10 @@ does not read or link the export.
 | `trip-page` | X5 | Page, export, import, export: the second round-trip rule (ruling 17) | 500 | 9 | 9 |
 | `trip-drawn` | X5 | Pages of drawn shapes: export, import, export (id, box, angle, `files` entry, no note the second time); the import accepts the export | 400 | 7 | 7 |
 | `trip-refs` | X5 | Unique ids, references resolve, the import accepts the export | 300 | 7 | 7 |
-| X4 | | | 5931 | 315 | 315 |
+| X4 | | | 5949 | 321 | 321 |
 | X5 | | | 1700 | 39 | 39 |
 
-Of the X4 cases, 97 are hand-written with their expected elements and notes written
+Of the X4 cases, 103 are hand-written with their expected elements and notes written
 out by hand (`corpus/judge/excalidraw/export`), one or more for each of rulings 1 to
 14; the rest are generated at run time from seeds. A scene is compared element by
 element in the order written: every member the contract names must have its value,
@@ -1994,28 +1995,35 @@ Shapes as images (M6-9, fourth round). A shape of rule 9 with a width and height
 0 is expected as an `image` element with the note `shape <name> drawn as an image`.
 What its picture shows is not judged. Judged from the outside, for every such shape:
 the element's members; a box of two-decimal numbers that contains the cell's box
-(each side within 0.01; a turned box that is not centred on the cell is turned back
-about the cell's centre first) and is at most 4096 wider or higher; the `files` entry
+(each side within 0.01), is centred on it when the cell is turned (ruling 5) and is
+at most 4096 wider or higher; the `files` entry
 (`id`, `image/svg+xml`, `created` 1, a base64 data URL with padding); the picture (at
-most 2 MiB, UTF-8, well-formed XML, a root `svg` in the SVG namespace with `width`,
+most 2,000,000 bytes, UTF-8, well-formed XML without a declaration or a DOCTYPE, a
+root `svg` in the SVG namespace with `width`,
 `height` and a `viewBox` of the element's size within 0.01, no `script`, no
 `foreignObject`, no attribute starting with `on`, every `href`, `xlink:href` and
 `url(...)` a `#id` of the picture or a `data:` URL, at least one drawing element); no
 text element for the shape; no `colour not understood` and no
 `label formatting is not kept`; edges clipped at the cell's box and bound to the
 image; the same bytes twice. `label of an image is not exported` is accepted present
-or absent where the label is not empty, and must be absent where it is empty. In the
+or absent where the cell's text is not empty, must be absent where it is empty, and
+must be present for a text of spaces only or with `noLabel=1` (ruling 9). Where
+ruling 4 leaves the answer open (a number of the style beyond 1000 either way, a
+label of more than 100,000 characters) the image and the third round's rectangle are
+both accepted, and no generated page has such a cell. In the
 round trip (`trip-drawn`, and the drawn shapes of `trip-page`) the box agrees within
 0.03 and the second export has no `drawn as an image` note; the places of edges
 attached to a drawn shape are not compared, because the second export clips them at
 the image's box.
 
-Result on 2026-12-30 (fourth round): the stand-in without a fault passes 15672 of
-15672 (X1 5202, X3 2839, X4 5931, X5 1700); 688 faults seeded (334 import, 354
-export), 688 caught. Against the `diagrove` binary of that day, whose export still
-writes rule 9 shapes as rectangles: X1 5202 of 5202, X3 2839 of 2839, X4 4202 of
-5931, X5 1259 of 1700; every one of the 2170 failing cases has a drawn shape on its
-page. This is the starting point for M6-9.
+Result on 2026-12-30 (fourth round, with its rulings): the stand-in without a fault
+passes 15690 of 15690 (X1 5202, X3 2839, X4 5949, X5 1700); 694 faults seeded (334
+import, 360 export), 694 caught. Against the `diagrove` binary on `main` of that day,
+whose export still writes rule 9 shapes as rectangles: X1 5202 of 5202, X3 2839 of
+2839, X4 4272 of 5949, X5 1274 of 1700; the 2103 failing cases have a drawn shape on
+their page. Ruling 12 (the `shape` key wins over the tokens `ellipse` and `rhombus`)
+is held in `out-cells` by a hand-written case and two faults, and in `out-drawn` by
+generated shapes such as `ellipse;shape=cloud`. This is the starting point for M6-9.
 
 ### What this cannot detect
 

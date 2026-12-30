@@ -1633,19 +1633,22 @@
   ]
  },
  {
-  "name": "rules-6-and-7-come-first",
-  "cites": "fourth round, Which shapes: rules 1 to 8 are unchanged",
-  "cells": "<mxCell id=\"a\" value=\"\" style=\"ellipse;shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"shape=ellipse;cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"\" style=\"rhombus;hexagon\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"shape=rhombus;swimlane\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "name": "rules-6-and-7-and-the-shape-key",
+  "cites": "fourth round, Which shapes: rules 1 to 8 are unchanged; ruling 12: the token `ellipse` makes an ellipse only with no `shape` key or `shape=ellipse`, the token `rhombus` a diamond only with no `shape` key or `shape=rhombus`",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"ellipse;shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"shape=ellipse;cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"\" style=\"rhombus;hexagon\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"shape=rhombus;swimlane\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"x\" style=\"shape=hexagon;rhombus;rounded=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"400\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell>",
   "elements": [
    {
-    "like": "shape",
+    "like": "drawn",
     "id": "a",
-    "type": "ellipse",
+    "type": "image",
     "seed": 3826002220,
-    "x": 0,
-    "y": 0,
-    "width": 40,
-    "height": 40
+    "cell": [
+     0,
+     0,
+     40,
+     40
+    ],
+    "fileId": "a"
    },
    {
     "like": "shape",
@@ -1676,9 +1679,28 @@
     "y": 0,
     "width": 40,
     "height": 40
+   },
+   {
+    "like": "drawn",
+    "id": "e",
+    "type": "image",
+    "seed": 3758891744,
+    "cell": [
+     400,
+     0,
+     40,
+     40
+    ],
+    "fileId": "e"
    }
   ],
-  "notes": []
+  "notes": [
+   "approximated a: shape cloud drawn as an image",
+   "approximated e: shape hexagon drawn as an image",
+   {
+    "maybe": "approximated e: label of an image is not exported"
+   }
+  ]
  },
  {
   "name": "text-frame-and-group-come-first",
@@ -2265,13 +2287,7 @@
   ],
   "notes": [
    "approximated y0: shape cloud drawn as an image",
-   {
-    "maybe": "approximated y0: label of an image is not exported"
-   },
    "approximated y1: shape cloud drawn as an image",
-   {
-    "maybe": "approximated y1: label of an image is not exported"
-   },
    "approximated y2: shape cloud drawn as an image",
    {
     "maybe": "approximated y2: label of an image is not exported"
@@ -2293,9 +2309,6 @@
     "maybe": "approximated y6: label of an image is not exported"
    },
    "approximated y7: shape cloud drawn as an image",
-   {
-    "maybe": "approximated y7: label of an image is not exported"
-   },
    "approximated p0: shape hexagon drawn as an image",
    {
     "maybe": "approximated p0: label of an image is not exported"
@@ -2317,7 +2330,7 @@
  {
   "name": "hostile-styles",
   "cites": "fourth round, The picture: it stands alone; The element: at most 4096 wider or higher than the cell's box",
-  "cells": "<mxCell id=\"q0\" value=\"t\" style=\"shape=cloud;fillColor=url(https://example.org/x.svg#a);strokeColor=javascript:x\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q1\" value=\"t\" style=\"shape=cloud;fontFamily=&quot;&gt;&lt;script&gt;x&lt;/script&gt;;fontColor=url(#a)\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q2\" value=\"t\" style=\"shape=cloud;gradientColor=&quot; onload=&quot;x()\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q3\" value=\"t\" style=\"shape=note;image=https://example.org/a.png;imageBackground=url(//example.org)\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q4\" value=\"t\" style=\"shape=cloud;strokeWidth=1e308;fontSize=1e308;opacity=1e308\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"100\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q5\" value=\"t\" style=\"shape=cloud;dashPattern=&lt;/svg&gt;;dashed=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q6\" value=\"t\" style=\"shape=cloud;rotation=NaN;strokeWidth=NaN\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"100\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell>",
+  "cells": "<mxCell id=\"q0\" value=\"t\" style=\"shape=cloud;fillColor=url(https://example.org/x.svg#a);strokeColor=javascript:x\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q1\" value=\"t\" style=\"shape=cloud;fontFamily=&quot;&gt;&lt;script&gt;x&lt;/script&gt;;fontColor=url(#a)\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q2\" value=\"t\" style=\"shape=cloud;gradientColor=&quot; onload=&quot;x()\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q3\" value=\"t\" style=\"shape=note;image=https://example.org/a.png;imageBackground=url(//example.org)\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q4\" value=\"t\" style=\"shape=cloud;dashPattern=&lt;/svg&gt;;dashed=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"100\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell><mxCell id=\"q5\" value=\"t\" style=\"shape=cloud;rotation=NaN;strokeWidth=NaN\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"80\" height=\"60\" as=\"geometry\"/></mxCell>",
   "elements": [
    {
     "like": "drawn",
@@ -2382,8 +2395,7 @@
      80,
      60
     ],
-    "fileId": "q4",
-    "opacity": 100
+    "fileId": "q4"
    },
    {
     "like": "drawn",
@@ -2397,19 +2409,6 @@
      60
     ],
     "fileId": "q5"
-   },
-   {
-    "like": "drawn",
-    "id": "q6",
-    "type": "image",
-    "seed": 2571930846,
-    "cell": [
-     200,
-     100,
-     80,
-     60
-    ],
-    "fileId": "q6"
    }
   ],
   "notes": [
@@ -2436,10 +2435,279 @@
    "approximated q5: shape cloud drawn as an image",
    {
     "maybe": "approximated q5: label of an image is not exported"
-   },
-   "approximated q6: shape cloud drawn as an image",
+   }
+  ]
+ },
+ {
+  "name": "negative-size-stays-a-rectangle",
+  "cites": "fourth round, Settled before integration, ruling 1: the size as the file has it; a negative width or height stays a rectangle",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"100\" width=\"-40\" height=\"30\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"hexagon\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"100\" width=\"40\" height=\"-30\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"\" style=\"shape=note\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"100\" width=\"-40\" height=\"-30\" as=\"geometry\"/></mxCell>",
+  "elements": [
    {
-    "maybe": "approximated q6: label of an image is not exported"
+    "like": "shape",
+    "id": "a",
+    "type": "rectangle",
+    "seed": 3826002220,
+    "x": 60,
+    "y": 100,
+    "width": 40,
+    "height": 30
+   },
+   {
+    "like": "shape",
+    "id": "b",
+    "type": "rectangle",
+    "seed": 3876335077,
+    "x": 200,
+    "y": 70,
+    "width": 40,
+    "height": 30
+   },
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "rectangle",
+    "seed": 3859557458,
+    "x": 260,
+    "y": 70,
+    "width": 40,
+    "height": 30
+   }
+  ],
+  "notes": [
+   "approximated a: shape cloud drawn as a rectangle",
+   "approximated b: shape hexagon drawn as a rectangle",
+   "approximated c: shape note drawn as a rectangle"
+  ]
+ },
+ {
+  "name": "empty-shape-value",
+  "cites": "fourth round, Settled before integration, ruling 2: an empty value is a drawn shape; an empty name gives `shape  drawn as an image`, with the two spaces",
+  "cells": "<mxCell id=\"c\" value=\"\" style=\"shape=;html=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"rounded=1;shape=\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"z\" value=\"\" style=\"shape=\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"0\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "drawn",
+    "id": "c",
+    "type": "image",
+    "seed": 3859557458,
+    "cell": [
+     0,
+     0,
+     60,
+     40
+    ],
+    "fileId": "c"
+   },
+   {
+    "like": "drawn",
+    "id": "d",
+    "type": "image",
+    "seed": 3775669363,
+    "cell": [
+     100,
+     0,
+     60,
+     40
+    ],
+    "fileId": "d"
+   },
+   {
+    "like": "shape",
+    "id": "z",
+    "type": "rectangle",
+    "seed": 4278997933,
+    "x": 200,
+    "y": 0,
+    "width": 0,
+    "height": 40
+   }
+  ],
+  "notes": [
+   "approximated c: shape  drawn as an image",
+   "approximated d: shape  drawn as an image",
+   "approximated z: shape  drawn as a rectangle"
+  ]
+ },
+ {
+  "name": "text-no-picture-shows",
+  "cites": "fourth round, Settled before integration, ruling 9: a label of spaces only, or `noLabel=1` with a text, gives `label of an image is not exported`",
+  "cells": "<mxCell id=\"a\" value=\"   \" style=\"shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"hidden\" style=\"shape=cloud;noLabel=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"shown\" style=\"shape=cloud;noLabel=0\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"shape=cloud;noLabel=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "drawn",
+    "id": "a",
+    "type": "image",
+    "seed": 3826002220,
+    "cell": [
+     0,
+     0,
+     60,
+     40
+    ],
+    "fileId": "a"
+   },
+   {
+    "like": "drawn",
+    "id": "b",
+    "type": "image",
+    "seed": 3876335077,
+    "cell": [
+     100,
+     0,
+     60,
+     40
+    ],
+    "fileId": "b"
+   },
+   {
+    "like": "drawn",
+    "id": "c",
+    "type": "image",
+    "seed": 3859557458,
+    "cell": [
+     200,
+     0,
+     60,
+     40
+    ],
+    "fileId": "c"
+   },
+   {
+    "like": "drawn",
+    "id": "d",
+    "type": "image",
+    "seed": 3775669363,
+    "cell": [
+     300,
+     0,
+     60,
+     40
+    ],
+    "fileId": "d"
+   }
+  ],
+  "notes": [
+   "approximated a: shape cloud drawn as an image",
+   "approximated a: label of an image is not exported",
+   "approximated b: shape cloud drawn as an image",
+   "approximated b: label of an image is not exported",
+   "approximated c: shape cloud drawn as an image",
+   {
+    "maybe": "approximated c: label of an image is not exported"
+   },
+   "approximated d: shape cloud drawn as an image"
+  ]
+ },
+ {
+  "name": "label-without-text",
+  "cites": "fourth round, Settled before integration, ruling 9: the label is not empty when the cell's text as the third round reads it is not empty",
+  "cells": "<mxCell id=\"a\" value=\"&lt;b&gt;&lt;/b&gt;\" style=\"shape=cloud;html=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"&lt;br&gt;&lt;div&gt;&lt;/div&gt;\" style=\"hexagon;html=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"&#10;&#10;\" style=\"shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "drawn",
+    "id": "a",
+    "type": "image",
+    "seed": 3826002220,
+    "cell": [
+     0,
+     0,
+     60,
+     40
+    ],
+    "fileId": "a"
+   },
+   {
+    "like": "drawn",
+    "id": "b",
+    "type": "image",
+    "seed": 3876335077,
+    "cell": [
+     100,
+     0,
+     60,
+     40
+    ],
+    "fileId": "b"
+   },
+   {
+    "like": "drawn",
+    "id": "c",
+    "type": "image",
+    "seed": 3859557458,
+    "cell": [
+     200,
+     0,
+     60,
+     40
+    ],
+    "fileId": "c"
+   }
+  ],
+  "notes": [
+   "approximated a: shape cloud drawn as an image",
+   "approximated b: shape hexagon drawn as an image",
+   "approximated c: shape cloud drawn as an image"
+  ]
+ },
+ {
+  "name": "turned-box-is-centred",
+  "cites": "fourth round, Settled before integration, ruling 5: with an `angle` other than 0 the box is centred on the cell's box; without one it need not be",
+  "cells": "<mxCell id=\"a\" value=\"under\" style=\"shape=cloud;verticalLabelPosition=bottom;rotation=45\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"under\" style=\"shape=cloud;verticalLabelPosition=bottom;rotation=360\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"60\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"left\" style=\"shape=actor;labelPosition=left;rotation=-90;strokeWidth=6\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"400\" y=\"0\" width=\"40\" height=\"80\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "drawn",
+    "id": "a",
+    "type": "image",
+    "seed": 3826002220,
+    "cell": [
+     0,
+     0,
+     60,
+     40
+    ],
+    "fileId": "a",
+    "angle": 0.785398
+   },
+   {
+    "like": "drawn",
+    "id": "b",
+    "type": "image",
+    "seed": 3876335077,
+    "cell": [
+     200,
+     0,
+     60,
+     40
+    ],
+    "fileId": "b"
+   },
+   {
+    "like": "drawn",
+    "id": "c",
+    "type": "image",
+    "seed": 3859557458,
+    "cell": [
+     400,
+     0,
+     40,
+     80
+    ],
+    "fileId": "c",
+    "angle": 4.712389
+   }
+  ],
+  "notes": [
+   "approximated a: shape cloud drawn as an image",
+   {
+    "maybe": "approximated a: label of an image is not exported"
+   },
+   "approximated b: shape cloud drawn as an image",
+   {
+    "maybe": "approximated b: label of an image is not exported"
+   },
+   "approximated c: shape actor drawn as an image",
+   {
+    "maybe": "approximated c: label of an image is not exported"
    }
   ]
  }

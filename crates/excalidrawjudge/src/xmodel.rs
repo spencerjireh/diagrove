@@ -14,16 +14,17 @@ use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
-/// When a picture counts as larger than the contract allows (fourth round, "The
-/// picture": such a shape is a rectangle). Whether a picture is too large depends on
-/// what the export draws into it, which the contract does not fix.
+/// What a drawn shape is where the fourth round's ruling 4 leaves it open (a number
+/// of its style beyond 1000 either way, or a label of more than 100 000 characters):
+/// the image, or the rectangle of the third round.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Oversize {
-    /// By the size of the stand-in's own picture.
+    /// As the stand-in does: by the size of its own picture, and one in two of the
+    /// open cells as a rectangle.
     Standin,
-    /// No picture is too large.
+    /// Every open cell is an image.
     Never,
-    /// The picture of a shape with a text above a megabyte is too large.
+    /// Every open cell is a rectangle.
     LongText,
 }
 
@@ -33,7 +34,7 @@ pub struct XCtx {
 }
 
 /// The largest picture, before encoding.
-pub const PICTURE_LIMIT: usize = 2 * 1024 * 1024;
+pub const PICTURE_LIMIT: usize = 2_000_000;
 
 impl XCtx {
     pub fn expecting() -> XCtx {
@@ -185,6 +186,8 @@ pub struct Exported {
     /// The ids of the edges attached to a drawn shape, and of their texts: the second
     /// export of a round trip clips them at another box.
     pub loose: Vec<String>,
+    /// How many drawn shapes ruling 4 of the fourth round leaves open.
+    pub doubtful: usize,
     /// An attached end whose neighbouring point lies on the border of its box: the
     /// contract does not say which side that is, so such a page is not used as a case.
     pub fragile: bool,
@@ -612,7 +615,8 @@ fn xml_text(s: &str) -> String {
 
 /// The stand-in's picture of a drawn shape and the box of its element: the cell's box
 /// with room for half the stroke on every side, and below it for a label that sits
-/// under the shape. The box is moved so that it turns with the cell.
+/// under the shape. A turned box is grown on both sides, so that it stays centred on
+/// the cell's box (fourth round, ruling 5).
 fn picture(cx: &XCtx, n: &Node) -> Pic {
     let b = n.bx;
     let stroke = stroke_width(&XCtx::expecting(), &n.st).min(100.0);
@@ -629,23 +633,15 @@ fn picture(cx: &XCtx, n: &Node) -> Pic {
     } else {
         0.0
     };
-    let (w, h) = (r2(b[2] + 2.0 * pad), r2(b[3] + 2.0 * pad + under));
-    let before = (b[0] - pad + w / 2.0, b[1] - pad + h / 2.0);
-    let centre = (b[0] + b[2] / 2.0, b[1] + b[3] / 2.0);
-    let a = if cx.on("x-drawn-box-not-moved") {
-        0.0
-    } else if cx.on("x-drawn-box-moved-back") {
-        -angle(&XCtx::expecting(), &n.st)
+    let turned = angle(&XCtx::expecting(), &n.st).abs() > 5e-7;
+    let over = if turned && !cx.on("x-drawn-box-off-centre") {
+        under
     } else {
-        angle(&XCtx::expecting(), &n.st)
+        0.0
     };
-    let (dx, dy) = (before.0 - centre.0, before.1 - centre.1);
-    let turned = (
-        centre.0 + dx * a.cos() - dy * a.sin(),
-        centre.1 + dx * a.sin() + dy * a.cos(),
-    );
-    let at = [turned.0 - w / 2.0, turned.1 - h / 2.0, w, h];
-    let shows = !n.text.is_empty() && fnv1a(&n.c.id) % 2 == 0;
+    let (w, h) = (r2(b[2] + 2.0 * pad), r2(b[3] + 2.0 * pad + under + over));
+    let at = [b[0] - pad, b[1] - pad - over, w, h];
+    let shows = !n.text.is_empty() && !label_unseen(n) && fnv1a(&n.c.id) % 2 == 0;
 
     let t = |v: f64| num::round_to(v, 2);
     let (pw, ph) = if cx.on("x-picture-size-cell") {
@@ -697,7 +693,7 @@ fn picture(cx: &XCtx, n: &Node) -> Pic {
     let mut body = format!(
         "<defs><linearGradient id=\"paint\"><stop offset=\"0\" stop-color=\"#ffffff\"/></linearGradient></defs><g{flip}><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{fill}\" stroke=\"#000000\" stroke-width=\"{}\"/></g>",
         t(pad.max(0.0)),
-        t(pad.max(0.0)),
+        t(pad.max(0.0) + over),
         t(b[2]),
         t(b[3]),
         t(stroke)
@@ -742,12 +738,35 @@ fn picture(cx: &XCtx, n: &Node) -> Pic {
     } else {
         "svg"
     };
-    let svg = if cx.on("x-picture-not-xml") {
-        format!("<{name}{root}>{body}")
+    let lead = if cx.on("x-picture-declaration") {
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+    } else if cx.on("x-picture-doctype") {
+        "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n"
     } else {
-        format!("<{name}{root}>{body}</{name}>")
+        ""
+    };
+    let svg = if cx.on("x-picture-not-xml") {
+        format!("{lead}<{name}{root}>{body}")
+    } else {
+        format!("{lead}<{name}{root}>{body}</{name}>")
     };
     Pic { at, svg, shows }
+}
+
+/// A text no picture shows (fourth round, ruling 9): spaces only, or `noLabel=1`.
+fn label_unseen(n: &Node) -> bool {
+    !n.text.is_empty() && (n.text.chars().all(|c| c == ' ') || n.st.flag("noLabel"))
+}
+
+/// Ruling 4 of the fourth round: a number of the style above 1000 or below -1000, or
+/// a label of more than 100 000 characters.
+fn open_to_either(n: &Node) -> bool {
+    n.c.label.chars().count() > 100_000
+        || n.st.keys.iter().any(|(_, v)| {
+            v.trim()
+                .parse::<f64>()
+                .is_ok_and(|x| x > 1000.0 || x < -1000.0)
+        })
 }
 
 fn cut_name(cx: &XCtx, name: &str) -> String {
@@ -814,10 +833,19 @@ fn classify(cx: &XCtx, c: &XCell, st: &Style, parent: Kind) -> (Kind, Option<Str
             (Kind::Rect, None, true)
         };
     }
-    if st.token("ellipse") || (st.is("shape", "ellipse") && !cx.on("x-ellipse-token-only")) {
+    // The `shape` key wins over a token (fourth round, ruling 12): the token makes
+    // the shape only without a `shape` key or with the key saying the same.
+    let token_of = |token: &str, fault: &str| {
+        st.token(token) && (st.get("shape").is_none_or(|v| v == token) || cx.on(fault))
+    };
+    if token_of("ellipse", "x-ellipse-token-wins")
+        || (st.is("shape", "ellipse") && !cx.on("x-ellipse-token-only"))
+    {
         return (Kind::Ellipse, None, false);
     }
-    if (st.token("rhombus") || st.is("shape", "rhombus")) && !cx.on("x-diamond-as-rect") {
+    if (token_of("rhombus", "x-rhombus-token-wins") || st.is("shape", "rhombus"))
+        && !cx.on("x-diamond-as-rect")
+    {
         return (Kind::Diamond, None, false);
     }
     let token = if cx.on("x-shape-name-style-order") {
@@ -837,6 +865,7 @@ fn classify(cx: &XCtx, c: &XCell, st: &Style, parent: Kind) -> (Kind, Option<Str
             .or(token.map(|t| (*t).to_owned()))
     };
     match name {
+        Some(n) if n.is_empty() && cx.on("x-drawn-empty-name-rect") => (Kind::Rect, None, false),
         Some(_) if cx.on("x-shape-key-ignored") && token.is_none() => (Kind::Rect, None, false),
         Some(n) => (Kind::Rect, Some(cut_name(cx, &n)), false),
         None => (Kind::Rect, None, false),
@@ -1326,6 +1355,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         }
     }
 
+    let mut doubtful = 0usize;
     for n in &mut nodes {
         if matches!(
             n.kind,
@@ -1347,10 +1377,12 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 _ => true,
             };
             // Rule 9 of the fourth round: a drawn shape, when its width and height as
-            // the file has them are above 0 after rounding.
+            // the file has them (ruling 1) are above 0 after rounding.
             let (gw, gh) = n.c.geom.as_ref().map_or((0.0, 0.0), |g| (g.w, g.h));
             let above = if cx.on("x-drawn-zero-image") {
                 true
+            } else if cx.on("x-drawn-negative-image") {
+                r2(gw.abs()) > 0.0 && r2(gh.abs()) > 0.0
             } else if cx.on("x-drawn-tiny-unrounded") {
                 gw > 0.0 && gh > 0.0
             } else {
@@ -1362,12 +1394,16 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 || (n.not_embedded && cx.on("x-drawn-not-embedded"));
             if drawn {
                 let pic = picture(cx, n);
+                let open = named && open_to_either(n);
+                doubtful += usize::from(open);
                 let too_large = match cx.oversize {
                     Oversize::Standin => {
-                        pic.svg.len() > PICTURE_LIMIT && !cx.on("x-picture-too-big")
+                        n.c.label.len() > PICTURE_LIMIT
+                            || (pic.svg.len() > PICTURE_LIMIT && !cx.on("x-picture-too-big"))
+                            || (open && fnv1a(&n.c.id) % 2 == 1)
                     }
                     Oversize::Never => false,
-                    Oversize::LongText => n.text.len() > 1_000_000,
+                    Oversize::LongText => open,
                 };
                 if !too_large {
                     n.pic = Some(pic);
@@ -1720,6 +1756,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             }
         },
         fragile,
+        doubtful,
         ..Exported::default()
     };
     let mut bad_colours: HashMap<usize, usize> = HashMap::new();
@@ -2362,7 +2399,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         );
         let mut lines: Vec<String> = Vec::new();
         // Lines the contract leaves to the picture, and whether the stand-in prints them.
-        let mut open: Vec<(String, bool)> = Vec::new();
+        let mut open: Vec<(String, bool, bool)> = Vec::new();
         let mut gone = None;
         match n.kind {
             Kind::LabelCell => {
@@ -2419,22 +2456,24 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             lines.push("image is not embedded".to_owned());
         }
         if let Some(pic) = &n.pic {
-            // A drawn shape: its label is in the picture or is not exported. From the
+            // A drawn shape: its text is in the picture or is not exported. From the
             // outside the two cannot be told apart, so the line is left open wherever
-            // the label is not empty.
+            // the text is not empty, but for a text no picture shows (ruling 9).
             let line = "label of an image is not exported".to_owned();
-            let prints = (!n.text.is_empty() && !pic.shows)
-                || cx.on("x-drawn-label-note-empty")
-                || (cx.on("x-drawn-note-order") && !n.c.label.is_empty());
+            let unseen = label_unseen(n);
+            let prints =
+                (!n.text.is_empty() && !pic.shows && !(unseen && cx.on("x-drawn-unseen-no-note")))
+                    || cx.on("x-drawn-label-note-empty")
+                    || (cx.on("x-drawn-note-order") && !n.text.is_empty());
             if cx.on("x-drawn-note-order") {
                 if prints {
                     lines.insert(0, line);
                 }
-            } else if !n.c.label.is_empty() || prints {
-                open.push((line, prints));
+            } else if !n.text.is_empty() || prints {
+                open.push((line, !unseen, prints));
             }
             if n.formatted && cx.on("x-drawn-format-note") {
-                open.push(("label formatting is not kept".to_owned(), true));
+                open.push(("label formatting is not kept".to_owned(), false, true));
             }
         }
         let back = n.kind == Kind::Image
@@ -2506,8 +2545,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         };
         let mut all: Vec<(String, bool, bool)> =
             lines.into_iter().map(|l| (l, false, true)).collect();
-        for (i, (l, prints)) in open.into_iter().enumerate() {
-            let optional = l.starts_with("label of an image");
+        for (i, (l, optional, prints)) in open.into_iter().enumerate() {
             all.insert((at + i).min(all.len()), (l, optional, prints));
         }
         for (l, optional, prints) in all {

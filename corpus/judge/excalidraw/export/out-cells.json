@@ -190,5 +190,136 @@
    }
   ],
   "notes": []
+ },
+ {
+  "name": "shape-key-wins-over-a-token",
+  "cites": "fourth round, Settled before integration, ruling 12: rules 6 and 7 are narrowed; rules 4 and 5 are unchanged",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"ellipse;shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"rhombus;shape=hexagon\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"\" style=\"ellipse;shape=rhombus\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"rhombus;shape=ellipse\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"\" style=\"ellipse;shape=ellipse\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"400\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"f\" value=\"\" style=\"ellipse;rhombus\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"500\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"t\" value=\"T\" style=\"text;ellipse;shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"600\" y=\"0\" width=\"40\" height=\"20\" as=\"geometry\"/></mxCell><mxCell id=\"g\" value=\"\" style=\"shape=;ellipse\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"700\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"h\" value=\"\" style=\"rhombus;shape=rhombus;rounded=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"800\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"i\" value=\"\" style=\"shape=cloud;shape=ellipse;rhombus\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"900\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "elements": [
+   {
+    "like": "drawn",
+    "id": "a",
+    "type": "image",
+    "seed": 3826002220,
+    "cell": [
+     0,
+     0,
+     40,
+     40
+    ],
+    "fileId": "a"
+   },
+   {
+    "like": "drawn",
+    "id": "b",
+    "type": "image",
+    "seed": 3876335077,
+    "cell": [
+     100,
+     0,
+     40,
+     40
+    ],
+    "fileId": "b"
+   },
+   {
+    "like": "shape",
+    "id": "c",
+    "type": "diamond",
+    "seed": 3859557458,
+    "x": 200,
+    "y": 0,
+    "width": 40,
+    "height": 40
+   },
+   {
+    "like": "shape",
+    "id": "d",
+    "type": "ellipse",
+    "seed": 3775669363,
+    "x": 300,
+    "y": 0,
+    "width": 40,
+    "height": 40
+   },
+   {
+    "like": "shape",
+    "id": "e",
+    "type": "ellipse",
+    "seed": 3758891744,
+    "x": 400,
+    "y": 0,
+    "width": 40,
+    "height": 40
+   },
+   {
+    "like": "shape",
+    "id": "f",
+    "type": "ellipse",
+    "seed": 3809224601,
+    "x": 500,
+    "y": 0,
+    "width": 40,
+    "height": 40
+   },
+   {
+    "like": "text",
+    "id": "t",
+    "type": "text",
+    "seed": 4044111267,
+    "x": 600,
+    "y": 0,
+    "width": 40,
+    "height": 20,
+    "text": "T",
+    "originalText": "T",
+    "textAlign": "left",
+    "verticalAlign": "top",
+    "containerId": {
+     "$null_or_absent": true
+    }
+   },
+   {
+    "like": "drawn",
+    "id": "g",
+    "type": "image",
+    "seed": 3792446982,
+    "cell": [
+     700,
+     0,
+     40,
+     40
+    ],
+    "fileId": "g"
+   },
+   {
+    "like": "shape",
+    "id": "h",
+    "type": "diamond",
+    "seed": 3977000791,
+    "x": 800,
+    "y": 0,
+    "width": 40,
+    "height": 40,
+    "roundness": {
+     "type": 2
+    }
+   },
+   {
+    "like": "shape",
+    "id": "i",
+    "type": "ellipse",
+    "seed": 3960223172,
+    "x": 900,
+    "y": 0,
+    "width": 40,
+    "height": 40
+   }
+  ],
+  "notes": [
+   "approximated a: shape cloud drawn as an image",
+   "approximated b: shape hexagon drawn as an image",
+   "approximated g: shape  drawn as an image"
+  ]
  }
 ]
