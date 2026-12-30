@@ -609,10 +609,11 @@ fn classify(
             }
         };
     }
-    if style.has_token("ellipse") || shape == Some("ellipse") {
+    // The `shape` key wins over a token, as in draw.io (fourth round, ruling 12).
+    if shape == Some("ellipse") || (shape.is_none() && style.has_token("ellipse")) {
         return (Kind::Ellipse, None);
     }
-    if style.has_token("rhombus") || shape == Some("rhombus") {
+    if shape == Some("rhombus") || (shape.is_none() && style.has_token("rhombus")) {
         return (Kind::Diamond, None);
     }
     let name = shape.or_else(|| {
