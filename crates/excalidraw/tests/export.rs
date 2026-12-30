@@ -223,7 +223,28 @@ fn the_kind_of_a_shape_follows_the_first_rule_that_fits() {
         ("text;html=1", "text", None),
         ("text;ellipse", "text", None),
         ("ellipse;rhombus", "ellipse", None),
-        ("ellipse;shape=hexagon", "ellipse", None),
+        // The `shape` key wins over the tokens of rules 6 and 7 (fourth round,
+        // ruling 12).
+        (
+            "ellipse;shape=hexagon",
+            "image",
+            Some("shape hexagon drawn as an image"),
+        ),
+        (
+            "ellipse;shape=cloud;whiteSpace=wrap;html=1",
+            "image",
+            Some("shape cloud drawn as an image"),
+        ),
+        (
+            "rhombus;shape=step",
+            "image",
+            Some("shape step drawn as an image"),
+        ),
+        ("ellipse;shape=ellipse", "ellipse", None),
+        ("rhombus;shape=rhombus", "diamond", None),
+        ("ellipse;shape=rhombus", "diamond", None),
+        ("rhombus;shape=ellipse", "ellipse", None),
+        ("text;ellipse;shape=cloud", "text", None),
         (
             "swimlane",
             "image",

@@ -15,8 +15,12 @@ use diagrove_text::Fonts;
 use super::Bounds;
 use crate::text::round2;
 
-/// The largest picture that is written, in bytes before encoding.
-const MAX_BYTES: usize = 2_000_000;
+/// The largest picture that is written, in bytes before encoding; also the longest
+/// label a drawn shape is drawn with.
+pub(super) const MAX_BYTES: usize = 2_000_000;
+/// The most characters other than white space a label is drawn with: more cannot
+/// fit in `MAX_BYTES` as outlines.
+pub(super) const MAX_GLYPHS: usize = 100_000;
 /// How much wider or higher than the cell's box the element may be.
 const MAX_GROWTH: f64 = 4096.0;
 /// Room around what is painted, for the stroke.
