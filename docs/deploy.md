@@ -1,174 +1,62 @@
-# Deploying Diagrove
+# Deploying Diagrove on Coolify
 
-Diagrove runs as one Docker Compose stack, defined by `docker-compose.yml` at the
-repository root. The same file is used for a local stack, for a self-hosted
-install behind any reverse proxy, and for deployments on Coolify. Examples use
+This is the runbook for the maintainer's own deployment: two environments on a
+Coolify server behind Cloudflare, a development one that follows `main` and a
+production one that is moved by version tags. Examples use
 `https://diagrove.example.com` (production) and `https://diagrove-dev.example.com`
 (development).
 
-A running instance serves the editor at `/`, the read-only viewer at `/viewer/`,
-and `/version.json` with the commit it was built from. Bundled sample diagrams
-open with `/?file=samples/<name>.drawio`.
+If you want to run Diagrove yourself on any other host, you do not need this page.
+Read these instead:
 
-## The stack
+- [install.md](install.md): requirements, the Docker Compose stack, every setting,
+  sign-in providers, reverse proxies, image storage, health endpoints.
+- [upgrade.md](upgrade.md): versions, upgrading, rollback, backups and restore.
+- [admin.md](admin.md): accounts, signup, quotas, rate limits, sharing, agent
+  tokens, the audit log, logs and troubleshooting.
 
-Each service has a named volume and CPU and memory limits, so the stack cannot
-starve a shared host.
+What follows covers only what is particular to Coolify and to the promotion
+workflow in this repository. The stack itself is the same `docker-compose.yml`
+described in [install.md](install.md#what-you-are-installing).
 
-| Service | Image | Volume | Limits | Required |
-|---|---|---|---|---|
-| `diagrove` | built from `Dockerfile`: `diagrove-server` on port 8080, health check `/healthz` | `diagrove-data` | 1 CPU, 512 MB | yes |
-| `postgres` | `postgres:17` | `postgres-data` | 1 CPU, 512 MB | yes |
-| `seaweedfs` | `chrislusf/seaweedfs:4.58`, S3 gateway on 8333; creates the bucket `DIAGROVE_S3_BUCKET` at start | `seaweedfs-data` | 0.5 CPU, 384 MB | no |
-| `valkey` | `valkey/valkey:9.2.2-alpine`, password `VALKEY_PASSWORD`, at most 64 MB of keys | `valkey-data` | 0.25 CPU, 128 MB | no |
+## What is particular to this deployment
 
-- Only `diagrove` accepts requests from outside. Postgres, SeaweedFS and Valkey
-  publish no ports and are reachable only inside the stack's network.
-- `diagrove` waits for Postgres to be healthy, but not for SeaweedFS or Valkey.
-- With `DIAGROVE_S3_*` set, images are stored in the S3 bucket; otherwise on the
-  `diagrove-data` volume. With `DIAGROVE_REDIS_URL` set, rate-limit counters are
-  kept in Valkey; otherwise in memory. By default the compose file points both at
-  the bundled services.
-- The server runs as an unprivileged user with no capabilities and applies
-  database migrations at start. `/healthz` answers 200 `ok` only while Postgres
-  answers, otherwise 503.
-- `Dockerfile` has two variants, chosen by the build argument `DIAGROVE_IMAGE`:
-  `server` (set by the compose file) and `web`, the default, an nginx image that
-  serves only the static editor and viewer on port 80 (`deploy/nginx.conf`).
+- **Image variants.** `Dockerfile` has two variants, chosen by the build argument
+  `DIAGROVE_IMAGE`: `server` (set by the compose file) and `web`, the default, an
+  nginx image that serves only the static editor and viewer on port 80
+  (`deploy/nginx.conf`). The `web` variant is used for an environment that has no
+  server yet, and as a fallback.
+- **Proxy and client addresses.** Coolify's Traefik proxy joins the stack's own
+  Docker network and routes the domain to the `diagrove` service on port 8080;
+  `docker-compose.override.yml` is not read, so nothing is published on the host.
+  Cloudflare is in front of Traefik, so the environments run with
 
-## Backups
+  ```text
+  DIAGROVE_TRUSTED_PROXIES=10.0.0.0/16,cloudflare
+  ```
 
-The stack includes no backups. Data lives on the named volumes, which survive
-redeploys and `docker compose down` (but not `down -v`). Back up at least the
-Postgres database (accounts, documents, history, sharing) and the image storage:
-the `seaweedfs-data` volume, or `diagrove-data` when S3 is not used. Valkey holds
-only rate-limit counters. A database dump from the running stack:
-
-```bash
-docker compose exec -T postgres pg_dump -U diagrove -d diagrove -Fc > "diagrove-$(date +%F).dump"
-```
-
-Restore with `pg_restore` into an empty database. Copy the image volumes while
-their service is stopped, or use your host's volume snapshots. Test restores
-before relying on them.
-
-## Running it yourself
-
-You need Docker with Compose v2, and HTTPS in front of the server for anything
-beyond local use (session cookies are `Secure`).
-
-```bash
-cp .env.example .env
-```
-
-Fill in `.env`. At minimum: `DIAGROVE_PUBLIC_URL`, `POSTGRES_PASSWORD` (letters
-and digits only; it goes into a connection URL), `DIAGROVE_SESSION_SECRET`
-(`openssl rand -base64 48`), and one sign-in provider (see "OAuth applications").
-For the optional services also `SEAWEEDFS_ACCESS_KEY`, `SEAWEEDFS_SECRET_KEY` and
-`VALKEY_PASSWORD`. Then start the stack:
-
-```bash
-docker compose up -d
-```
-
-To run without SeaweedFS and Valkey, set `DIAGROVE_S3_ENDPOINT=` and
-`DIAGROVE_REDIS_URL=` (empty) in `.env` and start only the required services:
-
-```bash
-docker compose up -d diagrove postgres
-```
-
-`docker-compose.override.yml`, which Compose reads automatically, publishes the
-server on `127.0.0.1:8080`; `DIAGROVE_HTTP_BIND` changes the address.
-
-To update, pull and rebuild. Compose recreates only services whose image or
-configuration changed. Take a database dump first: an older server may not start
-against a database a newer one has migrated.
-
-```bash
-git pull
-```
-
-```bash
-docker compose up -d --build
-```
-
-## Configuration
-
-`.env.example` lists every variable `docker-compose.yml` reads. The meaning and
-default of each `DIAGROVE_*` key, including rate limits, S3 and Valkey, are in
-`crates/server/README.md` and `docs/specs/08-collaboration-and-server.md`.
-
-- Fixed in `docker-compose.yml`: `DIAGROVE_DATABASE_URL` (built from the Postgres
-  settings), `DIAGROVE_DATA_DIR`, the provider kinds and Google's issuer.
-- Accounts: `DIAGROVE_SIGNUP` (`open`, `invite` or `allowlist`),
-  `DIAGROVE_SIGNUP_ALLOW` (emails and `@domain` entries), `DIAGROVE_ADMIN_EMAILS`.
-  A signup mode changed by an admin in the app takes precedence.
-- Never set `DIAGROVE_TEST_CLOCK` on a deployment; the server refuses it unless the
-  public URL is on localhost.
-
-## Agents: the HTTP API and MCP
-
-An agent works on documents with an agent token, which a signed-in person creates on
-the tokens page (scope `read` or `edit`, all of their documents or chosen ones). The
-routes are in `docs/specs/09-agent-api.md` ("Agent API contract"); nothing needs to be
-switched on.
-
-- HTTP: send `Authorization: Bearer <token>`. `GET /api/documents/{id}/pages`,
-  `.../pages/{page}/outline`, `.../elements` and `.../image` read the live document;
-  `POST /api/documents/{id}/ops` applies a batch of operations atomically; `GET
-  /api/documents/{id}/export` downloads it as `.drawio`, SVG or PNG.
-- MCP: point an MCP client at `https://<host>/mcp` (streamable HTTP, protocol revision
-  2025-06-18) with the same bearer token. The endpoint is stateless: it issues no
-  session id and answers every `POST` with one JSON response, so it needs no sticky
-  routing and no long-lived connection through a proxy. It offers eight tools
-  (`list_documents`, `create_document`, `list_pages`, `read_outline`, `read_elements`,
-  `view_page`, `apply_operations`, `export_document`).
-
-Each batch counts as one save in `DIAGROVE_RATE_SAVE`, and every request with a token
-in `DIAGROVE_RATE_TOKEN`. A request body for a batch may be up to 4 MiB (5 MiB through
-`/mcp`): a proxy in front of the server must allow that. Edits made with a token show
-up live for people who have the document open, with the token listed as an agent, and
-in version history under the token's name.
-
-## Behind a reverse proxy or Cloudflare
-
-Delete `docker-compose.override.yml` (or bind it to an address only the proxy can
-reach), route the domain to the `diagrove` service on port 8080, and terminate TLS
-at the proxy.
-
-The server uses the client address for per-IP rate limits, sessions and the audit
-log. It reads `X-Forwarded-For` only from peers in `DIAGROVE_TRUSTED_PROXIES`, a
-comma-separated list of addresses and CIDR ranges. Behind Cloudflare add the entry
-`cloudflare`: Cloudflare's published ranges are then trusted and the client is
-taken from `CF-Connecting-IP`. For a proxy on a Docker network in `10.0.0.0/16`:
-
-```text
-DIAGROVE_TRUSTED_PROXIES=10.0.0.0/16,cloudflare
-```
-
-Without `cloudflare`, visitors arriving through Cloudflare share the edge's
-addresses and therefore per-IP limits. With it, let the origin accept connections
-only from Cloudflare. See `crates/server/README.md`, "Client address and
-Cloudflare".
+  (`10.0.0.0/16` is the Docker address pool of the Coolify host). With the
+  `cloudflare` entry, the origin should accept connections only from Cloudflare.
+  How the server picks the client
+  address is in
+  [install.md](install.md#trusted-proxies-and-the-client-address) and
+  `crates/server/README.md`, "Client address and Cloudflare".
+- **Commit in `/version.json`.** Coolify passes `SOURCE_COMMIT` to the build; the
+  deployment workflows wait for that commit to be live.
+- **Backups.** Nothing here backs up the Coolify volumes. The interim procedure
+  is the manual one in [upgrade.md](upgrade.md#backups).
+- **Legal pages.** The pages under `crates/app/web/legal/`, served at
+  `/legal/privacy/` and `/legal/terms/`, describe this hosted instance.
 
 ## OAuth applications
 
-Users sign in through GitHub, Google or any OpenID Connect provider
-(`DIAGROVE_PROVIDER_OIDC_*`). List the ones in use in `DIAGROVE_PROVIDERS`. Create
-one OAuth application per environment (a GitHub OAuth app has a single callback
-URL). Callback URLs must match exactly:
+One OAuth application per provider and per environment (a GitHub OAuth app has a
+single callback URL). The callback URLs and the GitHub steps are in
+[install.md](install.md#signing-in). The client ids and secrets go into the
+Keychain items listed under "Secrets" below.
 
-| Provider | Callback URL | Settings |
-|---|---|---|
-| GitHub | `<public URL>/auth/github/callback` | `DIAGROVE_PROVIDER_GITHUB_CLIENT_ID`, `_CLIENT_SECRET` |
-| Google | `<public URL>/auth/google/callback` | `DIAGROVE_PROVIDER_GOOGLE_CLIENT_ID`, `_CLIENT_SECRET` |
-
-**GitHub.** Settings, Developer settings, OAuth Apps, New OAuth App. Set the
-Homepage URL to the public URL and the callback URL from the table; leave device
-flow off. Register, then generate a client secret.
-
-**Google.** In the Google Cloud console (APIs and Services, Google Auth Platform):
+The Google clients need more than the generic steps, because production is open
+to anyone. In the Google Cloud console (APIs and Services, Google Auth Platform):
 
 1. Configure the consent screen: user type External, scopes `openid`, `email` and
    `profile` only. These are non-sensitive, so no verification review is needed.
@@ -178,10 +66,6 @@ flow off. Register, then generate a client secret.
    links, and the site's domain as an authorized domain.
 3. Create a client of type Web application with the callback URL as an authorized
    redirect URI. No JavaScript origins are needed.
-
-**Privacy policy and terms.** The pages under `crates/app/web/legal/`, served at
-`/legal/privacy/` and `/legal/terms/`, describe one specific hosted instance.
-Operators of other public instances must replace them with their own.
 
 ## Deploying on Coolify
 
@@ -312,8 +196,9 @@ ran on development.
 
 Run `Promote to prod` by hand (Actions, Run workflow) with an earlier tag as `ref`.
 It moves `prod` back and Coolify rebuilds that commit, which takes a full build. If
-the newer release added migrations, the older server may not start against the
-database; restore a backup taken before the release.
+the newer release added migrations, the older server will not start against the
+database; restore a backup taken before the release
+([upgrade.md](upgrade.md#rollback)).
 
 ## Smoke test
 
