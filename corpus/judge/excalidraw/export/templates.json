@@ -81,5 +81,8 @@
    1
   ],
   "crop": null
+ },
+ "drawn": {
+  "like": "image"
  }
 }

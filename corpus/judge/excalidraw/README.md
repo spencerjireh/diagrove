@@ -12,7 +12,10 @@ Excalidraw's repository, from the web or from anyone's own drawings.
   contract, the elements, `files` and notes `to-excalidraw` must give. An element
   names a template of `export/templates.json` with `like` and gives what differs;
   `{"$bag": [...]}` is an array in any order, `{"$null_or_absent": true}` a member
-  that may be missing. `cites` names the sentence of the contract.
+  that may be missing. A drawn shape (fourth round) has `cell`, the cell's box that
+  the element's box must contain, in place of `x`, `y`, `width` and `height`, and no
+  entry in `files`: its picture is held by the judge's checks. A note written
+  `{"maybe": "<line>"}` may be missing. `cites` names the sentence of the contract.
 - `reference/<name>.excalidraw`, `.excalidraw.svg`, `.excalidraw.png`: five of the
   judge's own scenes (`scripts/reference/excalidraw/scenes`) as the published
   `@excalidraw/excalidraw` package (0.18.1) writes them: its JSON form, and its SVG

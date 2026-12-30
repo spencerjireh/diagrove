@@ -24,5 +24,6 @@ pub mod xgen;
 pub mod xjudge;
 pub mod xmodel;
 pub mod xpage;
+pub mod xpic;
 pub mod xsuite;
 pub mod xtrip;

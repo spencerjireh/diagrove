@@ -97,7 +97,34 @@ fn the_export_model_gives_what_the_hand_written_cases_expect() {
                         .and_then(|()| {
                             let stderr: String =
                                 got.notes.iter().map(|n| format!("{n}\n")).collect();
-                            check::same_notes(&want.notes, stderr.as_bytes())
+                            xcheck::same_notes(&want.wanted, stderr.as_bytes())
+                        })
+                        .and_then(|()| {
+                            // The lines the model leaves open are those the case does,
+                            // and the cell's box of a drawn shape is the one written.
+                            if got.wanted != want.wanted {
+                                return Err(format!(
+                                    "the model gives the notes {:?}, the case {:?}",
+                                    got.wanted, want.wanted
+                                ));
+                            }
+                            for (w, g) in want.elements.iter().zip(&got.elements) {
+                                match (&w.drawn, &g.drawn) {
+                                    (None, None) => {}
+                                    (Some(a), Some(b))
+                                        if a.cell
+                                            .iter()
+                                            .zip(b.cell)
+                                            .all(|(p, q)| (p - q).abs() < 1e-9) => {}
+                                    _ => {
+                                        return Err(format!(
+                                            "the model and the case differ on the drawn shape {:?}",
+                                            w.text("id").unwrap_or_default()
+                                        ))
+                                    }
+                                }
+                            }
+                            Ok(())
                         });
                     if let Err(e) = result {
                         failures.push(format!("{name}: {e}"));

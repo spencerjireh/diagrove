@@ -1,4 +1,5 @@
-//! The judge's own reading of 07 "Contract (M6, third round): export": from a page of a
+//! The judge's own reading of 07 "Contract (M6, third round): export" as the fourth
+//! round ("shapes as images") changes it: from a page of a
 //! `.drawio` file to the elements and notes the contract asks for. Written from the
 //! contract, the `.drawio` format and Excalidraw's published file format; it shares no
 //! code with `diagrove-excalidraw`.
@@ -13,14 +14,46 @@ use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
+/// When a picture counts as larger than the contract allows (fourth round, "The
+/// picture": such a shape is a rectangle). Whether a picture is too large depends on
+/// what the export draws into it, which the contract does not fix.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Oversize {
+    /// By the size of the stand-in's own picture.
+    Standin,
+    /// No picture is too large.
+    Never,
+    /// The picture of a shape with a text above a megabyte is too large.
+    LongText,
+}
+
 pub struct XCtx {
     pub fault: Faulty,
+    pub oversize: Oversize,
 }
+
+/// The largest picture, before encoding.
+pub const PICTURE_LIMIT: usize = 2 * 1024 * 1024;
 
 impl XCtx {
     pub fn expecting() -> XCtx {
         XCtx {
             fault: Faulty(None),
+            oversize: Oversize::Standin,
+        }
+    }
+
+    pub fn standin(fault: Faulty) -> XCtx {
+        XCtx {
+            fault,
+            oversize: Oversize::Standin,
+        }
+    }
+
+    pub fn with(oversize: Oversize) -> XCtx {
+        XCtx {
+            fault: Faulty(None),
+            oversize,
         }
     }
 
@@ -57,6 +90,8 @@ fn same_bend(name: &str) -> &str {
         "x-holds-group-element" => "x-group-cell-rect",
         "x-refs-dup-id" | "x-robust-dup-ids" => "x-id-dup-kept",
         "x-refs-frame-id" => "x-frame-id-cell",
+        "x-trip-drawn-id" => "x-id-cell-always",
+        "x-refs-drawn-file" => "x-drawn-file-missing",
         other => other,
     }
 }
@@ -80,6 +115,28 @@ pub enum Want {
     Bag(Vec<Value>),
     /// Null, or no such member.
     NullOrAbsent,
+    /// A number of two decimals that is held elsewhere (the box of a drawn shape); the
+    /// value is what the stand-in writes.
+    Free(f64),
+}
+
+/// A drawn shape (fourth round): what its image element and picture are held to.
+#[derive(Clone, Debug, Default)]
+pub struct Drawn {
+    /// The cell's box, rounded to two decimals.
+    pub cell: [f64; 4],
+    /// The cell's turn, in radians.
+    pub angle: f64,
+    /// The picture the stand-in writes.
+    pub svg: String,
+}
+
+/// A note the contract gives, or leaves to the picture.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Note {
+    pub line: String,
+    /// The line may be missing: `label of an image is not exported` for a drawn shape.
+    pub optional: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -87,6 +144,7 @@ pub struct Element {
     /// The ID of the cell it comes from, for messages.
     pub cell: String,
     pub members: Vec<(String, Want)>,
+    pub drawn: Option<Drawn>,
 }
 
 impl Element {
@@ -120,7 +178,13 @@ pub struct Exported {
     pub elements: Vec<Element>,
     /// Per image: its id and the entry of `files`.
     pub files: Vec<(String, Value)>,
+    /// The notes the stand-in prints.
     pub notes: Vec<String>,
+    /// The notes the contract gives: those of `notes`, and those it leaves open.
+    pub wanted: Vec<Note>,
+    /// The ids of the edges attached to a drawn shape, and of their texts: the second
+    /// export of a round trip clips them at another box.
+    pub loose: Vec<String>,
     /// An attached end whose neighbouring point lies on the border of its box: the
     /// contract does not say which side that is, so such a page is not used as a case.
     pub fragile: bool,
@@ -519,6 +583,171 @@ struct Node<'a> {
     raw: [f64; 4],
     gives: bool,
     path: Option<Path>,
+    /// A drawn shape: its picture.
+    pic: Option<Pic>,
+}
+
+struct Pic {
+    /// The element's box as the stand-in writes it.
+    at: [f64; 4],
+    svg: String,
+    /// The picture shows the label.
+    shows: bool,
+}
+
+fn xml_text(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '\n' => out.push('\n'),
+            c if (c as u32) < 0x20 || matches!(c, '\u{fffe}' | '\u{ffff}') => {}
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+/// The stand-in's picture of a drawn shape and the box of its element: the cell's box
+/// with room for half the stroke on every side, and below it for a label that sits
+/// under the shape. The box is moved so that it turns with the cell.
+fn picture(cx: &XCtx, n: &Node) -> Pic {
+    let b = n.bx;
+    let stroke = stroke_width(&XCtx::expecting(), &n.st).min(100.0);
+    let mut pad = stroke / 2.0;
+    if cx.on("x-drawn-box-inside") {
+        pad = -(b[2].min(b[3]) / 4.0).min(1.0);
+    }
+    if cx.on("x-drawn-box-huge") {
+        pad = 2100.0;
+    }
+    let lines = n.text.split('\n').count().min(10) as f64;
+    let under = if n.st.is("verticalLabelPosition", "bottom") && !n.text.is_empty() {
+        15.0 * lines
+    } else {
+        0.0
+    };
+    let (w, h) = (r2(b[2] + 2.0 * pad), r2(b[3] + 2.0 * pad + under));
+    let before = (b[0] - pad + w / 2.0, b[1] - pad + h / 2.0);
+    let centre = (b[0] + b[2] / 2.0, b[1] + b[3] / 2.0);
+    let a = if cx.on("x-drawn-box-not-moved") {
+        0.0
+    } else if cx.on("x-drawn-box-moved-back") {
+        -angle(&XCtx::expecting(), &n.st)
+    } else {
+        angle(&XCtx::expecting(), &n.st)
+    };
+    let (dx, dy) = (before.0 - centre.0, before.1 - centre.1);
+    let turned = (
+        centre.0 + dx * a.cos() - dy * a.sin(),
+        centre.1 + dx * a.sin() + dy * a.cos(),
+    );
+    let at = [turned.0 - w / 2.0, turned.1 - h / 2.0, w, h];
+    let shows = !n.text.is_empty() && fnv1a(&n.c.id) % 2 == 0;
+
+    let t = |v: f64| num::round_to(v, 2);
+    let (pw, ph) = if cx.on("x-picture-size-cell") {
+        (t(b[2]), t(b[3]))
+    } else {
+        (t(w), t(h))
+    };
+    let mut root = String::new();
+    if !cx.on("x-picture-no-namespace") {
+        root.push_str(" xmlns=\"http://www.w3.org/2000/svg\"");
+    }
+    if cx.on("x-picture-xlink-outside") {
+        root.push_str(" xmlns:xlink=\"http://www.w3.org/1999/xlink\"");
+    }
+    if !cx.on("x-picture-width-missing") {
+        let unit = if cx.on("x-picture-width-px") {
+            "px"
+        } else {
+            ""
+        };
+        let _ = write!(root, " width=\"{pw}{unit}\"");
+    }
+    let _ = write!(root, " height=\"{ph}\"");
+    if cx.on("x-picture-viewbox-cell") {
+        let _ = write!(root, " viewBox=\"0 0 {} {}\"", t(b[2]), t(b[3]));
+    } else if !cx.on("x-picture-viewbox-missing") {
+        let _ = write!(root, " viewBox=\"0 0 {pw} {ph}\"");
+    }
+    if cx.on("x-picture-event") {
+        root.push_str(" onload=\"draw()\"");
+    }
+    let fill = if cx.on("x-picture-url-outside") {
+        "url(https://example.org/paint.svg#p)"
+    } else if cx.on("x-picture-url-dangling") {
+        "url(#nothing)"
+    } else {
+        "url(#paint)"
+    };
+    let flip = match (n.st.flag("flipH"), n.st.flag("flipV")) {
+        (false, false) => String::new(),
+        (fh, fv) => format!(
+            " transform=\"translate({} {}) scale({} {})\"",
+            if fh { t(w) } else { "0".into() },
+            if fv { t(h) } else { "0".into() },
+            if fh { -1 } else { 1 },
+            if fv { -1 } else { 1 }
+        ),
+    };
+    let mut body = format!(
+        "<defs><linearGradient id=\"paint\"><stop offset=\"0\" stop-color=\"#ffffff\"/></linearGradient></defs><g{flip}><rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{fill}\" stroke=\"#000000\" stroke-width=\"{}\"/></g>",
+        t(pad.max(0.0)),
+        t(pad.max(0.0)),
+        t(b[2]),
+        t(b[3]),
+        t(stroke)
+    );
+    if cx.on("x-picture-empty") {
+        body = "<defs><linearGradient id=\"paint\"/></defs><g/>".to_owned();
+    }
+    if shows {
+        let _ = write!(
+            body,
+            "<text x=\"{}\" y=\"{}\" font-size=\"12\" text-anchor=\"middle\">{}</text>",
+            t(w / 2.0),
+            t(h / 2.0),
+            xml_text(&n.text)
+        );
+    }
+    if cx.on("x-picture-script") {
+        body.push_str("<script>draw()</script>");
+    }
+    if cx.on("x-picture-foreign-object") {
+        body.push_str("<foreignObject width=\"10\" height=\"10\"><div xmlns=\"http://www.w3.org/1999/xhtml\">x</div></foreignObject>");
+    }
+    if cx.on("x-picture-href-outside") {
+        body.push_str("<image href=\"https://example.org/a.png\" width=\"1\" height=\"1\"/>");
+    }
+    if cx.on("x-picture-xlink-outside") {
+        body.push_str("<use xlink:href=\"shapes.svg#a\"/>");
+    }
+    if cx.on("x-picture-href-dangling") {
+        body.push_str("<use href=\"#nothing\"/>");
+    }
+    if cx.on("x-picture-style-url") {
+        body.push_str("<style>rect { fill: url(\"https://example.org/x.svg#a\") }</style>");
+    }
+    if cx.on("x-picture-too-big") {
+        body.push_str("<!--");
+        body.push_str(&"x".repeat(PICTURE_LIMIT));
+        body.push_str("-->");
+    }
+    let name = if cx.on("x-picture-root-other") {
+        "picture"
+    } else {
+        "svg"
+    };
+    let svg = if cx.on("x-picture-not-xml") {
+        format!("<{name}{root}>{body}")
+    } else {
+        format!("<{name}{root}>{body}</{name}>")
+    };
+    Pic { at, svg, shows }
 }
 
 fn cut_name(cx: &XCtx, name: &str) -> String {
@@ -1083,9 +1312,13 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             raw: [0.0; 4],
             gives: false,
             path: None,
+            pic: None,
         });
         node_of.insert(ci, ni);
         if kind == Kind::LabelCell && !cx.on("x-label-children-kept") {
+            continue;
+        }
+        if cx.on("x-drawn-children-dropped") && nodes[ni].shape_name.is_some() {
             continue;
         }
         for &k in children[ci].iter().rev() {
@@ -1113,6 +1346,33 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 Kind::Text => !n.text.is_empty() || cx.on("x-empty-text-kept"),
                 _ => true,
             };
+            // Rule 9 of the fourth round: a drawn shape, when its width and height as
+            // the file has them are above 0 after rounding.
+            let (gw, gh) = n.c.geom.as_ref().map_or((0.0, 0.0), |g| (g.w, g.h));
+            let above = if cx.on("x-drawn-zero-image") {
+                true
+            } else if cx.on("x-drawn-tiny-unrounded") {
+                gw > 0.0 && gh > 0.0
+            } else {
+                r2(gw) > 0.0 && r2(gh) > 0.0
+            };
+            let named = n.shape_name.is_some()
+                && !(cx.on("x-drawn-token-rect") && n.st.get("shape").is_none());
+            let drawn = (named && above && !cx.on("x-drawn-as-rect"))
+                || (n.not_embedded && cx.on("x-drawn-not-embedded"));
+            if drawn {
+                let pic = picture(cx, n);
+                let too_large = match cx.oversize {
+                    Oversize::Standin => {
+                        pic.svg.len() > PICTURE_LIMIT && !cx.on("x-picture-too-big")
+                    }
+                    Oversize::Never => false,
+                    Oversize::LongText => n.text.len() > 1_000_000,
+                };
+                if !too_large {
+                    n.pic = Some(pic);
+                }
+            }
         }
     }
 
@@ -1188,7 +1448,11 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 if let (true, Some(p)) = (cx.on("x-attached-source-point"), pt) {
                     return p;
                 }
-                let p = attach(cx, nodes[s].bx, nb);
+                let clip = match &nodes[s].pic {
+                    Some(pic) if cx.on("x-drawn-edge-element-box") => pic.at.map(r2),
+                    _ => nodes[s].bx,
+                };
+                let p = attach(cx, clip, nb);
                 // Within reach of a rounding half, the last bit of the division decides.
                 fragile |= near_half(p.0) || near_half(p.1);
                 if rounded {
@@ -1235,7 +1499,9 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
 
     let has_text = |ni: usize| {
         let n = &nodes[ni];
-        let holder = matches!(n.kind, Kind::Rect | Kind::Ellipse | Kind::Diamond)
+        let drawn = n.pic.is_some();
+        let holder = (matches!(n.kind, Kind::Rect | Kind::Ellipse | Kind::Diamond)
+            && (!drawn || cx.any(&["x-drawn-bound-text", "x-drawn-free-text"])))
             || (n.kind == Kind::Edge && n.gives)
             || (n.kind == Kind::Image && cx.on("x-image-label-exported"));
         holder && (!n.text.is_empty() || cx.on("x-empty-bound-text"))
@@ -1532,7 +1798,11 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 let id = main_id.get(&ni).cloned().unwrap_or_default();
                 let mut bad = 0usize;
                 let mut refs: Vec<Value> = Vec::new();
-                if has_text(ni) && !cx.on("x-bound-text-unlisted") && n.kind != Kind::Edge {
+                if has_text(ni)
+                    && !cx.on("x-bound-text-unlisted")
+                    && n.kind != Kind::Edge
+                    && !(n.pic.is_some() && cx.on("x-drawn-free-text"))
+                {
                     let t = text_id.get(&ni).cloned().unwrap_or_default();
                     refs.push(json!({"id": if cx.on("x-refs-bound-text") { format!("{t}-x") } else { t }, "type": "text"}));
                 }
@@ -1582,8 +1852,28 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                     }
                     Kind::Image => {
                         common(&mut el, ni, &id, "image");
-                        boxed(&mut el, n.bx, false);
-                        el.put("angle", Want::Angle(angle(cx, &n.st)));
+                        // A picture that came back from Excalidraw, for the faults of
+                        // the round trip.
+                        let back = n.c.attr("excalidrawId").is_some()
+                            && n.st
+                                .get("image")
+                                .is_some_and(|v| v.starts_with("data:image/svg+xml"));
+                        let mut b = n.bx;
+                        if back && cx.on("x-trip-drawn-box") {
+                            b[0] += 0.5;
+                        }
+                        boxed(&mut el, b, false);
+                        el.put(
+                            "angle",
+                            Want::Angle(
+                                angle(cx, &n.st)
+                                    + if back && cx.on("x-trip-drawn-angle") {
+                                        0.01
+                                    } else {
+                                        0.0
+                                    },
+                            ),
+                        );
                         if cx.on("x-image-styled") {
                             styled(&mut el, &n.st, &mut bad);
                             bad = 0;
@@ -1632,6 +1922,11 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         } else {
                             mime
                         };
+                        let data = if back && cx.on("x-trip-drawn-file") {
+                            format!("{data}AAAA")
+                        } else {
+                            data
+                        };
                         let url = if cx.on("x-image-url-comma") {
                             format!("data:{mime},{data}")
                         } else {
@@ -1644,6 +1939,97 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                                        "created": if cx.on("x-image-created") { 0 } else { 1 }}),
                             ));
                         }
+                    }
+                    Kind::Ellipse | Kind::Diamond | Kind::Rect if n.pic.is_some() => {
+                        let Some(pic) = &n.pic else { continue };
+                        common(&mut el, ni, &id, "image");
+                        for (k, v) in ["x", "y", "width", "height"].iter().zip(pic.at) {
+                            el.put(k, Want::Free(v));
+                        }
+                        let turn = angle(cx, &n.st);
+                        el.put(
+                            "angle",
+                            Want::Angle(if cx.on("x-drawn-angle-zero") {
+                                0.0
+                            } else {
+                                turn
+                            }),
+                        );
+                        fixed(&mut el, "transparent", 1.0);
+                        let mut seen = 0usize;
+                        let stroke = colour(cx, n.st.get("strokeColor"), STROKE, &mut seen);
+                        let fill = colour(cx, n.st.get("fillColor"), FILL, &mut seen);
+                        if cx.on("x-drawn-stroke-kept") {
+                            el.is("strokeColor", json!(stroke));
+                        }
+                        if cx.on("x-drawn-fill-kept") {
+                            el.is("backgroundColor", json!(fill));
+                        }
+                        if cx.on("x-drawn-colour-note") {
+                            bad = seen;
+                        }
+                        el.put(
+                            "opacity",
+                            Want::N(if cx.on("x-drawn-opacity-100") {
+                                100.0
+                            } else {
+                                opacity(cx, &n.st)
+                            }),
+                        );
+                        let file_id = if cx.on("x-drawn-file-id") {
+                            format!("file-{id}")
+                        } else {
+                            id.clone()
+                        };
+                        el.is("fileId", json!(file_id));
+                        el.is(
+                            "status",
+                            json!(if cx.on("x-drawn-status") {
+                                "pending"
+                            } else {
+                                "saved"
+                            }),
+                        );
+                        let flip = |k: &str| if n.st.flag(k) { -1 } else { 1 };
+                        el.is(
+                            "scale",
+                            if cx.on("x-drawn-scale-flips") {
+                                json!([flip("flipH"), flip("flipV")])
+                            } else {
+                                json!([1, 1])
+                            },
+                        );
+                        el.is("crop", Value::Null);
+                        el.is(
+                            "groupIds",
+                            if cx.on("x-drawn-groups-none") {
+                                json!([])
+                            } else {
+                                group_ids(ni, !cx.on("x-drawn-group-self-missing"))
+                            },
+                        );
+                        el.is(
+                            "boundElements",
+                            Value::Array(if cx.on("x-drawn-bound-arrow-unlisted") {
+                                Vec::new()
+                            } else {
+                                refs
+                            }),
+                        );
+                        if cx.on("x-drawn-link-dropped") {
+                            el.is("link", Value::Null);
+                        }
+                        if cx.on("x-drawn-seed-hash") {
+                            el.is("seed", json!(hash_seed(cx, &id)));
+                        }
+                        if cx.on("x-drawn-frame-id-null") {
+                            el.is("frameId", Value::Null);
+                        }
+                        el.drawn = Some(Drawn {
+                            cell: n.bx,
+                            angle: turn,
+                            svg: pic.svg.clone(),
+                        });
                     }
                     Kind::Ellipse | Kind::Diamond | Kind::Rect => {
                         let kind = match n.kind {
@@ -1782,7 +2168,9 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                         let binding = |s: Option<usize>| match s {
                             Some(s)
                                 if (arrow || cx.on("x-binding-on-line"))
-                                    && !cx.on("x-binding-missing") =>
+                                    && !cx.on("x-binding-missing")
+                                    && !(nodes[s].pic.is_some()
+                                        && cx.on("x-drawn-edge-unbound")) =>
                             {
                                 let to = if cx.on("x-refs-binding") {
                                     nodes[s].c.id.clone() + "-shape"
@@ -1902,7 +2290,8 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 );
                 let arrow = edge && is_arrow(ni);
                 let contained = (!edge || arrow || cx.on("x-line-text-bound"))
-                    && !cx.any(&["x-container-id-missing", "x-trip-container"]);
+                    && !cx.any(&["x-container-id-missing", "x-trip-container"])
+                    && !(n.pic.is_some() && cx.on("x-drawn-free-text"));
                 el.is(
                     "containerId",
                     if contained {
@@ -1931,6 +2320,13 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             out.elements.push(twin);
         }
         out.elements.push(el);
+    }
+    for (ni, n) in nodes.iter().enumerate() {
+        let Some(path) = &n.path else { continue };
+        if path.ends.iter().flatten().any(|s| nodes[*s].pic.is_some()) {
+            out.loose.extend(main_id.get(&ni).cloned());
+            out.loose.extend(text_id.get(&ni).cloned());
+        }
     }
     if cx.on("x-holds-silent-drop") {
         let dropped: HashSet<&str> = nodes
@@ -1965,6 +2361,8 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
             },
         );
         let mut lines: Vec<String> = Vec::new();
+        // Lines the contract leaves to the picture, and whether the stand-in prints them.
+        let mut open: Vec<(String, bool)> = Vec::new();
         let mut gone = None;
         match n.kind {
             Kind::LabelCell => {
@@ -1982,6 +2380,10 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         }
         if let Some(why) = gone {
             let line = format!("{left_word} {id}: {why}");
+            out.wanted.push(Note {
+                line: line.clone(),
+                optional: false,
+            });
             if cx.on("x-note-left-first") {
                 left.push(line);
             } else {
@@ -2000,17 +2402,48 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         {
             continue;
         }
+        let drawn = n.pic.is_some();
         if let Some(name) = &n.shape_name {
             if !cx.on("x-note-shape-missing") {
+                let as_image = (drawn && !cx.on("x-drawn-note-rectangle"))
+                    || (!drawn && cx.on("x-drawn-zero-note"));
+                let what = if as_image { "an image" } else { "a rectangle" };
                 lines.push(if cx.on("x-note-shape-wording") {
-                    format!("shape {name} is drawn as a rectangle")
+                    format!("shape {name} is drawn as {what}")
                 } else {
-                    format!("shape {name} drawn as a rectangle")
+                    format!("shape {name} drawn as {what}")
                 });
             }
         }
         if n.not_embedded && !cx.on("x-note-not-embedded-missing") {
             lines.push("image is not embedded".to_owned());
+        }
+        if let Some(pic) = &n.pic {
+            // A drawn shape: its label is in the picture or is not exported. From the
+            // outside the two cannot be told apart, so the line is left open wherever
+            // the label is not empty.
+            let line = "label of an image is not exported".to_owned();
+            let prints = (!n.text.is_empty() && !pic.shows)
+                || cx.on("x-drawn-label-note-empty")
+                || (cx.on("x-drawn-note-order") && !n.c.label.is_empty());
+            if cx.on("x-drawn-note-order") {
+                if prints {
+                    lines.insert(0, line);
+                }
+            } else if !n.c.label.is_empty() || prints {
+                open.push((line, prints));
+            }
+            if n.formatted && cx.on("x-drawn-format-note") {
+                open.push(("label formatting is not kept".to_owned(), true));
+            }
+        }
+        let back = n.kind == Kind::Image
+            && n.c.attr("excalidrawId").is_some()
+            && n.st
+                .get("image")
+                .is_some_and(|v| v.starts_with("data:image/svg+xml"));
+        if back && cx.on("x-trip-drawn-note") {
+            lines.push("shape image drawn as an image".to_owned());
         }
         if n.kind == Kind::Image
             && !n.text.is_empty()
@@ -2018,7 +2451,7 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
         {
             lines.push("label of an image is not exported".to_owned());
         }
-        if n.formatted && n.kind != Kind::Image && !cx.on("x-note-format-missing") {
+        if n.formatted && n.kind != Kind::Image && !drawn && !cx.on("x-note-format-missing") {
             lines.push("label formatting is not kept".to_owned());
         }
         if let (Kind::Edge, Some(path)) = (n.kind, &n.path) {
@@ -2060,8 +2493,29 @@ pub fn export(page: &XPage, cx: &XCtx) -> Exported {
                 lines.push("colour not understood".to_owned());
             }
         }
-        for l in lines {
-            out.notes.push(format!("{approx_word} {id}: {l}"));
+        // The lines left open stand right after the line of the shape.
+        let at = usize::from(
+            lines
+                .first()
+                .is_some_and(|l| l.starts_with("shape ") && !open.is_empty()),
+        );
+        let word = if drawn && cx.on("x-drawn-note-left-out") {
+            "left out"
+        } else {
+            approx_word
+        };
+        let mut all: Vec<(String, bool, bool)> =
+            lines.into_iter().map(|l| (l, false, true)).collect();
+        for (i, (l, prints)) in open.into_iter().enumerate() {
+            let optional = l.starts_with("label of an image");
+            all.insert((at + i).min(all.len()), (l, optional, prints));
+        }
+        for (l, optional, prints) in all {
+            let line = format!("{word} {id}: {l}");
+            if prints {
+                out.notes.push(line.clone());
+            }
+            out.wanted.push(Note { line, optional });
         }
     }
     if cx.on("x-note-left-first") {
@@ -2175,7 +2629,7 @@ fn number_text(cx: &XCtx, v: f64, places: usize) -> String {
 fn want_text(cx: &XCtx, w: &Want) -> Option<String> {
     Some(match w {
         Want::Is(v) => v.to_string(),
-        Want::N(v) | Want::Loose(v) => number_text(cx, *v, 2),
+        Want::N(v) | Want::Loose(v) | Want::Free(v) => number_text(cx, *v, 2),
         Want::Angle(v) => number_text(cx, *v, 6),
         Want::Points(p, _) => format!(
             "[{}]",
@@ -2193,8 +2647,66 @@ fn want_text(cx: &XCtx, w: &Want) -> Option<String> {
 /// The scene as the stand-in writes it. `stamp`: text that differs from run to run,
 /// under a fault.
 pub fn scene_text(e: &Exported, cx: &XCtx, stamp: Option<&str>) -> String {
+    use base64::Engine as _;
     let mut out = String::from("{\n");
-    let kind = if cx.on("x-refs-rejected") {
+    let any_drawn = e.elements.iter().any(|el| el.drawn.is_some());
+    // The entries of `files` of the drawn shapes.
+    let mut files = e.files.clone();
+    for el in &e.elements {
+        let (Some(d), Some(id)) = (&el.drawn, el.text("fileId")) else {
+            continue;
+        };
+        if cx.on("x-drawn-file-missing") {
+            continue;
+        }
+        let mut svg = d.svg.clone();
+        if cx.on("x-drawn-not-deterministic") {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or_default();
+            let _ = write!(svg, "<!-- {now} -->");
+        }
+        let mime = if cx.on("x-drawn-mime") {
+            "image/svg"
+        } else {
+            "image/svg+xml"
+        };
+        let url = if cx.on("x-drawn-url-plain") {
+            format!("data:{mime};utf8,{svg}")
+        } else if cx.on("x-drawn-url-unpadded") {
+            while svg.len() % 3 == 0 {
+                svg.push('\n');
+            }
+            format!(
+                "data:{mime};base64,{}",
+                base64::engine::general_purpose::STANDARD_NO_PAD.encode(&svg)
+            )
+        } else if cx.on("x-drawn-url-urlsafe") {
+            // A character that the two alphabets write differently.
+            svg.push_str("<!--\u{ff}\u{ff}\u{ff}-->");
+            format!(
+                "data:{mime};base64,{}",
+                base64::engine::general_purpose::URL_SAFE.encode(&svg)
+            )
+        } else {
+            format!(
+                "data:{mime};base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(&svg)
+            )
+        };
+        let entry_id = if cx.on("x-drawn-file-entry-id") {
+            "file"
+        } else {
+            id
+        };
+        files.push((
+            id.to_owned(),
+            json!({"id": entry_id, "mimeType": mime, "dataURL": url,
+                   "created": if cx.on("x-drawn-created-0") { 0 } else { 1 }}),
+        ));
+    }
+    let kind = if cx.on("x-refs-rejected") || (cx.on("x-refs-drawn-rejected") && any_drawn) {
         "diagrove"
     } else if cx.on("x-scene-type") {
         "excalidraw/clipboard"
@@ -2240,13 +2752,13 @@ pub fn scene_text(e: &Exported, cx: &XCtx, stamp: Option<&str>) -> String {
         "  \"appState\": {{\"viewBackgroundColor\": {}{grid}}},",
         json!(e.background)
     );
-    if cx.on("x-files-missing") && e.files.is_empty() {
+    if cx.on("x-files-missing") && files.is_empty() {
         out.truncate(out.trim_end().len() - 1);
         out.push_str("\n}\n");
         return out;
     }
     out.push_str("  \"files\": {");
-    for (i, (id, v)) in e.files.iter().enumerate() {
+    for (i, (id, v)) in files.iter().enumerate() {
         if i > 0 {
             out.push(',');
         }

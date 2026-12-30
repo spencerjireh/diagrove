@@ -5,8 +5,9 @@ use crate::gen::Rng;
 use crate::judge::{Area, Case, Check, Input, Mode};
 use crate::xgen::{self, XProfile};
 use crate::xjudge::XCheck;
-use crate::xmodel::{self, Element, Exported, Want, XCtx};
+use crate::xmodel::{self, Drawn, Element, Exported, Note, Oversize, Want, XCtx};
 use crate::xpage::{self, Geom, XCell, XPage};
+use crate::xtrip::Known;
 use serde_json::{Map, Value};
 use std::path::Path;
 
@@ -42,7 +43,104 @@ fn page_case(a: &'static Area, name: String, page: &XPage, mode: Mode) -> Case {
 fn generated(out: &mut Vec<Case>, a: &'static Area, profile: XProfile, count: usize, base: u64) {
     for seed in 0..count as u64 {
         let page = xgen::page(base + seed, profile);
-        out.push(page_case(a, format!("gen-{seed:04}"), &page, Mode::File));
+        // The pictures too are the same bytes twice, and the same with and without -o.
+        let mode = match (profile, seed % 4) {
+            (XProfile::Drawn, 0) => Mode::Twice,
+            (XProfile::Drawn, 1) => Mode::Both,
+            _ => Mode::File,
+        };
+        out.push(page_case(a, format!("gen-{seed:04}"), &page, mode));
+    }
+}
+
+/// What the round trip to Excalidraw needs to know of a page.
+fn known(want: &Exported) -> Known {
+    Known {
+        drawn: want
+            .elements
+            .iter()
+            .filter(|e| e.drawn.is_some())
+            .filter_map(|e| e.text("id").map(str::to_owned))
+            .collect(),
+        loose: want.loose.clone(),
+    }
+}
+
+/// Fixed pages of drawn shapes that the corpus cannot hold or that need their own mode.
+fn drawn(out: &mut Vec<Case>, a: &'static Area) {
+    // A label so long that a picture showing it is above 2 MB. An export that draws
+    // the label has to fall back to a rectangle; one that does not keeps the image.
+    // The two ids make the stand-in do the one and the other.
+    for (name, id) in [("long-label-a", "big"), ("long-label-b", "big2")] {
+        let mut page = XPage::new("Page-1");
+        page.cells.push(vertex(
+            id,
+            "1",
+            "shape=cloud;whiteSpace=wrap",
+            &"long label ".repeat(200_000),
+            [0.0, 0.0, 120.0, 80.0],
+        ));
+        let wants = [Oversize::Never, Oversize::LongText]
+            .map(|o| xmodel::export(&page, &XCtx::with(o)))
+            .to_vec();
+        out.push(x(
+            a,
+            format!("{name}-image-or-rectangle"),
+            "page.drawio",
+            xpage::file(std::slice::from_ref(&page)).into_bytes(),
+            XCheck::ExpectAny {
+                wants,
+                mode: Mode::File,
+            },
+        ));
+    }
+    // Every name of the generator's lists once, alone on its page, in every mode.
+    let mut page = XPage::new("Page-1");
+    for (i, style) in [
+        "shape=cloud",
+        "shape=hexagon;flipH=1;rotation=30",
+        "triangle;flipV=1",
+        "shape=note;verticalLabelPosition=bottom;rotation=90",
+    ]
+    .iter()
+    .enumerate()
+    {
+        page.cells.push(vertex(
+            &format!("s{i}"),
+            "1",
+            style,
+            "label",
+            [10.0 + 150.0 * i as f64, 20.0, 120.0, 60.0],
+        ));
+    }
+    let mut arrow = edge("e", "1", "", (0.0, 0.0), (0.0, 0.0));
+    arrow.source = Some("s0".to_owned());
+    arrow.target = Some("s1".to_owned());
+    page.cells.push(arrow);
+    for mode in [Mode::File, Mode::Stdout, Mode::Both, Mode::Twice] {
+        out.push(page_case(
+            a,
+            format!("four-shapes-{mode:?}").to_lowercase(),
+            &page,
+            mode,
+        ));
+    }
+    let pages = vec![XPage::new("Empty"), page];
+    for (compressed, mode) in [(false, Mode::Twice), (true, Mode::Both)] {
+        out.push(x(
+            a,
+            format!(
+                "page-2-{}",
+                if compressed { "compressed" } else { "inline" }
+            ),
+            "pages.drawio",
+            xpage::file_with(&pages, compressed).into_bytes(),
+            XCheck::Expect {
+                want: Box::new(expected(&pages[1])),
+                page: Some("2".to_owned()),
+                mode,
+            },
+        ));
     }
 }
 
@@ -120,6 +218,7 @@ fn hand_case(v: &Value, templates: &Map<String, Value>) -> Result<XHand, String>
         }
         (None, None) => return Err(format!("{name}: neither `file` nor `cells`")),
     };
+    let mut wanted: Vec<Note> = Vec::new();
     let want = if v.get("fails") == Some(&Value::Bool(true)) {
         None
     } else {
@@ -135,6 +234,29 @@ fn hand_case(v: &Value, templates: &Map<String, Value>) -> Result<XHand, String>
                     return Err(format!("{name}: an element without `{must}`"));
                 }
             }
+            // A drawn shape: `cell` is the cell's box, which the element's box contains.
+            let drawn = match m.get("cell") {
+                None => None,
+                Some(c) => {
+                    let b: Vec<f64> = c
+                        .as_array()
+                        .map(|a| a.iter().filter_map(Value::as_f64).collect())
+                        .unwrap_or_default();
+                    let [bx, by, bw, bh] = b[..] else {
+                        return Err(format!("{name}: `cell` is not four numbers"));
+                    };
+                    for must in ["x", "y", "width", "height"] {
+                        if m.contains_key(must) {
+                            return Err(format!("{name}: a drawn shape with `{must}`"));
+                        }
+                    }
+                    Some(Drawn {
+                        cell: [bx, by, bw, bh],
+                        angle: m.get("angle").and_then(Value::as_f64).unwrap_or(0.0),
+                        svg: String::new(),
+                    })
+                }
+            };
             elements.push(Element {
                 cell: m
                     .get("from")
@@ -143,9 +265,10 @@ fn hand_case(v: &Value, templates: &Map<String, Value>) -> Result<XHand, String>
                     .to_owned(),
                 members: m
                     .iter()
-                    .filter(|(k, _)| *k != "from")
+                    .filter(|(k, _)| *k != "from" && *k != "cell")
                     .map(|(k, v)| (k.clone(), want_of(v)))
                     .collect(),
+                drawn,
             });
         }
         let files = v
@@ -153,22 +276,32 @@ fn hand_case(v: &Value, templates: &Map<String, Value>) -> Result<XHand, String>
             .and_then(Value::as_object)
             .map(|f| f.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
             .unwrap_or_default();
-        let notes = match v.get("notes") {
-            Some(Value::Array(a)) => a
-                .iter()
-                .map(|n| {
-                    n.as_str()
-                        .map(str::to_owned)
-                        .ok_or_else(|| format!("{name}: a note that is not text"))
-                })
-                .collect::<Result<_, _>>()?,
-            _ => Vec::new(),
-        };
+        // A note is a text, or `{"maybe": <text>}` for a line that may be missing.
+        if let Some(Value::Array(a)) = v.get("notes") {
+            for n in a {
+                let (line, optional) = match (n.as_str(), n.get("maybe").and_then(Value::as_str)) {
+                    (Some(l), _) => (l, false),
+                    (None, Some(l)) => (l, true),
+                    _ => return Err(format!("{name}: a note that is not text")),
+                };
+                wanted.push(Note {
+                    line: line.to_owned(),
+                    optional,
+                });
+            }
+        }
+        let notes = wanted
+            .iter()
+            .filter(|n| !n.optional)
+            .map(|n| n.line.clone())
+            .collect();
         Some(Exported {
             background: text("view").unwrap_or("#ffffff").to_owned(),
             elements,
             files,
             notes,
+            wanted,
+            loose: Vec::new(),
             fragile: false,
         })
     };
@@ -477,14 +610,43 @@ fn trips(out: &mut Vec<Case>, a: &'static Area, n: usize) {
         "trip-page" => {
             for seed in 0..n as u64 {
                 let page = xgen::page(52_000 + seed, XProfile::Clean);
+                let want = expected(&page);
                 out.push(x(
                     a,
                     format!("gen-{seed:04}"),
                     "page.drawio",
                     xpage::file(std::slice::from_ref(&page)).into_bytes(),
                     XCheck::TripPage {
-                        least: expected(&page).elements.len(),
+                        least: want.elements.len(),
+                        known: known(&want),
                     },
+                ));
+            }
+        }
+        "trip-drawn" => {
+            for seed in 0..n as u64 {
+                let page = xgen::page(93_000 + seed, XProfile::DrawnClean);
+                let want = expected(&page);
+                let bytes = xpage::file(std::slice::from_ref(&page)).into_bytes();
+                // Two pages in three go round; the third is read back by the import.
+                let check = if seed % 3 == 2 {
+                    XCheck::Refs {
+                        scene: false,
+                        least: want.elements.len(),
+                    }
+                } else {
+                    XCheck::TripPage {
+                        least: want.elements.len(),
+                        known: known(&want),
+                    }
+                };
+                let tag = if seed % 3 == 2 { "reads-back" } else { "round" };
+                out.push(x(
+                    a,
+                    format!("gen-{seed:04}-{tag}"),
+                    "page.drawio",
+                    bytes,
+                    check,
                 ));
             }
         }
@@ -949,12 +1111,14 @@ fn count(key: &str, quick: bool) -> usize {
         "out-text" => 450,
         "out-edges" => 550,
         "out-images" => 250,
+        "out-drawn" => 700,
         "out-groups" => 450,
         "out-order" => 400,
         "out-notes" => 350,
         "out-holds" => 300,
         "trip-scene" => 500,
         "trip-page" => 500,
+        "trip-drawn" => 400,
         "trip-refs" => 300,
         _ => 0,
     };
@@ -995,12 +1159,16 @@ pub fn cases(a: &'static Area, corpus: &Path, quick: bool) -> Result<Vec<Case>, 
         "out-text" => generated(&mut out, a, XProfile::Text, n, 3_000),
         "out-edges" => generated(&mut out, a, XProfile::Edges, n, 4_000),
         "out-images" => generated(&mut out, a, XProfile::Images, n, 5_000),
+        "out-drawn" => {
+            drawn(&mut out, a);
+            generated(&mut out, a, XProfile::Drawn, n, 90_000);
+        }
         "out-groups" => generated(&mut out, a, XProfile::Groups, n, 6_000),
         "out-order" => generated(&mut out, a, XProfile::Order, n, 7_000),
         "out-notes" => generated(&mut out, a, XProfile::Notes, n, 8_000),
         "out-holds" => holds(&mut out, a, n),
         "out-robust" => robust(&mut out, a, quick),
-        "trip-scene" | "trip-page" | "trip-refs" => trips(&mut out, a, n),
+        "trip-scene" | "trip-page" | "trip-drawn" | "trip-refs" => trips(&mut out, a, n),
         _ => {}
     }
     Ok(out)
