@@ -10,44 +10,28 @@
  },
  {
   "name": "shape-value-names",
-  "cites": "What is exported, rule 9: `<name>` being the `shape` value, else the first of the tokens; Notes: order for one cell",
+  "cites": "What is exported, rule 9, as the fourth round has it: `<name>` being the `shape` value, else the first of the tokens; a drawn shape gets neither `label formatting is not kept` nor `colour not understood`",
   "cells": "<mxCell id=\"c\" value=\"&lt;i&gt;x&lt;/i&gt;\" style=\"swimlane;shape=cylinder3;strokeColor=red;html=1;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"80\" as=\"geometry\"/></mxCell>",
   "elements": [
    {
-    "like": "shape",
+    "like": "drawn",
     "id": "c",
-    "type": "rectangle",
+    "type": "image",
     "seed": 3859557458,
-    "x": 0,
-    "y": 0,
-    "width": 60,
-    "height": 80,
-    "boundElements": [
-     {
-      "id": "c-label",
-      "type": "text"
-     }
+    "cell": [
+     0,
+     0,
+     60,
+     80
     ],
-    "groupIds": []
-   },
-   {
-    "like": "text",
-    "id": "c-label",
-    "type": "text",
-    "seed": 1367588757,
-    "x": 26.4,
-    "y": 32.5,
-    "width": 7.2,
-    "height": 15,
-    "text": "x",
-    "originalText": "x",
-    "containerId": "c"
+    "fileId": "c"
    }
   ],
   "notes": [
-   "approximated c: shape cylinder3 drawn as a rectangle",
-   "approximated c: label formatting is not kept",
-   "approximated c: colour not understood"
+   "approximated c: shape cylinder3 drawn as an image",
+   {
+    "maybe": "approximated c: label of an image is not exported"
+   }
   ]
  },
  {
@@ -56,18 +40,21 @@
   "cells": "<mxCell id=\"c\" value=\"\" style=\"cloud;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"80\" as=\"geometry\"/></mxCell>",
   "elements": [
    {
-    "like": "shape",
+    "like": "drawn",
     "id": "c",
-    "type": "rectangle",
+    "type": "image",
     "seed": 3859557458,
-    "x": 0,
-    "y": 0,
-    "width": 60,
-    "height": 80
+    "cell": [
+     0,
+     0,
+     60,
+     80
+    ],
+    "fileId": "c"
    }
   ],
   "notes": [
-   "approximated c: shape cloud drawn as a rectangle"
+   "approximated c: shape cloud drawn as an image"
   ]
  },
  {
@@ -123,18 +110,21 @@
   "cells": "<mxCell id=\"c\" value=\"\" style=\"cloud;swimlane;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"60\" height=\"80\" as=\"geometry\"/></mxCell>",
   "elements": [
    {
-    "like": "shape",
+    "like": "drawn",
     "id": "c",
-    "type": "rectangle",
+    "type": "image",
     "seed": 3859557458,
-    "x": 0,
-    "y": 0,
-    "width": 60,
-    "height": 80
+    "cell": [
+     0,
+     0,
+     60,
+     80
+    ],
+    "fileId": "c"
    }
   ],
   "notes": [
-   "approximated c: shape swimlane drawn as a rectangle"
+   "approximated c: shape swimlane drawn as an image"
   ]
  },
  {

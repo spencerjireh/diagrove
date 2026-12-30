@@ -191,6 +191,51 @@ pub fn svg(
     }
 }
 
+/// The drawing of one page as [`svg`] writes it between the root element's tags,
+/// with what a caller needs to put a root of its own around it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Drawing {
+    /// The elements inside the root `svg` element of the document [`svg`] gives for
+    /// the same arguments, byte for byte.
+    pub body: String,
+    /// The size [`svg`] gives the picture.
+    pub size: (f64, f64),
+    /// Where a page point lies in the body's coordinates: `p * scale + translate`.
+    pub translate: (f64, f64),
+    /// How many of the paint operations are label glyphs.
+    pub labels: usize,
+}
+
+/// The drawing of page `page` (from 0) of `document` without the document around
+/// it, for a picture that is cut differently from the export's own (the Excalidraw
+/// export's pictures of single cells). A copy of the diagram and
+/// [`Options::all_pages`] belong to the document and are not looked at.
+pub fn svg_drawing(
+    document: &Document,
+    page: usize,
+    fonts: &Fonts,
+    options: &Options,
+) -> Result<Drawing, ExportError> {
+    let job = Job::new(document, page, fonts, options)?;
+    let count = |element: &str| job.keeps(element);
+    Ok(Drawing {
+        body: svg::body_text(&job),
+        size: job.frame.svg_size,
+        translate: job.frame.svg_translate,
+        labels: job
+            .scene
+            .label_items
+            .iter()
+            .filter(|&&i| {
+                job.scene
+                    .items
+                    .get(i)
+                    .is_some_and(|item| count(&item.element))
+            })
+            .count(),
+    })
+}
+
 /// The scale and border an editable image was exported with, from the `scale` and
 /// `border` attributes of its copy's `<mxfile>` (`getPngFileProperties`): draw.io
 /// uses them when it saves the image again. Defaults 1 and 0.

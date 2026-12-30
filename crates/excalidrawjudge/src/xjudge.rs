@@ -1,7 +1,6 @@
 //! Judging `diagrove to-excalidraw`: what it wrote, printed and exited with, held to
 //! 07 "Contract (M6, third round): export".
 
-use crate::check;
 use crate::drive::{Driver, Ran};
 use crate::judge::{clean_failure, Mode};
 use crate::xcheck;
@@ -19,6 +18,8 @@ pub enum XCheck {
         page: Option<String>,
         mode: Mode,
     },
+    /// As `Expect` with any one of these: the contract leaves open which.
+    ExpectAny { wants: Vec<Exported>, mode: Mode },
     /// Exit 1, nothing on standard output, one line on standard error, no file.
     Fails { page: Option<String>, with_o: bool },
     /// Every cell gives one element, a group id only, or a left-out line.
@@ -31,7 +32,7 @@ pub enum XCheck {
     /// The input is a page: exported, imported and exported again, and held to the
     /// second round-trip rule. `least`: the elements the first export has at least,
     /// so that an empty scene does not pass.
-    TripPage { least: usize },
+    TripPage { least: usize, known: xtrip::Known },
     /// The export (of the page, or of the import of the scene) has unique ids and no
     /// dangling reference, and `from-excalidraw` accepts it.
     Refs { scene: bool, least: usize },
@@ -72,14 +73,27 @@ fn expect(
     input: &Path,
     page: Option<&str>,
     output: &Path,
-    want: &Exported,
+    wants: &[&Exported],
     mode: Mode,
 ) -> Result<(), String> {
     let (bytes, ran) = written(driver, input, page, output, mode != Mode::Stdout)?;
     let scene = xcheck::read(&bytes)?;
-    xcheck::same_scene(want, &scene)?;
-    xcheck::references(&scene)?;
-    check::same_notes(&want.notes, &ran.stderr)?;
+    let mut first = None;
+    for want in wants {
+        let held = xcheck::same_scene(want, &scene)
+            .and_then(|()| xcheck::references(&scene))
+            .and_then(|()| xcheck::same_notes(&want.wanted, &ran.stderr));
+        match held {
+            Ok(()) => {
+                first = None;
+                break;
+            }
+            Err(e) => first = first.or(Some(e)),
+        }
+    }
+    if let Some(e) = first {
+        return Err(e);
+    }
     match mode {
         Mode::File | Mode::Stdout => {}
         Mode::Both => {
@@ -285,9 +299,20 @@ fn imported(driver: &Driver, scene: &Path, page: &Path, what: &str) -> Result<()
 }
 
 fn exported(driver: &Driver, page: &Path, scene: &Path, what: &str) -> Result<Value, String> {
-    let (bytes, _) = written(driver, page, None, scene, true)
+    exported_with_notes(driver, page, scene, what).map(|(scene, _)| scene)
+}
+
+fn exported_with_notes(
+    driver: &Driver,
+    page: &Path,
+    scene: &Path,
+    what: &str,
+) -> Result<(Value, Vec<String>), String> {
+    let (bytes, ran) = written(driver, page, None, scene, true)
         .map_err(|e| format!("`diagrove to-excalidraw` of {what}: {e}"))?;
-    xcheck::read(&bytes).map_err(|e| format!("`diagrove to-excalidraw` of {what}: {e}"))
+    let scene =
+        xcheck::read(&bytes).map_err(|e| format!("`diagrove to-excalidraw` of {what}: {e}"))?;
+    Ok((scene, note_lines(&ran.stderr)?))
 }
 
 fn enough(scene: &Value, least: usize) -> Result<(), String> {
@@ -302,7 +327,11 @@ pub fn judge(check: &XCheck, driver: &Driver, dir: &Path, input: &Path) -> Resul
     let output = dir.join("out.excalidraw");
     match check {
         XCheck::Expect { want, page, mode } => {
-            expect(driver, input, page.as_deref(), &output, want, *mode)
+            expect(driver, input, page.as_deref(), &output, &[want], *mode)
+        }
+        XCheck::ExpectAny { wants, mode } => {
+            let wants: Vec<&Exported> = wants.iter().collect();
+            expect(driver, input, None, &output, &wants, *mode)
         }
         XCheck::Fails { page, with_o } => {
             let ran =
@@ -318,14 +347,20 @@ pub fn judge(check: &XCheck, driver: &Driver, dir: &Path, input: &Path) -> Resul
             xcheck::references(&back)?;
             xtrip::scene_round_trip(scene, &back)
         }
-        XCheck::TripPage { least } => {
+        XCheck::TripPage { least, known } => {
             let first = exported(driver, input, &output, "the page")?;
             enough(&first, *least)?;
             let page = dir.join("imported.drawio");
             imported(driver, &output, &page, "the first export")?;
             let again = dir.join("second.excalidraw");
-            let second = exported(driver, &page, &again, "the import of the first export")?;
-            xtrip::page_round_trip(&first, &second)
+            let (second, notes) =
+                exported_with_notes(driver, &page, &again, "the import of the first export")?;
+            xtrip::page_round_trip(&first, &second, known)?;
+            // The cell of a drawn shape is by then an image shape.
+            match notes.iter().find(|l| l.ends_with(" drawn as an image")) {
+                Some(l) => Err(format!("the second export has the note {l:?}")),
+                None => Ok(()),
+            }
         }
         XCheck::Refs { scene, least } => {
             let out = if *scene {

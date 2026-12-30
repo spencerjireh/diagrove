@@ -1,5 +1,6 @@
 //! The Excalidraw export rule by rule (docs/specs/07-excalidraw.md, "Contract (M6,
-//! third round): export"). Every page here is written for this project.
+//! third round): export"; the shapes of rule 9 are in `export_images.rs`). Every page
+//! here is written for this project.
 
 // The angles here are the six-decimal values the export writes, not constants.
 #![allow(clippy::approx_constant)]
@@ -222,36 +223,53 @@ fn the_kind_of_a_shape_follows_the_first_rule_that_fits() {
         ("text;html=1", "text", None),
         ("text;ellipse", "text", None),
         ("ellipse;rhombus", "ellipse", None),
-        ("ellipse;shape=hexagon", "ellipse", None),
+        // The `shape` key wins over the tokens of rules 6 and 7 (fourth round,
+        // ruling 12).
+        (
+            "ellipse;shape=hexagon",
+            "image",
+            Some("shape hexagon drawn as an image"),
+        ),
+        (
+            "ellipse;shape=cloud;whiteSpace=wrap;html=1",
+            "image",
+            Some("shape cloud drawn as an image"),
+        ),
+        (
+            "rhombus;shape=step",
+            "image",
+            Some("shape step drawn as an image"),
+        ),
+        ("ellipse;shape=ellipse", "ellipse", None),
+        ("rhombus;shape=rhombus", "diamond", None),
+        ("ellipse;shape=rhombus", "diamond", None),
+        ("rhombus;shape=ellipse", "ellipse", None),
+        ("text;ellipse;shape=cloud", "text", None),
         (
             "swimlane",
-            "rectangle",
-            Some("shape swimlane drawn as a rectangle"),
+            "image",
+            Some("shape swimlane drawn as an image"),
         ),
-        (
-            "icon;cloud",
-            "rectangle",
-            Some("shape cloud drawn as a rectangle"),
-        ),
+        ("icon;cloud", "image", Some("shape cloud drawn as an image")),
         (
             "shape=mxgraph.flowchart.document",
-            "rectangle",
-            Some("shape mxgraph.flowchart.document drawn as a rectangle"),
+            "image",
+            Some("shape mxgraph.flowchart.document drawn as an image"),
         ),
         (
             "triangle;shape=step",
-            "rectangle",
-            Some("shape step drawn as a rectangle"),
+            "image",
+            Some("shape step drawn as an image"),
         ),
         (
             "shape=rectangle",
-            "rectangle",
-            Some("shape rectangle drawn as a rectangle"),
+            "image",
+            Some("shape rectangle drawn as an image"),
         ),
         (
             "shape=a123456789b123456789c123456789d123456789e",
-            "rectangle",
-            Some("shape a123456789b123456789c123456789d123456789 drawn as a rectangle"),
+            "image",
+            Some("shape a123456789b123456789c123456789d123456789 drawn as an image"),
         ),
         (
             "shape=image;image=https://example.com/a.png",
@@ -1432,14 +1450,12 @@ fn notes_come_in_document_order_and_in_the_order_of_the_contract() {
     assert_eq!(
         notes,
         [
-            "approximated z: shape cloud drawn as a rectangle",
-            "approximated z: label formatting is not kept",
-            "approximated z: colour not understood",
-            "approximated child: shape step drawn as a rectangle",
+            "approximated z: shape cloud drawn as an image",
+            "approximated child: shape step drawn as an image",
             "approximated pic: image is not embedded",
             "approximated pic: label formatting is not kept",
             "approximated pic: colour not understood",
-            "approximated control: shape a?b drawn as a rectangle",
+            "approximated control: shape a?b drawn as an image",
         ]
     );
 }

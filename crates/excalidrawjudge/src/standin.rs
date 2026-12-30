@@ -281,7 +281,7 @@ pub fn to_excalidraw(
     if chosen.cells.len() > 2000 && fault.on("x-robust-abort") {
         std::process::abort();
     }
-    let cx = XCtx { fault };
+    let cx = XCtx::standin(fault);
     let exported = xmodel::export(chosen, &cx);
     let stamp = fault.on("x-not-deterministic").then(|| {
         std::time::SystemTime::now()

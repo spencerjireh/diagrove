@@ -25,6 +25,17 @@ pub enum XProfile {
     /// For the round trip through the import: nothing the two contracts cannot both
     /// hold, and no id the export has to change.
     Clean,
+    /// Mostly shapes Excalidraw has no element for (fourth round): many names, turned,
+    /// flipped, labelled, with edges attached and cells below them.
+    Drawn,
+    /// `Drawn`, for the round trip through the import.
+    DrawnClean,
+}
+
+impl XProfile {
+    fn clean(self) -> bool {
+        matches!(self, XProfile::Clean | XProfile::DrawnClean)
+    }
 }
 
 struct Knobs {
@@ -47,6 +58,9 @@ struct Knobs {
     rotation: usize,
     bad_images: usize,
     odd_ids: usize,
+    /// Percent of rule 9 shapes that take their name from the longer list and get the
+    /// keys a picture has to deal with.
+    drawn: usize,
 }
 
 fn knobs(p: XProfile) -> Knobs {
@@ -68,6 +82,7 @@ fn knobs(p: XProfile) -> Knobs {
         rotation: 15,
         bad_images: 30,
         odd_ids: 8,
+        drawn: 0,
     };
     match p {
         XProfile::Cells => Knobs {
@@ -145,6 +160,34 @@ fn knobs(p: XProfile) -> Knobs {
             groups: 2,
             containers: 15,
             odd_ids: 6,
+            ..base
+        },
+        XProfile::Drawn => Knobs {
+            kinds: [2, 1, 1, 1, 2, 14],
+            edges: 5,
+            frames: 2,
+            groups: 2,
+            containers: 25,
+            labels: 60,
+            html: 55,
+            look: 50,
+            bad_colour: 20,
+            attrs: 50,
+            rotation: 45,
+            drawn: 80,
+            ..base
+        },
+        XProfile::DrawnClean => Knobs {
+            kinds: [2, 1, 1, 1, 1, 10],
+            edges: 4,
+            frames: 2,
+            groups: 2,
+            containers: 20,
+            labels: 55,
+            look: 40,
+            rotation: 40,
+            odd_ids: 6,
+            drawn: 80,
             ..base
         },
     }
@@ -261,6 +304,81 @@ const ODD_SHAPES: [&str; 14] = [
     "actor",
     "line",
     "label",
+];
+/// More names for a drawn shape. A `shape` value is a name whatever it is: one that no
+/// renderer knows, one in another case, one that says rectangle and an empty one are
+/// drawn shapes like the rest (rule 8 asks for no `shape` key at all; ruling 2).
+const DRAWN_SHAPES: [&str; 49] = [
+    "ellipse;shape=cloud",
+    "rhombus;shape=hexagon",
+    "shape=cylinder3;ellipse",
+    "shape=process;rhombus",
+    "shape=",
+    "shape=cloud",
+    "shape=actor",
+    "shape=note",
+    "shape=card",
+    "shape=cube",
+    "shape=parallelogram",
+    "shape=trapezoid",
+    "shape=document",
+    "shape=tape",
+    "shape=datastore",
+    "shape=umlActor",
+    "shape=callout",
+    "shape=singleArrow",
+    "shape=doubleArrow",
+    "shape=offPageConnector",
+    "shape=dataStorage",
+    "shape=internalStorage",
+    "shape=corner",
+    "shape=tee",
+    "shape=cross",
+    "shape=step",
+    "shape=delay",
+    "shape=display",
+    "shape=manualInput",
+    "shape=or",
+    "shape=xor",
+    "shape=sumEllipse",
+    "shape=lineEllipse",
+    "shape=partialRectangle",
+    "shape=triangle",
+    "shape=swimlane",
+    "shape=folder",
+    "shape=umlLifeline",
+    "shape=mxgraph.basic.star",
+    "shape=mxgraph.flowchart.terminator",
+    "shape=mxgraph.bpmn.shape",
+    "shape=no.such.shape",
+    "shape=Ellipse",
+    "shape=rectangle",
+    "shape=a b",
+    "shape=\u{e9}toile",
+    "icon",
+    "cloud",
+    "cylinder",
+];
+/// Keys a picture has to deal with; none of them changes the element.
+const DRAWN_KEYS: [&str; 18] = [
+    "noLabel=1",
+    "noLabel=0",
+    "shadow=1",
+    "gradientColor=#ff0000",
+    "gradientDirection=east",
+    "size=0.3",
+    "perimeter=ellipsePerimeter",
+    "labelPosition=right",
+    "verticalLabelPosition=top",
+    "labelBackgroundColor=#ffff00",
+    "labelBorderColor=#000000",
+    "spacingTop=8",
+    "startSize=30",
+    "direction=south",
+    "boundedLbl=1",
+    "backgroundOutline=1",
+    "darkOpacity=0.05",
+    "arcSize=20",
 ];
 const FONTS: [&str; 12] = [
     "Virgil",
@@ -698,7 +816,12 @@ impl Gen {
                 }
             }
             Shape::Odd => {
-                let odd = *self.rng.pick(&ODD_SHAPES);
+                let more = self.rng.chance(self.k.drawn);
+                let odd = if more {
+                    *self.rng.pick(&DRAWN_SHAPES)
+                } else {
+                    *self.rng.pick(&ODD_SHAPES)
+                };
                 if odd.contains('=') {
                     s.push(odd.to_owned());
                 } else {
@@ -706,6 +829,25 @@ impl Gen {
                 }
                 if self.rng.chance(25) {
                     s.push("rounded=1".to_owned());
+                }
+                if more {
+                    for flip in ["flipH", "flipV"] {
+                        if self.rng.chance(20) {
+                            s.push(format!(
+                                "{flip}={}",
+                                if self.rng.chance(80) { 1 } else { 0 }
+                            ));
+                        }
+                    }
+                    if self.rng.chance(20) {
+                        s.push("verticalLabelPosition=bottom".to_owned());
+                    }
+                    if self.rng.chance(15) {
+                        s.push("whiteSpace=wrap".to_owned());
+                    }
+                    for _ in 0..self.rng.below(3) {
+                        s.push((*self.rng.pick(&DRAWN_KEYS)).to_owned());
+                    }
                 }
             }
             Shape::Frame => {
@@ -939,8 +1081,8 @@ fn build(seed: u64, p: XProfile) -> XPage {
     let mut g = Gen {
         rng: Rng::new(seed),
         k: knobs(p),
-        clean: p == XProfile::Clean,
-        parts: if p == XProfile::Clean { 4 } else { 8 },
+        clean: p.clean(),
+        parts: if p.clean() { 4 } else { 8 },
         slots: Vec::new(),
         next: 1,
         parents: Vec::new(),
@@ -1057,7 +1199,10 @@ pub fn page(seed: u64, p: XProfile) -> XPage {
     let mut try_seed = seed;
     for _ in 0..50 {
         let page = build(try_seed, p);
-        if !xmodel::export(&page, &XCtx::expecting()).fragile {
+        // A page with a drawn shape that ruling 4 of the fourth round leaves open has
+        // more than one right answer and is passed over too.
+        let want = xmodel::export(&page, &XCtx::expecting());
+        if !want.fragile && want.doubtful == 0 {
             return page;
         }
         try_seed = try_seed.wrapping_mul(31).wrapping_add(0x5151);

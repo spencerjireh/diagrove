@@ -1120,11 +1120,14 @@ version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
  "diagrove-compat-drawio",
+ "diagrove-export",
  "diagrove-geom",
  "diagrove-model",
  "diagrove-style",
+ "diagrove-text",
  "flate2",
  "proptest",
+ "roxmltree",
  "serde_json",
 ]
 

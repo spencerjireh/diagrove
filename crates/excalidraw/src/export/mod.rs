@@ -1,4 +1,5 @@
-//! From a page to a scene (07, "Contract (M6, third round): export").
+//! From a page to a scene (07, "Contract (M6, third round): export" and "Contract
+//! (M6, fourth round): shapes as images").
 //!
 //! The work goes in passes, each linear in the size of the page except for the
 //! `groupIds`, which the contract makes as long as the nesting is deep: which cells
@@ -6,13 +7,17 @@
 //! element, the order of the elements and their ids, and last the elements.
 
 mod label;
+mod picture;
 
+use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
 use std::f64::consts::PI;
 
+use base64::Engine as _;
 use diagrove_geom::Point;
 use diagrove_model::{Element, ElementKind, Page};
 use diagrove_style::Style;
+use diagrove_text::Fonts;
 
 use crate::json::{self, Value};
 use crate::text::{in_note, round2};
@@ -40,6 +45,8 @@ enum Kind {
     /// A text shape without text: left out.
     EmptyText,
     Image,
+    /// A shape Excalidraw has no element for, as a picture of it.
+    Drawn,
     Ellipse,
     Diamond,
     Rectangle,
@@ -52,7 +59,12 @@ impl Kind {
     fn takes_edges(self) -> bool {
         matches!(
             self,
-            Kind::Text | Kind::Image | Kind::Ellipse | Kind::Diamond | Kind::Rectangle
+            Kind::Text
+                | Kind::Image
+                | Kind::Drawn
+                | Kind::Ellipse
+                | Kind::Diamond
+                | Kind::Rectangle
         )
     }
 
@@ -95,6 +107,8 @@ struct Node<'a> {
     text: String,
     /// For images: the type and the data.
     image: Option<(String, String)>,
+    /// For drawn shapes: the picture.
+    picture: Option<picture::Picture>,
     /// For edges: the path as it is written, and the shapes its ends are attached to.
     path: Vec<Point>,
     attached: [Option<usize>; 2],
@@ -561,12 +575,14 @@ impl Ids {
     }
 }
 
-/// What a shape is, by the first rule that fits; with the notes of the rule.
+/// What a shape is, by the first rule that fits; with the notes of the rule. A
+/// drawn shape comes back as a rectangle with its name in `drawn`.
 fn classify(
     el: &Element,
     parent_is_layer: bool,
     text: &str,
     notes: &mut Vec<(u8, String)>,
+    drawn: &mut Option<String>,
 ) -> (Kind, Option<(String, String)>) {
     let style = &el.style;
     if style.has_token("group") {
@@ -593,10 +609,11 @@ fn classify(
             }
         };
     }
-    if style.has_token("ellipse") || shape == Some("ellipse") {
+    // The `shape` key wins over a token, as in draw.io (fourth round, ruling 12).
+    if shape == Some("ellipse") || (shape.is_none() && style.has_token("ellipse")) {
         return (Kind::Ellipse, None);
     }
-    if style.has_token("rhombus") || shape == Some("rhombus") {
+    if shape == Some("rhombus") || (shape.is_none() && style.has_token("rhombus")) {
         return (Kind::Diamond, None);
     }
     let name = shape.or_else(|| {
@@ -605,17 +622,18 @@ fn classify(
             .copied()
             .find(|token| style.has_token(token))
     });
-    if let Some(name) = name {
-        notes.push((
-            RANK_SHAPE,
-            format!("shape {} drawn as a rectangle", name_in_note(name)),
-        ));
-    }
+    // With a name the shape is a drawn shape (rule 9): a picture when one can be
+    // made, else a rectangle.
+    *drawn = name.map(name_in_note);
     (Kind::Rectangle, None)
 }
 
 /// The cells that are read, in depth-first order, with what each is on its own.
-fn read<'a>(page: &'a Page, left_out: &mut Vec<(usize, String)>) -> Vec<Node<'a>> {
+fn read<'a>(
+    page: &'a Page,
+    fonts: &dyn Fn() -> &'a Fonts,
+    left_out: &mut Vec<(usize, String)>,
+) -> Vec<Node<'a>> {
     let cells = page.elements();
     let mut children: Vec<Vec<usize>> = vec![Vec::new(); cells.len()];
     for (i, cell) in cells.iter().enumerate() {
@@ -700,6 +718,7 @@ fn read<'a>(page: &'a Page, left_out: &mut Vec<(usize, String)>) -> Vec<Node<'a>
             bounds: Bounds::default(),
             text: String::new(),
             image: None,
+            picture: None,
             path: Vec::new(),
             attached: [None, None],
             left_out: false,
@@ -717,10 +736,49 @@ fn read<'a>(page: &'a Page, left_out: &mut Vec<(usize, String)>) -> Vec<Node<'a>
         }
         let (text, formatting) = label::text(&el.label, flag(&el.style, "html"));
         if el.kind == ElementKind::Shape {
-            let (kind, image) = classify(el, parent.is_none(), &text, &mut node.notes);
+            let mut drawn = None;
+            let (kind, image) = classify(el, parent.is_none(), &text, &mut node.notes, &mut drawn);
             node.kind = kind;
             node.image = image;
             node.bounds = shape_bounds(el, offset);
+            if let Some(name) = drawn {
+                // A picture needs a width and a height above 0 as the file has
+                // them: a negative size made positive stays a rectangle.
+                let positive = el.geometry.as_ref().is_some_and(|g| {
+                    round2(finite(g.width)) > 0.0 && round2(finite(g.height)) > 0.0
+                });
+                // A label over the limit of a picture is not laid out at all
+                // (fourth round, ruling 3). Nor is one with so many characters to
+                // draw that their outlines cannot fit in a picture: each takes more
+                // than twenty bytes, and laying them out takes seconds (ruling 4
+                // leaves labels over 100,000 characters open).
+                let drawn_label = el.style.get("noLabel") != Some("1");
+                let short = el.label.len() <= picture::MAX_BYTES
+                    && !(drawn_label
+                        && text
+                            .chars()
+                            .filter(|c| !c.is_whitespace())
+                            .nth(picture::MAX_GLYPHS)
+                            .is_some());
+                node.picture = if positive && short {
+                    picture::draw(
+                        el,
+                        node.bounds,
+                        angle(&el.style) != 0.0,
+                        &page.settings,
+                        fonts(),
+                    )
+                } else {
+                    None
+                };
+                let as_what = if node.picture.is_some() {
+                    node.kind = Kind::Drawn;
+                    "an image"
+                } else {
+                    "a rectangle"
+                };
+                node.note(RANK_SHAPE, format!("shape {name} drawn as {as_what}"));
+            }
         }
         match node.kind {
             Kind::GroupCell => node.notes.clear(),
@@ -729,8 +787,11 @@ fn read<'a>(page: &'a Page, left_out: &mut Vec<(usize, String)>) -> Vec<Node<'a>
                 node.notes.clear();
                 left_out.push((cell, "empty text".to_owned()));
             }
-            Kind::Image => {
-                if !text.is_empty() {
+            Kind::Image | Kind::Drawn => {
+                // The label of a drawn shape is in its picture, where the SVG
+                // export draws one.
+                let shown = node.picture.as_ref().is_some_and(|p| p.shows_label);
+                if !text.is_empty() && !shown {
                     node.note(
                         RANK_IMAGE_LABEL,
                         "label of an image is not exported".to_owned(),
@@ -825,9 +886,14 @@ fn paths(page: &Page, nodes: &mut [Node], left_out: &mut Vec<(usize, String)>) {
 }
 
 /// The scene for a page.
-pub(crate) fn build(page: &Page) -> Exported {
+///
+/// The pictures of drawn shapes are set in `fonts`; without them the bundled fonts
+/// are loaded when the first picture is drawn.
+pub(crate) fn build(page: &Page, fonts: Option<&Fonts>) -> Exported {
+    let bundled = OnceCell::new();
+    let fonts = || fonts.unwrap_or_else(|| bundled.get_or_init(Fonts::bundled));
     let mut left_out: Vec<(usize, String)> = Vec::new();
-    let mut nodes = read(page, &mut left_out);
+    let mut nodes = read(page, &fonts, &mut left_out);
     paths(page, &mut nodes, &mut left_out);
 
     // Which cells have a cell below them that gives an element.
@@ -854,7 +920,7 @@ pub(crate) fn build(page: &Page) -> Exported {
         match node.kind {
             Kind::Frame => open_frame = Some(n),
             _ if !node.gives() => {}
-            Kind::Text | Kind::Image => places.push((n, Part::Main)),
+            Kind::Text | Kind::Image | Kind::Drawn => places.push((n, Part::Main)),
             _ => {
                 places.push((n, Part::Main));
                 if !node.text.is_empty() {
@@ -1091,6 +1157,47 @@ pub(crate) fn build(page: &Page) -> Exported {
                         (
                             "dataURL",
                             Value::String(format!("data:{mime};base64,{data}")),
+                        ),
+                        ("created", Value::Number(1.0)),
+                    ]),
+                ));
+            }
+            Kind::Drawn => {
+                let Some(picture) = &node.picture else {
+                    continue;
+                };
+                let mut members = Common {
+                    id,
+                    kind: "image",
+                    bounds: picture.bounds,
+                    angle: angle(style),
+                    look: Look::fixed(TRANSPARENT, 1.0, opacity(style)),
+                    seed: seed(id),
+                    link: kept_link(node.el),
+                    groups: &groups[n],
+                    frame,
+                    bound: bound(false),
+                }
+                .members();
+                members.extend([
+                    ("fileId", string(id)),
+                    ("status", string("saved")),
+                    (
+                        "scale",
+                        Value::Array(vec![Value::Number(1.0), Value::Number(1.0)]),
+                    ),
+                    ("crop", Value::Null),
+                ]);
+                elements.push(object(members));
+                let data = base64::engine::general_purpose::STANDARD.encode(&picture.svg);
+                files.push((
+                    id.clone(),
+                    object(vec![
+                        ("id", string(id)),
+                        ("mimeType", string("image/svg+xml")),
+                        (
+                            "dataURL",
+                            Value::String(format!("data:image/svg+xml;base64,{data}")),
                         ),
                         ("created", Value::Number(1.0)),
                     ]),

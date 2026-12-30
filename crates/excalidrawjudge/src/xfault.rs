@@ -1,6 +1,6 @@
 //! The seeded faults of the export: each bends one rule of 07 "Contract (M6, third
-//! round): export" in the stand-in `to-excalidraw`, and the cases of its area must catch
-//! it.
+//! round): export" or of the fourth round ("shapes as images") in the stand-in
+//! `to-excalidraw`, and the cases of its area must catch it.
 
 use crate::fault::{f, Fault};
 
@@ -153,6 +153,16 @@ pub const XFAULTS: &[Fault] = &[
         "shape=ellipse is not an ellipse",
     ),
     f("out-cells", "x-diamond-as-rect", "a rhombus is a rectangle"),
+    f(
+        "out-cells",
+        "x-ellipse-token-wins",
+        "the token ellipse makes an ellipse whatever the shape key says",
+    ),
+    f(
+        "out-cells",
+        "x-rhombus-token-wins",
+        "the token rhombus makes a diamond whatever the shape key says",
+    ),
     f(
         "out-cells",
         "x-shape-key-ignored",
@@ -1254,5 +1264,357 @@ pub const XFAULTS: &[Fault] = &[
         "out-groups",
         "x-empty-text-not-group",
         "a left-out text shape is no group",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-as-rect",
+        "a shape Excalidraw has no element for is still a rectangle",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-zero-image",
+        "a drawn shape without a size gives an image",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-tiny-unrounded",
+        "a size that rounds to 0 counts as above 0",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-token-rect",
+        "a shape named by a token of rule 8 is still a rectangle",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-not-embedded",
+        "an image that is not embedded gives a picture",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-note-rectangle",
+        "the note of a drawn shape says rectangle",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-zero-note",
+        "the note of a drawn shape without a size says image",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-children-dropped",
+        "the cells below a drawn shape are dropped",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-not-xml",
+        "the picture is not well-formed XML",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-no-namespace",
+        "the picture's root is in no namespace",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-root-other",
+        "the picture's root is not svg",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-width-missing",
+        "the picture has no width",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-width-px",
+        "the picture's width has a unit",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-size-cell",
+        "the picture has the cell's size, not the element's",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-viewbox-missing",
+        "the picture has no viewBox",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-viewbox-cell",
+        "the viewBox has the cell's size, not the element's",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-event",
+        "the picture has an event attribute",
+    ),
+    f("out-drawn", "x-picture-script", "the picture has a script"),
+    f(
+        "out-drawn",
+        "x-picture-foreign-object",
+        "the picture has a foreignObject",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-href-outside",
+        "an href of the picture leaves the document",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-xlink-outside",
+        "an xlink:href of the picture leaves the document",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-url-outside",
+        "a url() of the picture leaves the document",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-href-dangling",
+        "an href of the picture names no id",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-url-dangling",
+        "a url() of the picture names no id",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-style-url",
+        "a style sheet of the picture refers outside",
+    ),
+    f("out-drawn", "x-picture-empty", "the picture draws nothing"),
+    f(
+        "out-drawn",
+        "x-picture-too-big",
+        "the picture is above 2 MB",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-box-inside",
+        "the element's box lies inside the cell's box",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-box-huge",
+        "the element's box is more than 4096 larger",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-angle-zero",
+        "a drawn shape has angle 0",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-scale-flips",
+        "flips are written as scale",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-file-id",
+        "fileId is not the element's id",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-file-missing",
+        "files lacks the picture",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-file-entry-id",
+        "the entry of files has another id",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-mime",
+        "the picture's mime type is image/svg",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-url-plain",
+        "the data URL is not base64",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-url-unpadded",
+        "the base64 has no padding",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-url-urlsafe",
+        "the base64 uses the URL alphabet",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-created-0",
+        "the entry of files has created 0",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-status",
+        "a drawn shape has status pending",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-stroke-kept",
+        "a drawn shape keeps its stroke colour",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-fill-kept",
+        "a drawn shape keeps its fill colour",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-opacity-100",
+        "a drawn shape loses its opacity",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-link-dropped",
+        "a drawn shape loses its link",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-seed-hash",
+        "a drawn shape loses its seed",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-groups-none",
+        "a drawn shape is in no group",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-group-self-missing",
+        "a drawn shape with cells below it lacks its own group id",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-frame-id-null",
+        "a drawn shape is in no frame",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-bound-text",
+        "a drawn shape gets a bound text",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-free-text",
+        "a drawn shape gets a text element of its own",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-colour-note",
+        "a drawn shape gets colour not understood",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-format-note",
+        "a drawn shape gets label formatting is not kept",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-label-note-empty",
+        "a drawn shape with an empty label gets the label note",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-note-order",
+        "the label note of a drawn shape comes before its shape note",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-note-left-out",
+        "the notes of a drawn shape say left out",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-edge-element-box",
+        "an edge is clipped at the element's box",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-edge-unbound",
+        "an arrow is not bound to a drawn shape",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-bound-arrow-unlisted",
+        "a drawn shape does not list its arrows",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-not-deterministic",
+        "the picture differs from run to run",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-box-off-centre",
+        "a turned box is not centred on the cell's box",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-declaration",
+        "the picture has an XML declaration",
+    ),
+    f(
+        "out-drawn",
+        "x-picture-doctype",
+        "the picture has a DOCTYPE",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-negative-image",
+        "a drawn shape with a size below 0 gives an image",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-empty-name-rect",
+        "a shape key with an empty value is a plain rectangle",
+    ),
+    f(
+        "out-drawn",
+        "x-drawn-unseen-no-note",
+        "a text no picture shows gets no label note",
+    ),
+    f(
+        "trip-drawn",
+        "x-trip-drawn-id",
+        "a drawn shape comes back under another id",
+    ),
+    f(
+        "trip-drawn",
+        "x-trip-drawn-box",
+        "a drawn shape comes back moved",
+    ),
+    f(
+        "trip-drawn",
+        "x-trip-drawn-angle",
+        "a drawn shape comes back turned",
+    ),
+    f(
+        "trip-drawn",
+        "x-trip-drawn-file",
+        "a drawn shape comes back with another picture",
+    ),
+    f(
+        "trip-drawn",
+        "x-trip-drawn-note",
+        "the second export notes the picture as a drawn shape",
+    ),
+    f(
+        "trip-drawn",
+        "x-refs-drawn-file",
+        "files lacks the picture of a drawn shape",
+    ),
+    f(
+        "trip-drawn",
+        "x-refs-drawn-rejected",
+        "the import does not accept a scene with a drawn shape",
     ),
 ];
