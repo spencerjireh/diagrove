@@ -53,7 +53,7 @@ invariants.
 | Collaborative editor with server | M3 | Specified against the 08 sync contract (2026-12-21). EV-31 editor judge built (`crates/editorjudge`), proven on a reference client with seeded faults; not yet run against the editor's sync client. EV-19 protocol judge built (`crates/syncjudge`), proven on a reference stub with seeded faults; not yet run against the server |
 | Agent API | M4 | Being built |
 | Mermaid | M5 | Specified only |
-| Excalidraw import and export | M6 | Judge built (X1, X3, X4, X5; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (692 of 692 caught); against the built import and export 14522 of 14522 (2026-12-30, third round). The fourth round (shapes as images, M6-9) brings the suite to 15689 cases; the export on `main` of that day, which still writes rectangles, passes 13590 of them. X2 is not built |
+| Excalidraw import and export | M6 | Judge built (X1, X3, X4, X5; `crates/excalidrawjudge`), proven on a stand-in with seeded faults (694 of 694 caught); against the built import and export 14522 of 14522 (2026-12-30, third round). The fourth round (shapes as images, M6-9) brings the suite to 15689 cases; the export on `main` of that day, which still writes rectangles, passes 13590 of them. X2 is not built |
 
 ## Viewer
 
@@ -1949,7 +1949,7 @@ does not read or link the export.
 | Area | Row | What | Cases | Faults seeded | Caught |
 |---|---|---|---|---|---|
 | `out-command` | X4 | `--page`, `-o` or standard output, exit status, one line on failure, the same bytes twice | 113 | 18 | 18 |
-| `out-cells` | X4 | Which cell becomes which element; hidden cells; arrow or line | 408 | 21 | 21 |
+| `out-cells` | X4 | Which cell becomes which element; hidden cells; arrow or line | 409 | 23 | 23 |
 | `out-members` | X4 | Box, angle, colours, fill, stroke, opacity, roundness, seed, link, fixed members | 510 | 49 | 49 |
 | `out-text` | X4 | Text of a label, bound texts, text shapes, fonts, alignment, sizes | 459 | 47 | 47 |
 | `out-edges` | X4 | Path, attached ends, arrowheads, bindings, `boundElements` | 560 | 47 | 47 |
@@ -1964,10 +1964,10 @@ does not read or link the export.
 | `trip-page` | X5 | Page, export, import, export: the second round-trip rule (ruling 17) | 500 | 9 | 9 |
 | `trip-drawn` | X5 | Pages of drawn shapes: export, import, export (id, box, angle, `files` entry, no note the second time); the import accepts the export | 400 | 7 | 7 |
 | `trip-refs` | X5 | Unique ids, references resolve, the import accepts the export | 300 | 7 | 7 |
-| X4 | | | 5948 | 319 | 319 |
+| X4 | | | 5949 | 321 | 321 |
 | X5 | | | 1700 | 39 | 39 |
 
-Of the X4 cases, 102 are hand-written with their expected elements and notes written
+Of the X4 cases, 103 are hand-written with their expected elements and notes written
 out by hand (`corpus/judge/excalidraw/export`), one or more for each of rulings 1 to
 14; the rest are generated at run time from seeds. A scene is compared element by
 element in the order written: every member the contract names must have its value,
@@ -2017,11 +2017,13 @@ attached to a drawn shape are not compared, because the second export clips them
 the image's box.
 
 Result on 2026-12-30 (fourth round, with its rulings): the stand-in without a fault
-passes 15689 of 15689 (X1 5202, X3 2839, X4 5948, X5 1700); 692 faults seeded (334
-import, 358 export), 692 caught. Against the `diagrove` binary on `main` of that day,
+passes 15690 of 15690 (X1 5202, X3 2839, X4 5949, X5 1700); 694 faults seeded (334
+import, 360 export), 694 caught. Against the `diagrove` binary on `main` of that day,
 whose export still writes rule 9 shapes as rectangles: X1 5202 of 5202, X3 2839 of
-2839, X4 4275 of 5948, X5 1274 of 1700; the 2099 failing cases have a drawn shape on
-their page. This is the starting point for M6-9.
+2839, X4 4272 of 5949, X5 1274 of 1700; the 2103 failing cases have a drawn shape on
+their page. Ruling 12 (the `shape` key wins over the tokens `ellipse` and `rhombus`)
+is held in `out-cells` by a hand-written case and two faults, and in `out-drawn` by
+generated shapes such as `ellipse;shape=cloud`. This is the starting point for M6-9.
 
 ### What this cannot detect
 

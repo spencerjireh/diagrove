@@ -155,6 +155,16 @@ pub const XFAULTS: &[Fault] = &[
     f("out-cells", "x-diamond-as-rect", "a rhombus is a rectangle"),
     f(
         "out-cells",
+        "x-ellipse-token-wins",
+        "the token ellipse makes an ellipse whatever the shape key says",
+    ),
+    f(
+        "out-cells",
+        "x-rhombus-token-wins",
+        "the token rhombus makes a diamond whatever the shape key says",
+    ),
+    f(
+        "out-cells",
         "x-shape-key-ignored",
         "a shape key gives a rectangle without a note",
     ),

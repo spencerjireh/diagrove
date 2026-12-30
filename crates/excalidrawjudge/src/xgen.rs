@@ -308,7 +308,11 @@ const ODD_SHAPES: [&str; 14] = [
 /// More names for a drawn shape. A `shape` value is a name whatever it is: one that no
 /// renderer knows, one in another case, one that says rectangle and an empty one are
 /// drawn shapes like the rest (rule 8 asks for no `shape` key at all; ruling 2).
-const DRAWN_SHAPES: [&str; 45] = [
+const DRAWN_SHAPES: [&str; 49] = [
+    "ellipse;shape=cloud",
+    "rhombus;shape=hexagon",
+    "shape=cylinder3;ellipse",
+    "shape=process;rhombus",
     "shape=",
     "shape=cloud",
     "shape=actor",

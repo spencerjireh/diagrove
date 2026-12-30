@@ -125,6 +125,11 @@ How an export case is judged:
   shape that ruling 4 leaves open (a number of its style above 1000 or below -1000,
   or a label of more than 100,000 characters), the image or the rectangle of the
   third round. Generated pages have no such cell; fixed cases of `out-drawn` do.
+- Rules 6 and 7 as ruling 12 narrows them: the token `ellipse` or `rhombus` counts
+  only without a `shape` key or with the key saying the same, so `ellipse;shape=cloud`
+  is a drawn shape named `cloud`, `ellipse;shape=rhombus` a diamond (by its key) and
+  `text;ellipse;shape=cloud` still a text. Hand case `shape-key-wins-over-a-token`
+  (`out-cells`), faults `x-ellipse-token-wins` and `x-rhombus-token-wins`.
 - Round trip of drawn shapes (ruling 11): the general rule of ruling 17 with the box
   within 0.03. The edges attached to a drawn shape, and their texts, are not held to their
   places: the first export clips them at the cell's box, the second at the box of

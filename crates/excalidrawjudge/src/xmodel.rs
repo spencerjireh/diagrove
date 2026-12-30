@@ -833,10 +833,19 @@ fn classify(cx: &XCtx, c: &XCell, st: &Style, parent: Kind) -> (Kind, Option<Str
             (Kind::Rect, None, true)
         };
     }
-    if st.token("ellipse") || (st.is("shape", "ellipse") && !cx.on("x-ellipse-token-only")) {
+    // The `shape` key wins over a token (fourth round, ruling 12): the token makes
+    // the shape only without a `shape` key or with the key saying the same.
+    let token_of = |token: &str, fault: &str| {
+        st.token(token) && (st.get("shape").is_none_or(|v| v == token) || cx.on(fault))
+    };
+    if token_of("ellipse", "x-ellipse-token-wins")
+        || (st.is("shape", "ellipse") && !cx.on("x-ellipse-token-only"))
+    {
         return (Kind::Ellipse, None, false);
     }
-    if (st.token("rhombus") || st.is("shape", "rhombus")) && !cx.on("x-diamond-as-rect") {
+    if (token_of("rhombus", "x-rhombus-token-wins") || st.is("shape", "rhombus"))
+        && !cx.on("x-diamond-as-rect")
+    {
         return (Kind::Diamond, None, false);
     }
     let token = if cx.on("x-shape-name-style-order") {

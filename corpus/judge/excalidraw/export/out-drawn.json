@@ -1633,19 +1633,22 @@
   ]
  },
  {
-  "name": "rules-6-and-7-come-first",
-  "cites": "fourth round, Which shapes: rules 1 to 8 are unchanged",
-  "cells": "<mxCell id=\"a\" value=\"\" style=\"ellipse;shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"shape=ellipse;cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"\" style=\"rhombus;hexagon\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"shape=rhombus;swimlane\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell>",
+  "name": "rules-6-and-7-and-the-shape-key",
+  "cites": "fourth round, Which shapes: rules 1 to 8 are unchanged; ruling 12: the token `ellipse` makes an ellipse only with no `shape` key or `shape=ellipse`, the token `rhombus` a diamond only with no `shape` key or `shape=rhombus`",
+  "cells": "<mxCell id=\"a\" value=\"\" style=\"ellipse;shape=cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"b\" value=\"\" style=\"shape=ellipse;cloud\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"100\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"c\" value=\"\" style=\"rhombus;hexagon\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"200\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"d\" value=\"\" style=\"shape=rhombus;swimlane\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"300\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell><mxCell id=\"e\" value=\"x\" style=\"shape=hexagon;rhombus;rounded=1\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"400\" y=\"0\" width=\"40\" height=\"40\" as=\"geometry\"/></mxCell>",
   "elements": [
    {
-    "like": "shape",
+    "like": "drawn",
     "id": "a",
-    "type": "ellipse",
+    "type": "image",
     "seed": 3826002220,
-    "x": 0,
-    "y": 0,
-    "width": 40,
-    "height": 40
+    "cell": [
+     0,
+     0,
+     40,
+     40
+    ],
+    "fileId": "a"
    },
    {
     "like": "shape",
@@ -1676,9 +1679,28 @@
     "y": 0,
     "width": 40,
     "height": 40
+   },
+   {
+    "like": "drawn",
+    "id": "e",
+    "type": "image",
+    "seed": 3758891744,
+    "cell": [
+     400,
+     0,
+     40,
+     40
+    ],
+    "fileId": "e"
    }
   ],
-  "notes": []
+  "notes": [
+   "approximated a: shape cloud drawn as an image",
+   "approximated e: shape hexagon drawn as an image",
+   {
+    "maybe": "approximated e: label of an image is not exported"
+   }
+  ]
  },
  {
   "name": "text-frame-and-group-come-first",
