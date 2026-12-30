@@ -860,6 +860,12 @@ ruling holds.
     at the image's larger box). Everything else of ruling 17 holds, with the image's
     box within 0.03.
 
+12. Rules 6 and 7 of "What is exported" are narrowed, as draw.io lets the `shape`
+    key win over a token: the token `ellipse` makes an ellipse only when the cell has
+    no `shape` key or `shape=ellipse`, and the token `rhombus` a diamond only with no
+    `shape` key or `shape=rhombus`. So `ellipse;shape=cloud` (draw.io's own cloud) is
+    a drawn shape named `cloud`. Rules 4 and 5 are unchanged.
+
 ### Editor
 
 "Export as Excalidraw" writes drawn shapes as images in the same way and shows the
