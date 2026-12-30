@@ -37,6 +37,7 @@ Rules:
 | `edges2/` | 54 | 54 | Curved edges on every edge style with waypoints; the ER arrowheads at the start, both ends, sized, thick, at angles; `manyOptional` and the two Mermaid markers; every arrowhead at the start unfilled, sized and on thick strokes; edge label cells (positions along the edge, offsets, several per edge, backgrounds and borders, on curved and orthogonal edges, wrapping); `flexArrow`, `link` and `arrow` edge shapes with their width keys, `filledEdge`, `pipe`, `wire`; line jumps (`arc`, `gap`, `sharp`, `line`, `jumpSize`, drawing order); parallel edges; unknown edge style, shape, marker and jump names |
 | `paint/` | 43 | 43 | Gradients in every direction including radial on twelve shapes, with opacity, rotation and flips; shadows on vertices and edges with opacity, no fill, rotation and the shadow colour, offset and blur keys; rounding on twenty polygon shapes with relative and absolute arc sizes; `glass=1`; dash patterns with stroke widths and `fixDash`; `fillOpacity` and `strokeOpacity`; colour forms (`default`, `none`, `inherit`, `light-dark(...)`, named colours, short and eight-digit hex, `rgb(...)`) |
 | `sketch/` | 132 | 132 | draw.io's sketch style (`sketch=1`, drawn with its bundled rough.js): the basic shapes and twenty-two further shapes without fill, with the default fill, hatched, solid and as the editor's Sketch checkbox writes them; rounding; `fillStyle` (auto, hachure, solid, zigzag, cross-hatch, dots, dashed, zigzag-line, unknown names), `fillWeight`, `hachureGap`, `hachureAngle`, `dashOffset`, `dashGap`, `zigzagOffset`, gradients, opacity, colour forms; stroke widths, colours, dash patterns with and without `fixDash`, `jiggle`, `curveFitting`, `simplification`, `bowing`, `disableMultiStroke`, `disableMultiStrokeFill`, stroke `none`, values of the `sketch` key; the comic style; edges (straight, waypoints, orthogonal, curved, rounded, every arrowhead filled and unfilled, at the start, sized, dashed, thick, labels, edge shapes, self-loop, line jumps); rotation, flips, `direction`, tiny, large and extreme-aspect sizes, negative and fractional positions; sketch next to clean shapes, containers, swimlanes, pools, groups, tables, shadows, glass, opacity, labels, images; whether the roughness depends on id, position or order; what the Excalidraw import writes |
+| `plain-labels/` | 103 | 103 | Labels without `html=1` (M1-36): swimlane titles (`startSize` values, `horizontal=0`, collapsed, pools, children, alignment, spacing, several rows, wrapping, fonts, rotated and flipped); shapes whose label area is not the whole box, with and without `boundedLbl=1` (cylinders, cube, note, folder, card, process, callout, document, tape, UML frame, triangle, actors, the `text` cell); `labelPosition` and `verticalLabelPosition` in every combination, with `align`, `verticalAlign`, spacing, several rows, wrapping, rotation and on those shapes; `align` and `verticalAlign` grids; `spacing` and each `spacing*` key, negative values; `labelWidth`; `whiteSpace=wrap` with long text, explicit line breaks, long words and runs of spaces; every `overflow` value; `rotation`, `horizontal=0`, `flipH`, `flipV`, `direction`; `labelBackgroundColor` and `labelBorderColor`; font style bits, sizes, colour, opacity and family; edge labels (position along the edge, offsets, alignment, backgrounds, several rows, wrapping, label cells); empty and whitespace-only labels, leading and trailing spaces and line breaks; text that would be markup in an HTML label; the same label plain and with `html=1` side by side |
 
 `roundtrip/` is a different kind of judging file: 150 files an exporter is scored on,
 measured by `diagrove roundtrip`, not by the viewer's parity run. It has its own
@@ -82,6 +83,20 @@ what `diagrove from-excalidraw` wrote for the judge's own scenes in
 names (`Excalifont`, `Virgil`) are not installed in the reference container and the
 reference would measure its fallback font.
 
+In `plain-labels/`, no cell carries `html=1` except the right-hand cell of each `pair-`
+file, which repeats the cell to its left with `html=1` (and `<br>` for the line break).
+That is on purpose and is the one place this tier departs from the editor's default
+styles: draw.io places a plain label by the same rules as an HTML one (label area of
+the shape, label position, alignment, spacing) but draws it differently, and files
+written by other tools usually have no `html=1`. File names start with what they
+isolate: `swimlane-`, `shape-`, `position-`, `align-`, `spacing-`, `labelwidth-`,
+`wrap-`, `overflow-`, `rotation-`, `flip-`, `direction-`, `background-`, `font-`,
+`edge-`, `empty-`, `markup-`, `pair-`. A `shape-` file holds one shape plain, with
+`boundedLbl=1`, with the label at the top left and at the bottom right, and then with
+its size keys changed. Every reference was rendered twice and the two renders compared
+byte for byte; the folder's own `README.md` lists what draw.io does with plain labels
+that is easy to get wrong.
+
 Some files go past what Diagrove claims today (gradients, shadows, the less common
 arrowheads and edge shapes, `direction`). They are here so the claim can grow without
 the builder writing its own test.
@@ -101,5 +116,5 @@ cargo run --release -p diagrove-cli -- parity corpus/judge/edges --out parity-ou
 ```
 
 ```bash
-for f in containers shapes2 images edges2 paint sketch; do cargo run --release -p diagrove-cli -- parity corpus/judge/$f --out parity-out/judge-$f; done
+for f in containers shapes2 images edges2 paint sketch plain-labels; do cargo run --release -p diagrove-cli -- parity corpus/judge/$f --out parity-out/judge-$f; done
 ```
