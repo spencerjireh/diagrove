@@ -746,7 +746,20 @@ fn read<'a>(
                 let positive = el.geometry.as_ref().is_some_and(|g| {
                     round2(finite(g.width)) > 0.0 && round2(finite(g.height)) > 0.0
                 });
-                node.picture = if positive {
+                // A label over the limit of a picture is not laid out at all
+                // (fourth round, ruling 3). Nor is one with so many characters to
+                // draw that their outlines cannot fit in a picture: each takes more
+                // than twenty bytes, and laying them out takes seconds (ruling 4
+                // leaves labels over 100,000 characters open).
+                let drawn_label = el.style.get("noLabel") != Some("1");
+                let short = el.label.len() <= picture::MAX_BYTES
+                    && !(drawn_label
+                        && text
+                            .chars()
+                            .filter(|c| !c.is_whitespace())
+                            .nth(picture::MAX_GLYPHS)
+                            .is_some());
+                node.picture = if positive && short {
                     picture::draw(
                         el,
                         node.bounds,

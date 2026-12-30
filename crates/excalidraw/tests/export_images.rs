@@ -490,3 +490,51 @@ fn the_fonts_given_are_the_fonts_loaded() {
         diagrove_excalidraw::export(&document.pages[0])
     );
 }
+
+#[test]
+fn a_label_over_two_megabytes_is_not_drawn_at_all() {
+    // Ruling 3 of the fourth round: no layout for such a label, on either path.
+    let cell = |bytes: usize| shape("a", &"a".repeat(bytes), "shape=cloud", BOX);
+    let started = std::time::Instant::now();
+    let (scene, notes) = export(&cell(2_000_001));
+    assert_eq!(notes, ["approximated a: shape cloud drawn as a rectangle"]);
+    assert_eq!(element(&scene, "a")["type"], "rectangle");
+    assert!(has(&scene, "a-label"));
+    assert!(started.elapsed().as_secs() < 5, "{:?}", started.elapsed());
+
+    // Under that limit, a label with more to draw than a picture can hold is not
+    // laid out either; one that is not drawn does not count.
+    let words = "word ".repeat(30_000);
+    let (scene, notes) = export(&shape("a", &words, "shape=cloud", BOX));
+    assert_eq!(notes, ["approximated a: shape cloud drawn as a rectangle"]);
+    assert_eq!(element(&scene, "a")["type"], "rectangle");
+    let (scene, notes) = export(&shape("a", &words, "shape=cloud;noLabel=1", BOX));
+    assert_eq!(
+        notes,
+        [
+            "approximated a: shape cloud drawn as an image",
+            "approximated a: label of an image is not exported",
+        ]
+    );
+    assert_eq!(element(&scene, "a")["type"], "image");
+    assert!(started.elapsed().as_secs() < 10, "{:?}", started.elapsed());
+}
+
+#[test]
+fn any_shape_value_the_first_rules_do_not_take_is_a_drawn_shape() {
+    // Ruling 2 of the fourth round.
+    for (style, name) in [
+        ("shape=rectangle", "rectangle"),
+        ("shape=Ellipse", "Ellipse"),
+        ("shape=", ""),
+        ("shape=;swimlane", ""),
+    ] {
+        let (scene, notes) = export(&shape("a", "", style, BOX));
+        assert_eq!(
+            notes,
+            [format!("approximated a: shape {name} drawn as an image")],
+            "{style}"
+        );
+        assert_eq!(element(&scene, "a")["type"], "image");
+    }
+}
