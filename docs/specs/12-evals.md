@@ -25,8 +25,8 @@ measurement itself: a change to the diff, its thresholds or the known-failures l
 reviewed apart from any renderer change, and a renderer change never edits them to turn
 a result green. The scorecard is rerun independently before a change is merged.
 The viewer's judging files are the folders `labels/`, `shapes/`, `edges/`, `containers/`,
-`shapes2/`, `images/`, `edges2/`, `paint/` and `sketch/` (`corpus/judge/README.md` says
-what each judges).
+`shapes2/`, `images/`, `edges2/`, `paint/`, `sketch/` and `plain-labels/`
+(`corpus/judge/README.md` says what each judges).
 
 **EV2 Coverage is counted only on passing tests (D19).** A feature is covered only if
 
