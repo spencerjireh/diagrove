@@ -49,8 +49,10 @@ counters).
 cp .env.example .env
 ```
 
-Fill in at least `POSTGRES_PASSWORD`, `DIAGROVE_SESSION_SECRET` and one sign-in
-provider in `.env` (the file explains each key), then:
+Fill in at least `POSTGRES_PASSWORD`, `DIAGROVE_SESSION_SECRET`, the SeaweedFS and
+Valkey passwords and one sign-in provider in `.env` (the file explains each key;
+[docs/install.md](docs/install.md) walks through it, including an install without
+SeaweedFS and Valkey), then:
 
 ```bash
 docker compose up -d
@@ -58,12 +60,19 @@ docker compose up -d
 
 The editor is then served on <http://localhost:8080>. Without signing in, the editor
 opens and saves `.drawio` files on your own computer; signing in adds saving to the
-server and sharing. [docs/deploy.md](docs/deploy.md) covers production deployment,
-reverse proxies, OAuth apps and releases; [crates/server/README.md](crates/server/README.md)
-lists every server setting.
+server and sharing.
 
-The stack does not back anything up. Back up the Postgres and object-storage volumes
-yourself.
+The guides for people who host Diagrove:
+
+| Guide | Covers |
+|---|---|
+| [docs/install.md](docs/install.md) | Requirements, quick start, every setting, GitHub and OpenID Connect sign-in, naming the admin, signup modes, reverse proxy and TLS, image storage, health endpoints |
+| [docs/upgrade.md](docs/upgrade.md) | Versions and tags, upgrading, what to check afterwards, rollback, backups and restore |
+| [docs/admin.md](docs/admin.md) | Accounts, invites, blocked domains, quotas, rate limits, sharing and public links, agent tokens and MCP, the audit log, logs, troubleshooting |
+| [docs/deploy.md](docs/deploy.md) | The maintainer's own deployment on Coolify and the release promotion workflow |
+
+The stack does not back anything up. [docs/upgrade.md](docs/upgrade.md#backups)
+describes the manual procedure to use until backups are built in.
 
 ## Building from source
 
@@ -141,7 +150,8 @@ scripts/reference/render.sh --force corpus
 |---|---|
 | `crates/` | The Rust workspace: model, `.drawio` compatibility, styles, shapes, routing, text, rendering, export, the editor (`app`), viewer (`web`), server, storage, CLI, and the evaluation crates |
 | `docs/specs/` | The specifications the code is built against |
-| `docs/deploy.md` | Deployment guide |
+| `docs/install.md`, `docs/upgrade.md`, `docs/admin.md` | Guides for people who host Diagrove |
+| `docs/deploy.md` | The maintainer's Coolify deployment and release workflow |
 | `corpus/` | Test diagrams with reference renders, all written for this project |
 | `eval/` | Evaluation data: feature inventory, census, known failures, fixtures |
 | `deploy/` | Compose overlays, the Coolify setup script, the smoke test |
