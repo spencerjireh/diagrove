@@ -1,5 +1,6 @@
 //! Excalidraw scenes to native elements and back (docs/specs/07-excalidraw.md,
-//! "Contract (M6, first round): import" and "Contract (M6, third round): export").
+//! "Contract (M6, first round): import", "Contract (M6, third round): export" and
+//! "Contract (M6, fourth round): shapes as images").
 //!
 //! `import` reads a scene in any of its three forms (JSON, SVG with an embedded scene,
 //! PNG with an embedded scene) and gives a document with one page of ordinary shapes
@@ -69,6 +70,16 @@ pub struct Exported {
 
 /// The scene for a page. Depends only on the page: the same page gives the same
 /// text and notes.
+///
+/// A shape Excalidraw has no element for is written as a picture of it, drawn by
+/// the SVG export with the bundled fonts (07, "Contract (M6, fourth round): shapes
+/// as images").
 pub fn export(page: &diagrove_model::Page) -> Exported {
-    export::build(page)
+    export::build(page, None)
+}
+
+/// [`export`] with the fonts given instead of a fresh load of the bundled ones, for
+/// a caller that holds them already. With the bundled fonts the result is the same.
+pub fn export_with_fonts(page: &diagrove_model::Page, fonts: &diagrove_text::Fonts) -> Exported {
+    export::build(page, Some(fonts))
 }

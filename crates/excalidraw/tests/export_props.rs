@@ -420,9 +420,19 @@ fn outer_groups(scene: &Value) -> BTreeSet<BTreeSet<String>> {
 /// a shape without a fill (the import writes none, and its sketch key then gives
 /// `hachure`), and how the text of an arrow is aligned (the import keeps no
 /// alignment on an arrow).
-fn settled(element: &Value, on_arrow: bool) -> Value {
+///
+/// With `loose_path` the element is an edge or the text of one on a page with a
+/// drawn shape, and where it lies is left out: an edge attached to a drawn shape
+/// ends on the box of the cell in the first export and on the larger box of the
+/// picture in the second (07, fourth round, "The element").
+fn settled(element: &Value, on_arrow: bool, loose_path: bool) -> Value {
     let mut e = element.as_object().unwrap().clone();
     e.remove("groupIds");
+    if loose_path {
+        for member in ["x", "y", "width", "height", "points"] {
+            e.remove(member);
+        }
+    }
     if on_arrow {
         e.remove("textAlign");
         e.remove("verticalAlign");
@@ -488,11 +498,34 @@ proptest! {
             first.keys().collect::<Vec<_>>(),
             second.keys().collect::<Vec<_>>()
         );
+        let drawn = exported.notes.iter().any(|n| n.ends_with(" drawn as an image"));
+        let is_edge = |e: &Value| e["type"] == "arrow" || e["type"] == "line";
+        let edge_texts: BTreeSet<String> = first
+            .iter()
+            .filter(|(_, e)| is_edge(e))
+            .map(|(id, _)| format!("{id}-label"))
+            .collect();
         for (id, element) in &first {
             let on_arrow = element["containerId"]
                 .as_str()
                 .is_some_and(|c| first[c]["type"] == "arrow");
-            prop_assert_eq!(settled(element, on_arrow), settled(second[id], on_arrow), "{}", id);
+            let of_edge = is_edge(element)
+                || (element["type"] == "text"
+                    && edge_texts.iter().any(|t| id.starts_with(t.as_str())));
+            let loose = drawn && of_edge;
+            prop_assert_eq!(
+                settled(element, on_arrow, loose),
+                settled(second[id], on_arrow, loose),
+                "{}",
+                id
+            );
+        }
+        // A drawn shape comes back as an image with the same file.
+        for (id, element) in &first {
+            if element["type"] == "image" {
+                prop_assert_eq!(&second[id]["type"], "image");
+                prop_assert_eq!(&scene["files"][id.as_str()], &again["files"][id.as_str()]);
+            }
         }
         prop_assert_eq!(&scene["files"], &again["files"]);
         prop_assert_eq!(&scene["appState"], &again["appState"]);

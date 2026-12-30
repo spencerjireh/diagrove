@@ -97,7 +97,7 @@ const FILE: &str = r##"<mxfile>
 const NOTES: &str = "approximated box: label formatting is not kept\n\
 approximated round: colour not understood\n\
 approximated arrow: route drawn straight\n\
-approximated sky: shape cloud drawn as a rectangle\n\
+approximated sky: shape cloud drawn as an image\n\
 left out blank: empty text\n\
 left out loose: no points\n";
 

@@ -43,6 +43,13 @@ pub(crate) fn document(job: &Job, content: Option<&str>) -> String {
     out
 }
 
+/// What [`document`] writes between the root element's tags.
+pub(crate) fn body_text(job: &Job) -> String {
+    let mut out = String::new();
+    body(&mut out, job, "diagrove-svg");
+    out
+}
+
 /// Every page, as `Graph.createSvgWithViews`: the pages stacked top to bottom
 /// with `svgViewSpacing` between them, each a nested `<svg class="gePageN">` that
 /// is shown alone, the page `index` by default and another when one of its views
